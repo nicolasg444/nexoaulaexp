@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Geometría y Trigonometría — Módulo 4: Trigonometría</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (100% katex.renderToString, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes softPulseBlue {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); }
+    }
+    @keyframes softPulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    .pulse-var { animation: softPulseBlue 0.8s ease-out 1; }
+    .pulse-inv { animation: softPulseGreen 0.8s ease-out 1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Círculo Unitario y Onda Sinusoidal -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="8" cy="12" r="5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 12c1.5-5 3.5-5 5 0s3.5 5 5 0" stroke="#34d399" />
+              <line x1="8" y1="12" x2="11.5" y2="8.5" stroke="#fcd34d" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Geometría y Trigonometría • Grados 10° y 11°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Grados 10° y 11° · Enfoque Prueba Saber 11</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Geometría y Trigonometría — Módulo 4: Trigonometría
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Clinómetro Virtual, Círculo Unitario Desenrollable y Leyes de Seno, Coseno y Caso Ambiguo (LLA)
+            </p>
+          </div>
+        </div>
+
+        <!-- Campos Estudiante/Curso + Marcador Saber + Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-1.5 bg-slate-950/40 p-1.5 rounded-xl border border-white/15">
+            <input id="inputStudentName" type="text" placeholder="Nombre del Estudiante" class="w-36 sm:w-40 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <input id="inputStudentCourse" type="text" placeholder="Curso (10°/11°)" class="w-24 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          </div>
+
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3 py-1.5 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber 11</span>
+              <span id="headerScoreDisplay" class="text-xs sm:text-sm font-extrabold text-emerald-400">0 / 0 aciertos</span>
+              <span id="headerCompMini" class="block text-[10px] text-blue-200/90">IR: 0 · FE: 0 · AR: 0</span>
+            </div>
+            <button id="btnToggleSaber" type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Modo Reto Tipo Saber 11 (9 Retos)
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="clinometer" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Clinómetro Virtual (Elevación y Depresión)
+        </button>
+        <button type="button" data-tab="unitcircle" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Círculo Unitario y Ondas Trigonométricas
+        </button>
+        <button type="button" data-tab="oblique" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Triángulos Oblicuángulos (Senos, Cosenos y LLA)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER 11 (SELECTOR 1-9 + BLOQUEO PEDAGÓGICO) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto <span id="saberNumLabel">1</span>/9 — <span id="saberTopicTag">Trigonometría</span>
+          </span>
+          <span id="saberCompetencyBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border">
+            Interpretación y Representación
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado oculto hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnExitSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector rápido de los 9 retos -->
+      <div id="saberSelectorRow" class="flex flex-wrap items-center gap-1.5"></div>
+
+      <div id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: CLINÓMETRO VIRTUAL Y RAZONES TRIGONOMÉTRICAS               -->
+    <!-- ===================================================================== -->
+    <div id="panelClinometer" class="space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelClino" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              Escenario y Clinómetro
+            </h2>
+            <span id="clinoModePill" class="text-[11px] font-bold bg-blue-50 text-blue-900 px-2.5 py-0.5 rounded-full border border-blue-200">Elevación</span>
+          </div>
+
+          <!-- Selector de Escenario -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-csc="elevation" class="clino-sc-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              1. Ángulo de Elevación (Persona → Torre)
+            </button>
+            <button type="button" data-csc="depression" class="clino-sc-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              2. Ángulo de Depresión (Faro → Barco)
+            </button>
+          </div>
+
+          <!-- Controles de Medida -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label id="lblClinoDist" for="sliderClinoDist">Distancia horizontal d (10 a 80 m):</label>
+                <span id="valClinoDist" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">30 m</span>
+              </div>
+              <input id="sliderClinoDist" type="range" min="10" max="80" step="2" value="30" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold text-amber-950 mb-1">
+                <label for="sliderClinoAngle">Ángulo θ (15° a 75°):</label>
+                <span id="valClinoAngle" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300 font-extrabold">30°</span>
+              </div>
+              <input id="sliderClinoAngle" type="range" min="15" max="75" step="1" value="30" class="w-full accent-amber-600 cursor-pointer" />
+              <div class="grid grid-cols-3 gap-1.5 pt-2">
+                <button type="button" data-cang="30" class="clino-ang-btn py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold cursor-pointer">30°</button>
+                <button type="button" data-cang="45" class="clino-ang-btn py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold cursor-pointer">45°</button>
+                <button type="button" data-cang="60" class="clino-ang-btn py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold cursor-pointer">60°</button>
+              </div>
+            </div>
+
+            <!-- Altura de ojos h0 (solo elevación) -->
+            <div id="clinoEyeWrap" class="pt-2 border-t border-blue-200/70">
+              <div class="flex justify-between font-bold text-indigo-950 mb-1">
+                <label for="sliderClinoH0">Altura de ojos h₀ (0.0 a 2.5 m):</label>
+                <span id="valClinoH0" class="bg-white px-2 py-0.5 rounded border border-indigo-200 font-extrabold">1.6 m</span>
+              </div>
+              <input id="sliderClinoH0" type="range" min="0" max="2.5" step="0.1" value="1.6" class="w-full accent-indigo-600 cursor-pointer" />
+              <p class="text-[10.5px] text-slate-600 mt-1">Trampa Saber 11: recuerda sumar h₀ al cateto opuesto para obtener la altura total.</p>
+            </div>
+
+            <!-- Interruptor Alternos Internos (solo depresión) -->
+            <div id="clinoAltWrap" class="hidden pt-2 border-t border-blue-200/70">
+              <label class="flex items-center gap-2 cursor-pointer font-bold text-emerald-900 bg-white p-2 rounded-lg border border-emerald-200">
+                <input id="chkAltInternos" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span>Mostrar Alternos Internos (Z)</span>
+              </label>
+            </div>
+
+            <!-- Modo Incógnita -->
+            <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 pt-1">
+              <input id="chkClinoHide" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+              <span>Modo Incógnita (?) — Ocultar respuesta</span>
+            </label>
+          </div>
+
+          <!-- Tarjetas Invariante vs. Variable -->
+          <div class="grid grid-cols-1 gap-2.5 text-xs">
+            <div id="clinoInvBox" class="rounded-xl border-2 border-emerald-300 bg-emerald-50/80 p-3">
+              <span class="block text-[10px] font-extrabold uppercase text-emerald-800">🔒 INVARIANTE (con θ fijo)</span>
+              <div id="clinoInvKatex" class="text-emerald-950 pt-1 text-center"></div>
+            </div>
+            <div id="clinoVarBox" class="rounded-xl border-2 border-blue-200 bg-blue-50/70 p-3">
+              <span class="block text-[10px] font-extrabold uppercase text-blue-800">🔄 VARÍA proporcionalmente</span>
+              <div id="clinoVarText" class="font-bold text-blue-950 pt-0.5 text-center"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Escena SVG + Razones y Procedimiento KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="clinoVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Clinómetro Virtual: Ángulo de Elevación (Persona → Torre)
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  Código de color: <span class="font-bold text-rose-600">Cateto Opuesto</span> · <span class="font-bold text-blue-600">Cateto Adyacente</span> · <span class="font-bold text-purple-600">Hipotenusa</span>
+                </p>
+              </div>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="clinoSvg" viewBox="0 0 680 340" class="w-full h-auto max-h-[355px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Clinómetro virtual para ángulos de elevación y depresión"></svg>
+            </div>
+          </div>
+
+          <!-- Razones Trigonométricas en Vivo + Procedimiento KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="bg-rose-50/70 rounded-xl border border-rose-200 p-2.5 text-center" id="clinoSinKatex"></div>
+              <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-2.5 text-center" id="clinoCosKatex"></div>
+              <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-2.5 text-center" id="clinoTanKatex"></div>
+            </div>
+            <div id="clinoSolveKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: CÍRCULO UNITARIO DESENROLLABLE Y ONDAS TRIGONOMÉTRICAS     -->
+    <!-- ===================================================================== -->
+    <div id="panelUnitCircle" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelUnit" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              Ángulo y Modelado de Ondas
+            </h2>
+            <button id="btnPlayWave" type="button" class="px-3 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              ▶ Animar
+            </button>
+          </div>
+
+          <!-- Ángulo θ y botones notables -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-2.5 text-xs">
+            <div class="flex justify-between font-bold text-blue-950">
+              <label for="sliderUnitDeg">Ángulo θ (0° a 360°):</label>
+              <span id="valUnitDeg" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">45°</span>
+            </div>
+            <input id="sliderUnitDeg" type="range" min="0" max="360" step="1" value="45" class="w-full accent-blue-700 cursor-pointer" />
+
+            <!-- Botones de ángulos notables -->
+            <div class="grid grid-cols-5 gap-1 pt-1">
+              <button type="button" data-udeg="0" class="unit-deg-btn py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold cursor-pointer">0°</button>
+              <button type="button" data-udeg="30" class="unit-deg-btn py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold cursor-pointer">30°</button>
+              <button type="button" data-udeg="45" class="unit-deg-btn py-1 rounded-lg bg-blue-700 text-white text-[11px] font-bold cursor-pointer">45°</button>
+              <button type="button" data-udeg="60" class="unit-deg-btn py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold cursor-pointer">60°</button>
+              <button type="button" data-udeg="90" class="unit-deg-btn py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold cursor-pointer">90°</button>
+              <button type="button" data-udeg="120" class="unit-deg-btn py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold cursor-pointer">120°</button>
+              <button type="button" data-udeg="180" class="unit-deg-btn py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold cursor-pointer">180°</button>
+              <button type="button" data-udeg="270" class="unit-deg-btn py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold cursor-pointer">270°</button>
+              <button type="button" data-udeg="360" class="unit-deg-btn py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold cursor-pointer">360°</button>
+            </div>
+
+            <!-- Selector Seno, Coseno o Ambas -->
+            <div class="grid grid-cols-3 gap-1 pt-2 border-t border-blue-200/70">
+              <button type="button" data-wfunc="sin" class="wave-fn-btn py-1.5 rounded-lg bg-rose-600 text-white font-bold cursor-pointer">Seno</button>
+              <button type="button" data-wfunc="cos" class="wave-fn-btn py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 font-bold cursor-pointer">Coseno</button>
+              <button type="button" data-wfunc="both" class="wave-fn-btn py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 font-bold cursor-pointer">Ambas</button>
+            </div>
+
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-emerald-900 pt-1">
+              <input id="chkShowTan" type="checkbox" class="w-3.5 h-3.5 accent-emerald-600 rounded" />
+              <span>Mostrar segmento tangente (x = 1)</span>
+            </label>
+          </div>
+
+          <!-- Modelado de Ondas (Saber 11): y = A*sin(B*x) + D -->
+          <div class="bg-amber-50/80 rounded-xl border border-amber-300 p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-amber-950 uppercase">Modelado de Ondas (Saber 11)</span>
+              <button id="btnResetWaveModel" type="button" class="text-[11px] font-bold text-amber-800 hover:underline cursor-pointer">A=1, B=1, D=0</button>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-0.5"><span>Amplitud A (0.5 a 3.0):</span><span id="valWaveA">1.0</span></div>
+              <input id="sliderWaveA" type="range" min="0.5" max="3.0" step="0.5" value="1.0" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-0.5"><span>Frecuencia B (1 a 3):</span><span id="valWaveB">1</span></div>
+              <input id="sliderWaveB" type="range" min="1" max="3" step="1" value="1" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-0.5"><span>Desplazamiento vertical D (−2 a 2):</span><span id="valWaveD">0.0</span></div>
+              <input id="sliderWaveD" type="range" min="-2" max="2" step="0.5" value="0" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Tarjeta INVARIANTE: Identidad Pitagórica -->
+          <div id="unitInvBox" class="rounded-xl border-2 border-emerald-300 bg-emerald-50/90 p-3 text-center space-y-1">
+            <span class="block text-[10px] font-extrabold uppercase text-emerald-800">🔒 IDENTIDAD PITAGÓRICA INVARIANTE</span>
+            <div id="unitIdentityKatex" class="text-emerald-950 overflow-x-auto text-xs"></div>
+          </div>
+        </aside>
+
+        <!-- Dual SVG (Círculo Unitario + Onda Desenrollada) + Lectura KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Círculo Unitario (Arrastra el punto P) ↔ Onda Desenrollada (0° a 360°)
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  La línea horizontal punteada conecta la coordenada vertical de P directamente con la onda
+                </p>
+              </div>
+              <span id="unitQuadBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-200 shrink-0">Cuadrante I</span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="unitWaveSvg" viewBox="0 0 740 340" class="w-full h-auto max-h-[355px] select-none touch-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Círculo unitario interactivo conectado a la gráfica de ondas"></svg>
+            </div>
+          </div>
+
+          <!-- Lectura Sincronizada en KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">Grados ↔ Radianes</span>
+                <div id="unitRadKatex" class="text-blue-950"></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">Signos en Cuadrante</span>
+                <div id="unitSignsText" class="font-bold text-slate-800 pt-0.5"></div>
+              </div>
+              <div class="bg-amber-50/70 rounded-xl border border-amber-200 p-2.5 text-center space-y-1">
+                <span class="block font-bold uppercase text-amber-900">Máx / Mín / Periodo</span>
+                <div id="unitWaveStatsKatex" class="text-amber-950"></div>
+              </div>
+            </div>
+            <div id="unitWaveEqKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3 text-center overflow-x-auto text-blue-950"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: TRIÁNGULOS OBLICUÁNGULOS (SENOS, COSENOS Y LLA)            -->
+    <!-- ===================================================================== -->
+    <div id="panelOblique" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelOblique" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Resolución de Triángulos
+            </h2>
+          </div>
+
+          <!-- Selector de 3 Modos -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-omode="lal" class="oblique-mode-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              1. LAL → Ley de Cosenos (b, c, ∠A)
+            </button>
+            <button type="button" data-omode="ala" class="oblique-mode-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              2. ALA → Ley de Senos (∠A, ∠B, c)
+            </button>
+            <button type="button" data-omode="lla" class="oblique-mode-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              3. Caso Ambiguo LLA (0, 1 o 2 triángulos)
+            </button>
+          </div>
+
+          <!-- Controles Dinámicos según Modo -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1"><label id="lblOb1" for="sliderOb1">Lado b:</label><span id="valOb1">7</span></div>
+              <input id="sliderOb1" type="range" min="3" max="12" step="1" value="7" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-indigo-950 mb-1"><label id="lblOb2" for="sliderOb2">Lado c:</label><span id="valOb2">9</span></div>
+              <input id="sliderOb2" type="range" min="3" max="12" step="1" value="9" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-amber-950 mb-1"><label id="lblOb3" for="sliderOb3">Ángulo A (°):</label><span id="valOb3">60°</span></div>
+              <input id="sliderOb3" type="range" min="20" max="140" step="5" value="60" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Decisor Pedagógico Automático -->
+          <div id="obliqueDeciderCard" class="rounded-xl p-3.5 text-xs border bg-indigo-50/80 border-indigo-200 text-indigo-950 leading-relaxed space-y-1"></div>
+
+          <!-- Tarjeta INVARIANTE: Razón Constante y Suma 180° -->
+          <div id="obliqueInvBox" class="rounded-xl border-2 border-emerald-300 bg-emerald-50/90 p-3 text-center space-y-1 text-xs">
+            <span class="block text-[10px] font-extrabold uppercase text-emerald-800">🔒 INVARIANTES DEL TRIÁNGULO</span>
+            <div id="obliqueInvKatex" class="text-emerald-950 overflow-x-auto"></div>
+          </div>
+        </aside>
+
+        <!-- SVG Paramétrico + Procedimiento KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="obliqueVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Triángulo Oblicuángulo — Ley de Cosenos (Caso LAL)
+                </h2>
+                <p id="obliqueVizSub" class="text-[11px] text-slate-500">
+                  Observa cómo cambia el lado opuesto a al variar el ángulo comprendido A
+                </p>
+              </div>
+              <span id="obliqueStatusPill" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">1 Solución Única</span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="obliqueSvg" viewBox="0 0 680 340" class="w-full h-auto max-h-[355px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Visualización de triángulos oblicuángulos, Ley de Senos, Cosenos y Caso Ambiguo LLA"></svg>
+            </div>
+          </div>
+
+          <!-- Panel KaTeX Paso a Paso -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+              Sustitución y Resolución Paso a Paso
+            </h3>
+            <div id="obliqueFormulaKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950"></div>
+            <div id="obliqueResultKatex" class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center overflow-x-auto text-slate-900 text-xs"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE RETOS SABER 11 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Retos Tipo Saber 11
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático por competencia ICFES listo para exportar en bitacora_geometria_modulo4.csv</p>
+        </div>
+        <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+          Limpiar
+        </button>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Fecha/Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Reto</th>
+              <th class="py-2.5 px-4 font-semibold">Pestaña</th>
+              <th class="py-2.5 px-4 font-semibold">Competencia ICFES</th>
+              <th class="py-2.5 px-4 font-semibold">Respuesta / Clave</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="6" class="py-6 text-center text-slate-400">
+                Activa el <strong>Modo Reto Tipo Saber 11 (9 Retos)</strong> para registrar tu desempeño por competencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 10° y 11° — Módulo 4 de Geometría y Trigonometría
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HELPER KATEX PURO (CERO SIGNOS $ CRUDOS EN TODA LA APLICACIÓN)
+    // =========================================================================
+    function renderLatex(latex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(latex, { throwOnError: false, displayMode });
+        } catch (err) {
+          return escapeHtml(latex);
+        }
+      }
+      return escapeHtml(latex);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const toDeg = (rad) => (rad * 180) / Math.PI;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function triggerPulse(elId, clsName) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove(clsName);
+      void el.offsetWidth;
+      el.classList.add(clsName);
+    }
+
+    function degToRadTex(deg) {
+      const map = {
+        0: "0", 30: "\\frac{\\pi}{6}", 45: "\\frac{\\pi}{4}", 60: "\\frac{\\pi}{3}",
+        90: "\\frac{\\pi}{2}", 120: "\\frac{2\\pi}{3}", 135: "\\frac{3\\pi}{4}",
+        150: "\\frac{5\\pi}{6}", 180: "\\pi", 210: "\\frac{7\\pi}{6}", 225: "\\frac{5\\pi}{4}",
+        240: "\\frac{4\\pi}{3}", 270: "\\frac{3\\pi}{2}", 300: "\\frac{5\\pi}{3}",
+        315: "\\frac{7\\pi}{4}", 330: "\\frac{11\\pi}{6}", 360: "2\\pi"
+      };
+      if (map[deg] !== undefined) return map[deg];
+      return `${fmtNum((deg * Math.PI) / 180, 2)}\\text{ rad}`;
+    }
+
+    // =========================================================================
+    // MISIONES GUIADAS PASO A PASO (3 PASOS AUTOVERIFICABLES POR PESTAÑA)
+    // =========================================================================
+    const MISSIONS = {
+      clinometer: [
+        {
+          text: "Paso 1: Ajusta el ángulo de elevación exactamente a 45° y observa por qué el cateto opuesto iguala a la distancia horizontal (tan 45° = 1).",
+          reward: "¡Comprobado! A 45° el triángulo es isósceles: el cateto opuesto mide exactamente igual que la distancia d.",
+          done: false
+        },
+        {
+          text: "Paso 2: Mueve la altura de ojos h₀ a 2.0 m (o un valor distinto al inicial) para ver cómo cambia la altura total sin alterar el triángulo.",
+          reward: "¡Clave Saber 11! La altura total siempre es H = d·tan(θ) + h₀.",
+          done: false
+        },
+        {
+          text: "Paso 3: Cambia al escenario 'Ángulo de Depresión (Faro → Barco)' y activa 'Mostrar Alternos Internos (Z)'.",
+          reward: "¡Excelente! El ángulo de depresión desde el faro es igual al ángulo de elevación desde el barco.",
+          done: false
+        }
+      ],
+      unitcircle: [
+        {
+          text: "Paso 1: Arrastra el punto P en el círculo (o mueve el deslizador) hasta el Cuadrante II (entre 90° y 180°) y verifica los signos de sin y cos.",
+          reward: "¡Correcto! En el Cuadrante II, sin(θ) > 0 (arriba) pero cos(θ) < 0 (izquierda).",
+          done: false
+        },
+        {
+          text: "Paso 2: Pulsa el botón notable 270° (3π/2) para llevar el seno a su mínimo (−1) y verifica que sin²θ + cos²θ sigue siendo 1.",
+          reward: "¡Invariante verificado! (−1)² + 0² = 1 en cualquier punto de la circunferencia.",
+          done: false
+        },
+        {
+          text: "Paso 3: Cambia la Frecuencia B a 2 (o la Amplitud A a 2) en el panel de Ondas para observar cómo varía el periodo o la altura.",
+          reward: "¡Dominado! Amplitud A escala la altura y Frecuencia B comprime el periodo a 360°/B.",
+          done: false
+        }
+      ],
+      oblique: [
+        {
+          text: "Paso 1: En modo 'LAL → Ley de Cosenos', ajusta el ángulo A exactamente a 90° y observa cómo desaparece el término −2bc·cos(A).",
+          reward: "¡Descubierto! Con A = 90°, cos(90°) = 0 y la Ley de Cosenos se reduce exactamente a Pitágoras.",
+          done: false
+        },
+        {
+          text: "Paso 2: Cambia a 'ALA → Ley de Senos' y modifica el ángulo B para confirmar que a/sin(A) = b/sin(B) = c/sin(C) sigue siendo igual.",
+          reward: "¡Comprobado! Los tres cocientes siempre equivalen al diámetro 2R de la circunferencia circunscrita.",
+          done: false
+        },
+        {
+          text: "Paso 3: Entra al 'Caso Ambiguo LLA' y desliza el lado a hasta lograr exactamente 2 triángulos posibles (cuando h < a < b).",
+          reward: "¡Excelente! Cuando h < a < b, el arco de radio a corta la base en dos puntos válidos.",
+          done: false
+        }
+      ]
+    };
+
+    function completeMission(tabKey, idx) {
+      const m = MISSIONS[tabKey][idx];
+      if (!m || m.done) return;
+      m.done = true;
+      renderMissionPanel(tabKey);
+    }
+
+    function renderMissionPanel(tabKey) {
+      const mapId = { clinometer: "missionPanelClino", unitcircle: "missionPanelUnit", oblique: "missionPanelOblique" };
+      const container = document.getElementById(mapId[tabKey]);
+      const list = MISSIONS[tabKey];
+      const doneCount = list.filter(x => x.done).length;
+      const pct = Math.round((doneCount / list.length) * 100);
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Misión Guiada Paso a Paso</span>
+            <span class="text-xs font-bold text-slate-600">Progreso: <strong class="text-blue-900">${doneCount}/${list.length}</strong></span>
+          </div>
+          <div class="w-full sm:w-44 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${list.map(m => `
+            <div class="p-2.5 rounded-xl border text-xs transition-all ${m.done ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <div class="flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ${m.done ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-800'}">
+                  ${m.done ? "✓" : "•"}
+                </span>
+                <div>
+                  <p class="font-semibold leading-snug">${escapeHtml(m.text)}</p>
+                  ${m.done ? `<p class="text-[11px] text-emerald-800 font-bold mt-1">${escapeHtml(m.reward)}</p>` : ""}
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // BANCO DE 9 RETOS TIPO SABER 11 (3 POR PESTAÑA, 3 POR COMPETENCIA ICFES)
+    // =========================================================================
+    const COMP_STYLES = {
+      "Interpretación y Representación": { code: "IR", cls: "bg-blue-100 text-blue-900 border-blue-300" },
+      "Formulación y Ejecución": { code: "FE", cls: "bg-indigo-100 text-indigo-900 border-indigo-300" },
+      "Argumentación": { code: "AR", cls: "bg-purple-100 text-purple-900 border-purple-300" }
+    };
+
+    const SABER_CHALLENGES = [
+      // --- PESTAÑA 1: CLINÓMETRO (3 retos) ---
+      {
+        id: "R1",
+        tab: "clinometer",
+        tabName: "Clinómetro",
+        topicTag: "Topografía Escolar (Elevación + h₀)",
+        competency: "Formulación y Ejecución",
+        statement: `Un estudiante con ojos a una altura ${renderLatex("h_0 = 1.6\\text{ m}")} se ubica a ${renderLatex("d = 30\\text{ m}")} de una torre escolar y mide un ángulo de elevación de ${renderLatex("45^\\circ")} hacia la cima. ¿Cuál es la altura total exacta de la torre?`,
+        setup: () => { state.clinoSc = "elevation"; state.clinoDist = 30; state.clinoAngle = 45; state.clinoH0 = 1.6; state.clinoHide = true; },
+        options: ["31.6 metros", "30.0 metros", "28.4 metros", "45.0 metros"],
+        correctIndex: 0, // A
+        strategy: "Como tan(45°) = 1, el cateto opuesto mide 30 m. ¡No caigas en la trampa! Suma siempre la altura de los ojos h₀ = 1.6 m.",
+        distractorNotes: [
+          "¡Correcto! H = 30 · tan(45°) + 1.6 = 30(1) + 1.6 = 31.6 metros.",
+          "Trampa clásica Saber 11: olvidaste sumar la altura de los ojos del observador (h₀ = 1.6 m).",
+          "Error de signo: restaste h₀ en lugar de sumarlo.",
+          "Confundiste el ángulo de 45° con la altura en metros."
+        ]
+      },
+      {
+        id: "R2",
+        tab: "clinometer",
+        tabName: "Clinómetro",
+        topicTag: "Faro y Barco (Ángulo de Depresión)",
+        competency: "Interpretación y Representación",
+        statement: `Desde lo alto de un faro de ${renderLatex("H = 40\\text{ m}")} de altura se observa un barco con un ángulo de depresión de ${renderLatex("30^\\circ")}. ¿Qué expresión permite calcular la distancia horizontal ${renderLatex("d")} del barco a la base del faro?`,
+        setup: () => { state.clinoSc = "depression"; state.clinoDist = 40; state.clinoAngle = 30; state.clinoAlt = true; state.clinoHide = true; },
+        options: [
+          renderLatex("d = 40 \\cdot \\tan(30^\\circ)"),
+          renderLatex("d = \\frac{40}{\\tan(30^\\circ)}"),
+          renderLatex("d = 40 \\cdot \\sin(30^\\circ)"),
+          renderLatex("d = \\frac{40}{\\cos(30^\\circ)}")
+        ],
+        correctIndex: 1, // B
+        strategy: "Por alternos internos, el ángulo junto al barco es 30°. Como H = 40 es el cateto opuesto y d el adyacente: tan(30°) = 40/d → d = 40/tan(30°).",
+        distractorNotes: [
+          "Error de despeje: multiplicaste por tan(30°) en lugar de dividir.",
+          "¡Correcto! tan(30°) = 40 / d → d = 40 / tan(30°) ≈ 69.28 m.",
+          "Error de razón: sin(30°) involucra la hipotenusa, no la distancia horizontal.",
+          "Error de razón: cos(30°) relaciona cateto adyacente con hipotenusa."
+        ]
+      },
+      {
+        id: "R3",
+        tab: "clinometer",
+        tabName: "Clinómetro",
+        topicTag: "Invarianza de tan(θ) al Duplicar d",
+        competency: "Argumentación",
+        statement: `Si un observador duplica su distancia horizontal ${renderLatex("d")} frente a un edificio manteniendo exactamente el mismo ángulo de elevación ${renderLatex("\\theta = 60^\\circ")} hacia un edificio más alto, un compañero afirma que ${renderLatex("\\tan(60^\\circ)")} también se duplica. ¿Es válida esta afirmación?`,
+        setup: () => { state.clinoSc = "elevation"; state.clinoDist = 40; state.clinoAngle = 60; state.clinoH0 = 0; state.clinoHide = false; },
+        options: [
+          "Sí, porque al duplicar el cateto adyacente la tangente se duplica.",
+          "Sí, porque la altura del edificio crece al doble.",
+          "No, porque tan(60°) = √3 depende solo del ángulo θ y permanece invariante al escalar el triángulo.",
+          "No, porque tan(60°) se reduce a la mitad."
+        ],
+        correctIndex: 2, // C
+        strategy: "Las razones trigonométricas dependen EXCLUSIVAMENTE del ángulo θ, nunca del tamaño del triángulo rectángulo (triángulos semejantes).",
+        distractorNotes: [
+          "Falso: tanto el cateto opuesto como el adyacente se duplican, cancelando el factor 2.",
+          "Que la altura crezca al doble no cambia el cociente opuesto/adyacente.",
+          "¡Correcto! tan(60°) = √3 es un invariante trigonométrico mientras θ = 60° no cambie.",
+          "Falso: el cociente no disminuye."
+        ]
+      },
+
+      // --- PESTAÑA 2: CÍRCULO UNITARIO Y ONDAS (3 retos) ---
+      {
+        id: "R4",
+        tab: "unitcircle",
+        tabName: "Círculo Unitario",
+        topicTag: "Rueda de la Fortuna (Modelado de Onda)",
+        competency: "Interpretación y Representación",
+        statement: `La altura de una cabina en una rueda de la fortuna se modela con la onda ${renderLatex("y = 2\\sin(x) + 2")} (donde la amplitud es ${renderLatex("A = 2")} y el desplazamiento vertical es ${renderLatex("D = 2")}). ¿Cuáles son la altura máxima y la altura mínima que alcanza la cabina?`,
+        setup: () => { state.unitDeg = 90; state.waveFunc = "sin"; state.waveA = 2; state.waveB = 1; state.waveD = 2; },
+        options: [
+          "Máxima: 2 y Mínima: −2",
+          "Máxima: 4 y Mínima: −2",
+          "Máxima: 2 y Mínima: 0",
+          "Máxima: 4 y Mínima: 0"
+        ],
+        correctIndex: 3, // D
+        strategy: "Para toda onda y = A·sin(Bx) + D, el máximo siempre es D + A y el mínimo siempre es D − A.",
+        distractorNotes: [
+          "Olvidaste sumar el desplazamiento vertical D = 2.",
+          "Error en el mínimo: D − A = 2 − 2 = 0, no −2.",
+          "Error en el máximo: D + A = 2 + 2 = 4, no 2.",
+          "¡Correcto! Máximo = 2 + 2 = 4 y Mínimo = 2 − 2 = 0."
+        ]
+      },
+      {
+        id: "R5",
+        tab: "unitcircle",
+        tabName: "Círculo Unitario",
+        topicTag: "Periodo de Marea (Frecuencia B)",
+        competency: "Formulación y Ejecución",
+        statement: `Una señal periódica de marea sigue la ecuación ${renderLatex("y = 1.5\\sin(2x)")} con frecuencia ${renderLatex("B = 2")}. ¿Cuál es el periodo ${renderLatex("T")} (en grados y radianes) en el que completa exactamente un ciclo?`,
+        setup: () => { state.unitDeg = 45; state.waveFunc = "sin"; state.waveA = 1.5; state.waveB = 2; state.waveD = 0; },
+        options: [
+          renderLatex("180^\\circ \\; (\\pi\\text{ rad})"),
+          renderLatex("720^\\circ \\; (4\\pi\\text{ rad})"),
+          renderLatex("360^\\circ \\; (2\\pi\\text{ rad})"),
+          renderLatex("90^\\circ \\; (\\pi/2\\text{ rad})")
+        ],
+        correctIndex: 0, // A
+        strategy: "A mayor frecuencia B, la onda se comprime: Periodo T = 360° / B = 2π / B.",
+        distractorNotes: [
+          "¡Correcto! T = 360° / 2 = 180° (o 2π / 2 = π rad): caben 2 ciclos completos en 360°.",
+          "Error: multiplicaste 360° × 2 en lugar de dividir 360° / 2.",
+          "360° es el periodo cuando B = 1.",
+          "90° correspondería a una frecuencia B = 4."
+        ]
+      },
+      {
+        id: "R6",
+        tab: "unitcircle",
+        tabName: "Círculo Unitario",
+        topicTag: "Signos en Cuadrante II e Identidad",
+        competency: "Argumentación",
+        statement: `Para un ángulo ${renderLatex("\\theta = 120^\\circ")} ubicado en el Cuadrante II, un estudiante afirma que ${renderLatex("\\sin^2(120^\\circ) + \\cos^2(120^\\circ) < 1")} porque el coseno es negativo (${renderLatex("\\cos 120^\\circ = -0.5")}). ¿Por qué es incorrecto su razonamiento?`,
+        setup: () => { state.unitDeg = 120; state.waveFunc = "both"; state.waveA = 1; state.waveB = 1; state.waveD = 0; },
+        options: [
+          "Porque en el Cuadrante II el coseno es positivo.",
+          `Porque al elevar al cuadrado, ${renderLatex("(-0.5)^2 = +0.25 > 0")}, manteniendo siempre ${renderLatex("\\sin^2\\theta + \\cos^2\\theta = 1")}.`,
+          "Porque la identidad solo vale en el Cuadrante I.",
+          "Porque sin(120°) también es negativo."
+        ],
+        correctIndex: 1, // B
+        strategy: "Todo número real elevado al cuadrado es positivo o cero; además el punto P está sobre el círculo de radio 1 (x² + y² = 1).",
+        distractorNotes: [
+          "Falso: en el Cuadrante II x = cos(θ) es negativo.",
+          "¡Correcto! (√3/2)² + (−1/2)² = 0.75 + 0.25 = 1. La identidad pitagórica es invariante en los 4 cuadrantes.",
+          "Falso: vale para todo ángulo real θ.",
+          "Falso: en el Cuadrante II y = sin(θ) es positivo."
+        ]
+      },
+
+      // --- PESTAÑA 3: TRIÁNGULOS OBLICUÁNGULOS (3 retos) ---
+      {
+        id: "R7",
+        tab: "oblique",
+        tabName: "Oblicuángulos",
+        topicTag: "Puente Atirantado (Ley de Cosenos LAL)",
+        competency: "Formulación y Ejecución",
+        statement: `Dos cables de un puente miden ${renderLatex("b = 6\\text{ m}")} y ${renderLatex("c = 8\\text{ m}")} y forman entre sí un ángulo de ${renderLatex("A = 60^\\circ")}. Usando la Ley de Cosenos (${renderLatex("\\cos 60^\\circ = 0.5")}), ¿cuál es la longitud exacta del lado opuesto ${renderLatex("a")}?`,
+        setup: () => { state.obMode = "lal"; state.ob1 = 6; state.ob2 = 8; state.ob3 = 60; },
+        options: [
+          renderLatex("a = 10\\text{ m}"),
+          renderLatex("a = \\sqrt{148} \\approx 12.17\\text{ m}"),
+          renderLatex("a = \\sqrt{52} \\approx 7.21\\text{ m}"),
+          renderLatex("a = 52\\text{ m}")
+        ],
+        correctIndex: 2, // C
+        strategy: "Aplica a² = b² + c² − 2bc·cos(A) = 36 + 64 − 2(6)(8)(0.5) = 100 − 48 = 52 → a = √52.",
+        distractorNotes: [
+          "Error: aplicaste Pitágoras (√(36+64) = 10) ignorando que A = 60° ≠ 90°.",
+          "Error de signo: sumaste +48 en lugar de restar −48.",
+          "¡Correcto! a² = 36 + 64 − 48 = 52 → a = √52 ≈ 7.21 m.",
+          "Olvidaste extraer la raíz cuadrada final a a² = 52."
+        ]
+      },
+      {
+        id: "R8",
+        tab: "oblique",
+        tabName: "Oblicuángulos",
+        topicTag: "Navegación y Radares (Caso Ambiguo LLA)",
+        competency: "Interpretación y Representación",
+        statement: `En una triangulación de radar se conocen ${renderLatex("A = 30^\\circ")}, lado adyacente ${renderLatex("b = 10\\text{ km}")} (altura crítica ${renderLatex("h = 10\\sin 30^\\circ = 5\\text{ km}")}) y lado opuesto ${renderLatex("a = 7\\text{ km}")}. Como ${renderLatex("h < a < b")} (${renderLatex("5 < 7 < 10")}), ¿cuántos triángulos distintos pueden formarse?`,
+        setup: () => { state.obMode = "lla"; state.ob1 = 10; state.ob2 = 7; state.ob3 = 30; },
+        options: [
+          "0 triángulos (el lado a no alcanza la base).",
+          "Exactamente 1 triángulo rectángulo.",
+          "Infinitos triángulos.",
+          "Exactamente 2 triángulos distintos (uno acutángulo y uno obtusángulo)."
+        ],
+        correctIndex: 3, // D
+        strategy: "En el caso LLA con A agudo: si a < h hay 0 soluciones; si a = h hay 1 (rectángulo); si h < a < b hay 2 soluciones; si a ≥ b hay 1.",
+        distractorNotes: [
+          "0 soluciones ocurre solo cuando a < h (a < 5).",
+          "1 triángulo rectángulo ocurre exactamente cuando a = h = 5.",
+          "Falso: un círculo de radio a corta una recta en máximo 2 puntos.",
+          "¡Correcto! Al cumplirse 5 < 7 < 10, el arco de radio 7 corta la base en dos puntos válidos."
+        ]
+      },
+      {
+        id: "R9",
+        tab: "oblique",
+        tabName: "Oblicuángulos",
+        topicTag: "Selección de Teorema (Pitágoras vs. Cosenos)",
+        competency: "Argumentación",
+        statement: `Un estudiante debe hallar el tercer lado de un triángulo conociendo dos lados y el ángulo comprendido (${renderLatex("A = 110^\\circ")}), pero decide aplicar el Teorema de Pitágoras ${renderLatex("a^2 = b^2 + c^2")}. ¿Por qué su procedimiento es incorrecto y cuál teorema debe usar?`,
+        setup: () => { state.obMode = "lal"; state.ob1 = 7; state.ob2 = 9; state.ob3 = 110; },
+        options: [
+          `Porque Pitágoras solo aplica si un ángulo es ${renderLatex("90^\\circ")}; al ser ${renderLatex("110^\\circ")} (caso LAL) debe usar la Ley de Cosenos.`,
+          "Porque la Ley de Senos es la única fórmula válida para ángulos mayores a 90°.",
+          "Su procedimiento es correcto porque Pitágoras funciona en cualquier triángulo.",
+          "Porque el lado opuesto a 110° siempre es menor que la hipotenusa de Pitágoras."
+        ],
+        correctIndex: 0, // A
+        strategy: "Pitágoras es un caso particular de la Ley de Cosenos cuando cos(90°) = 0. Si A ≠ 90° y tienes LAL, usa Ley de Cosenos.",
+        distractorNotes: [
+          "¡Correcto! Con A = 110° ≠ 90° y datos LAL, debes usar la Ley de Cosenos: a² = b² + c² − 2bc·cos(110°).",
+          "Falso: con datos LAL no tienes ninguna pareja completa lado-ángulo opuesto para iniciar con Ley de Senos.",
+          "Error conceptual grave: Pitágoras solo es válido en triángulos rectángulos.",
+          "Falso: como cos(110°) < 0, el término −2bc·cos(110°) suma área y hace a mayor que √(b²+c²)."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const state = {
+      activeTab: "clinometer", // 'clinometer' | 'unitcircle' | 'oblique'
+
+      // Tab 1: Clinómetro
+      clinoSc: "elevation", // 'elevation' | 'depression'
+      clinoDist: 30,
+      clinoAngle: 30,
+      clinoH0: 1.6,
+      clinoAlt: false,
+      clinoHide: false,
+
+      // Tab 2: Círculo Unitario y Ondas
+      unitDeg: 45,
+      waveFunc: "sin", // 'sin' | 'cos' | 'both'
+      showTan: false,
+      waveA: 1.0,
+      waveB: 1,
+      waveD: 0.0,
+      wavePlaying: false,
+      waveAnimId: null,
+      draggingUnitP: false,
+
+      // Tab 3: Triángulos Oblicuángulos
+      obMode: "lal", // 'lal' | 'ala' | 'lla'
+      ob1: 7,        // LAL: b | ALA: A | LLA: b
+      ob2: 9,        // LAL: c | ALA: B | LLA: a
+      ob3: 60,       // LAL: A | ALA: c | LLA: A
+
+      // Reto Saber 11
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+      compScores: { IR: 0, FE: 0, AR: 0 },
+      completedRetos: {},
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN PRINCIPAL
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      stopWaveAnimation();
+
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelClinometer").classList.toggle("hidden", tabName !== "clinometer");
+      document.getElementById("panelUnitCircle").classList.toggle("hidden", tabName !== "unitcircle");
+      document.getElementById("panelOblique").classList.toggle("hidden", tabName !== "oblique");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: CLINÓMETRO VIRTUAL (ELEVACIÓN Y DEPRESIÓN)
+    // =========================================================================
+    function renderClinometerTab() {
+      const isElev = state.clinoSc === "elevation";
+      const dOrH = state.clinoDist;
+      const deg = state.clinoAngle;
+      const h0 = state.clinoH0;
+      const hiddenAns = state.clinoHide || state.resultLocked;
+
+      document.querySelectorAll(".clino-sc-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-csc") === state.clinoSc;
+        btn.className = isCurr
+          ? "clino-sc-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "clino-sc-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("clinoModePill").textContent = isElev ? "Elevación" : "Depresión";
+      document.getElementById("clinoEyeWrap").classList.toggle("hidden", !isElev);
+      document.getElementById("clinoAltWrap").classList.toggle("hidden", isElev);
+      document.getElementById("lblClinoDist").textContent = isElev ? "Distancia horizontal d (10 a 80 m):" : "Altura del Faro H (10 a 80 m):";
+      document.getElementById("valClinoDist").textContent = `${dOrH} m`;
+      document.getElementById("valClinoAngle").textContent = `${deg}°`;
+      document.getElementById("valClinoH0").textContent = `${h0.toFixed(1)} m`;
+
+      const rad = toRad(deg);
+      const sV = Math.sin(rad), cV = Math.cos(rad), tV = Math.tan(rad);
+
+      // Valores exactos para 30°, 45°, 60°
+      const exactSin = deg === 30 ? "\\frac{1}{2} = 0.5" : (deg === 45 ? "\\frac{\\sqrt{2}}{2} \\approx 0.71" : (deg === 60 ? "\\frac{\\sqrt{3}}{2} \\approx 0.87" : fmtNum(sV, 3)));
+      const exactCos = deg === 30 ? "\\frac{\\sqrt{3}}{2} \\approx 0.87" : (deg === 45 ? "\\frac{\\sqrt{2}}{2} \\approx 0.71" : (deg === 60 ? "\\frac{1}{2} = 0.5" : fmtNum(cV, 3)));
+      const exactTan = deg === 30 ? "\\frac{\\sqrt{3}}{3} \\approx 0.58" : (deg === 45 ? "1" : (deg === 60 ? "\\sqrt{3} \\approx 1.73" : fmtNum(tV, 3)));
+
+      document.getElementById("clinoSinKatex").innerHTML = renderLatex(`\\sin(${deg}^\\circ) = ${exactSin}`, false);
+      document.getElementById("clinoCosKatex").innerHTML = renderLatex(`\\cos(${deg}^\\circ) = ${exactCos}`, false);
+      document.getElementById("clinoTanKatex").innerHTML = renderLatex(`\\tan(${deg}^\\circ) = ${exactTan}`, false);
+
+      document.getElementById("clinoInvKatex").innerHTML = renderLatex(`\\tan(${deg}^\\circ) = ${exactTan}`, false);
+
+      if (isElev) {
+        const opp = dOrH * tV;
+        const hTotal = opp + h0;
+        const hyp = dOrH / cV;
+        document.getElementById("clinoVizTitle").textContent = "Clinómetro Virtual: Ángulo de Elevación (Persona → Torre)";
+        document.getElementById("clinoVarText").textContent = hiddenAns ? "Altura total H = ?" : `Cateto opuesto = ${fmtNum(opp, 2)} m · Total H = ${fmtNum(hTotal, 2)} m`;
+        document.getElementById("clinoSolveKatex").innerHTML = renderLatex(
+          hiddenAns
+            ? `H_{\\text{total}} = d \\cdot \\tan(${deg}^\\circ) + h_0 = ${dOrH} \\cdot \\tan(${deg}^\\circ) + ${h0.toFixed(1)} = ?`
+            : `H_{\\text{total}} = ${dOrH} \\cdot \\tan(${deg}^\\circ) + ${h0.toFixed(1)} = ${fmtNum(opp, 2)} + ${h0.toFixed(1)} = ${fmtNum(hTotal, 2)}\\text{ m}`,
+          true
+        );
+        drawClinometerElevSvg(dOrH, deg, h0, opp, hTotal, hyp, hiddenAns);
+      } else {
+        const H = dOrH;
+        const dist = H / tV;
+        const hyp = H / sV;
+        document.getElementById("clinoVizTitle").textContent = "Clinómetro Virtual: Ángulo de Depresión (Faro → Barco)";
+        document.getElementById("clinoVarText").textContent = hiddenAns ? "Distancia barco d = ?" : `Distancia horizontal d = ${fmtNum(dist, 2)} m`;
+        document.getElementById("clinoSolveKatex").innerHTML = renderLatex(
+          hiddenAns
+            ? `\\tan(${deg}^\\circ) = \\frac{${H}}{d} \\implies d = \\frac{${H}}{\\tan(${deg}^\\circ)} = ?`
+            : `\\tan(${deg}^\\circ) = \\frac{${H}}{d} \\implies d = \\frac{${H}}{\\tan(${deg}^\\circ)} = ${fmtNum(dist, 2)}\\text{ m}`,
+          true
+        );
+        drawClinometerDeprSvg(H, deg, dist, hyp, state.clinoAlt, hiddenAns);
+      }
+    }
+
+    function drawClinometerElevSvg(d, deg, h0, opp, hTotal, hyp, hiddenAns) {
+      const svg = document.getElementById("clinoSvg");
+      const groundY = 286;
+      const personX = 110;
+      const towerX = 530;
+      const eyeY = groundY - Math.max(18, h0 * 18);
+      // Escalar altura visual para que siempre se vea proporcionada
+      const dxPx = towerX - personX;
+      const oppPx = Math.min(205, Math.max(40, dxPx * Math.tan(toRad(deg)) * 0.42));
+      const topY = eyeY - oppPx;
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="680" height="${groundY}" fill="#f8fafc" />
+        <rect x="0" y="${groundY}" width="680" height="54" fill="#e2e8f0" />
+        <line x1="0" y1="${groundY}" x2="680" y2="${groundY}" stroke="#475569" stroke-width="2.2" />
+
+        <!-- Torre / Edificio -->
+        <rect x="${towerX}" y="${topY}" width="64" height="${groundY - topY}" fill="#1e3a8a" stroke="#0f172a" stroke-width="2" rx="3" />
+        <text x="${towerX + 74}" y="${(topY + groundY) / 2}" fill="#1e3a8a" font-size="12" font-weight="800">${hiddenAns ? "H = ?" : `H = ${fmtNum(hTotal, 1)} m`}</text>
+
+        <!-- Persona con clinómetro -->
+        <line x1="${personX}" y1="${groundY}" x2="${personX}" y2="${eyeY}" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+        <circle cx="${personX}" cy="${eyeY - 6}" r="7" fill="#334155" />
+        <text x="${personX - 12}" y="${(eyeY + groundY) / 2 + 4}" text-anchor="end" fill="#4338ca" font-size="11" font-weight="800">h₀ = ${h0.toFixed(1)} m</text>
+
+        <!-- Triángulo Rectángulo con código de colores -->
+        <!-- Cateto Adyacente (azul) -->
+        <line x1="${personX}" y1="${eyeY}" x2="${towerX}" y2="${eyeY}" stroke="#2563eb" stroke-width="3" />
+        <text x="${(personX + towerX) / 2}" y="${eyeY + 18}" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="800">Adyacente d = ${d} m</text>
+
+        <!-- Cateto Opuesto (rojo) -->
+        <line x1="${towerX}" y1="${eyeY}" x2="${towerX}" y2="${topY}" stroke="#e11d48" stroke-width="4" />
+        <text x="${towerX - 10}" y="${(eyeY + topY) / 2}" text-anchor="end" fill="#be123c" font-size="11.5" font-weight="800">${hiddenAns ? "Opuesto = ?" : `Op = ${fmtNum(opp, 1)} m`}</text>
+
+        <!-- Hipotenusa / Mira láser (morado/rojo punteado) -->
+        <line x1="${personX}" y1="${eyeY}" x2="${towerX}" y2="${topY}" stroke="#7c3aed" stroke-width="2.6" stroke-dasharray="6 4" />
+        <text x="${(personX + towerX) / 2 - 26}" y="${(eyeY + topY) / 2 - 10}" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="800">${hiddenAns ? "Hip = ?" : `Hip = ${fmtNum(hyp, 1)} m`}</text>
+
+        <!-- Ángulo θ y ángulo recto -->
+        <rect x="${towerX - 12}" y="${eyeY - 12}" width="12" height="12" fill="none" stroke="#0f172a" stroke-width="1.5" />
+        <path d="M ${personX + 46} ${eyeY} A 46 46 0 0 0 ${personX + 46 * Math.cos(Math.atan2(oppPx, dxPx))} ${eyeY - 46 * Math.sin(Math.atan2(oppPx, dxPx))}" fill="none" stroke="#d97706" stroke-width="2.5" />
+        <text x="${personX + 58}" y="${eyeY - 10}" fill="#b45309" font-size="12" font-weight="800">θ = ${deg}°</text>
+      `;
+    }
+
+    function drawClinometerDeprSvg(H, deg, dist, hyp, showAlt, hiddenAns) {
+      const svg = document.getElementById("clinoSvg");
+      const seaY = 278;
+      const faroX = 115;
+      const faroTopY = 82;
+      const boatX = Math.min(580, Math.max(260, faroX + 260 / Math.tan(toRad(deg)) * 0.7));
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="680" height="${seaY}" fill="#f8fafc" />
+        <rect x="0" y="${seaY}" width="680" height="62" fill="#dbeafe" />
+        <line x1="0" y1="${seaY}" x2="680" y2="${seaY}" stroke="#2563eb" stroke-width="2.5" />
+
+        <!-- Faro -->
+        <rect x="${faroX - 34}" y="${faroTopY}" width="34" height="${seaY - faroTopY}" fill="#1e3a8a" stroke="#0f172a" stroke-width="2" rx="3" />
+        <circle cx="${faroX - 17}" cy="${faroTopY - 8}" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+
+        <!-- Barco -->
+        <polygon points="${boatX - 24},${seaY} ${boatX + 24},${seaY} ${boatX + 16},${seaY - 14} ${boatX - 16},${seaY - 14}" fill="#475569" />
+        <text x="${boatX}" y="${seaY + 22}" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="800">Barco</text>
+
+        <!-- Línea horizontal superior (referencia del ángulo de depresión) -->
+        <line x1="${faroX}" y1="${faroTopY}" x2="${boatX + 35}" y2="${faroTopY}" stroke="#0f172a" stroke-width="2" stroke-dasharray="5 4" />
+        <text x="${faroX + 95}" y="${faroTopY - 10}" fill="#b45309" font-size="12" font-weight="800">Ángulo de depresión θ = ${deg}°</text>
+
+        <!-- Cateto Opuesto H (rojo) -->
+        <line x1="${faroX}" y1="${faroTopY}" x2="${faroX}" y2="${seaY}" stroke="#e11d48" stroke-width="4" />
+        <text x="${faroX - 42}" y="${(faroTopY + seaY) / 2}" text-anchor="end" fill="#be123c" font-size="12" font-weight="800">H = ${H} m</text>
+
+        <!-- Cateto Adyacente d (azul) -->
+        <line x1="${faroX}" y1="${seaY}" x2="${boatX}" y2="${seaY}" stroke="#2563eb" stroke-width="4" />
+        <text x="${(faroX + boatX) / 2}" y="${seaY + 22}" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="800">${hiddenAns ? "d = ?" : `d = ${fmtNum(dist, 1)} m`}</text>
+
+        <!-- Mira láser (morado) -->
+        <line x1="${faroX}" y1="${faroTopY}" x2="${boatX}" y2="${seaY}" stroke="#7c3aed" stroke-width="2.6" stroke-dasharray="6 4" />
+
+        ${showAlt ? `
+          <!-- Resaltado de Alternos Internos (Z) -->
+          <path d="M ${boatX - 48} ${seaY} A 48 48 0 0 1 ${boatX - 48 * Math.cos(Math.atan2(seaY - faroTopY, boatX - faroX))} ${seaY - 48 * Math.sin(Math.atan2(seaY - faroTopY, boatX - faroX))}" fill="none" stroke="#059669" stroke-width="3" />
+          <text x="${boatX - 66}" y="${seaY - 12}" text-anchor="end" fill="#065f46" font-size="12" font-weight="800">θ = ${deg}° (Alterno interno)</text>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: CÍRCULO UNITARIO DESENROLLABLE Y ONDAS TRIGONOMÉTRICAS
+    // =========================================================================
+    function stopWaveAnimation() {
+      state.wavePlaying = false;
+      if (state.waveAnimId) { cancelAnimationFrame(state.waveAnimId); state.waveAnimId = null; }
+      const btn = document.getElementById("btnPlayWave");
+      if (btn) btn.textContent = "▶ Animar";
+    }
+
+    function renderUnitCircleTab() {
+      const deg = state.unitDeg;
+      const rad = toRad(deg);
+      const sV = Math.sin(rad), cV = Math.cos(rad);
+      const tV = Math.abs(cV) < 1e-6 ? NaN : sV / cV;
+      const A = state.waveA, B = state.waveB, D = state.waveD;
+      const locked = state.resultLocked;
+
+      document.getElementById("valUnitDeg").textContent = `${deg}°`;
+      document.getElementById("valWaveA").textContent = A.toFixed(1);
+      document.getElementById("valWaveB").textContent = B;
+      document.getElementById("valWaveD").textContent = D.toFixed(1);
+
+      document.querySelectorAll(".unit-deg-btn").forEach(btn => {
+        const isCurr = Number(btn.getAttribute("data-udeg")) === deg;
+        btn.className = isCurr
+          ? "unit-deg-btn py-1 rounded-lg bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
+          : "unit-deg-btn py-1 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold cursor-pointer";
+      });
+
+      document.querySelectorAll(".wave-fn-btn").forEach(btn => {
+        const fn = btn.getAttribute("data-wfunc");
+        const isCurr = fn === state.waveFunc;
+        btn.className = isCurr
+          ? "wave-fn-btn py-1.5 rounded-lg bg-blue-700 text-white font-bold cursor-pointer"
+          : "wave-fn-btn py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 font-bold cursor-pointer";
+      });
+
+      // Cuadrante y signos
+      let quad = "Eje";
+      if (deg > 0 && deg < 90) quad = "Cuadrante I";
+      else if (deg > 90 && deg < 180) quad = "Cuadrante II";
+      else if (deg > 180 && deg < 270) quad = "Cuadrante III";
+      else if (deg > 270 && deg < 360) quad = "Cuadrante IV";
+      document.getElementById("unitQuadBadge").textContent = quad;
+
+      const signStr = (v) => (Math.abs(v) < 1e-6 ? "0" : (v > 0 ? "+" : "−"));
+      document.getElementById("unitSignsText").textContent = `sin: ${signStr(sV)} · cos: ${signStr(cV)} · tan: ${Number.isNaN(tV) ? "∞" : signStr(tV)}`;
+
+      // Identidad Pitagórica Invariante
+      document.getElementById("unitIdentityKatex").innerHTML = renderLatex(
+        `(${fmtNum(sV, 2)})^2 + (${fmtNum(cV, 2)})^2 = ${fmtNum(sV * sV, 3)} + ${fmtNum(cV * cV, 3)} = 1.000`,
+        false
+      );
+
+      document.getElementById("unitRadKatex").innerHTML = renderLatex(`${deg}^\\circ = ${degToRadTex(deg)}`, false);
+
+      const periodDeg = 360 / B;
+      document.getElementById("unitWaveStatsKatex").innerHTML = renderLatex(
+        locked
+          ? "\\text{Máx}=?,\\; \\text{Mín}=?,\\; T=?"
+          : `\\text{Máx}=${fmtNum(D + A, 1)},\\; \\text{Mín}=${fmtNum(D - A, 1)},\\; T=${fmtNum(periodDeg, 0)}^\\circ`,
+        false
+      );
+
+      const fnName = state.waveFunc === "cos" ? "\\cos" : "\\sin";
+      const dPart = Math.abs(D) < 1e-9 ? "" : (D > 0 ? ` + ${fmtNum(D, 1)}` : ` - ${fmtNum(Math.abs(D), 1)}`);
+      document.getElementById("unitWaveEqKatex").innerHTML = renderLatex(
+        `y = ${fmtNum(A, 1)}${fnName}(${B === 1 ? "" : B}x)${dPart}`,
+        false
+      );
+
+      drawUnitAndWaveSvg(deg, sV, cV, tV, A, B, D, locked);
+    }
+
+    function drawUnitAndWaveSvg(deg, sV, cV, tV, A, B, D, locked) {
+      const svg = document.getElementById("unitWaveSvg");
+      // Izquierda: Círculo unitario centrado en (135, 170), radio R = 82
+      const cx = 135, cy = 170, R = 82;
+      const px = cx + cV * R;
+      const py = cy - sV * R;
+
+      // Derecha: Gráfica de onda x en [290, 710], y en [35, 305] (escala vertical -3.5 a 3.5)
+      const wx0 = 295, wx1 = 710, wyMin = 35, wyMax = 305;
+      const mapWX = (d) => wx0 + (d / 360) * (wx1 - wx0);
+      const mapWY = (y) => (wyMin + wyMax) / 2 - (y / 3.5) * ((wyMax - wyMin) / 2);
+      const wZeroY = mapWY(0);
+
+      let out = `
+        <!-- Ejes Círculo Unitario -->
+        <line x1="${cx - R - 24}" y1="${cy}" x2="${cx + R + 24}" y2="${cy}" stroke="#94a3b8" stroke-width="1.4" />
+        <line x1="${cx}" y1="${cy - R - 24}" x2="${cx}" y2="${cy + R + 24}" stroke="#94a3b8" stroke-width="1.4" />
+        <circle cx="${cx}" cy="${cy}" r="${R}" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+
+        <!-- Cuadrantes -->
+        <text x="${cx + 42}" y="${cy - 44}" fill="#cbd5e1" font-size="12" font-weight="800">I</text>
+        <text x="${cx - 52}" y="${cy - 44}" fill="#cbd5e1" font-size="12" font-weight="800">II</text>
+        <text x="${cx - 56}" y="${cy + 54}" fill="#cbd5e1" font-size="12" font-weight="800">III</text>
+        <text x="${cx + 40}" y="${cy + 54}" fill="#cbd5e1" font-size="12" font-weight="800">IV</text>
+
+        <!-- Radio, cos (azul) y sin (rojo) -->
+        <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${cy}" stroke="#2563eb" stroke-width="3.2" />
+        <line x1="${px.toFixed(1)}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#e11d48" stroke-width="3.2" />
+        <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#0f172a" stroke-width="2" />
+
+        ${state.showTan && Number.isFinite(tV) && Math.abs(tV) <= 2.2 ? `
+          <line x1="${cx + R}" y1="${cy}" x2="${cx + R}" y2="${(cy - tV * R).toFixed(1)}" stroke="#059669" stroke-width="3" />
+        ` : ""}
+
+        <!-- Punto P arrastrable -->
+        <circle id="unitPointP" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="#f59e0b" stroke="#ffffff" stroke-width="2.2" class="cursor-grab active:cursor-grabbing" />
+
+        <!-- Ejes Onda Desenrollada -->
+        <line x1="${wx0}" y1="${wZeroY}" x2="${wx1}" y2="${wZeroY}" stroke="#475569" stroke-width="1.6" />
+        <line x1="${wx0}" y1="${wyMin}" x2="${wx0}" y2="${wyMax}" stroke="#475569" stroke-width="1.6" />
+      `;
+
+      // Ticks de 90°, 180°, 270°, 360°
+      [90, 180, 270, 360].forEach(d => {
+        const tx = mapWX(d);
+        out += `<line x1="${tx}" y1="${wyMin}" x2="${tx}" y2="${wyMax}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<text x="${tx}" y="${wZeroY + 15}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="700">${d}°</text>`;
+      });
+
+      // Trazar ondas
+      const traceWave = (isSin, color) => {
+        let dStr = "";
+        for (let i = 0; i <= 180; i++) {
+          const dVal = (i / 180) * 360;
+          const rVal = toRad(dVal * B);
+          const yVal = A * (isSin ? Math.sin(rVal) : Math.cos(rVal)) + D;
+          const xPx = mapWX(dVal).toFixed(1);
+          const yPx = Math.max(wyMin, Math.min(wyMax, mapWY(yVal))).toFixed(1);
+          dStr += (i === 0 ? "M" : "L") + ` ${xPx} ${yPx} `;
+        }
+        return `<path d="${dStr}" fill="none" stroke="${color}" stroke-width="2.6" />`;
+      };
+
+      if (state.waveFunc === "sin" || state.waveFunc === "both") out += traceWave(true, "#e11d48");
+      if (state.waveFunc === "cos" || state.waveFunc === "both") out += traceWave(false, "#2563eb");
+
+      // Punto actual en la onda y línea punteada de conexión
+      const curY = A * (state.waveFunc === "cos" ? Math.cos(toRad(deg * B)) : Math.sin(toRad(deg * B))) + D;
+      const curWX = mapWX(deg);
+      const curWY = Math.max(wyMin, Math.min(wyMax, mapWY(curY)));
+
+      if (A === 1 && B === 1 && D === 0 && state.waveFunc !== "cos") {
+        out += `<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${curWX.toFixed(1)}" y2="${curWY.toFixed(1)}" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 3" />`;
+      }
+      out += `<circle cx="${curWX.toFixed(1)}" cy="${curWY.toFixed(1)}" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />`;
+
+      svg.innerHTML = out;
+    }
+
+    function initUnitDragging() {
+      const svg = document.getElementById("unitWaveSvg");
+      const cx = 135, cy = 170;
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.id === "unitPointP") {
+          stopWaveAnimation();
+          state.draggingUnitP = true;
+          svg.setPointerCapture(e.pointerId);
+        }
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.draggingUnitP) return;
+        const rect = svg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * 740;
+        const sy = ((e.clientY - rect.top) / rect.height) * 340;
+        let deg = Math.round(toDeg(Math.atan2(cy - sy, sx - cx)));
+        if (deg < 0) deg += 360;
+        state.unitDeg = deg;
+        document.getElementById("sliderUnitDeg").value = deg;
+        if (deg > 90 && deg < 180) completeMission("unitcircle", 0);
+        triggerPulse("unitInvBox", "pulse-inv");
+        renderUnitCircleTab();
+      });
+      svg.addEventListener("pointerup", () => { state.draggingUnitP = false; });
+      svg.addEventListener("pointercancel", () => { state.draggingUnitP = false; });
+    }
+
+    // =========================================================================
+    // TAB 3: TRIÁNGULOS OBLICUÁNGULOS (SENOS, COSENOS Y CASO AMBIGUO LLA)
+    // =========================================================================
+    function configureObliqueSliders(mode) {
+      const s1 = document.getElementById("sliderOb1");
+      const s2 = document.getElementById("sliderOb2");
+      const s3 = document.getElementById("sliderOb3");
+      if (mode === "lal") {
+        s1.min = 3; s1.max = 12; s1.step = 1;
+        s2.min = 3; s2.max = 12; s2.step = 1;
+        s3.min = 20; s3.max = 140; s3.step = 5;
+      } else if (mode === "ala") {
+        s1.min = 20; s1.max = 100; s1.step = 5; // A
+        s2.min = 20; s2.max = 100; s2.step = 5; // B
+        s3.min = 4; s3.max = 14; s3.step = 1;   // c
+      } else {
+        s1.min = 6; s1.max = 12; s1.step = 1;   // b
+        s2.min = 2; s2.max = 14; s2.step = 0.5; // a
+        s3.min = 20; s3.max = 75; s3.step = 5;  // A agudo
+      }
+      s1.value = state.ob1; s2.value = state.ob2; s3.value = state.ob3;
+    }
+
+    function renderObliqueTab() {
+      const mode = state.obMode;
+      const locked = state.resultLocked;
+      configureObliqueSliders(mode);
+
+      document.querySelectorAll(".oblique-mode-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-omode") === mode;
+        btn.className = isCurr
+          ? "oblique-mode-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "oblique-mode-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      const decider = document.getElementById("obliqueDeciderCard");
+      const statusPill = document.getElementById("obliqueStatusPill");
+      const svg = document.getElementById("obliqueSvg");
+
+      if (mode === "lal") {
+        const b = state.ob1, c = state.ob2, A = state.ob3;
+        document.getElementById("lblOb1").textContent = "Lado b (3 a 12):"; document.getElementById("valOb1").textContent = b;
+        document.getElementById("lblOb2").textContent = "Lado c (3 a 12):"; document.getElementById("valOb2").textContent = c;
+        document.getElementById("lblOb3").textContent = "Ángulo comprendido A (20° a 140°):"; document.getElementById("valOb3").textContent = `${A}°`;
+        document.getElementById("obliqueVizTitle").textContent = "Ley de Cosenos (Caso LAL: b, c y ∠A)";
+        document.getElementById("obliqueVizSub").textContent = "Prueba fijar A = 90° para comprobar cómo se reduce al Teorema de Pitágoras";
+
+        const a2 = b * b + c * c - 2 * b * c * Math.cos(toRad(A));
+        const a = Math.sqrt(a2);
+        const sinB = Math.min(1, (b * Math.sin(toRad(A))) / a);
+        const B = toDeg(Math.asin(sinB));
+        const C = 180 - A - B;
+        const twoR = a / Math.sin(toRad(A));
+
+        statusPill.textContent = A === 90 ? "✓ Rectángulo (Pitágoras)" : "1 Triángulo Único";
+        statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0";
+
+        decider.innerHTML = A === 90
+          ? `<strong class="text-emerald-900">✓ A = 90° (Pitágoras):</strong> Como cos(90°) = 0, la Ley de Cosenos se simplifica a a² = b² + c².`
+          : `<strong class="text-indigo-900">🧭 Decisor:</strong> Ningún ángulo es 90° (no aplica Pitágoras). Al conocer dos lados y el ángulo entre ellos (LAL), se usa <strong>Ley de Cosenos</strong>.`;
+
+        document.getElementById("obliqueFormulaKatex").innerHTML = renderLatex(
+          locked
+            ? `a^2 = ${b}^2 + ${c}^2 - 2(${b})(${c})\\cos(${A}^\\circ) \\implies a = ?`
+            : `a^2 = ${b}^2 + ${c}^2 - 2(${b})(${c})\\cos(${A}^\\circ) = ${fmtNum(a2, 2)} \\implies a = ${fmtNum(a, 2)}`,
+          true
+        );
+        document.getElementById("obliqueResultKatex").innerHTML = renderLatex(
+          locked ? "B = ?,\\; C = ?" : `\\angle A = ${A}^\\circ,\\quad \\angle B = ${fmtNum(B, 1)}^\\circ,\\quad \\angle C = ${fmtNum(C, 1)}^\\circ`,
+          false
+        );
+        document.getElementById("obliqueInvKatex").innerHTML = renderLatex(
+          `A+B+C = 180^\\circ \\quad | \\quad 2R = \\frac{a}{\\sin A} = ${fmtNum(twoR, 2)}`,
+          false
+        );
+
+        drawObliqueTriangleSvg(a, b, c, A, B, C, locked);
+      } else if (mode === "ala") {
+        let A = state.ob1, B = state.ob2;
+        if (A + B >= 165) { B = 165 - A; state.ob2 = B; document.getElementById("sliderOb2").value = B; }
+        const c = state.ob3;
+        const C = 180 - A - B;
+        const twoR = c / Math.sin(toRad(C));
+        const a = twoR * Math.sin(toRad(A));
+        const b = twoR * Math.sin(toRad(B));
+
+        document.getElementById("lblOb1").textContent = "Ángulo A (20° a 100°):"; document.getElementById("valOb1").textContent = `${A}°`;
+        document.getElementById("lblOb2").textContent = "Ángulo B (20° a 100°):"; document.getElementById("valOb2").textContent = `${B}°`;
+        document.getElementById("lblOb3").textContent = "Lado c (4 a 14):"; document.getElementById("valOb3").textContent = c;
+        document.getElementById("obliqueVizTitle").textContent = "Ley de Senos (Caso ALA: ∠A, ∠B y lado c)";
+        document.getElementById("obliqueVizSub").textContent = "La razón entre cada lado y el seno de su ángulo opuesto es constante (2R)";
+
+        statusPill.textContent = `C = ${C}° (1 Solución)`;
+        decider.innerHTML = `<strong class="text-indigo-900">🧭 Decisor:</strong> Al conocer dos ángulos, hallamos C = 180° − A − B = ${C}° y tenemos la pareja completa (c, C) para aplicar <strong>Ley de Senos</strong>.`;
+
+        document.getElementById("obliqueFormulaKatex").innerHTML = renderLatex(
+          `\\frac{a}{\\sin(${A}^\\circ)} = \\frac{b}{\\sin(${B}^\\circ)} = \\frac{${c}}{\\sin(${C}^\\circ)} = ${fmtNum(twoR, 2)}`,
+          true
+        );
+        document.getElementById("obliqueResultKatex").innerHTML = renderLatex(
+          `a = ${fmtNum(a, 2)},\\qquad b = ${fmtNum(b, 2)},\\qquad c = ${c}`,
+          false
+        );
+        document.getElementById("obliqueInvKatex").innerHTML = renderLatex(
+          `A+B+C = 180^\\circ \\quad | \\quad \\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = ${fmtNum(twoR, 2)}`,
+          false
+        );
+
+        drawObliqueTriangleSvg(a, b, c, A, B, C, locked);
+      } else {
+        // Caso Ambiguo LLA
+        const b = state.ob1, a = state.ob2, A = state.ob3;
+        const h = b * Math.sin(toRad(A));
+
+        document.getElementById("lblOb1").textContent = "Lado adyacente b (6 a 12):"; document.getElementById("valOb1").textContent = b;
+        document.getElementById("lblOb2").textContent = "Lado opuesto a (2 a 14):"; document.getElementById("valOb2").textContent = fmtNum(a, 1);
+        document.getElementById("lblOb3").textContent = "Ángulo agudo A (20° a 75°):"; document.getElementById("valOb3").textContent = `${A}°`;
+        document.getElementById("obliqueVizTitle").textContent = "Caso Ambiguo LLA: Arco de Radio a vs. Altura h = b·sin(A)";
+        document.getElementById("obliqueVizSub").textContent = "Observa en cuántos puntos corta el arco circular de radio a a la línea base";
+
+        let numSol = 0;
+        if (a < h - 0.08) numSol = 0;
+        else if (Math.abs(a - h) <= 0.08) numSol = 1;
+        else if (a < b - 0.08) numSol = 2;
+        else numSol = 1;
+
+        if (numSol === 2) completeMission("oblique", 2);
+
+        if (locked) {
+          statusPill.textContent = "🔒 Soluciones: ?";
+          statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0";
+        } else if (numSol === 0) {
+          statusPill.textContent = "0 Triángulos (a < h)";
+          statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-rose-100 text-rose-900 border border-rose-300 shrink-0";
+        } else if (numSol === 2) {
+          statusPill.textContent = "✓ 2 Triángulos Posibles (h < a < b)";
+          statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-950 border border-amber-300 shrink-0";
+        } else {
+          statusPill.textContent = "1 Triángulo Único";
+          statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0";
+        }
+
+        decider.innerHTML = `<strong class="text-indigo-900">🧭 Altura Crítica:</strong> h = b·sin(A) = ${b}·sin(${A}°) = <strong>${fmtNum(h, 2)}</strong>. Compara el radio a = ${fmtNum(a, 1)} con h y con b = ${b}.`;
+
+        document.getElementById("obliqueFormulaKatex").innerHTML = renderLatex(
+          locked
+            ? `h = ${b}\\sin(${A}^\\circ) = ${fmtNum(h, 2)},\\quad a = ${fmtNum(a, 1)} \\implies \\text{Soluciones} = ?`
+            : `h = ${fmtNum(h, 2)},\\; a = ${fmtNum(a, 1)},\\; b = ${b} \\implies ${numSol}\\text{ triángulo(s) válido(s)}`,
+          true
+        );
+        document.getElementById("obliqueResultKatex").innerHTML = renderLatex(
+          numSol === 0 ? "a < h \\text{ (el lado } a \\text{ no alcanza la base)}" : (numSol === 2 ? "h < a < b \\text{ (corta la base en } B_1 \\text{ y } B_2\\text{)}" : "a = h \\text{ o } a \\ge b \\text{ (corte único)}"),
+          false
+        );
+        document.getElementById("obliqueInvKatex").innerHTML = renderLatex(`h = b\\sin(A) = ${fmtNum(h, 2)}`, false);
+
+        drawAmbiguousLLASvg(a, b, A, h, numSol, locked);
+      }
+    }
+
+    function drawObliqueTriangleSvg(a, b, c, A, B, C, locked) {
+      const svg = document.getElementById("obliqueSvg");
+      // Coordenadas geométricas: A en (0,0), B en (c, 0), C en (b cos A, b sin A)
+      const radA = toRad(A);
+      const pts = [
+        { lbl: "A", x: 0, y: 0 },
+        { lbl: "B", x: c, y: 0 },
+        { lbl: "C", x: b * Math.cos(radA), y: b * Math.sin(radA) }
+      ];
+      const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x));
+      const minY = Math.min(...pts.map(p => p.y)), maxY = Math.max(...pts.map(p => p.y));
+      const span = Math.max(maxX - minX, maxY - minY, 1);
+      const sc = 220 / span;
+      const offX = 340 - ((minX + maxX) / 2) * sc;
+      const offY = 250 + ((minY + maxY) / 2) * sc * 0.4;
+
+      const P = pts.map(p => ({ lbl: p.lbl, x: offX + p.x * sc, y: offY - p.y * sc }));
+
+      svg.innerHTML = `
+        <polygon points="${P[0].x.toFixed(1)},${P[0].y.toFixed(1)} ${P[1].x.toFixed(1)},${P[1].y.toFixed(1)} ${P[2].x.toFixed(1)},${P[2].y.toFixed(1)}" fill="#dbeafe" fill-opacity="0.55" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round" />
+        <text x="${P[0].x - 14}" y="${P[0].y + 16}" fill="#1e3a8a" font-size="12.5" font-weight="800">A (${A}°)</text>
+        <text x="${P[1].x + 8}" y="${P[1].y + 16}" fill="#1e3a8a" font-size="12.5" font-weight="800">B (${locked ? "?" : fmtNum(B, 1) + "°"})</text>
+        <text x="${P[2].x}" y="${P[2].y - 12}" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="800">C (${locked ? "?" : fmtNum(C, 1) + "°"})</text>
+
+        <!-- Etiquetas de lados -->
+        <text x="${(P[0].x + P[1].x) / 2}" y="${P[0].y + 22}" text-anchor="middle" fill="#4338ca" font-size="12" font-weight="800">c = ${fmtNum(c, 1)}</text>
+        <text x="${(P[0].x + P[2].x) / 2 - 18}" y="${(P[0].y + P[2].y) / 2}" text-anchor="end" fill="#1d4ed8" font-size="12" font-weight="800">b = ${fmtNum(b, 1)}</text>
+        <text x="${(P[1].x + P[2].x) / 2 + 18}" y="${(P[1].y + P[2].y) / 2}" text-anchor="start" fill="#059669" font-size="12" font-weight="800">${locked ? "a = ?" : `a = ${fmtNum(a, 2)}`}</text>
+      `;
+    }
+
+    function drawAmbiguousLLASvg(a, b, A, h, numSol, locked) {
+      const svg = document.getElementById("obliqueSvg");
+      const baseY = 265, Ax = 130;
+      const sc = 24;
+      const radA = toRad(A);
+      const Cx = Ax + b * Math.cos(radA) * sc;
+      const Cy = baseY - b * Math.sin(radA) * sc;
+      const aPx = a * sc;
+
+      let out = `
+        <!-- Línea base indefinida -->
+        <line x1="60" y1="${baseY}" x2="620" y2="${baseY}" stroke="#475569" stroke-width="2" stroke-dasharray="6 4" />
+        <!-- Lado b fijo -->
+        <line x1="${Ax}" y1="${baseY}" x2="${Cx.toFixed(1)}" y2="${Cy.toFixed(1)}" stroke="#1e3a8a" stroke-width="3" />
+        <!-- Altura crítica h -->
+        <line x1="${Cx.toFixed(1)}" y1="${Cy.toFixed(1)}" x2="${Cx.toFixed(1)}" y2="${baseY}" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" />
+        <text x="${Cx + 8}" y="${(Cy + baseY) / 2}" fill="#065f46" font-size="11" font-weight="800">h = ${fmtNum(h, 2)}</text>
+
+        <!-- Arco circular de radio a centrado en C -->
+        <circle cx="${Cx.toFixed(1)}" cy="${Cy.toFixed(1)}" r="${aPx.toFixed(1)}" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" />
+      `;
+
+      // Dibujar los triángulos solución
+      if (!locked && a >= h - 0.08) {
+        const dx = Math.sqrt(Math.max(0, a * a - h * h)) * sc;
+        const B1x = Cx + dx;
+        const B2x = Cx - dx;
+
+        out += `
+          <line x1="${Cx.toFixed(1)}" y1="${Cy.toFixed(1)}" x2="${B1x.toFixed(1)}" y2="${baseY}" stroke="#2563eb" stroke-width="3" />
+          <circle cx="${B1x.toFixed(1)}" cy="${baseY}" r="5.5" fill="#2563eb" />
+          <text x="${B1x.toFixed(1)}" y="${baseY + 20}" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="800">B₁</text>
+        `;
+        if (numSol === 2 && B2x > Ax + 4) {
+          out += `
+            <line x1="${Cx.toFixed(1)}" y1="${Cy.toFixed(1)}" x2="${B2x.toFixed(1)}" y2="${baseY}" stroke="#e11d48" stroke-width="3" />
+            <circle cx="${B2x.toFixed(1)}" cy="${baseY}" r="5.5" fill="#e11d48" />
+            <text x="${B2x.toFixed(1)}" y="${baseY + 20}" text-anchor="middle" fill="#be123c" font-size="11.5" font-weight="800">B₂</text>
+          `;
+        }
+      }
+
+      out += `
+        <circle cx="${Ax}" cy="${baseY}" r="5" fill="#0f172a" />
+        <text x="${Ax - 14}" y="${baseY + 18}" fill="#0f172a" font-size="12" font-weight="800">A (${A}°)</text>
+        <circle cx="${Cx.toFixed(1)}" cy="${Cy.toFixed(1)}" r="5.5" fill="#d97706" />
+        <text x="${Cx.toFixed(1)}" y="${Cy - 12}" text-anchor="middle" fill="#92400e" font-size="12" font-weight="800">C (radio a = ${fmtNum(a, 1)})</text>
+      `;
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER 11 ARTICULADO (SELECTOR 1-9 + BLOQUEO)
+    // =========================================================================
+    function renderSaberSelector() {
+      const row = document.getElementById("saberSelectorRow");
+      row.innerHTML = SABER_CHALLENGES.map((item, idx) => {
+        const isCurr = idx === state.saberIdx;
+        const doneStatus = state.completedRetos[item.id];
+        let cls = "bg-white text-slate-700 border-blue-200 hover:bg-blue-100";
+        if (isCurr) cls = "bg-blue-800 text-white border-blue-900 shadow-xs";
+        else if (doneStatus === "Correcto") cls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+        else if (doneStatus === "Incorrecto") cls = "bg-rose-100 text-rose-900 border-rose-300";
+        return `<button type="button" data-sidx="${idx}" class="saber-sel-btn px-2.5 py-1 rounded-lg border text-xs font-bold transition cursor-pointer">Reto ${idx + 1}</button>`.replace("class=\"saber-sel-btn", `class="saber-sel-btn ${cls}`);
+      }).join("");
+
+      row.querySelectorAll(".saber-sel-btn").forEach(btn => {
+        btn.addEventListener("click", () => loadSaberChallenge(Number(btn.getAttribute("data-sidx"))));
+      });
+    }
+
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Salir del Modo Reto";
+      document.getElementById("saberNumLabel").textContent = String(state.saberIdx + 1);
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+
+      const compStyle = COMP_STYLES[q.competency];
+      const compBadge = document.getElementById("saberCompetencyBadge");
+      compBadge.textContent = `Competencia ICFES: ${q.competency}`;
+      compBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg border ${compStyle.cls}`;
+
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultado oculto hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").innerHTML = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      renderSaberSelector();
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) {
+            state.saberScore += 1;
+            state.compScores[compStyle.code] += 1;
+          }
+          state.completedRetos[q.id] = isCorrect ? "Correcto" : "Incorrecto";
+
+          document.getElementById("headerScoreDisplay").textContent = `${state.saberScore} / ${state.saberTotal} aciertos`;
+          document.getElementById("headerCompMini").textContent = `IR: ${state.compScores.IR} · FE: ${state.compScores.FE} · AR: ${state.compScores.AR}`;
+
+          state.resultLocked = false;
+          state.clinoHide = false;
+          document.getElementById("chkClinoHide").checked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Simulador desbloqueado para verificar";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `
+            <div><strong>${isCorrect ? "¡Excelente!" : "Analicemos tu respuesta:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}</div>
+            <div class="bg-white/85 rounded-lg p-2.5 border border-slate-200 text-slate-800">
+              <strong class="text-blue-900">🎯 Estrategia Saber 11:</strong> ${escapeHtml(q.strategy)}
+            </div>
+            <div class="text-[11.5px] text-slate-700 bg-white/60 rounded-lg p-2.5 border border-slate-200 space-y-1">
+              <strong class="block text-slate-900">Análisis de distractores:</strong>
+              ${q.distractorNotes.map((note, idx) => `<div><strong>${letters[idx]}:</strong> ${escapeHtml(note)}</div>`).join("")}
+            </div>
+          `;
+
+          addLogEntry(q.id, q.tabName, q.competency, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto");
+          renderSaberSelector();
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function exitSaberMode() {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Reto Tipo Saber 11 (9 Retos)";
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(retoId, tabName, competency, userAns, correctAns, result) {
+      const dateStr = new Date().toLocaleString("es-CO", { hour12: false });
+      state.logEntries.push({ dateStr, retoId, tabName, competency, userAns, correctAns, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 text-center text-slate-400">
+              Activa el <strong>Modo Reto Tipo Saber 11 (9 Retos)</strong> para registrar tu desempeño por competencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.retoId)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.tabName)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.competency)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.userAns)} (Clave: ${escapeHtml(r.correctAns)})</td>
+          <td class="py-2 px-4 font-bold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const student = document.getElementById("inputStudentName").value.trim() || "Sin especificar";
+      const course = document.getElementById("inputStudentCourse").value.trim() || "Sin especificar";
+      const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+
+      const lines = ["Estudiante,Curso,Reto,Pestaña,Competencia_ICFES,Respuesta_Estudiante,Respuesta_Correcta,Resultado,Fecha_Hora"];
+      state.logEntries.forEach(r => {
+        lines.push([esc(student), esc(course), esc(r.retoId), esc(r.tabName), esc(r.competency), esc(r.userAns), esc(r.correctAns), esc(r.result), esc(r.dateStr)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_geometria_modulo4.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_geometria_modulo4.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderClinoDist").value = state.clinoDist;
+      document.getElementById("sliderClinoAngle").value = state.clinoAngle;
+      document.getElementById("sliderClinoH0").value = state.clinoH0;
+      document.getElementById("chkAltInternos").checked = state.clinoAlt;
+      document.getElementById("chkClinoHide").checked = state.clinoHide;
+
+      document.getElementById("sliderUnitDeg").value = state.unitDeg;
+      document.getElementById("sliderWaveA").value = state.waveA;
+      document.getElementById("sliderWaveB").value = state.waveB;
+      document.getElementById("sliderWaveD").value = state.waveD;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "clinometer") renderClinometerTab();
+      if (state.activeTab === "unitcircle") renderUnitCircleTab();
+      if (state.activeTab === "oblique") renderObliqueTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.querySelectorAll(".clino-sc-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.clinoSc = btn.getAttribute("data-csc");
+        if (state.clinoSc === "depression" && state.clinoAlt) completeMission("clinometer", 2);
+        renderClinometerTab();
+      });
+    });
+    document.getElementById("sliderClinoDist").addEventListener("input", (e) => {
+      state.clinoDist = Number(e.target.value);
+      triggerPulse("clinoVarBox", "pulse-var");
+      triggerPulse("clinoInvBox", "pulse-inv");
+      renderClinometerTab();
+    });
+    document.getElementById("sliderClinoAngle").addEventListener("input", (e) => {
+      state.clinoAngle = Number(e.target.value);
+      if (state.clinoAngle === 45 && state.clinoSc === "elevation") completeMission("clinometer", 0);
+      renderClinometerTab();
+    });
+    document.querySelectorAll(".clino-ang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.clinoAngle = Number(btn.getAttribute("data-cang"));
+        document.getElementById("sliderClinoAngle").value = state.clinoAngle;
+        if (state.clinoAngle === 45 && state.clinoSc === "elevation") completeMission("clinometer", 0);
+        renderClinometerTab();
+      });
+    });
+    document.getElementById("sliderClinoH0").addEventListener("input", (e) => {
+      state.clinoH0 = Number(e.target.value);
+      if (state.clinoH0 !== 1.6) completeMission("clinometer", 1);
+      renderClinometerTab();
+    });
+    document.getElementById("chkAltInternos").addEventListener("change", (e) => {
+      state.clinoAlt = e.target.checked;
+      if (state.clinoSc === "depression" && state.clinoAlt) completeMission("clinometer", 2);
+      renderClinometerTab();
+    });
+    document.getElementById("chkClinoHide").addEventListener("change", (e) => { state.clinoHide = e.target.checked; renderClinometerTab(); });
+
+    // Tab 2 Listeners
+    document.getElementById("sliderUnitDeg").addEventListener("input", (e) => {
+      stopWaveAnimation();
+      state.unitDeg = Number(e.target.value);
+      if (state.unitDeg > 90 && state.unitDeg < 180) completeMission("unitcircle", 0);
+      if (state.unitDeg === 270) completeMission("unitcircle", 1);
+      triggerPulse("unitInvBox", "pulse-inv");
+      renderUnitCircleTab();
+    });
+    document.querySelectorAll(".unit-deg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopWaveAnimation();
+        state.unitDeg = Number(btn.getAttribute("data-udeg"));
+        document.getElementById("sliderUnitDeg").value = state.unitDeg;
+        if (state.unitDeg > 90 && state.unitDeg < 180) completeMission("unitcircle", 0);
+        if (state.unitDeg === 270) completeMission("unitcircle", 1);
+        triggerPulse("unitInvBox", "pulse-inv");
+        renderUnitCircleTab();
+      });
+    });
+    document.querySelectorAll(".wave-fn-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.waveFunc = btn.getAttribute("data-wfunc"); renderUnitCircleTab(); });
+    });
+    document.getElementById("chkShowTan").addEventListener("change", (e) => { state.showTan = e.target.checked; renderUnitCircleTab(); });
+
+    document.getElementById("sliderWaveA").addEventListener("input", (e) => {
+      state.waveA = Number(e.target.value);
+      if (state.waveA === 2.0) completeMission("unitcircle", 2);
+      renderUnitCircleTab();
+    });
+    document.getElementById("sliderWaveB").addEventListener("input", (e) => {
+      state.waveB = Number(e.target.value);
+      if (state.waveB === 2) completeMission("unitcircle", 2);
+      renderUnitCircleTab();
+    });
+    document.getElementById("sliderWaveD").addEventListener("input", (e) => { state.waveD = Number(e.target.value); renderUnitCircleTab(); });
+    document.getElementById("btnResetWaveModel").addEventListener("click", () => {
+      state.waveA = 1.0; state.waveB = 1; state.waveD = 0.0;
+      syncAllSliders(); renderUnitCircleTab();
+    });
+
+    document.getElementById("btnPlayWave").addEventListener("click", () => {
+      if (state.wavePlaying) {
+        stopWaveAnimation();
+      } else {
+        state.wavePlaying = true;
+        document.getElementById("btnPlayWave").textContent = "⏸ Pausar";
+        const step = () => {
+          if (!state.wavePlaying) return;
+          state.unitDeg = (state.unitDeg + 2) % 361;
+          document.getElementById("sliderUnitDeg").value = state.unitDeg;
+          renderUnitCircleTab();
+          state.waveAnimId = requestAnimationFrame(step);
+        };
+        state.waveAnimId = requestAnimationFrame(step);
+      }
+    });
+
+    // Tab 3 Listeners
+    document.querySelectorAll(".oblique-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const m = btn.getAttribute("data-omode");
+        state.obMode = m;
+        if (m === "lal") { state.ob1 = 7; state.ob2 = 9; state.ob3 = 60; }
+        else if (m === "ala") { state.ob1 = 45; state.ob2 = 60; state.ob3 = 10; }
+        else { state.ob1 = 10; state.ob2 = 7; state.ob3 = 30; }
+        renderObliqueTab();
+      });
+    });
+
+    ["sliderOb1", "sliderOb2", "sliderOb3"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderOb1") state.ob1 = v;
+        if (id === "sliderOb2") state.ob2 = v;
+        if (id === "sliderOb3") state.ob3 = v;
+        if (state.obMode === "lal" && state.ob3 === 90) completeMission("oblique", 0);
+        if (state.obMode === "ala" && id === "sliderOb2") completeMission("oblique", 1);
+        triggerPulse("obliqueInvBox", "pulse-inv");
+        renderObliqueTab();
+      });
+    });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnToggleSaber").addEventListener("click", () => {
+      if (state.saberActive) exitSaberMode();
+      else loadSaberChallenge(state.saberIdx);
+    });
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnExitSaber").addEventListener("click", exitSaberMode);
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      renderMissionPanel("clinometer");
+      renderMissionPanel("unitcircle");
+      renderMissionPanel("oblique");
+      initUnitDragging();
+      syncAllSliders();
+      switchTab("clinometer");
+    });
+  </script>
+</body>
+</html>

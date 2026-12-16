@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Cálculo — Módulo 2: La Derivada y Razón de Cambio (Grado 11°)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (Renderizado 100% puro con katex.renderToString, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes softPulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+    }
+    @keyframes softPulseAmber {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(217, 119, 6, 0); }
+    }
+    .pulse-inv { animation: softPulseGreen 0.75s ease-out 1; }
+    .pulse-var { animation: softPulseAmber 0.75s ease-out 1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Tangente a una Curva -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 19c3-1 6-5 9-9s6-5 9-6" />
+              <line x1="4" y1="16" x2="20" y2="6" stroke="#34d399" stroke-width="2" />
+              <circle cx="12" cy="11" r="2.2" fill="#fcd34d" stroke="none" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Cálculo Introductorio • Grado 11°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Cálculo — Módulo 2: La Derivada y Razón de Cambio (Grado 11°)
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              De la Secante a la Tangente, Fábrica Gráfica de f'(x), Reglas de Derivación y Cinemática
+            </p>
+          </div>
+        </div>
+
+        <!-- Campos Estudiante/Curso + Marcador Saber + Conmutador + Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-1.5 bg-slate-950/40 p-1.5 rounded-xl border border-white/15">
+            <input id="inputStudentName" type="text" placeholder="Nombre del Estudiante" class="w-36 sm:w-40 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <input id="inputStudentCourse" type="text" placeholder="Curso/Grado" class="w-24 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          </div>
+
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3 py-1.5 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber 11</span>
+              <span id="headerScoreDisplay" class="text-xs sm:text-sm font-extrabold text-emerald-400">Aciertos: 0/9</span>
+              <span id="headerCompMini" class="block text-[10px] text-blue-200/90">IR: 0 · FE: 0 · AR: 0</span>
+            </div>
+            <button id="btnToggleSaber" type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Modo Reto Tipo Saber 11 (9 Preguntas)
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="secant" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. De la Secante a la Tangente
+        </button>
+        <button type="button" data-tab="factory" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Gráfica de f'(x) y Reglas de Derivación
+        </button>
+        <button type="button" data-tab="kinematics" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Cinemática y Razón de Cambio
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER 11 (SELECTOR 1-9 + BLOQUEO PEDAGÓGICO) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Pregunta <span id="saberNumLabel">1</span>/9 — <span id="saberTopicTag">Derivada</span>
+          </span>
+          <span id="saberCompetencyBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border">
+            Interpretación y Representación
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Lectura bloqueada con ? hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnPrevSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            ← Anterior
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente →
+          </button>
+          <button id="btnExitSaber" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración Guiada
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector numérico directo 1 al 9 -->
+      <div id="saberSelectorRow" class="flex flex-wrap items-center gap-1.5"></div>
+
+      <div id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: DE LA SECANTE A LA TANGENTE                                -->
+    <!-- ===================================================================== -->
+    <div id="panelSecant" class="space-y-5">
+      <!-- Misión Activa -->
+      <section id="missionPanelSecant" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              Función, Punto P y Paso h
+            </h2>
+            <button id="btnAnimH" type="button" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              ▶ Animar h → 0
+            </button>
+          </div>
+
+          <!-- Selector de 4 Funciones -->
+          <div id="secFuncBtns" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-sfn="quad" class="sec-fn-btn py-2 px-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"></button>
+            <button type="button" data-sfn="cubic" class="sec-fn-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+            <button type="button" data-sfn="sqrt" class="sec-fn-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+            <button type="button" data-sfn="sin" class="sec-fn-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+          </div>
+
+          <!-- Sliders x0 y h -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderSecX0">Punto de tangencia x₀ (−3 a 3):</label>
+                <span id="valSecX0" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">1.0</span>
+              </div>
+              <input id="sliderSecX0" type="range" min="-3" max="3" step="0.25" value="1" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold text-amber-950 mb-1">
+                <label for="sliderSecH">Incremento h (2.5 → 0.001):</label>
+                <span id="valSecH" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300 font-extrabold">1.50</span>
+              </div>
+              <input id="sliderSecH" type="range" min="0" max="8" step="1" value="2" class="w-full accent-amber-600 cursor-pointer" />
+              <div class="flex justify-between text-[10px] font-mono font-bold text-slate-500">
+                <span>2.5</span><span>1.5</span><span>0.5</span><span>0.1</span><span>0.001</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel de Contraste Visual: Invariante vs Variable -->
+          <div class="grid grid-cols-1 gap-2.5 text-xs">
+            <div id="secVarBox" class="rounded-xl border-2 border-amber-300 bg-amber-50/80 p-3 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase text-amber-900">🔄 VARÍA con h (Secante)</span>
+              </div>
+              <div id="secSlopeSecKatex" class="text-center text-amber-950 overflow-x-auto"></div>
+            </div>
+
+            <div id="secInvBox" class="rounded-xl border-2 border-emerald-300 bg-emerald-50/90 p-3 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase text-emerald-900">🔒 INVARIANTE en x₀ (Tangente)</span>
+              </div>
+              <div id="secSlopeTanKatex" class="text-center text-emerald-950 overflow-x-auto"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Plano Cartesiano SVG + Ecuación Tangente KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Secante (P → Q) convergiendo a la Recta Tangente — Arrastra el punto P
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  <span class="font-bold text-amber-600">━ Recta Secante</span> · <span class="font-bold text-emerald-600">━ Recta Tangente Exacta</span>
+                </p>
+              </div>
+              <span id="secTangStatusPill" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-200 shrink-0"></span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="secantSvg" viewBox="0 0 640 380" class="w-full h-auto max-h-[390px] select-none touch-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Plano cartesiano interactivo de recta secante y tangente"></svg>
+            </div>
+          </div>
+
+          <!-- Ecuación de la Recta Tangente en KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+              Ecuación de la Recta Tangente en P(x₀, f(x₀))
+            </h3>
+            <div id="secTanEqKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: GRÁFICA DE f'(x) Y REGLAS DE DERIVACIÓN                    -->
+    <!-- ===================================================================== -->
+    <div id="panelFactory" class="hidden space-y-5">
+      <!-- Misión Activa -->
+      <section id="missionPanelFactory" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos: Doble Plano + Laboratorio de Reglas (5 Col) -->
+        <aside class="lg:col-span-5 space-y-5">
+          <!-- Controles Fábrica Gráfica -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                Fábrica Gráfica de f'(x)
+              </h2>
+              <span id="traceCountBadge" class="text-[11px] font-bold bg-indigo-50 text-indigo-900 px-2.5 py-0.5 rounded-full border border-indigo-200">0 puntos</span>
+            </div>
+
+            <!-- Selector de 3 Funciones -->
+            <div id="facFuncBtns" class="grid grid-cols-1 gap-1.5">
+              <button type="button" data-ffn="cubic" class="fac-fn-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"></button>
+              <button type="button" data-ffn="quad" class="fac-fn-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+              <button type="button" data-ffn="sin" class="fac-fn-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+            </div>
+
+            <!-- Sonda móvil x0 + Acciones -->
+            <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-2.5 text-xs">
+              <div class="flex justify-between font-bold text-blue-950">
+                <label for="sliderFacX0">Sonda móvil x₀ (−4 a 4):</label>
+                <span id="valFacX0" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">x₀ = 0.0</span>
+              </div>
+              <input id="sliderFacX0" type="range" min="-4" max="4" step="0.2" value="0" class="w-full accent-blue-700 cursor-pointer" />
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="btnAutoTrace" type="button" class="py-2 px-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-xs transition cursor-pointer">
+                  ▶ Trazar Automáticamente
+                </button>
+                <button id="btnClearTrace" type="button" class="py-2 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl transition cursor-pointer">
+                  Limpiar Rastro
+                </button>
+              </div>
+
+              <label class="flex items-center gap-2 cursor-pointer font-bold text-emerald-900 pt-1">
+                <input id="chkShowFullDeriv" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span>Mostrar curva completa de f'(x)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Laboratorio Interactivo de Reglas de Derivación -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="border-b border-slate-100 pb-2.5">
+              <h3 class="text-sm font-bold text-slate-800">Laboratorio de Reglas de Derivación</h3>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs">
+              <button type="button" data-rule="power" class="rule-tab-btn py-1.5 px-1 rounded-lg font-bold bg-blue-700 text-white shadow-2xs cursor-pointer">Potencia</button>
+              <button type="button" data-rule="product" class="rule-tab-btn py-1.5 px-1 rounded-lg font-bold text-slate-700 hover:bg-white cursor-pointer">Producto</button>
+              <button type="button" data-rule="chain" class="rule-tab-btn py-1.5 px-1 rounded-lg font-bold text-slate-700 hover:bg-white cursor-pointer">Cadena</button>
+            </div>
+
+            <!-- Controles Regla de la Potencia -->
+            <div id="rulePowerWrap" class="space-y-2.5 text-xs">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Coeficiente c:</span><span id="valRuleC">3</span></div>
+                  <input id="sliderRuleC" type="range" min="-5" max="6" step="1" value="3" class="w-full accent-blue-700 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold text-indigo-900 mb-1"><span>Exponente n:</span><span id="valRuleN">4</span></div>
+                  <input id="sliderRuleN" type="range" min="1" max="6" step="1" value="4" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Controles Regla del Producto -->
+            <div id="ruleProductWrap" class="hidden space-y-2.5 text-xs">
+              <div class="bg-rose-50 border border-rose-300 rounded-xl p-2.5 text-rose-950 space-y-1">
+                <strong class="block text-rose-900">⚠ Alerta de Error Clásico:</strong>
+                <div id="prodTrapKatex" class="text-center bg-white rounded-lg p-1.5 border border-rose-200"></div>
+              </div>
+            </div>
+
+            <!-- Controles Regla de la Cadena -->
+            <div id="ruleChainWrap" class="hidden space-y-2.5 text-xs">
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <div class="flex justify-between font-bold text-slate-700 mb-1"><span>a:</span><span id="valChainA">3</span></div>
+                  <input id="sliderChainA" type="range" min="1" max="5" step="1" value="3" class="w-full accent-blue-700 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold text-slate-700 mb-1"><span>b:</span><span id="valChainB">2</span></div>
+                  <input id="sliderChainB" type="range" min="-4" max="4" step="1" value="2" class="w-full accent-blue-600 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold text-indigo-900 mb-1"><span>n:</span><span id="valChainN">3</span></div>
+                  <input id="sliderChainN" type="range" min="2" max="5" step="1" value="3" class="w-full accent-indigo-600 cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Resultado Paso a Paso en KaTeX -->
+            <div id="ruleOutputKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3 text-center overflow-x-auto text-blue-950 text-xs"></div>
+          </div>
+        </aside>
+
+        <!-- Doble Plano SVG Sincronizado (7 Col) -->
+        <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Sincronización Vertical: f(x) arriba ↔ f'(x) abajo
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                <span class="font-bold text-emerald-600">━ Crece (f'&gt;0)</span> · <span class="font-bold text-rose-600">━ Decrece (f'&lt;0)</span> · <span class="font-bold text-amber-600">━ Crítico (f'=0)</span>
+              </p>
+            </div>
+            <span id="facSlopeBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border shrink-0"></span>
+          </div>
+          <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+            <svg id="factorySvg" viewBox="0 0 600 470" class="w-full h-auto max-h-[485px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Doble plano sincronizado de función original y su derivada"></svg>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: CINEMÁTICA Y RAZÓN DE CAMBIO                               -->
+    <!-- ===================================================================== -->
+    <div id="panelKinematics" class="hidden space-y-5">
+      <!-- Misión Activa -->
+      <section id="missionPanelKin" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Escenarios de Razón de Cambio
+            </h2>
+          </div>
+
+          <!-- Selector Escenario A vs B -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-ksc="car" class="kin-sc-btn text-left px-3 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              Escenario A: Cinemática de Vehículo s(t)
+            </button>
+            <button type="button" data-ksc="ripple" class="kin-sc-btn text-left px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              Escenario B: Onda Circular en Lago (dA/dt)
+            </button>
+          </div>
+
+          <!-- Controles de Tiempo t y Play/Pausa -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderKinT">Tiempo t (segundos):</label>
+                <span id="valKinT" class="bg-white px-2.5 py-0.5 rounded border border-blue-300 font-extrabold text-blue-900">t = 0.5 s</span>
+              </div>
+              <input id="sliderKinT" type="range" min="0" max="4.5" step="0.1" value="0.5" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+
+            <!-- Control dr/dt solo en Escenario B -->
+            <div id="rippleRateWrap" class="hidden pt-2 border-t border-blue-200/70">
+              <div class="flex justify-between font-bold text-indigo-950 mb-1">
+                <label for="sliderDrDt">Rapidez del radio dr/dt (1 a 4 m/s):</label>
+                <span id="valDrDt" class="bg-white px-2 py-0.5 rounded border border-indigo-200 font-extrabold">2 m/s</span>
+              </div>
+              <input id="sliderDrDt" type="range" min="1" max="4" step="0.5" value="2" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="btnPlayKin" type="button" class="py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-xs transition cursor-pointer">
+                ▶ Play
+              </button>
+              <button id="btnResetKin" type="button" class="py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl transition cursor-pointer">
+                Reiniciar t = 0
+              </button>
+            </div>
+          </div>
+
+          <!-- Lecturas Instantáneas -->
+          <div id="kinReadoutCard" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2 text-xs"></div>
+        </aside>
+
+        <!-- Visualizaciones SVG + Fórmulas KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="kinVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Cinemática: Carretera, Velocímetro y Gráficas s(t) / v(t)
+                </h2>
+              </div>
+              <span id="kinStatusPill" class="text-xs font-extrabold px-3 py-1 rounded-xl border shrink-0"></span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="kinSvg" viewBox="0 0 680 390" class="w-full h-auto max-h-[405px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Simulador interactivo de cinemática y razón de cambio"></svg>
+            </div>
+          </div>
+
+          <!-- Fórmulas KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2.5">
+            <div id="kinFormulaKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950"></div>
+            <div id="kinEvalKatex" class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3 text-center overflow-x-auto text-emerald-950 text-xs"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE RETOS SABER 11 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Desempeño por Competencias ICFES
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático listo para exportar en bitacora_calculo_modulo2.csv</p>
+        </div>
+        <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Limpiar</button>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Fecha/Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Pregunta</th>
+              <th class="py-2.5 px-4 font-semibold">Competencia ICFES</th>
+              <th class="py-2.5 px-4 font-semibold">Elegida / Clave</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-400">
+                Activa el <strong>Modo Reto Tipo Saber 11 (9 Preguntas)</strong> para registrar tu evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grado 11° — Módulo 2 de Cálculo: La Derivada y Razón de Cambio
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HELPER KATEX PURO (100% katex.renderToString, CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    function texToHtml(latex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(latex, { displayMode, throwOnError: false });
+        } catch (err) {
+          return escapeHtml(latex);
+        }
+      }
+      return escapeHtml(latex);
+    }
+
+    function renderLatex(el, latex, displayMode = false) {
+      if (!el) return;
+      el.innerHTML = texToHtml(latex, displayMode);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function triggerPulse(elId, clsName) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove(clsName);
+      void el.offsetWidth;
+      el.classList.add(clsName);
+    }
+
+    // =========================================================================
+    // MISIONES DE EXPLORACIÓN GUIADA (3 PASOS AUTOVERIFICABLES POR PESTAÑA)
+    // =========================================================================
+    const MISSIONS = {
+      secant: {
+        conclusion: "¡Misión 1 completada! Comprendes cómo la secante converge a la tangente cuando h → 0 y qué significa una tangente horizontal (f'(x₀) = 0).",
+        steps: [
+          { text: "Paso 1: Ubica x₀ = 2 (deslizando o arrastrando el punto P hasta x₀ ≈ 2).", done: false },
+          { text: "Paso 2: Reduce h hasta h ≤ 0.1 o pulsa 'Animar h → 0' para ver coincidir la secante con la tangente.", done: false },
+          { text: "Paso 3: Selecciona f(x) = x³ − 3x y lleva x₀ a 1 o −1 donde la tangente es horizontal (f'(x₀) = 0).", done: false }
+        ]
+      },
+      factory: {
+        conclusion: "¡Misión 2 completada! Conectaste visualmente los extremos de f(x) con los ceros de f'(x) y practicaste las reglas simbólicas de derivación.",
+        steps: [
+          { text: "Paso 1: Desliza x₀ para trazar al menos 8 puntos en la gráfica inferior de f'(x) (o pulsa 'Trazar Automáticamente').", done: false },
+          { text: "Paso 2: Activa 'Mostrar curva completa de f'(x)' y nota que los ceros de f'(x) coinciden con máximos/mínimos de f(x).", done: false },
+          { text: "Paso 3: Explora la Regla del Producto o cambia el exponente n en la Regla de la Potencia.", done: false }
+        ]
+      },
+      kinematics: {
+        conclusion: "¡Misión 3 completada! Interpretaste la derivada como velocidad instantánea v(t) y como razón de cambio geométrica dA/dt.",
+        steps: [
+          { text: "Paso 1: Mueve el tiempo t o pulsa Play en el escenario del vehículo.", done: false },
+          { text: "Paso 2: Ubica un instante donde v(t) = 0 (t = 1 s o t = 3 s) observando que el auto se detiene para cambiar de sentido.", done: false },
+          { text: "Paso 3: Cambia al escenario de Onda Circular y mueve el tiempo para comprobar que dA/dt aumenta al crecer el radio.", done: false }
+        ]
+      }
+    };
+
+    function completeMission(tabKey, idx) {
+      const st = MISSIONS[tabKey].steps[idx];
+      if (!st || st.done) return;
+      st.done = true;
+      renderMissionPanel(tabKey);
+    }
+
+    function renderMissionPanel(tabKey) {
+      const mapId = { secant: "missionPanelSecant", factory: "missionPanelFactory", kinematics: "missionPanelKin" };
+      const container = document.getElementById(mapId[tabKey]);
+      const data = MISSIONS[tabKey];
+      const doneCount = data.steps.filter(x => x.done).length;
+      const pct = Math.round((doneCount / data.steps.length) * 100);
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Misión Activa</span>
+            <span class="text-xs font-bold text-slate-600">Progreso: <strong class="text-blue-900">${doneCount}/${data.steps.length}</strong></span>
+          </div>
+          <div class="w-full sm:w-44 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${data.steps.map(s => `
+            <div class="p-2.5 rounded-xl border text-xs transition-all ${s.done ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <div class="flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ${s.done ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-800'}">
+                  ${s.done ? "✓" : "•"}
+                </span>
+                <p class="font-semibold leading-snug">${escapeHtml(s.text)}</p>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        ${doneCount === data.steps.length ? `
+          <div class="bg-emerald-100 border border-emerald-300 rounded-xl px-3.5 py-2 text-xs font-extrabold text-emerald-950">
+            🎓 ${escapeHtml(data.conclusion)}
+          </div>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // BANCO DE 9 RETOS TIPO SABER 11 (2A, 3B, 2C, 2D · 3 IR, 3 FE, 3 AR)
+    // =========================================================================
+    const COMP_STYLES = {
+      "Interpretación y Representación": { code: "IR", cls: "bg-blue-100 text-blue-900 border-blue-300" },
+      "Formulación y Ejecución": { code: "FE", cls: "bg-indigo-100 text-indigo-900 border-indigo-300" },
+      "Argumentación": { code: "AR", cls: "bg-purple-100 text-purple-900 border-purple-300" }
+    };
+
+    const SABER_CHALLENGES = [
+      // --- PESTAÑA 1: SECANTE A TANGENTE (3 preguntas) ---
+      {
+        id: "P1",
+        tab: "secant",
+        topicTag: "Ecuación de la Recta Tangente",
+        competency: "Formulación y Ejecución",
+        statement: `Para la parábola ${texToHtml("f(x) = 0.5x^2")} en el punto ${texToHtml("P(2, 2)")}, la pendiente exacta de la recta tangente es ${texToHtml("f'(2) = 2")}. ¿Cuál es la ecuación de dicha recta tangente?`,
+        setup: () => { state.secFn = "quad"; state.secX0 = 2; state.secHIdx = 7; },
+        options: [
+          texToHtml("y = 2x - 2"),
+          texToHtml("y = 2x + 2"),
+          texToHtml("y = x"),
+          texToHtml("y = 2x - 4")
+        ],
+        correctIndex: 0, // A
+        strategy: "Usa punto-pendiente: y = f'(x₀)(x − x₀) + f(x₀) = 2(x − 2) + 2 = 2x − 4 + 2 = 2x − 2.",
+        distractorNotes: [
+          "¡Correcto! y = 2(x − 2) + 2 = 2x − 2.",
+          "Error: sumaste +2 sin restar 2·2 = 4.",
+          "Error: usaste pendiente 1 en lugar de f'(2) = 2.",
+          "Olvidaste sumar f(2) = 2."
+        ]
+      },
+      {
+        id: "P2",
+        tab: "secant",
+        topicTag: "Tangente Horizontal en Puntos Críticos",
+        competency: "Interpretación y Representación",
+        statement: `Observa la curva cúbica ${texToHtml("f(x) = x^3 - 3x")} (cuya derivada es ${texToHtml("f'(x) = 3x^2 - 3")}). ¿En qué valores de ${texToHtml("x_0")} la recta tangente es completamente horizontal (${texToHtml("f'(x_0) = 0")})?`,
+        setup: () => { state.secFn = "cubic"; state.secX0 = 1; state.secHIdx = 7; },
+        options: [
+          texToHtml("x_0 = 0"),
+          texToHtml("x_0 = -1 \\text{ y } x_0 = 1"),
+          texToHtml("x_0 = 3 \\text{ y } x_0 = -3"),
+          "En ningún punto, la tangente siempre está inclinada."
+        ],
+        correctIndex: 1, // B
+        strategy: "Una tangente horizontal tiene pendiente 0. Resuelve 3x² − 3 = 0 → x² = 1 → x = ±1.",
+        distractorNotes: [
+          "En x = 0 la pendiente es f'(0) = −3 (inclinada hacia abajo).",
+          "¡Correcto! En x = −1 (máximo local) y x = 1 (mínimo local), f'(x) = 0.",
+          "Error: confundiste los coeficientes con las raíces de f'(x).",
+          "Falso: los extremos locales de polinomios suaves siempre tienen tangente horizontal."
+        ]
+      },
+      {
+        id: "P3",
+        tab: "secant",
+        topicTag: "Secante vs. Tangente cuando h → 0",
+        competency: "Argumentación",
+        statement: `Al calcular la pendiente secante ${texToHtml("m_{\\text{sec}}")} en ${texToHtml("f(x) = 0.5x^2")} con ${texToHtml("x_0 = 2")}, un estudiante afirma que no se puede hallar la pendiente tangente porque al sustituir ${texToHtml("h = 0")} resulta ${texToHtml("0/0")}. ¿Por qué es incorrecta su conclusión?`,
+        setup: () => { state.secFn = "quad"; state.secX0 = 2; state.secHIdx = 3; },
+        options: [
+          "Porque 0/0 siempre vale 2.",
+          "Porque la secante nunca cambia al reducir h.",
+          `Porque la derivada es el LÍMITE cuando ${texToHtml("h \\to 0")} (sin igualar h a 0): ${texToHtml("m_{\\text{sec}} = 2 + 0.5h \\to 2")}.`,
+          "Su conclusión es correcta: la derivada en x₀ = 2 no existe."
+        ],
+        correctIndex: 2, // C
+        strategy: "La derivada no evalúa en h = 0, sino que toma el límite del cociente incremental cuando h tiende a 0.",
+        distractorNotes: [
+          "Falso: 0/0 es una indeterminación, no vale 2 por definición.",
+          "Falso: m_sec = 2 + 0.5h sí varía conforme h disminuye.",
+          "¡Correcto! Al simplificar h > 0, m_sec = 2 + 0.5h converge exactamente a 2.",
+          "Falso: todo polinomio es derivable en todo ℝ."
+        ]
+      },
+
+      // --- PESTAÑA 2: FÁBRICA DE f'(x) Y REGLAS (3 preguntas) ---
+      {
+        id: "P4",
+        tab: "factory",
+        topicTag: "Lectura Gráfica de f(x) a partir de f'(x)",
+        competency: "Interpretación y Representación",
+        statement: `En el doble plano sincronizado de ${texToHtml("f(x) = 0.25x^3 - 1.5x")}, la gráfica inferior ${texToHtml("f'(x)")} es negativa (${texToHtml("f'(x) < 0")}) en el intervalo ${texToHtml("(-\\sqrt{2},\\; \\sqrt{2})")}. ¿Qué indica esto sobre el comportamiento de ${texToHtml("f(x)")} en ese intervalo?`,
+        setup: () => { state.facFn = "cubic"; state.facX0 = 0; state.showFullDeriv = true; },
+        options: [
+          "Que f(x) es negativa en todo ese intervalo.",
+          "Que f(x) es creciente en todo ese intervalo.",
+          "Que f(x) es constante en todo ese intervalo.",
+          "Que f(x) es estrictamente DECRECIENTE en ese intervalo."
+        ],
+        correctIndex: 3, // D
+        strategy: "El signo de f'(x) indica el crecimiento de f(x): si f'(x) < 0, las tangentes bajan y f(x) decrece.",
+        distractorNotes: [
+          "Confusión clásica: que f'(x) sea negativa no significa que f(x) esté debajo del eje X.",
+          "Invertiste el criterio: creciente corresponde a f'(x) > 0.",
+          "Constante corresponde a f'(x) = 0.",
+          "¡Correcto! f'(x) < 0 significa pendientes negativas, por lo que f(x) decrece."
+        ]
+      },
+      {
+        id: "P5",
+        tab: "factory",
+        topicTag: "Regla de la Cadena en Potencias",
+        competency: "Formulación y Ejecución",
+        statement: `Aplicando la Regla de la Cadena a la función compuesta ${texToHtml("f(x) = (3x + 2)^3")}, ¿cuál es su derivada exacta ${texToHtml("f'(x)")}?`,
+        setup: () => { state.ruleTab = "chain"; state.chainA = 3; state.chainB = 2; state.chainN = 3; },
+        options: [
+          texToHtml("f'(x) = 9(3x + 2)^2"),
+          texToHtml("f'(x) = 3(3x + 2)^2"),
+          texToHtml("f'(x) = 9(3x + 2)^3"),
+          texToHtml("f'(x) = 3(3)^2 = 27")
+        ],
+        correctIndex: 0, // A
+        strategy: "Deriva la potencia externa 3(3x + 2)² y multiplica por la derivada interna d/dx(3x + 2) = 3 → 9(3x + 2)².",
+        distractorNotes: [
+          "¡Correcto! 3(3x + 2)² · 3 = 9(3x + 2)².",
+          "Error clásico: olvidaste multiplicar por la derivada interna (3).",
+          "Error: olvidaste restar 1 al exponente (3 − 1 = 2).",
+          "Error: derivaste la parte interna dentro de la potencia."
+        ]
+      },
+      {
+        id: "P6",
+        tab: "factory",
+        topicTag: "Error Clásico en la Regla del Producto",
+        competency: "Argumentación",
+        statement: `Para derivar ${texToHtml("f(x) = x^2 \\cdot x^3")}, un estudiante escribe ${texToHtml("f'(x) = (2x)(3x^2) = 6x^3")} multiplicando las derivadas por separado. ¿Por qué es incorrecto su resultado?`,
+        setup: () => { state.ruleTab = "product"; },
+        options: [
+          "Es correcto porque la derivada de un producto siempre es el producto de las derivadas.",
+          `Es incorrecto porque ${texToHtml("(u\\cdot v)' = u'v + uv' = 2x(x^3) + x^2(3x^2) = 5x^4")} (que coincide con derivar ${texToHtml("x^5")}).`,
+          "Es incorrecto porque debería haber sumado 2x + 3x².",
+          "Es incorrecto porque la derivada de x³ es 3x."
+        ],
+        correctIndex: 1, // B
+        strategy: "Comprueba siempre con x²·x³ = x⁵, cuya derivada es 5x⁴, demostrando que (u·v)' ≠ u'·v'.",
+        distractorNotes: [
+          "Error clásico: la derivada NO distribuye sobre la multiplicación.",
+          "¡Correcto! 2x⁴ + 3x⁴ = 5x⁴, confirmando la Regla del Producto u'v + uv'.",
+          "Tampoco es la suma directa de las derivadas.",
+          "La derivada de x³ sí es 3x²."
+        ]
+      },
+
+      // --- PESTAÑA 3: CINEMÁTICA Y RAZÓN DE CAMBIO (3 preguntas) ---
+      {
+        id: "P7",
+        tab: "kinematics",
+        topicTag: "Cambio de Sentido del Vehículo (v(t) = 0)",
+        competency: "Interpretación y Representación",
+        statement: `Un automóvil se mueve en línea recta según ${texToHtml("s(t) = t^3 - 6t^2 + 9t")}, cuya velocidad es ${texToHtml("v(t) = 3t^2 - 12t + 9")}. ¿En qué instantes se detiene instantáneamente el vehículo (${texToHtml("v(t) = 0")}) para cambiar de sentido?`,
+        setup: () => { state.kinSc = "car"; state.kinT = 1.0; },
+        options: [
+          "Solo en t = 0 s.",
+          "En t = 2 s únicamente.",
+          "En t = 1 s y en t = 3 s (donde v(t) corta el eje horizontal).",
+          "Nunca se detiene, siempre avanza hacia adelante."
+        ],
+        correctIndex: 2, // C
+        strategy: "Factoriza v(t) = 3(t² − 4t + 3) = 3(t − 1)(t − 3) = 0 → t = 1 s y t = 3 s.",
+        distractorNotes: [
+          "En t = 0 s la velocidad inicial es v(0) = +9 m/s.",
+          "En t = 2 s el auto va en reversa máxima (v(2) = −3 m/s), no está detenido.",
+          "¡Correcto! En t = 1 s (cambia de adelante a reversa) y en t = 3 s (vuelve a avanzar).",
+          "Falso: entre t = 1 y t = 3 la velocidad es negativa (reversa)."
+        ]
+      },
+      {
+        id: "P8",
+        tab: "kinematics",
+        topicTag: "Razón de Cambio en Onda Circular (dA/dt)",
+        competency: "Formulación y Ejecución",
+        statement: `Una onda circular en un lago expande su radio a razón constante ${texToHtml("\\frac{dr}{dt} = 2\\text{ m/s}")}. Usando ${texToHtml("\\frac{dA}{dt} = 2\\pi r \\cdot \\frac{dr}{dt}")}, ¿qué tan rápido crece el área de la onda en el instante en que el radio mide ${texToHtml("r = 5\\text{ m}")}?`,
+        setup: () => { state.kinSc = "ripple"; state.drdt = 2; state.kinT = 2.5; },
+        options: [
+          texToHtml("10\\pi\\text{ m}^2/\\text{s}"),
+          texToHtml("4\\pi\\text{ m}^2/\\text{s}"),
+          texToHtml("50\\pi\\text{ m}^2/\\text{s}"),
+          texToHtml("20\\pi\\text{ m}^2/\\text{s}")
+        ],
+        correctIndex: 3, // D
+        strategy: "Sustituye r = 5 y dr/dt = 2 en dA/dt = 2πr(dr/dt) = 2π(5)(2) = 20π m²/s.",
+        distractorNotes: [
+          "Olvidaste multiplicar por dr/dt = 2.",
+          "Olvidaste multiplicar por el radio r = 5.",
+          "Usaste πr²·(dr/dt) en lugar de la derivada 2πr·(dr/dt).",
+          "¡Correcto! dA/dt = 2π(5)(2) = 20π ≈ 62.83 m²/s."
+        ]
+      },
+      {
+        id: "P9",
+        tab: "kinematics",
+        topicTag: "Crecimiento No Lineal de dA/dt",
+        competency: "Argumentación",
+        statement: `En el experimento de la onda circular, un estudiante observa que el radio crece siempre a una rapidez constante (${texToHtml("dr/dt = 2\\text{ m/s}")}) y concluye que el área también debe crecer a una rapidez constante. ¿Por qué es falsa su conclusión?`,
+        setup: () => { state.kinSc = "ripple"; state.drdt = 2; state.kinT = 3.5; },
+        options: [
+          "Es correcta: si dr/dt es constante, dA/dt también es constante.",
+          `Es falsa porque ${texToHtml("\\frac{dA}{dt} = 2\\pi r \\cdot \\frac{dr}{dt}")} depende del radio r: a mayor radio, cada segundo se agrega un anillo más largo y el área crece más rápido.`,
+          "Es falsa porque el área disminuye cuando el radio crece.",
+          "Es falsa porque el área depende de r³."
+        ],
+        correctIndex: 1, // B
+        strategy: "En razones relacionadas, una tasa constante en 1D (dr/dt) produce una tasa CRECIENTE en 2D (dA/dt proporcional a r).",
+        distractorNotes: [
+          "Falso: A = πr² es cuadrática respecto a r, por lo que su derivada no es constante.",
+          "¡Correcto! Como dA/dt es proporcional a r, cuando r se duplica, dA/dt también se duplica.",
+          "Falso: el área siempre aumenta.",
+          "r³ corresponde a volumen 3D, no a área 2D."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const H_STEPS = [2.5, 2.0, 1.5, 1.0, 0.5, 0.2, 0.1, 0.01, 0.001];
+
+    const state = {
+      activeTab: "secant", // 'secant' | 'factory' | 'kinematics'
+
+      // Tab 1: Secante a Tangente
+      secFn: "quad", // 'quad' | 'cubic' | 'sqrt' | 'sin'
+      secX0: 1.0,
+      secHIdx: 2, // 1.5
+      secAnimTimer: null,
+      draggingSecP: false,
+
+      // Tab 2: Fábrica de f'(x) y Reglas
+      facFn: "cubic", // 'cubic' | 'quad' | 'sin'
+      facX0: 0.0,
+      facTracePts: [],
+      showFullDeriv: false,
+      facAnimTimer: null,
+      ruleTab: "power", // 'power' | 'product' | 'chain'
+      ruleC: 3, ruleN: 4,
+      chainA: 3, chainB: 2, chainN: 3,
+
+      // Tab 3: Cinemática y Razón de Cambio
+      kinSc: "car", // 'car' | 'ripple'
+      kinT: 0.5,
+      drdt: 2.0,
+      kinPlaying: false,
+      kinAnimId: null,
+
+      // Reto Saber 11
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+      compScores: { IR: 0, FE: 0, AR: 0 },
+      completedRetos: {},
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN PRINCIPAL
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      stopSecAnim();
+      stopFacAnim();
+      stopKinAnim();
+
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelSecant").classList.toggle("hidden", tabName !== "secant");
+      document.getElementById("panelFactory").classList.toggle("hidden", tabName !== "factory");
+      document.getElementById("panelKinematics").classList.toggle("hidden", tabName !== "kinematics");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: DE LA SECANTE A LA TANGENTE
+    // =========================================================================
+    const SEC_FUNCS = {
+      quad: {
+        btnTex: "0.5x^2",
+        f: (x) => 0.5 * x * x,
+        df: (x) => x
+      },
+      cubic: {
+        btnTex: "x^3 - 3x",
+        f: (x) => x * x * x - 3 * x,
+        df: (x) => 3 * x * x - 3
+      },
+      sqrt: {
+        btnTex: "\\sqrt{x+4}",
+        f: (x) => (x >= -4 ? Math.sqrt(x + 4) : NaN),
+        df: (x) => (x > -4 ? 0.5 / Math.sqrt(x + 4) : NaN)
+      },
+      sin: {
+        btnTex: "2\\sin(x)",
+        f: (x) => 2 * Math.sin(x),
+        df: (x) => 2 * Math.cos(x)
+      }
+    };
+
+    function stopSecAnim() {
+      if (state.secAnimTimer) { clearInterval(state.secAnimTimer); state.secAnimTimer = null; }
+      const btn = document.getElementById("btnAnimH");
+      if (btn) btn.textContent = "▶ Animar h → 0";
+    }
+
+    function renderSecantTab() {
+      const fnObj = SEC_FUNCS[state.secFn];
+      const x0 = state.secX0;
+      const h = H_STEPS[state.secHIdx];
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".sec-fn-btn").forEach(btn => {
+        const key = btn.getAttribute("data-sfn");
+        btn.innerHTML = texToHtml(SEC_FUNCS[key].btnTex, false);
+        btn.className = key === state.secFn
+          ? "sec-fn-btn py-2 px-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+          : "sec-fn-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("valSecX0").textContent = fmtNum(x0, 2);
+      document.getElementById("valSecH").textContent = h;
+
+      const y0 = fnObj.f(x0);
+      const x1 = x0 + h;
+      const y1 = fnObj.f(x1);
+      const mSec = (y1 - y0) / h;
+      const mTan = fnObj.df(x0);
+
+      // Verificación automática Misión 1
+      if (Math.abs(x0 - 2) <= 0.25) completeMission("secant", 0);
+      if (h <= 0.1) completeMission("secant", 1);
+      if (state.secFn === "cubic" && (Math.abs(x0 - 1) <= 0.1 || Math.abs(x0 + 1) <= 0.1)) completeMission("secant", 2);
+
+      const pill = document.getElementById("secTangStatusPill");
+      if (locked) {
+        pill.textContent = "🔒 Pendiente oculta";
+      } else if (Math.abs(mTan) < 0.05) {
+        pill.textContent = "★ Tangente Horizontal (f' = 0)";
+        pill.className = "text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 shrink-0";
+      } else {
+        pill.textContent = mTan > 0 ? "Pendiente Positiva (↗)" : "Pendiente Negativa (↘)";
+        pill.className = mTan > 0
+          ? "text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0"
+          : "text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 border border-rose-300 shrink-0";
+      }
+
+      renderLatex(document.getElementById("secSlopeSecKatex"), locked
+        ? `m_{\\text{sec}} = \\frac{f(${fmtNum(x1, 2)}) - f(${fmtNum(x0, 2)})}{${h}} = ?`
+        : `m_{\\text{sec}} = \\frac{\\Delta y}{\\Delta x} = \\frac{${fmtNum(y1 - y0, 3)}}{${h}} = ${fmtNum(mSec, 3)}`, false);
+
+      renderLatex(document.getElementById("secSlopeTanKatex"), locked
+        ? `f'(${fmtNum(x0, 2)}) = ?`
+        : `f'(${fmtNum(x0, 2)}) = ${fmtNum(mTan, 3)}`, false);
+
+      const bTan = y0 - mTan * x0;
+      const bStr = Math.abs(bTan) < 1e-6 ? "" : (bTan > 0 ? ` + ${fmtNum(bTan, 2)}` : ` - ${fmtNum(Math.abs(bTan), 2)}`);
+      renderLatex(document.getElementById("secTanEqKatex"), locked
+        ? `y = f'(${fmtNum(x0, 2)})(x - ${fmtNum(x0, 2)}) + ${fmtNum(y0, 2)} = ?`
+        : `y = ${fmtNum(mTan, 2)}(x ${x0 >= 0 ? "-" : "+"} ${fmtNum(Math.abs(x0), 2)}) ${y0 >= 0 ? "+" : "-"} ${fmtNum(Math.abs(y0), 2)} \\implies y = ${fmtNum(mTan, 2)}x${bStr}`, true);
+
+      drawSecantSvg(fnObj, x0, y0, x1, y1, mSec, mTan, h, locked);
+    }
+
+    function drawSecantSvg(fnObj, x0, y0, x1, y1, mSec, mTan, h, locked) {
+      const svg = document.getElementById("secantSvg");
+      const W = 640, H = 380, pad = 42;
+      const xMin = -4, xMax = 6, yMin = -5, yMax = 7;
+      const mapX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+      const ox = mapX(0), oy = mapY(0);
+
+      let out = `<defs><clipPath id="secClip"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" /></clipPath></defs>`;
+      for (let gx = -4; gx <= 6; gx++) {
+        out += `<line x1="${mapX(gx)}" y1="${pad}" x2="${mapX(gx)}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+        if (gx !== 0) out += `<text x="${mapX(gx)}" y="${oy + 14}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${gx}</text>`;
+      }
+      for (let gy = -4; gy <= 6; gy += 2) {
+        out += `<line x1="${pad}" y1="${mapY(gy)}" x2="${W - pad}" y2="${mapY(gy)}" stroke="#e2e8f0" stroke-width="1" />`;
+        if (gy !== 0) out += `<text x="${ox - 8}" y="${mapY(gy) + 3}" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="600">${gy}</text>`;
+      }
+      out += `
+        <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+      `;
+
+      out += `<g clip-path="url(#secClip)">`;
+
+      // Curva f(x)
+      let d = "", drawing = false;
+      for (let i = 0; i <= 200; i++) {
+        const xv = xMin + (i / 200) * (xMax - xMin);
+        const yv = fnObj.f(xv);
+        if (Number.isFinite(yv) && yv >= yMin - 2 && yv <= yMax + 2) {
+          d += drawing ? ` L ${mapX(xv).toFixed(1)} ${mapY(yv).toFixed(1)}` : `M ${mapX(xv).toFixed(1)} ${mapY(yv).toFixed(1)}`;
+          drawing = true;
+        } else { drawing = false; }
+      }
+      out += `<path d="${d}" fill="none" stroke="#1e3a8a" stroke-width="2.8" />`;
+
+      // Recta Tangente exacta (esmeralda)
+      if (!locked && Number.isFinite(mTan)) {
+        const ty1 = y0 + mTan * (xMin - x0), ty2 = y0 + mTan * (xMax - x0);
+        out += `<line x1="${mapX(xMin)}" y1="${mapY(ty1)}" x2="${mapX(xMax)}" y2="${mapY(ty2)}" stroke="#059669" stroke-width="2.4" />`;
+      }
+
+      // Recta Secante (ámbar) y Triángulo incremental (Δx, Δy)
+      if (Number.isFinite(mSec)) {
+        const sy1 = y0 + mSec * (xMin - x0), sy2 = y0 + mSec * (xMax - x0);
+        out += `<line x1="${mapX(xMin)}" y1="${mapY(sy1)}" x2="${mapX(xMax)}" y2="${mapY(sy2)}" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" />`;
+        if (h >= 0.2) {
+          out += `
+            <line x1="${mapX(x0)}" y1="${mapY(y0)}" x2="${mapX(x1)}" y2="${mapY(y0)}" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3 2" />
+            <line x1="${mapX(x1)}" y1="${mapY(y0)}" x2="${mapX(x1)}" y2="${mapY(y1)}" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3 2" />
+          `;
+        }
+        out += `<circle cx="${mapX(x1)}" cy="${mapY(y1)}" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.8" />`;
+      }
+
+      // Punto P arrastrable
+      out += `
+        <circle id="handleSecP" cx="${mapX(x0)}" cy="${mapY(y0)}" r="8.5" fill="#2563eb" stroke="#ffffff" stroke-width="2.4" class="cursor-grab active:cursor-grabbing" />
+        <text x="${mapX(x0) - 10}" y="${mapY(y0) - 12}" text-anchor="end" fill="#1e3a8a" font-size="11" font-weight="800" pointer-events="none">P(${fmtNum(x0, 1)}, ${fmtNum(y0, 1)})</text>
+      `;
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    function initSecPDragging() {
+      const svg = document.getElementById("secantSvg");
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.id === "handleSecP") { state.draggingSecP = true; svg.setPointerCapture(e.pointerId); }
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.draggingSecP) return;
+        const rect = svg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * 640;
+        const rawX = -4 + ((sx - 42) / (640 - 84)) * 10;
+        state.secX0 = Math.max(-3, Math.min(3, Math.round(rawX * 4) / 4));
+        document.getElementById("sliderSecX0").value = state.secX0;
+        renderSecantTab();
+      });
+      svg.addEventListener("pointerup", () => { state.draggingSecP = false; });
+      svg.addEventListener("pointercancel", () => { state.draggingSecP = false; });
+    }
+
+    // =========================================================================
+    // TAB 2: FÁBRICA GRÁFICA DE f'(x) Y REGLAS DE DERIVACIÓN
+    // =========================================================================
+    const FAC_FUNCS = {
+      cubic: {
+        labelTex: "f(x) = 0.25x^3 - 1.5x",
+        f: (x) => 0.25 * x * x * x - 1.5 * x,
+        df: (x) => 0.75 * x * x - 1.5
+      },
+      quad: {
+        labelTex: "f(x) = -0.5x^2 + 2x + 1",
+        f: (x) => -0.5 * x * x + 2 * x + 1,
+        df: (x) => -x + 2
+      },
+      sin: {
+        labelTex: "f(x) = 2\\sin(x)",
+        f: (x) => 2 * Math.sin(x),
+        df: (x) => 2 * Math.cos(x)
+      }
+    };
+
+    function stopFacAnim() {
+      if (state.facAnimTimer) { clearInterval(state.facAnimTimer); state.facAnimTimer = null; }
+      const btn = document.getElementById("btnAutoTrace");
+      if (btn) btn.textContent = "▶ Trazar Automáticamente";
+    }
+
+    function recordFacPoint(x0, dy) {
+      if (!state.facTracePts.some(p => Math.abs(p.x - x0) < 0.15)) {
+        state.facTracePts.push({ x: x0, y: dy });
+        if (state.facTracePts.length >= 8) completeMission("factory", 0);
+      }
+    }
+
+    function renderFactoryTab() {
+      const fnObj = FAC_FUNCS[state.facFn];
+      const x0 = state.facX0;
+      const y0 = fnObj.f(x0);
+      const dy = fnObj.df(x0);
+      const locked = state.resultLocked;
+
+      recordFacPoint(x0, dy);
+
+      document.querySelectorAll(".fac-fn-btn").forEach(btn => {
+        const key = btn.getAttribute("data-ffn");
+        btn.innerHTML = texToHtml(FAC_FUNCS[key].labelTex, false);
+        btn.className = key === state.facFn
+          ? "fac-fn-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "fac-fn-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("valFacX0").textContent = `x₀ = ${x0.toFixed(1)}`;
+      document.getElementById("traceCountBadge").textContent = `${state.facTracePts.length} puntos`;
+
+      const slopeBadge = document.getElementById("facSlopeBadge");
+      if (locked) {
+        slopeBadge.textContent = "f'(x₀) = ?";
+        slopeBadge.className = "text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-amber-100 text-amber-900 border-amber-300 shrink-0";
+      } else if (Math.abs(dy) < 0.08) {
+        slopeBadge.textContent = `f'(${x0.toFixed(1)}) ≈ 0 (Crítico)`;
+        slopeBadge.className = "text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-amber-100 text-amber-900 border-amber-300 shrink-0";
+      } else if (dy > 0) {
+        slopeBadge.textContent = `f'(${x0.toFixed(1)}) = +${fmtNum(dy, 2)} (Crece)`;
+        slopeBadge.className = "text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-emerald-100 text-emerald-900 border-emerald-300 shrink-0";
+      } else {
+        slopeBadge.textContent = `f'(${x0.toFixed(1)}) = ${fmtNum(dy, 2)} (Decrece)`;
+        slopeBadge.className = "text-xs font-extrabold px-2.5 py-1 rounded-lg border bg-rose-100 text-rose-900 border-rose-300 shrink-0";
+      }
+
+      drawFactoryDualSvg(fnObj, x0, y0, dy, locked);
+      renderRulesLab();
+    }
+
+    function drawFactoryDualSvg(fnObj, x0, y0, dy, locked) {
+      const svg = document.getElementById("factorySvg");
+      const W = 600, padX = 46;
+      const xMin = -4, xMax = 4;
+      const mapX = (x) => padX + ((x - xMin) / (xMax - xMin)) * (W - 2 * padX);
+
+      // Panel Superior: f(x) en yPx [26..210], rango [-5, 5]
+      const mapY1 = (y) => 118 - (y / 5) * 86;
+      // Panel Inferior: f'(x) en yPx [255..445], rango [-5, 5]
+      const mapY2 = (y) => 350 - (y / 5) * 86;
+
+      const ox = mapX(0);
+      let out = `
+        <!-- Panel Superior f(x) -->
+        <rect x="${padX}" y="26" width="${W - 2 * padX}" height="184" fill="#f8fafc" stroke="#cbd5e1" rx="8" />
+        <text x="${padX + 10}" y="44" fill="#1e3a8a" font-size="11.5" font-weight="800">Gráfica Original f(x)</text>
+        <line x1="${padX}" y1="118" x2="${W - padX}" y2="118" stroke="#64748b" stroke-width="1.4" />
+        <line x1="${ox}" y1="26" x2="${ox}" y2="210" stroke="#64748b" stroke-width="1.4" />
+
+        <!-- Panel Inferior f'(x) -->
+        <rect x="${padX}" y="258" width="${W - 2 * padX}" height="184" fill="#f8fafc" stroke="#cbd5e1" rx="8" />
+        <text x="${padX + 10}" y="276" fill="#065f46" font-size="11.5" font-weight="800">Gráfica Derivada f'(x) (Pendientes)</text>
+        <line x1="${padX}" y1="350" x2="${W - padX}" y2="350" stroke="#64748b" stroke-width="1.4" />
+        <line x1="${ox}" y1="258" x2="${ox}" y2="442" stroke="#64748b" stroke-width="1.4" />
+
+        <!-- Línea vertical de sincronización en x0 -->
+        <line x1="${mapX(x0)}" y1="26" x2="${mapX(x0)}" y2="442" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />
+      `;
+
+      // Curva f(x) arriba
+      let d1 = "";
+      for (let i = 0; i <= 160; i++) {
+        const xv = xMin + (i / 160) * (xMax - xMin);
+        const yv = Math.max(-5, Math.min(5, fnObj.f(xv)));
+        d1 += (i === 0 ? "M" : "L") + ` ${mapX(xv).toFixed(1)} ${mapY1(yv).toFixed(1)} `;
+      }
+      out += `<path d="${d1}" fill="none" stroke="#1e3a8a" stroke-width="2.6" />`;
+
+      // Segmento tangente coloreado en f(x)
+      const tanCol = Math.abs(dy) < 0.08 ? "#d97706" : (dy > 0 ? "#059669" : "#e11d48");
+      const dxT = 0.7;
+      out += `<line x1="${mapX(x0 - dxT)}" y1="${mapY1(y0 - dy * dxT)}" x2="${mapX(x0 + dxT)}" y2="${mapY1(y0 + dy * dxT)}" stroke="${tanCol}" stroke-width="3" stroke-linecap="round" />`;
+      out += `<circle cx="${mapX(x0)}" cy="${mapY1(y0)}" r="5.5" fill="${tanCol}" stroke="#ffffff" stroke-width="1.8" />`;
+
+      // Curva completa de f'(x) abajo si está activada
+      if (state.showFullDeriv && !locked) {
+        let d2 = "";
+        for (let i = 0; i <= 160; i++) {
+          const xv = xMin + (i / 160) * (xMax - xMin);
+          const yv = Math.max(-5, Math.min(5, fnObj.df(xv)));
+          d2 += (i === 0 ? "M" : "L") + ` ${mapX(xv).toFixed(1)} ${mapY2(yv).toFixed(1)} `;
+        }
+        out += `<path d="${d2}" fill="none" stroke="#059669" stroke-width="2.4" opacity="0.85" />`;
+      }
+
+      // Rastro de puntos trazados en f'(x)
+      if (!locked) {
+        state.facTracePts.forEach(pt => {
+          const col = Math.abs(pt.y) < 0.08 ? "#d97706" : (pt.y > 0 ? "#059669" : "#e11d48");
+          const clampedY = Math.max(-5, Math.min(5, pt.y));
+          out += `<circle cx="${mapX(pt.x)}" cy="${mapY2(clampedY)}" r="3.8" fill="${col}" />`;
+        });
+        out += `<circle cx="${mapX(x0)}" cy="${mapY2(Math.max(-5, Math.min(5, dy)))}" r="6" fill="${tanCol}" stroke="#ffffff" stroke-width="2" />`;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function renderRulesLab() {
+      const rTab = state.ruleTab;
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".rule-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-rule") === rTab;
+        btn.className = isCurr
+          ? "rule-tab-btn py-1.5 px-1 rounded-lg font-bold bg-blue-700 text-white shadow-2xs cursor-pointer"
+          : "rule-tab-btn py-1.5 px-1 rounded-lg font-bold text-slate-700 hover:bg-white cursor-pointer";
+      });
+
+      document.getElementById("rulePowerWrap").classList.toggle("hidden", rTab !== "power");
+      document.getElementById("ruleProductWrap").classList.toggle("hidden", rTab !== "product");
+      document.getElementById("ruleChainWrap").classList.toggle("hidden", rTab !== "chain");
+
+      const outEl = document.getElementById("ruleOutputKatex");
+      if (rTab === "power") {
+        const c = state.ruleC, n = state.ruleN;
+        document.getElementById("valRuleC").textContent = c;
+        document.getElementById("valRuleN").textContent = n;
+        const newCoef = c * n, newExp = n - 1;
+        const xPart = newExp === 0 ? "" : (newExp === 1 ? "x" : `x^{${newExp}}`);
+        renderLatex(outEl, `\\frac{d}{dx}\\left[${c}x^{${n}}\\right] = ${c}\\cdot${n}\\,x^{${n}-1} = ${newCoef}${xPart}`, true);
+      } else if (rTab === "product") {
+        renderLatex(document.getElementById("prodTrapKatex"), "(u\\cdot v)' \\neq u'\\cdot v'", false);
+        renderLatex(outEl, locked
+          ? "\\frac{d}{dx}[x^2 \\cdot x^3] = ?"
+          : "\\frac{d}{dx}[x^2 \\cdot x^3] = (2x)(x^3) + (x^2)(3x^2) = 2x^4 + 3x^4 = 5x^4", true);
+      } else {
+        const a = state.chainA, b = state.chainB, n = state.chainN;
+        document.getElementById("valChainA").textContent = a;
+        document.getElementById("valChainB").textContent = b;
+        document.getElementById("valChainN").textContent = n;
+        const bStr = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+        renderLatex(outEl, locked
+          ? `\\frac{d}{dx}\\left[(${a}x ${bStr})^{${n}}\\right] = ?`
+          : `\\frac{d}{dx}\\left[(${a}x ${bStr})^{${n}}\\right] = ${n}(${a}x ${bStr})^{${n - 1}} \\cdot (${a}) = ${n * a}(${a}x ${bStr})^{${n - 1}}`, true);
+      }
+    }
+
+    // =========================================================================
+    // TAB 3: CINEMÁTICA Y RAZÓN DE CAMBIO
+    // =========================================================================
+    function stopKinAnim() {
+      state.kinPlaying = false;
+      if (state.kinAnimId) { cancelAnimationFrame(state.kinAnimId); state.kinAnimId = null; }
+      const btn = document.getElementById("btnPlayKin");
+      if (btn) btn.textContent = "▶ Play";
+    }
+
+    function renderKinematicsTab() {
+      const isCar = state.kinSc === "car";
+      const t = state.kinT;
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".kin-sc-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-ksc") === state.kinSc;
+        btn.className = isCurr
+          ? "kin-sc-btn text-left px-3 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "kin-sc-btn text-left px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("rippleRateWrap").classList.toggle("hidden", isCar);
+      document.getElementById("valKinT").textContent = `t = ${t.toFixed(1)} s`;
+      document.getElementById("valDrDt").textContent = `${state.drdt} m/s`;
+
+      const readout = document.getElementById("kinReadoutCard");
+      const statusPill = document.getElementById("kinStatusPill");
+      const kForm = document.getElementById("kinFormulaKatex");
+      const kEval = document.getElementById("kinEvalKatex");
+
+      if (isCar) {
+        const s = t * t * t - 6 * t * t + 9 * t;
+        const v = 3 * t * t - 12 * t + 9;
+        const a = 6 * t - 12;
+
+        if (Math.abs(v) < 0.05) completeMission("kinematics", 1);
+
+        document.getElementById("kinVizTitle").textContent = "Cinemática: Vehículo en Carretera, Velocímetro y Gráficas s(t) / v(t)";
+        if (locked) {
+          statusPill.textContent = "🔒 Velocidad: ?";
+          statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-amber-100 text-amber-900 border-amber-300 shrink-0";
+        } else if (Math.abs(v) < 0.08) {
+          statusPill.textContent = "⏹ Detenido (Cambio de sentido, v = 0)";
+          statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-amber-100 text-amber-900 border-amber-300 shrink-0";
+        } else if (v > 0) {
+          statusPill.textContent = "→ Avanzando (v > 0)";
+          statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-emerald-100 text-emerald-900 border-emerald-300 shrink-0";
+        } else {
+          statusPill.textContent = "← En Reversa (v < 0)";
+          statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-rose-100 text-rose-900 border-rose-300 shrink-0";
+        }
+
+        readout.innerHTML = `
+          <div class="flex justify-between"><span>Posición s(t):</span><strong class="text-blue-900">${fmtNum(s, 2)} m</strong></div>
+          <div class="flex justify-between"><span>Velocidad v(t) = s'(t):</span><strong class="${v >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${locked ? "?" : fmtNum(v, 2) + " m/s"}</strong></div>
+          <div class="flex justify-between"><span>Aceleración a(t) = v'(t):</span><strong class="text-indigo-800">${fmtNum(a, 2)} m/s²</strong></div>
+        `;
+
+        renderLatex(kForm, "s(t) = t^3 - 6t^2 + 9t \\quad \\implies \\quad v(t) = 3t^2 - 12t + 9 \\quad \\implies \\quad a(t) = 6t - 12", true);
+        renderLatex(kEval, locked
+          ? `t = ${t.toFixed(1)}\\text{ s} \\implies v(${t.toFixed(1)}) = ?`
+          : `t = ${t.toFixed(1)}\\text{ s}:\\quad s = ${fmtNum(s, 2)}\\text{ m},\\quad v = ${fmtNum(v, 2)}\\text{ m/s},\\quad a = ${fmtNum(a, 2)}\\text{ m/s}^2`, false);
+
+        drawCarKinematicsSvg(t, s, v, locked);
+      } else {
+        // Onda Circular en Lago
+        const drdt = state.drdt;
+        const r = Math.max(0.5, drdt * t);
+        const A = Math.PI * r * r;
+        const dAdt = 2 * Math.PI * r * drdt;
+
+        document.getElementById("kinVizTitle").textContent = "Razón de Cambio Geométrica: Onda Circular en un Lago";
+        statusPill.textContent = locked ? "🔒 dA/dt = ?" : `dA/dt = ${fmtNum(2 * r * drdt, 1)}π ≈ ${fmtNum(dAdt, 1)} m²/s`;
+        statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-blue-100 text-blue-900 border-blue-200 shrink-0";
+
+        readout.innerHTML = `
+          <div class="flex justify-between"><span>Radio r(t):</span><strong class="text-blue-900">${fmtNum(r, 2)} m</strong></div>
+          <div class="flex justify-between"><span>Rapidez dr/dt (constante):</span><strong class="text-indigo-800">${drdt} m/s</strong></div>
+          <div class="flex justify-between"><span>Área A(t) = πr²:</span><strong class="text-slate-800">${fmtNum(A, 1)} m²</strong></div>
+          <div class="flex justify-between"><span>Razón dA/dt:</span><strong class="text-emerald-700">${locked ? "?" : fmtNum(dAdt, 2) + " m²/s"}</strong></div>
+        `;
+
+        renderLatex(kForm, "A = \\pi r^2 \\implies \\frac{dA}{dt} = 2\\pi r \\cdot \\frac{dr}{dt}", true);
+        renderLatex(kEval, locked
+          ? `r = ${fmtNum(r, 1)}\\text{ m},\\; \\frac{dr}{dt} = ${drdt} \\implies \\frac{dA}{dt} = ?`
+          : `\\frac{dA}{dt} = 2\\pi(${fmtNum(r, 1)})(${drdt}) = ${fmtNum(2 * r * drdt, 1)}\\pi \\approx ${fmtNum(dAdt, 2)}\\text{ m}^2/\\text{s}`, false);
+
+        drawRippleSvg(r, drdt, dAdt, locked);
+      }
+    }
+
+    function drawCarKinematicsSvg(t, s, v, locked) {
+      const svg = document.getElementById("kinSvg");
+      // 1. Carretera superior (y = 30..105), s en [0, 12] m -> x en [55, 625]
+      const mapRoadX = (pos) => 55 + (Math.max(-1, Math.min(12, pos)) / 12) * 560;
+      const carX = mapRoadX(s);
+      const carCol = Math.abs(v) < 0.08 ? "#d97706" : (v > 0 ? "#059669" : "#e11d48");
+
+      // 2. Gráfica s(t) abajo izquierda (x: 45..325, y: 155..355)
+      const mapTX1 = (tv) => 45 + (tv / 4.5) * 280;
+      const mapSY = (sv) => 345 - (Math.max(-1, Math.min(12, sv)) / 12) * 180;
+
+      // 3. Gráfica v(t) abajo derecha (x: 375..645, y: 155..355), v en [-4, 10]
+      const mapTX2 = (tv) => 375 + (tv / 4.5) * 270;
+      const mapVY = (vv) => 295 - (vv / 10) * 125;
+
+      let dS = "", dV = "";
+      for (let i = 0; i <= 90; i++) {
+        const tv = (i / 90) * 4.5;
+        const sv = tv * tv * tv - 6 * tv * tv + 9 * tv;
+        const vv = 3 * tv * tv - 12 * tv + 9;
+        dS += (i === 0 ? "M" : "L") + ` ${mapTX1(tv).toFixed(1)} ${mapSY(sv).toFixed(1)} `;
+        dV += (i === 0 ? "M" : "L") + ` ${mapTX2(tv).toFixed(1)} ${Math.max(155, Math.min(355, mapVY(vv))).toFixed(1)} `;
+      }
+
+      svg.innerHTML = `
+        <!-- Carretera -->
+        <rect x="30" y="34" width="620" height="58" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+        <line x1="45" y1="63" x2="635" y2="63" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="10 8" />
+        <text x="55" y="108" fill="#64748b" font-size="10" font-weight="700">0 m</text>
+        <text x="335" y="108" fill="#64748b" font-size="10" font-weight="700">6 m</text>
+        <text x="605" y="108" fill="#64748b" font-size="10" font-weight="700">12 m</text>
+
+        <!-- Automóvil -->
+        <rect x="${carX - 20}" y="46" width="40" height="22" rx="6" fill="${carCol}" stroke="#0f172a" stroke-width="1.8" />
+        <circle cx="${carX - 10}" cy="70" r="4.5" fill="#0f172a" />
+        <circle cx="${carX + 10}" cy="70" r="4.5" fill="#0f172a" />
+        <text x="${carX}" y="30" text-anchor="middle" fill="${carCol}" font-size="11" font-weight="800">${locked ? "v = ?" : `v = ${fmtNum(v, 1)} m/s`}</text>
+
+        <!-- Gráfica s(t) -->
+        <rect x="35" y="140" width="300" height="225" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+        <text x="48" y="158" fill="#1e3a8a" font-size="11" font-weight="800">Posición s(t)</text>
+        <line x1="45" y1="345" x2="325" y2="345" stroke="#475569" stroke-width="1.5" />
+        <path d="${dS}" fill="none" stroke="#2563eb" stroke-width="2.6" />
+        <circle cx="${mapTX1(t)}" cy="${mapSY(s)}" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.8" />
+
+        <!-- Gráfica v(t) -->
+        <rect x="360" y="140" width="295" height="225" rx="8" fill="#f8fafc" stroke="#cbd5e1" />
+        <text x="372" y="158" fill="#065f46" font-size="11" font-weight="800">Velocidad v(t) = s'(t)</text>
+        <line x1="375" y1="295" x2="645" y2="295" stroke="#475569" stroke-width="1.5" />
+        <path d="${dV}" fill="none" stroke="#059669" stroke-width="2.6" />
+        ${!locked ? `<circle cx="${mapTX2(t)}" cy="${Math.max(155, Math.min(355, mapVY(v)))}" r="5.5" fill="${carCol}" stroke="#ffffff" stroke-width="1.8" />` : ""}
+      `;
+    }
+
+    function drawRippleSvg(r, drdt, dAdt, locked) {
+      const svg = document.getElementById("kinSvg");
+      const cx = 220, cy = 195;
+      const rPx = Math.min(145, r * 14);
+      const barH = Math.min(220, (dAdt / 250) * 220);
+
+      svg.innerHTML = `
+        <rect x="20" y="25" width="400" height="340" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8" />
+        <circle cx="${cx}" cy="${cy}" r="${rPx}" fill="#3b82f6" fill-opacity="0.22" stroke="#1d4ed8" stroke-width="3" />
+        <circle cx="${cx}" cy="${cy}" r="${Math.max(4, rPx * 0.65)}" fill="none" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="4 3" />
+        <line x1="${cx}" y1="${cy}" x2="${cx + rPx}" y2="${cy}" stroke="#1e3a8a" stroke-width="2.4" />
+        <text x="${cx + rPx / 2}" y="${cy - 8}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">r = ${fmtNum(r, 1)} m</text>
+
+        <!-- Medidor lateral de dA/dt -->
+        <rect x="455" y="25" width="205" height="340" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+        <text x="557" y="52" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">Rapidez del Área (dA/dt)</text>
+        <rect x="522" y="${305 - (locked ? 40 : barH)}" width="70" height="${locked ? 40 : Math.max(8, barH)}" rx="8" fill="#059669" />
+        <line x1="485" y1="305" x2="630" y2="305" stroke="#334155" stroke-width="2" />
+        <text x="557" y="335" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">${locked ? "?" : `${fmtNum(dAdt, 1)} m²/s`}</text>
+      `;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER 11 (9 PREGUNTAS + BLOQUEO PEDAGÓGICO)
+    // =========================================================================
+    function renderSaberSelector() {
+      const row = document.getElementById("saberSelectorRow");
+      row.innerHTML = SABER_CHALLENGES.map((item, idx) => {
+        const isCurr = idx === state.saberIdx;
+        const st = state.completedRetos[item.id];
+        let cls = "bg-white text-slate-700 border-blue-200 hover:bg-blue-100";
+        if (isCurr) cls = "bg-blue-800 text-white border-blue-900 shadow-xs";
+        else if (st === "Correcto") cls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+        else if (st === "Incorrecto") cls = "bg-rose-100 text-rose-900 border-rose-300";
+        return `<button type="button" data-sidx="${idx}" class="saber-sel-btn ${cls} px-2.5 py-1 rounded-lg border text-xs font-bold transition cursor-pointer">${idx + 1}</button>`;
+      }).join("");
+
+      row.querySelectorAll(".saber-sel-btn").forEach(btn => {
+        btn.addEventListener("click", () => loadSaberChallenge(Number(btn.getAttribute("data-sidx"))));
+      });
+    }
+
+    function loadSaberChallenge(idx) {
+      const n = SABER_CHALLENGES.length;
+      const safeIdx = ((idx % n) + n) % n;
+      const q = SABER_CHALLENGES[safeIdx];
+
+      state.saberIdx = safeIdx;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Exploración Guiada";
+      document.getElementById("saberNumLabel").textContent = String(safeIdx + 1);
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+
+      const compStyle = COMP_STYLES[q.competency];
+      const compBadge = document.getElementById("saberCompetencyBadge");
+      compBadge.textContent = `Competencia ICFES: ${q.competency}`;
+      compBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg border ${compStyle.cls}`;
+
+      document.getElementById("saberLockBadge").textContent = "🔒 Lectura bloqueada con ? hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").innerHTML = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      renderSaberSelector();
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) {
+            state.saberScore += 1;
+            state.compScores[compStyle.code] += 1;
+          }
+          state.completedRetos[q.id] = isCorrect ? "Correcto" : "Incorrecto";
+
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore}/9`;
+          document.getElementById("headerCompMini").textContent = `IR: ${state.compScores.IR} · FE: ${state.compScores.FE} · AR: ${state.compScores.AR}`;
+
+          state.resultLocked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Lectura exacta desbloqueada";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `
+            <div><strong>${isCorrect ? "¡Excelente!" : "Analicemos tu respuesta:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}</div>
+            <div class="bg-white/85 rounded-lg p-2.5 border border-slate-200 text-slate-800">
+              <strong class="text-blue-900">🎯 Estrategia Saber 11:</strong> ${escapeHtml(q.strategy)}
+            </div>
+            <div class="text-[11.5px] text-slate-700 bg-white/60 rounded-lg p-2.5 border border-slate-200 space-y-1">
+              <strong class="block text-slate-900">Análisis de distractores:</strong>
+              ${q.distractorNotes.map((note, i) => `<div><strong>${letters[i]}:</strong> ${escapeHtml(note)}</div>`).join("")}
+            </div>
+          `;
+
+          addLogEntry(q.id, q.competency, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto");
+          renderSaberSelector();
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function exitSaberMode() {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Reto Tipo Saber 11 (9 Preguntas)";
+      updateAll();
+      showToast("Modo de exploración guiada activado.");
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(retoId, competency, userAns, correctAns, result) {
+      const dateStr = new Date().toLocaleString("es-CO", { hour12: false });
+      state.logEntries.push({ dateStr, retoId, competency, userAns, correctAns, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Activa el <strong>Modo Reto Tipo Saber 11 (9 Preguntas)</strong> para registrar tu evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.retoId)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.competency)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.userAns)} (Clave: ${escapeHtml(r.correctAns)})</td>
+          <td class="py-2 px-4 font-bold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const student = document.getElementById("inputStudentName").value.trim() || "Sin especificar";
+      const course = document.getElementById("inputStudentCourse").value.trim() || "Sin especificar";
+      const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+
+      const lines = ["Timestamp,Estudiante,Curso,Pregunta,Competencia_ICFES,Opcion_Elegida,Opcion_Correcta,Resultado"];
+      state.logEntries.forEach(r => {
+        lines.push([esc(r.dateStr), esc(student), esc(course), esc(r.retoId), esc(r.competency), esc(r.userAns), esc(r.correctAns), esc(r.result)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_calculo_modulo2.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_calculo_modulo2.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderSecX0").value = state.secX0;
+      document.getElementById("sliderSecH").value = state.secHIdx;
+      document.getElementById("sliderFacX0").value = state.facX0;
+      document.getElementById("chkShowFullDeriv").checked = state.showFullDeriv;
+      document.getElementById("sliderKinT").value = state.kinT;
+      document.getElementById("sliderDrDt").value = state.drdt;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "secant") renderSecantTab();
+      if (state.activeTab === "factory") renderFactoryTab();
+      if (state.activeTab === "kinematics") renderKinematicsTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.querySelectorAll(".sec-fn-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.secFn = btn.getAttribute("data-sfn"); renderSecantTab(); });
+    });
+    document.getElementById("sliderSecX0").addEventListener("input", (e) => {
+      state.secX0 = Number(e.target.value);
+      triggerPulse("secInvBox", "pulse-inv");
+      renderSecantTab();
+    });
+    document.getElementById("sliderSecH").addEventListener("input", (e) => {
+      stopSecAnim();
+      state.secHIdx = Number(e.target.value);
+      triggerPulse("secVarBox", "pulse-var");
+      renderSecantTab();
+    });
+    document.getElementById("btnAnimH").addEventListener("click", () => {
+      if (state.secAnimTimer) { stopSecAnim(); return; }
+      state.secHIdx = 0;
+      document.getElementById("sliderSecH").value = 0;
+      document.getElementById("btnAnimH").textContent = "⏸ Pausar";
+      renderSecantTab();
+      state.secAnimTimer = setInterval(() => {
+        if (state.secHIdx < H_STEPS.length - 1) {
+          state.secHIdx += 1;
+          document.getElementById("sliderSecH").value = state.secHIdx;
+          renderSecantTab();
+        } else {
+          stopSecAnim();
+        }
+      }, 360);
+    });
+
+    // Tab 2 Listeners
+    document.querySelectorAll(".fac-fn-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopFacAnim();
+        state.facFn = btn.getAttribute("data-ffn");
+        state.facTracePts = [];
+        renderFactoryTab();
+      });
+    });
+    document.getElementById("sliderFacX0").addEventListener("input", (e) => {
+      stopFacAnim();
+      state.facX0 = Number(e.target.value);
+      renderFactoryTab();
+    });
+    document.getElementById("btnAutoTrace").addEventListener("click", () => {
+      if (state.facAnimTimer) { stopFacAnim(); return; }
+      state.facX0 = -4;
+      state.facTracePts = [];
+      document.getElementById("btnAutoTrace").textContent = "⏸ Pausar";
+      state.facAnimTimer = setInterval(() => {
+        if (state.facX0 < 4) {
+          state.facX0 = Number((state.facX0 + 0.2).toFixed(1));
+          document.getElementById("sliderFacX0").value = state.facX0;
+          renderFactoryTab();
+        } else {
+          stopFacAnim();
+        }
+      }, 65);
+    });
+    document.getElementById("btnClearTrace").addEventListener("click", () => {
+      stopFacAnim();
+      state.facTracePts = [];
+      renderFactoryTab();
+    });
+    document.getElementById("chkShowFullDeriv").addEventListener("change", (e) => {
+      state.showFullDeriv = e.target.checked;
+      if (state.showFullDeriv) completeMission("factory", 1);
+      renderFactoryTab();
+    });
+    document.querySelectorAll(".rule-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.ruleTab = btn.getAttribute("data-rule");
+        if (state.ruleTab === "product") completeMission("factory", 2);
+        renderRulesLab();
+      });
+    });
+    document.getElementById("sliderRuleC").addEventListener("input", (e) => { state.ruleC = Number(e.target.value); renderRulesLab(); });
+    document.getElementById("sliderRuleN").addEventListener("input", (e) => {
+      state.ruleN = Number(e.target.value);
+      completeMission("factory", 2);
+      renderRulesLab();
+    });
+    document.getElementById("sliderChainA").addEventListener("input", (e) => { state.chainA = Number(e.target.value); renderRulesLab(); });
+    document.getElementById("sliderChainB").addEventListener("input", (e) => { state.chainB = Number(e.target.value); renderRulesLab(); });
+    document.getElementById("sliderChainN").addEventListener("input", (e) => { state.chainN = Number(e.target.value); renderRulesLab(); });
+
+    // Tab 3 Listeners
+    document.querySelectorAll(".kin-sc-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopKinAnim();
+        state.kinSc = btn.getAttribute("data-ksc");
+        renderKinematicsTab();
+      });
+    });
+    document.getElementById("sliderKinT").addEventListener("input", (e) => {
+      stopKinAnim();
+      state.kinT = Number(e.target.value);
+      if (state.kinSc === "car") completeMission("kinematics", 0);
+      else completeMission("kinematics", 2);
+      renderKinematicsTab();
+    });
+    document.getElementById("sliderDrDt").addEventListener("input", (e) => { state.drdt = Number(e.target.value); renderKinematicsTab(); });
+    document.getElementById("btnPlayKin").addEventListener("click", () => {
+      if (state.kinPlaying) { stopKinAnim(); return; }
+      state.kinPlaying = true;
+      document.getElementById("btnPlayKin").textContent = "⏸ Pausar";
+      if (state.kinSc === "car") completeMission("kinematics", 0);
+      else completeMission("kinematics", 2);
+      const step = () => {
+        if (!state.kinPlaying) return;
+        state.kinT = state.kinT >= 4.5 ? 0 : Number((state.kinT + 0.03).toFixed(2));
+        document.getElementById("sliderKinT").value = state.kinT;
+        renderKinematicsTab();
+        state.kinAnimId = requestAnimationFrame(step);
+      };
+      state.kinAnimId = requestAnimationFrame(step);
+    });
+    document.getElementById("btnResetKin").addEventListener("click", () => {
+      stopKinAnim();
+      state.kinT = 0;
+      document.getElementById("sliderKinT").value = 0;
+      renderKinematicsTab();
+    });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnToggleSaber").addEventListener("click", () => {
+      if (state.saberActive) exitSaberMode();
+      else loadSaberChallenge(state.saberIdx);
+    });
+    document.getElementById("btnPrevSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx - 1));
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnExitSaber").addEventListener("click", exitSaberMode);
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      renderMissionPanel("secant");
+      renderMissionPanel("factory");
+      renderMissionPanel("kinematics");
+      initSecPDragging();
+      syncAllSliders();
+      switchTab("secant");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 18 · Laboratorio de Magnetostática (Imanes y Corrientes Estacionarias)</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta institucional limpia)
+       ========================================================= */
+    :root {
+      --navy: #1d4ed8;
+      --navy-dark: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sec: #334155;
+      --muted: #64748b;
+      --chamber: #0b1120;
+
+      /* Colores semánticos */
+      --north: #ef4444;
+      --south: #3b82f6;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --red-soft: #fef2f2;
+      --cyan: #06b6d4;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO COMPACTO
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), #1e3a8a, var(--navy));
+      color: #ffffff;
+      padding: 0.8rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Selector de 4 Estaciones */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.36);
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .station-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.81rem;
+      font-weight: 600;
+      padding: 0.48rem 0.65rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .station-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .station-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL DE DOS COLUMNAS
+       ========================================================= */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 365px;
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       COLUMNA IZQUIERDA: TELEMETRÍA + CANVAS HiDPI + CONTROLES PLAY
+       ========================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .tel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .tel-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tel-val {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tel-unit {
+      font-size: 0.69rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .canvas-card { overflow: hidden; }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.62rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: var(--chamber);
+      touch-action: none;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      padding: 0.62rem 1rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    /* =========================================================
+       COLUMNA DERECHA: MODO RETO Y CONTROLES
+       ========================================================= */
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .controls-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.82rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.48rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.76rem;
+    }
+
+    .station-controls.visible { display: flex; }
+
+    .mini-title {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.28rem;
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.36rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.34rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.42rem 0.36rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text);
+      gap: 0.4rem;
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.1rem 0.44rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .control-value.red { background: var(--red-soft); color: var(--north); }
+    .control-value.green { background: var(--green-soft); color: var(--green); }
+    .control-value.amber { background: var(--amber-soft); color: #b45309; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      padding: 0.44rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .sub-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Botones generales */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-amber { background: var(--amber); color: #ffffff; }
+    .btn-amber:hover { background: #d97706; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    /* Panel Modo Reto */
+    .challenge-card {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      padding: 0.92rem;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .challenge-card.visible { display: flex; }
+
+    .ch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px solid var(--primary-border);
+    }
+
+    .ch-prompt { font-size: 0.83rem; color: var(--text); font-weight: 500; }
+
+    .ch-feedback {
+      font-size: 0.79rem;
+      padding: 0.52rem 0.68rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+
+    .ch-feedback.hit { background: var(--green-soft); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--amber-soft); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0 0.5rem;
+      gap: 0.25rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.76rem 1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .bottom-tab:hover { color: var(--navy); }
+    .bottom-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .tab-pane { display: none; padding: 1rem; }
+    .tab-pane.visible { display: block; }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 245px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* Padres del Magnetismo */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .scientist-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .scientist-era {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .scientist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .scientist-desc { font-size: 0.8rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    /* Ecuaciones */
+    .equations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .eq-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.76rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.35rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.01rem;
+      color: var(--navy);
+      margin: 0.2rem 0;
+    }
+
+    .eq-note { font-size: 0.75rem; color: var(--muted); margin-top: 0.28rem; }
+
+    /* Registro */
+    .log-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.54rem 0.72rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.52rem 0.72rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.2rem; }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .station-nav { grid-template-columns: repeat(2, 1fr); }
+      .canvas-wrapper { height: 365px; }
+    }
+
+    @media (max-width: 480px) {
+      .station-nav { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 4v8a6 6 0 0 0 12 0V4" />
+              <line x1="6" y1="8" x2="10" y2="8" stroke="#ef4444" stroke-width="3" />
+              <line x1="14" y1="8" x2="18" y2="8" stroke="#3b82f6" stroke-width="3" />
+            </svg>
+          </div>
+          <div>
+            <h1>Módulo 18 · Laboratorio de Magnetostática</h1>
+            <p>Imanes, Fuerza de Lorentz, Motor DC, Leyes de Biot-Savart / Ampère y Magnetismo en la Materia</p>
+          </div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo de uso">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto (<span id="hdr-score">0/0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Barra de 4 Estaciones -->
+      <nav class="station-nav" role="tablist" aria-label="Estaciones de magnetostática">
+        <button class="station-btn active" data-station="lorentz" role="tab" aria-selected="true">1. Imanes y Lorentz</button>
+        <button class="station-btn" data-station="motor" role="tab" aria-selected="false">2. Conductores y Motor DC</button>
+        <button class="station-btn" data-station="sources" role="tab" aria-selected="false">3. Biot-Savart y Ampère</button>
+        <button class="station-btn" data-station="matter" role="tab" aria-selected="false">4. Magnetismo en la Materia</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- WORKSPACE PRINCIPAL -->
+    <main class="workspace">
+      <!-- COLUMNA IZQUIERDA: TELEMETRÍA + CANVAS HiDPI + REPRODUCCIÓN -->
+      <section class="stage-column">
+        <div id="telemetry-grid" class="telemetry-grid" aria-label="Telemetría en vivo"></div>
+
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span id="stage-title">Estación 1A · Imanes y Líneas de Campo</span>
+              <span id="stage-hint" class="hint-badge">Arrastra el imán o la brújula sonda sobre el lienzo</span>
+            </div>
+          </div>
+
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Lienzo interactivo de magnetostática"></canvas>
+          </div>
+
+          <div class="action-bar">
+            <div class="action-group">
+              <button id="btn-play" class="btn btn-primary">Pausar</button>
+              <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+            </div>
+            <div class="action-group">
+              <button id="btn-quick-log" class="btn btn-outline">+ Registrar Medición</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: MODO RETO Y CONTROLES -->
+      <aside class="controls-column">
+        <!-- Panel de Modo Reto -->
+        <section id="challenge-card" class="card challenge-card" aria-live="polite">
+          <div class="ch-header">
+            <span class="status-pill" id="ch-badge">Reto</span>
+            <span class="status-pill">Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-attempts">0</strong></span>
+          </div>
+          <div class="btn-grid-3">
+            <button class="seg-btn active" data-chtype="1">1. Ciclotrón</button>
+            <button class="seg-btn" data-chtype="2">2. Levitación</button>
+            <button class="seg-btn" data-chtype="3">3. Solenoide</button>
+          </div>
+          <p id="ch-prompt" class="ch-prompt"></p>
+          <div class="btn-grid-2">
+            <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+            <button id="btn-ch-new" class="btn btn-outline">Nuevo reto</button>
+          </div>
+          <div id="ch-feedback" class="ch-feedback">Ajusta los parámetros y pulsa "Verificar".</div>
+        </section>
+
+        <!-- Tarjeta de Controles -->
+        <section class="card controls-card" aria-label="Controles de la estación activa">
+          <h2 id="controls-heading">Controles · Imanes y Lorentz</h2>
+
+          <!-- ESTACIÓN 1: IMANES Y LORENTZ -->
+          <div id="ctrl-lorentz" class="station-controls visible">
+            <div>
+              <div class="mini-title">Sublaboratorio</div>
+              <div class="btn-grid-2">
+                <button class="seg-btn active" data-s1sub="magnets">Imanes y Campo</button>
+                <button class="seg-btn" data-s1sub="lorentz">Fuerza de Lorentz</button>
+              </div>
+            </div>
+
+            <!-- 1A: Imanes -->
+            <div id="sub-magnets" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="m1-ang">Orientación Imán 1</label><span id="m1-ang-val" class="control-value">0°</span></div>
+                <input id="m1-ang" type="range" min="0" max="360" step="5" value="0" />
+              </div>
+
+              <label class="chk-label"><input id="m-use2" type="checkbox" /><span>Activar Segundo Imán (Atracción / Repulsión)</span></label>
+              <div id="m2-ang-wrap" class="control-group" style="display:none;">
+                <div class="control-label-row"><label for="m2-ang">Orientación Imán 2</label><span id="m2-ang-val" class="control-value">0°</span></div>
+                <input id="m2-ang" type="range" min="0" max="360" step="5" value="0" />
+              </div>
+
+              <button id="btn-split-mag" class="btn btn-amber">Partir Imán (Sin Monopolos)</button>
+
+              <div class="sub-box">
+                <label class="chk-label"><input id="m-chk-lines" type="checkbox" checked /><span>Mostrar Líneas de Campo</span></label>
+                <label class="chk-label"><input id="m-chk-grid" type="checkbox" checked /><span>Grilla de Limaduras / Mini-brújulas</span></label>
+              </div>
+            </div>
+
+            <!-- 1B: Lorentz -->
+            <div id="sub-lorentz" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <label for="l-part" class="control-label-row">Partícula cargada</label>
+                <select id="l-part" class="ctrl-select">
+                  <option value="proton" selected>Protón (+1e, 1.0 u)</option>
+                  <option value="electron">Electrón (−1e, escala didáctica)</option>
+                  <option value="alpha">Partícula Alfa (+2e, 4.0 u)</option>
+                  <option value="custom">Personalizada (q, m)</option>
+                </select>
+              </div>
+
+              <div id="l-custom-box" class="sub-box" style="display:none;">
+                <div class="control-group">
+                  <div class="control-label-row"><label for="l-q">Carga q (en e)</label><span id="l-q-val" class="control-value red">+1 e</span></div>
+                  <input id="l-q" type="range" min="-3" max="3" step="1" value="1" />
+                </div>
+                <div class="control-group">
+                  <div class="control-label-row"><label for="l-m">Masa m (en u)</label><span id="l-m-val" class="control-value">2.0 u</span></div>
+                  <input id="l-m" type="range" min="0.5" max="8.0" step="0.5" value="2.0" />
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row"><label for="l-B">Campo Magnético (B)</label><span id="l-B-val" class="control-value">+0.80 T (⊗)</span></div>
+                <input id="l-B" type="range" min="-2.0" max="2.0" step="0.05" value="0.80" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row"><label for="l-v">Velocidad inicial (v)</label><span id="l-v-val" class="control-value green">2.0×10⁶ m/s</span></div>
+                <input id="l-v" type="range" min="0.5" max="5.0" step="0.1" value="2.0" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row"><label for="l-ang">Ángulo de lanzamiento</label><span id="l-ang-val" class="control-value">0°</span></div>
+                <input id="l-ang" type="range" min="-60" max="60" step="5" value="0" />
+              </div>
+
+              <div class="sub-box">
+                <label class="chk-label"><input id="l-sel-on" type="checkbox" /><span>Selector de Velocidades (Campo E cruzado)</span></label>
+                <div id="l-E-wrap" class="control-group" style="display:none;">
+                  <div class="control-label-row"><label for="l-E">Campo Eléctrico (E)</label><span id="l-E-val" class="control-value amber">1.60 MV/m</span></div>
+                  <input id="l-E" type="range" min="-5.0" max="5.0" step="0.1" value="1.6" />
+                </div>
+              </div>
+
+              <button id="btn-l-fire" class="btn btn-primary">Disparar Partícula</button>
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 2: CONDUCTORES Y MOTOR DC -->
+          <div id="ctrl-motor" class="station-controls">
+            <div>
+              <div class="mini-title">Sublaboratorio</div>
+              <div class="btn-grid-2">
+                <button class="seg-btn active" data-s2sub="wire">Cable (F = IL × B)</button>
+                <button class="seg-btn" data-s2sub="motor">Espira y Motor DC</button>
+              </div>
+            </div>
+
+            <!-- 2A: Cable -->
+            <div id="sub-wire" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="w-I">Corriente (I)</label><span id="w-I-val" class="control-value">+5.0 A</span></div>
+                <input id="w-I" type="range" min="-10" max="10" step="0.2" value="5.0" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="w-L">Longitud del cable (L)</label><span id="w-L-val" class="control-value">1.00 m</span></div>
+                <input id="w-L" type="range" min="0.1" max="2.0" step="0.1" value="1.0" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="w-B">Campo Magnético (B)</label><span id="w-B-val" class="control-value">0.80 T</span></div>
+                <input id="w-B" type="range" min="0" max="2.0" step="0.05" value="0.8" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="w-th">Ángulo θ (entre I y B)</label><span id="w-th-val" class="control-value">90°</span></div>
+                <input id="w-th" type="range" min="0" max="180" step="5" value="90" />
+              </div>
+              <div>
+                <div class="mini-title">Dirección de B</div>
+                <div class="btn-grid-2">
+                  <button class="seg-btn active" data-bdir="in">Entrando (⊗)</button>
+                  <button class="seg-btn" data-bdir="out">Saliendo (⊙)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2B: Motor DC -->
+            <div id="sub-motor" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="mt-I">Corriente (I)</label><span id="mt-I-val" class="control-value">4.0 A</span></div>
+                <input id="mt-I" type="range" min="0" max="10" step="0.5" value="4.0" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="mt-B">Campo entre polos (B)</label><span id="mt-B-val" class="control-value">0.60 T</span></div>
+                <input id="mt-B" type="range" min="0.1" max="2.0" step="0.05" value="0.6" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="mt-N">Número de espiras (N)</label><span id="mt-N-val" class="control-value">20</span></div>
+                <input id="mt-N" type="range" min="1" max="50" step="1" value="20" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="mt-A">Área de espira (A)</label><span id="mt-A-val" class="control-value">0.05 m²</span></div>
+                <input id="mt-A" type="range" min="0.01" max="0.20" step="0.01" value="0.05" />
+              </div>
+              <label class="chk-label">
+                <input id="mt-comm" type="checkbox" checked />
+                <span>Conmutador (Anillos Partidos · Giro Continuo)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 3: BIOT-SAVART Y AMPÈRE -->
+          <div id="ctrl-sources" class="station-controls">
+            <div>
+              <div class="mini-title">Geometría de la Fuente</div>
+              <div class="btn-grid-3">
+                <button class="seg-btn active" data-s3sub="wire">Cable Recto</button>
+                <button class="seg-btn" data-s3sub="loop">Espira</button>
+                <button class="seg-btn" data-s3sub="solenoid">Solenoide</button>
+              </div>
+            </div>
+
+            <!-- 3A: Cable Recto -->
+            <div id="sub-s3-wire" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="s3-I1">Corriente I₁</label><span id="s3-I1-val" class="control-value">+10 A (⊙)</span></div>
+                <input id="s3-I1" type="range" min="-20" max="20" step="1" value="10" />
+              </div>
+              <label class="chk-label"><input id="s3-use2" type="checkbox" /><span>Segundo Cable Paralelo (Fuerza F/L)</span></label>
+              <div id="s3-w2-box" class="sub-box" style="display:none;">
+                <div class="control-group">
+                  <div class="control-label-row"><label for="s3-I2">Corriente I₂</label><span id="s3-I2-val" class="control-value">+10 A (⊙)</span></div>
+                  <input id="s3-I2" type="range" min="-20" max="20" step="1" value="10" />
+                </div>
+                <div class="control-group">
+                  <div class="control-label-row"><label for="s3-d">Separación (d)</label><span id="s3-d-val" class="control-value">0.40 m</span></div>
+                  <input id="s3-d" type="range" min="0.15" max="1.20" step="0.05" value="0.40" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3B: Espira Circular -->
+            <div id="sub-s3-loop" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="s3-lI">Corriente (I)</label><span id="s3-lI-val" class="control-value">8.0 A</span></div>
+                <input id="s3-lI" type="range" min="1" max="20" step="0.5" value="8" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="s3-lR">Radio de espira (R)</label><span id="s3-lR-val" class="control-value">0.30 m</span></div>
+                <input id="s3-lR" type="range" min="0.10" max="0.80" step="0.02" value="0.30" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="s3-lN">Vueltas (N)</label><span id="s3-lN-val" class="control-value">10</span></div>
+                <input id="s3-lN" type="range" min="1" max="50" step="1" value="10" />
+              </div>
+            </div>
+
+            <!-- 3C: Solenoide -->
+            <div id="sub-s3-sol" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="s3-sI">Corriente (I)</label><span id="s3-sI-val" class="control-value">5.0 A</span></div>
+                <input id="s3-sI" type="range" min="0.5" max="20" step="0.5" value="5" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="s3-sN">Vueltas (N)</label><span id="s3-sN-val" class="control-value">400</span></div>
+                <input id="s3-sN" type="range" min="50" max="2000" step="50" value="400" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="s3-sL">Longitud (L)</label><span id="s3-sL-val" class="control-value">0.40 m</span></div>
+                <input id="s3-sL" type="range" min="0.15" max="1.00" step="0.05" value="0.40" />
+              </div>
+              <label class="chk-label"><input id="s3-amp-loop" type="checkbox" checked /><span>Mostrar Bucle Amperiano (∮ B·dl = μ₀I_enc)</span></label>
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 4: MAGNETISMO EN LA MATERIA -->
+          <div id="ctrl-matter" class="station-controls">
+            <div>
+              <div class="mini-title">Categoría Magnética</div>
+              <div class="btn-grid-3">
+                <button class="seg-btn" data-mcat="dia">Diamagnético</button>
+                <button class="seg-btn" data-mcat="para">Paramagnético</button>
+                <button class="seg-btn active" data-mcat="ferro">Ferromagnético</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label for="s4-mat" class="control-label-row">Material específico</label>
+              <select id="s4-mat" class="ctrl-select"></select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="s4-B0">Campo Externo (B₀)</label><span id="s4-B0-val" class="control-value">+0.50 T</span></div>
+              <input id="s4-B0" type="range" min="-1.5" max="1.5" step="0.05" value="0.50" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="s4-T">Temperatura (T)</label><span id="s4-T-val" class="control-value amber">20 °C</span></div>
+              <input id="s4-T" type="range" min="20" max="1200" step="10" value="20" />
+            </div>
+
+            <button id="btn-hyst" class="btn btn-primary">Ciclo Automático de Histéresis</button>
+            <button id="btn-demag" class="btn btn-secondary">Desmagnetizar (M = 0)</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- PANEL INFERIOR CON 4 PESTAÑAS -->
+    <section class="card bottom-card">
+      <div class="bottom-tabs" role="tablist">
+        <button class="bottom-tab active" data-btab="graph" role="tab" aria-selected="true">Gráfica y Análisis</button>
+        <button class="bottom-tab" data-btab="history" role="tab" aria-selected="false">Padres del Magnetismo</button>
+        <button class="bottom-tab" data-btab="equations" role="tab" aria-selected="false">Ecuaciones y Constantes</button>
+        <button class="bottom-tab" data-btab="log" role="tab" aria-selected="false">Registro de Ensayos</button>
+      </div>
+
+      <!-- Pestaña 1: Gráfica y Análisis -->
+      <div id="pane-graph" class="tab-pane visible">
+        <div class="chart-toolbar">
+          <span id="chart-title" style="font-size:0.84rem;font-weight:700;color:var(--navy);">Perfil de Campo Magnético B(r) del Dipolo (~ 1/r³)</span>
+          <span class="hint-badge">Actualización en vivo</span>
+        </div>
+        <div id="chart-canvas-wrapper" class="chart-wrapper">
+          <canvas id="chart-canvas" aria-label="Gráfica analítica de magnetostática"></canvas>
+        </div>
+      </div>
+
+      <!-- Pestaña 2: Padres del Magnetismo -->
+      <div id="pane-history" class="tab-pane">
+        <div class="history-grid">
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1600 · De Magnete</div>
+              <h4 class="scientist-name">William Gilbert</h4>
+              <p class="scientist-desc">Demostró que la Tierra se comporta como un gigantesco imán dipolar y que al partir un imán siempre se obtienen dos nuevos imanes completos (inexistencia de monopolos).</p>
+            </div>
+            <button class="btn btn-outline" data-hist="gilbert">Recrear experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1820 · Electromagnetismo</div>
+              <h4 class="scientist-name">Hans Christian Ørsted</h4>
+              <p class="scientist-desc">Descubrió durante una clase que una corriente eléctrica en un cable desvía la aguja de una brújula cercana, unificando por primera vez la electricidad y el magnetismo.</p>
+            </div>
+            <button class="btn btn-outline" data-hist="orsted">Recrear experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1820 · Ley de Ampère</div>
+              <h4 class="scientist-name">André-Marie Ampère</h4>
+              <p class="scientist-desc">Demostró que dos cables paralelos con corriente se atraen o repelen entre sí y formuló la ley que relaciona la circulación de B con la corriente encerrada.</p>
+            </div>
+            <button class="btn btn-outline" data-hist="ampere">Recrear experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1820 · Ley de Biot-Savart</div>
+              <h4 class="scientist-name">J.-B. Biot y F. Savart</h4>
+              <p class="scientist-desc">Establecieron la ley cuantitativa que permite calcular el campo magnético generado por cualquier elemento de corriente, como un cable recto o una espira circular.</p>
+            </div>
+            <button class="btn btn-outline" data-hist="biotsavart">Recrear experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1895 · Fuerza de Lorentz</div>
+              <h4 class="scientist-name">Hendrik Lorentz</h4>
+              <p class="scientist-desc">Formuló la expresión exacta de la fuerza electromagnética sobre una carga en movimiento F = q(E + v × B), fundamento de ciclotrones y espectrómetros de masas.</p>
+            </div>
+            <button class="btn btn-outline" data-hist="lorentz">Recrear experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1895 · Ley y Temperatura de Curie</div>
+              <h4 class="scientist-name">Pierre Curie</h4>
+              <p class="scientist-desc">Estudió sistemáticamente el diamagnetismo, paramagnetismo y ferromagnetismo, descubriendo la temperatura crítica T_C sobre la cual los ferromagnetos pierden su orden.</p>
+            </div>
+            <button class="btn btn-outline" data-hist="curie">Recrear experimento</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- Pestaña 3: Ecuaciones y Constantes -->
+      <div id="pane-equations" class="tab-pane">
+        <div class="equations-grid">
+          <div class="eq-box">
+            <h4>Fuerza de Lorentz y Ciclotrón</h4>
+            <p class="eq-formula">F = q · (E + v × B)</p>
+            <p class="eq-formula">r = (m · v) / (|q| · B) &nbsp;|&nbsp; v_sel = E / B</p>
+            <p class="eq-note">e = 1.602 × 10⁻¹⁹ C &nbsp;|&nbsp; 1 u = 1.661 × 10⁻²⁷ kg.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Conductores y Motor DC</h4>
+            <p class="eq-formula">F = I · L · B · sen(θ)</p>
+            <p class="eq-formula">τ = N · I · A · B · sen(φ)</p>
+            <p class="eq-note">La fuerza es máxima cuando θ = 90° y nula cuando I es paralelo a B.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Biot-Savart y Ley de Ampère</h4>
+            <p class="eq-formula">Cable: B = μ₀·I / (2πr) &nbsp;|&nbsp; F/L = μ₀I₁I₂ / (2πd)</p>
+            <p class="eq-formula">Espira: B(x) = μ₀NIR² / [2(R²+x²)^(3/2)]</p>
+            <p class="eq-formula">Solenoide: ∮ B·dl = μ₀I_enc ⇒ B = μ₀(N/L)I</p>
+            <p class="eq-note">μ₀ = 4π × 10⁻⁷ T·m/A ≈ 1.257 × 10⁻⁶ T·m/A.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Magnetismo en la Materia</h4>
+            <p class="eq-formula">B = μ₀ · (H + M) = μ₀(1 + χ_m)H</p>
+            <p class="eq-formula">Paramagnético (Curie): M ∝ B₀ / T</p>
+            <p class="eq-note">χ_m &lt; 0 (diamagnético), χ_m &gt; 0 (paramagnético), χ_m ≫ 1 (ferromagnético para T &lt; T_C).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña 4: Registro de Ensayos -->
+      <div id="pane-log" class="tab-pane">
+        <div class="log-toolbar">
+          <span style="font-size:0.84rem;font-weight:700;color:var(--navy);">Mediciones registradas en la sesión</span>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button id="btn-log-add" class="btn btn-primary" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Registrar Medición</button>
+            <button id="btn-log-csv" class="btn btn-outline" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Exportar CSV</button>
+            <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Limpiar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Estación</th>
+                <th>Parámetros Clave</th>
+                <th>Medición Principal</th>
+                <th>Resultado / Observación</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody">
+              <tr class="empty-row"><td colspan="5">Aún no hay mediciones guardadas. Pulsa "Registrar Medición" para comenzar.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         CONSTANTES FÍSICAS EXACTAS
+         ========================================================= */
+      const MU_0 = 4 * Math.PI * 1e-7; // T·m/A
+      const E_CHARGE = 1.602176634e-19;
+      const AMU = 1.660539066e-27;
+
+      const MATTER_DB = {
+        dia: [
+          { id: "bi", name: "Bismuto (χ = −1.66×10⁻⁴)", chi: -1.66e-4, tc: null },
+          { id: "h2o", name: "Agua (χ = −9.0×10⁻⁶)", chi: -9.0e-6, tc: null },
+          { id: "cu", name: "Cobre (χ = −9.6×10⁻⁶)", chi: -9.6e-6, tc: null }
+        ],
+        para: [
+          { id: "al", name: "Aluminio (χ = +2.2×10⁻⁵)", chi: 2.2e-5, tc: null },
+          { id: "pt", name: "Platino (χ = +2.6×10⁻⁴)", chi: 2.6e-4, tc: null },
+          { id: "o2", name: "Oxígeno líquido (χ = +3.5×10⁻³)", chi: 3.5e-3, tc: null }
+        ],
+        ferro: [
+          { id: "iron", name: "Hierro dulce (T_C = 770 °C)", chi: 5000, tc: 770, bc: 0.18, mr: 0.72 },
+          { id: "steel", name: "Acero duro (T_C = 750 °C)", chi: 1200, tc: 750, bc: 0.45, mr: 0.88 },
+          { id: "ni", name: "Níquel (T_C = 358 °C)", chi: 600, tc: 358, bc: 0.25, mr: 0.65 }
+        ]
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      const state = {
+        mode: "free",        // "free" | "challenge"
+        station: "lorentz",  // "lorentz" | "motor" | "sources" | "matter"
+        paused: false,
+        time: 0,
+
+        // Estación 1: Imanes y Lorentz
+        s1: {
+          sub: "magnets",    // "magnets" | "lorentz"
+          // 1A: Imanes
+          m1: { x: 0.50, y: 0.50, ang: 0 },
+          use2: false,
+          m2: { x: 0.72, y: 0.50, ang: 0 },
+          split: false,
+          compass: { x: 0.50, y: 0.24 },
+          showLines: true,
+          showGrid: true,
+          dragging: null,    // "m1" | "m2" | "compass"
+          // 1B: Lorentz
+          part: "proton",    // "proton" | "electron" | "alpha" | "custom"
+          qE: 1, mU: 1.0,
+          B: 0.80,           // T (-2..2)
+          v6: 2.0,           // x10^6 m/s
+          angDeg: 0,
+          selOn: false,
+          E6: 1.6,           // MV/m (-5..5)
+          px: 0.14, py: 0.50, vx: 0, vy: 0,
+          trail: []
+        },
+
+        // Estación 2: Conductores y Motor DC
+        s2: {
+          sub: "wire",       // "wire" | "motor"
+          // 2A: Cable
+          I: 5.0, L: 1.0, B: 0.80, theta: 90, bDir: "in",
+          // 2B: Motor DC
+          mtI: 4.0, mtB: 0.60, mtN: 20, mtA: 0.05, comm: true,
+          phi: 0.4, omega: 0
+        },
+
+        // Estación 3: Biot-Savart y Ampère
+        s3: {
+          sub: "wire",       // "wire" | "loop" | "solenoid"
+          // 3A: Cable recto
+          I1: 10, use2: false, I2: 10, d: 0.40,
+          probeX: 0.68, probeY: 0.35,
+          draggingProbe: false,
+          // 3B: Espira
+          lI: 8.0, lR: 0.30, lN: 10,
+          loopProbeX: 0.0,   // metros en el eje (-1..1 m)
+          // 3C: Solenoide
+          sI: 5.0, sN: 400, sL: 0.40, showAmpLoop: true,
+          solProbeX: 0.50, solProbeY: 0.50
+        },
+
+        // Estación 4: Magnetismo en la Materia
+        s4: {
+          cat: "ferro",      // "dia" | "para" | "ferro"
+          matId: "iron",
+          B0: 0.50,          // -1.5..1.5 T
+          T: 20,             // 20..1200 °C
+          M: 0.55,           // magnetización normalizada (-1..1)
+          prevB0: 0.50,
+          hystRunning: false,
+          hystPhase: 0,
+          hystPath: []       // { B0, M }
+        },
+
+        // Registro
+        logs: [],
+
+        // Modo Reto
+        chType: 1,
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const hdrScore = document.getElementById("hdr-score");
+      const stationBtns = document.querySelectorAll(".station-btn");
+
+      const telemetryGrid = document.getElementById("telemetry-grid");
+      const stageTitle = document.getElementById("stage-title");
+      const stageHint = document.getElementById("stage-hint");
+      const controlsHeading = document.getElementById("controls-heading");
+      const chartTitle = document.getElementById("chart-title");
+
+      const btnPlay = document.getElementById("btn-play");
+      const btnReset = document.getElementById("btn-reset");
+      const btnQuickLog = document.getElementById("btn-quick-log");
+
+      const ctrlLorentz = document.getElementById("ctrl-lorentz");
+      const ctrlMotor = document.getElementById("ctrl-motor");
+      const ctrlSources = document.getElementById("ctrl-sources");
+      const ctrlMatter = document.getElementById("ctrl-matter");
+
+      // Reto
+      const challengeCard = document.getElementById("challenge-card");
+      const chBadge = document.getElementById("ch-badge");
+      const chHits = document.getElementById("ch-hits");
+      const chAttempts = document.getElementById("ch-attempts");
+      const chTypeBtns = document.querySelectorAll("[data-chtype]");
+      const chPrompt = document.getElementById("ch-prompt");
+      const chFeedback = document.getElementById("ch-feedback");
+      const btnChVerify = document.getElementById("btn-ch-verify");
+      const btnChNew = document.getElementById("btn-ch-new");
+
+      // Estación 1
+      const s1SubBtns = document.querySelectorAll("[data-s1sub]");
+      const subMagnets = document.getElementById("sub-magnets");
+      const subLorentz = document.getElementById("sub-lorentz");
+      const m1Ang = document.getElementById("m1-ang"); const m1AngVal = document.getElementById("m1-ang-val");
+      const mUse2 = document.getElementById("m-use2");
+      const m2AngWrap = document.getElementById("m2-ang-wrap");
+      const m2Ang = document.getElementById("m2-ang"); const m2AngVal = document.getElementById("m2-ang-val");
+      const btnSplitMag = document.getElementById("btn-split-mag");
+      const mChkLines = document.getElementById("m-chk-lines");
+      const mChkGrid = document.getElementById("m-chk-grid");
+
+      const lPart = document.getElementById("l-part");
+      const lCustomBox = document.getElementById("l-custom-box");
+      const lQ = document.getElementById("l-q"); const lQVal = document.getElementById("l-q-val");
+      const lM = document.getElementById("l-m"); const lMVal = document.getElementById("l-m-val");
+      const lB = document.getElementById("l-B"); const lBVal = document.getElementById("l-B-val");
+      const lV = document.getElementById("l-v"); const lVVal = document.getElementById("l-v-val");
+      const lAng = document.getElementById("l-ang"); const lAngVal = document.getElementById("l-ang-val");
+      const lSelOn = document.getElementById("l-sel-on");
+      const lEWrap = document.getElementById("l-E-wrap");
+      const lE = document.getElementById("l-E"); const lEVal = document.getElementById("l-E-val");
+      const btnLFire = document.getElementById("btn-l-fire");
+
+      // Estación 2
+      const s2SubBtns = document.querySelectorAll("[data-s2sub]");
+      const subWire = document.getElementById("sub-wire");
+      const subMotor = document.getElementById("sub-motor");
+      const wI = document.getElementById("w-I"); const wIVal = document.getElementById("w-I-val");
+      const wL = document.getElementById("w-L"); const wLVal = document.getElementById("w-L-val");
+      const wB = document.getElementById("w-B"); const wBVal = document.getElementById("w-B-val");
+      const wTh = document.getElementById("w-th"); const wThVal = document.getElementById("w-th-val");
+      const bdirBtns = document.querySelectorAll("[data-bdir]");
+      const mtI = document.getElementById("mt-I"); const mtIVal = document.getElementById("mt-I-val");
+      const mtB = document.getElementById("mt-B"); const mtBVal = document.getElementById("mt-B-val");
+      const mtN = document.getElementById("mt-N"); const mtNVal = document.getElementById("mt-N-val");
+      const mtA = document.getElementById("mt-A"); const mtAVal = document.getElementById("mt-A-val");
+      const mtComm = document.getElementById("mt-comm");
+
+      // Estación 3
+      const s3SubBtns = document.querySelectorAll("[data-s3sub]");
+      const subS3Wire = document.getElementById("sub-s3-wire");
+      const subS3Loop = document.getElementById("sub-s3-loop");
+      const subS3Sol = document.getElementById("sub-s3-sol");
+      const s3I1 = document.getElementById("s3-I1"); const s3I1Val = document.getElementById("s3-I1-val");
+      const s3Use2 = document.getElementById("s3-use2");
+      const s3W2Box = document.getElementById("s3-w2-box");
+      const s3I2 = document.getElementById("s3-I2"); const s3I2Val = document.getElementById("s3-I2-val");
+      const s3D = document.getElementById("s3-d"); const s3DVal = document.getElementById("s3-d-val");
+      const s3LI = document.getElementById("s3-lI"); const s3LIVal = document.getElementById("s3-lI-val");
+      const s3LR = document.getElementById("s3-lR"); const s3LRVal = document.getElementById("s3-lR-val");
+      const s3LN = document.getElementById("s3-lN"); const s3LNVal = document.getElementById("s3-lN-val");
+      const s3SI = document.getElementById("s3-sI"); const s3SIVal = document.getElementById("s3-sI-val");
+      const s3SN = document.getElementById("s3-sN"); const s3SNVal = document.getElementById("s3-sN-val");
+      const s3SL = document.getElementById("s3-sL"); const s3SLVal = document.getElementById("s3-sL-val");
+      const s3AmpLoop = document.getElementById("s3-amp-loop");
+
+      // Estación 4
+      const mcatBtns = document.querySelectorAll("[data-mcat]");
+      const s4Mat = document.getElementById("s4-mat");
+      const s4B0 = document.getElementById("s4-B0"); const s4B0Val = document.getElementById("s4-B0-val");
+      const s4T = document.getElementById("s4-T"); const s4TVal = document.getElementById("s4-T-val");
+      const btnHyst = document.getElementById("btn-hyst");
+      const btnDemag = document.getElementById("btn-demag");
+
+      // Panel inferior
+      const bottomTabs = document.querySelectorAll(".bottom-tab");
+      const logTbody = document.getElementById("log-tbody");
+      const btnLogAdd = document.getElementById("btn-log-add");
+      const btnLogCsv = document.getElementById("btn-log-csv");
+      const btnLogClear = document.getElementById("btn-log-clear");
+
+      /* =========================================================
+         FÍSICA EXACTA POR ESTACIÓN
+         ========================================================= */
+      // 1A: Campo dipolar en coordenadas normalizadas (0..1)
+      function evalMagnetField(nx, ny) {
+        const s = state.s1;
+        const mags = s.split
+          ? [
+              { x: s.m1.x - 0.10, y: s.m1.y, ang: s.m1.ang, half: 0.045 },
+              { x: s.m1.x + 0.10, y: s.m1.y, ang: s.m1.ang, half: 0.045 }
+            ]
+          : [{ x: s.m1.x, y: s.m1.y, ang: s.m1.ang, half: 0.08 }];
+        if (s.use2 && !s.split) {
+          mags.push({ x: s.m2.x, y: s.m2.y, ang: s.m2.ang, half: 0.08 });
+        }
+
+        let Bx = 0, By = 0;
+        for (const m of mags) {
+          const rad = (m.ang * Math.PI) / 180;
+          const xN = m.x + Math.cos(rad) * m.half;
+          const yN = m.y + Math.sin(rad) * m.half;
+          const xS = m.x - Math.cos(rad) * m.half;
+          const yS = m.y - Math.sin(rad) * m.half;
+
+          const dxN = nx - xN, dyN = ny - yN;
+          const rN = Math.pow(dxN * dxN + dyN * dyN + 0.0012, 1.5);
+          Bx += dxN / rN; By += dyN / rN;
+
+          const dxS = nx - xS, dyS = ny - yS;
+          const rS = Math.pow(dxS * dxS + dyS * dyS + 0.0012, 1.5);
+          Bx -= dxS / rS; By -= dyS / rS;
+        }
+        return { Bx, By, Bmag: Math.hypot(Bx, By) };
+      }
+
+      // 1B: Lorentz (q en e, m en u)
+      function getLorentzParams() {
+        const s = state.s1;
+        let qE = s.qE, mU = s.mU;
+        if (s.part === "proton") { qE = 1; mU = 1.0; }
+        else if (s.part === "electron") { qE = -1; mU = 0.35; } // escala didáctica visible
+        else if (s.part === "alpha") { qE = 2; mU = 4.0; }
+
+        const qC = qE * E_CHARGE;
+        const mKg = mU * AMU;
+        const vMs = s.v6 * 1e6;
+        const absB = Math.abs(s.B);
+        const rM = absB > 0.01 && Math.abs(qC) > 0 ? (mKg * vMs) / (Math.abs(qC) * absB) : Infinity;
+        const freqMHz = isFinite(rM) ? (Math.abs(qC) * absB) / (2 * Math.PI * mKg) / 1e6 : 0;
+        const Tns = freqMHz > 0 ? 1000 / freqMHz : Infinity;
+        const vSel6 = absB > 0.01 ? s.E6 / s.B : 0;
+        return { qE, mU, qC, mKg, vMs, rM, freqMHz, Tns, vSel6 };
+      }
+
+      function launchLorentzParticle() {
+        const s = state.s1;
+        const rad = (s.angDeg * Math.PI) / 180;
+        s.px = 0.14;
+        s.py = 0.50;
+        const spd = s.v6 * 0.12;
+        s.vx = Math.cos(rad) * spd;
+        s.vy = -Math.sin(rad) * spd;
+        s.trail = [{ x: s.px, y: s.py }];
+      }
+
+      // 2A y 2B: Conductores y Motor
+      function getWireForce() {
+        const s = state.s2;
+        const dirSign = s.bDir === "in" ? 1 : -1;
+        // F = I L B sin(theta), positiva hacia arriba si I>0 y B entrando (⊗)
+        const F = s.I * s.L * s.B * Math.sin((s.theta * Math.PI) / 180) * dirSign;
+        return F;
+      }
+
+      function getMotorTorque() {
+        const s = state.s2;
+        const tauMax = s.mtN * s.mtI * s.mtA * s.mtB;
+        const effSin = s.comm ? Math.abs(Math.sin(s.phi)) : Math.sin(s.phi);
+        const tau = tauMax * effSin;
+        return { tau, tauMax };
+      }
+
+      // 3: Biot-Savart y Ampère
+      function getSolenoidB() {
+        const s = state.s3;
+        const nDens = s.sN / s.sL;
+        const Bint = MU_0 * nDens * s.sI; // Tesla
+        return { nDens, Bint, Bint_mT: Bint * 1000 };
+      }
+
+      // 4: Magnetismo en la materia con histéresis real
+      function getMatterItem() {
+        const list = MATTER_DB[state.s4.cat];
+        return list.find((m) => m.id === state.s4.matId) || list[0];
+      }
+
+      function updateMatterMagnetization() {
+        const s = state.s4;
+        const mat = getMatterItem();
+        if (s.cat === "dia") {
+          s.M = -0.22 * (s.B0 / 1.5);
+        } else if (s.cat === "para") {
+          const tK = s.T + 273.15;
+          s.M = Math.tanh((s.B0 * 293) / (0.8 * tK));
+        } else {
+          // Ferromagnético: si T >= T_C -> comportamiento paramagnético
+          if (s.T >= mat.tc) {
+            const tK = s.T + 273.15;
+            s.M = Math.tanh((s.B0 * 293) / (1.2 * tK)) * 0.35;
+          } else {
+            // Modelo de histéresis suave con coercitividad bc y memoria de dirección dB
+            const dB = s.B0 - s.prevB0;
+            const tempScale = Math.sqrt(Math.max(0.05, 1 - s.T / mat.tc));
+            const bc = mat.bc * tempScale;
+            const targetM = dB >= 0
+              ? Math.tanh((s.B0 - bc) * 2.6) * tempScale
+              : Math.tanh((s.B0 + bc) * 2.6) * tempScale;
+            if (Math.abs(dB) > 1e-4) {
+              s.M += (targetM - s.M) * Math.min(1, Math.abs(dB) * 3.2);
+            }
+          }
+        }
+        s.prevB0 = s.B0;
+        if (s.hystPath.length === 0 || Math.abs(s.B0 - s.hystPath[s.hystPath.length - 1].B0) > 0.02) {
+          s.hystPath.push({ B0: s.B0, M: s.M });
+          if (s.hystPath.length > 260) s.hystPath.shift();
+        }
+      }
+
+      /* =========================================================
+         ACTUALIZACIÓN POR FOTOGRAMA
+         ========================================================= */
+      function updatePhysics(dt) {
+        if (state.paused) return;
+        state.time += dt;
+
+        // 1B: Integración de Lorentz
+        if (state.station === "lorentz" && state.s1.sub === "lorentz") {
+          const s = state.s1;
+          const lp = getLorentzParams();
+          // Escala visual coherente: r_px proporcional a rM
+          const qOverM = lp.qE / lp.mU;
+          const subSteps = 8;
+          const h = dt / subSteps;
+          for (let i = 0; i < subSteps; i++) {
+            // F_B = q (v x B_z), con B>0 entrando (⊗ -> +z en pantalla Y abajo):
+            // v x B = (vy*Bz, -vx*Bz) -> en pantalla con Y hacia abajo, para +q y B entrando, fuerza va hacia ARRIBA (-y) si vx>0
+            const ax = qOverM * s.vy * s.B * 2.1;
+            const ay = -qOverM * s.vx * s.B * 2.1 + (s.selOn ? qOverM * s.E6 * 0.252 : 0);
+            s.vx += ax * h;
+            s.vy += ay * h;
+            s.px += s.vx * h;
+            s.py += s.vy * h;
+          }
+          s.trail.push({ x: s.px, y: s.py });
+          if (s.trail.length > 280) s.trail.shift();
+          if (s.px < -0.05 || s.px > 1.05 || s.py < -0.05 || s.py > 1.05) {
+            launchLorentzParticle();
+          }
+        }
+
+        // 2B: Dinámica del Motor DC
+        if (state.station === "motor" && state.s2.sub === "motor") {
+          const s = state.s2;
+          const { tau } = getMotorTorque();
+          const damping = 0.85;
+          const alpha = tau * 12 - damping * s.omega;
+          s.omega += alpha * dt;
+          s.phi = (s.phi + s.omega * dt) % (Math.PI * 2);
+          if (s.phi < 0) s.phi += Math.PI * 2;
+        }
+
+        // 4: Ciclo automático de Histéresis
+        if (state.station === "matter" && state.s4.hystRunning) {
+          state.s4.hystPhase += dt * 1.1;
+          state.s4.B0 = +(Math.sin(state.s4.hystPhase) * 1.45).toFixed(2);
+          syncS4UI();
+          updateMatterMagnetization();
+          if (state.s4.hystPhase >= Math.PI * 2.5) {
+            state.s4.hystRunning = false;
+            btnHyst.textContent = "Ciclo Automático de Histéresis";
+          }
+        }
+      }
+
+      /* =========================================================
+         CANVAS HiDPI Y UTILIDADES DE DIBUJO
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        if (r2.width > 0 && r2.height > 0) {
+          chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+          chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+          chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2.2) {
+        const head = 7;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawFieldSymbol(ctx, x, y, intoPage, col = "rgba(148,163,184,0.35)") {
+        ctx.save();
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.stroke();
+        if (intoPage) {
+          ctx.beginPath();
+          ctx.moveTo(x - 3.5, y - 3.5); ctx.lineTo(x + 3.5, y + 3.5);
+          ctx.moveTo(x + 3.5, y - 3.5); ctx.lineTo(x - 3.5, y + 3.5);
+          ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 1: IMANES Y LORENTZ
+         ========================================================= */
+      function drawLorentzStation(w, h) {
+        const s = state.s1;
+        simCtx.fillStyle = "#0b1120";
+        simCtx.fillRect(0, 0, w, h);
+
+        if (s.sub === "magnets") {
+          // 1. Grilla de mini-brújulas / limaduras
+          if (s.showGrid) {
+            const cols = 16, rows = 9;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const nx = (c + 0.5) / cols, ny = (r + 0.5) / rows;
+                const { Bx, By, Bmag } = evalMagnetField(nx, ny);
+                const ang = Math.atan2(By, Bx);
+                const px = nx * w, py = ny * h;
+                const alpha = Math.min(0.85, 0.2 + Math.log10(1 + Bmag * 0.04) * 0.35);
+                simCtx.save();
+                simCtx.translate(px, py); simCtx.rotate(ang);
+                simCtx.strokeStyle = `rgba(239, 68, 68, ${alpha.toFixed(2)})`;
+                simCtx.lineWidth = 2;
+                simCtx.beginPath(); simCtx.moveTo(0, 0); simCtx.lineTo(8, 0); simCtx.stroke();
+                simCtx.strokeStyle = `rgba(148, 163, 184, ${alpha.toFixed(2)})`;
+                simCtx.beginPath(); simCtx.moveTo(0, 0); simCtx.lineTo(-8, 0); simCtx.stroke();
+                simCtx.restore();
+              }
+            }
+          }
+
+          // 2. Líneas de campo magnético trazadas por integración
+          if (s.showLines) {
+            const mags = s.split
+              ? [{ x: s.m1.x - 0.10, y: s.m1.y, ang: s.m1.ang, half: 0.045 }, { x: s.m1.x + 0.10, y: s.m1.y, ang: s.m1.ang, half: 0.045 }]
+              : [{ x: s.m1.x, y: s.m1.y, ang: s.m1.ang, half: 0.08 }];
+            if (s.use2 && !s.split) mags.push({ x: s.m2.x, y: s.m2.y, ang: s.m2.ang, half: 0.08 });
+
+            simCtx.save();
+            simCtx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+            simCtx.lineWidth = 1.6;
+            for (const m of mags) {
+              const rad = (m.ang * Math.PI) / 180;
+              const xN = m.x + Math.cos(rad) * m.half;
+              const yN = m.y + Math.sin(rad) * m.half;
+              for (let k = 0; k < 10; k++) {
+                const a0 = rad + ((k - 4.5) * Math.PI) / 6;
+                let cx = xN + Math.cos(a0) * 0.025, cy = yN + Math.sin(a0) * 0.025;
+                simCtx.beginPath(); simCtx.moveTo(cx * w, cy * h);
+                for (let st = 0; st < 110; st++) {
+                  const f = evalMagnetField(cx, cy);
+                  if (f.Bmag < 1e-4) break;
+                  cx += (f.Bx / f.Bmag) * 0.012;
+                  cy += (f.By / f.Bmag) * 0.012;
+                  simCtx.lineTo(cx * w, cy * h);
+                  if (cx < -0.05 || cx > 1.05 || cy < -0.05 || cy > 1.05) break;
+                }
+                simCtx.stroke();
+              }
+            }
+            simCtx.restore();
+          }
+
+          // 3. Dibujar imán(es) de barra
+          const drawBar = (mx, my, angDeg, bw, bh, lbl) => {
+            simCtx.save();
+            simCtx.translate(mx * w, my * h);
+            simCtx.rotate((angDeg * Math.PI) / 180);
+            // Polo Sur (izq, azul)
+            simCtx.fillStyle = "#3b82f6";
+            simCtx.fillRect(-bw / 2, -bh / 2, bw / 2, bh);
+            // Polo Norte (der, rojo)
+            simCtx.fillStyle = "#ef4444";
+            simCtx.fillRect(0, -bh / 2, bw / 2, bh);
+            simCtx.strokeStyle = "#ffffff"; simCtx.lineWidth = 2;
+            simCtx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+
+            simCtx.fillStyle = "#ffffff"; simCtx.font = "bold 14px sans-serif";
+            simCtx.textAlign = "center"; simCtx.textBaseline = "middle";
+            simCtx.fillText("S", -bw / 4, 0);
+            simCtx.fillText("N", bw / 4, 0);
+            simCtx.restore();
+          };
+
+          if (s.split) {
+            drawBar(s.m1.x - 0.10, s.m1.y, s.m1.ang, 72, 30);
+            drawBar(s.m1.x + 0.10, s.m1.y, s.m1.ang, 72, 30);
+          } else {
+            drawBar(s.m1.x, s.m1.y, s.m1.ang, 124, 34);
+            if (s.use2) drawBar(s.m2.x, s.m2.y, s.m2.ang, 124, 34);
+          }
+
+          // 4. Brújula sonda arrastrable
+          const cx = s.compass.x * w, cy = s.compass.y * h;
+          const cf = evalMagnetField(s.compass.x, s.compass.y);
+          const cAng = Math.atan2(cf.By, cf.Bx);
+          simCtx.save();
+          simCtx.translate(cx, cy);
+          simCtx.beginPath(); simCtx.arc(0, 0, 20, 0, Math.PI * 2);
+          simCtx.fillStyle = "rgba(15, 23, 42, 0.9)"; simCtx.fill();
+          simCtx.strokeStyle = "#94a3b8"; simCtx.lineWidth = 2.2; simCtx.stroke();
+          simCtx.rotate(cAng);
+          simCtx.fillStyle = "#ef4444";
+          simCtx.beginPath(); simCtx.moveTo(15, 0); simCtx.lineTo(-2, -5); simCtx.lineTo(-2, 5); simCtx.closePath(); simCtx.fill();
+          simCtx.fillStyle = "#e2e8f0";
+          simCtx.beginPath(); simCtx.moveTo(-15, 0); simCtx.lineTo(2, -5); simCtx.lineTo(2, 5); simCtx.closePath(); simCtx.fill();
+          simCtx.restore();
+        } else {
+          // 1B: Fuerza de Lorentz (Ciclotrón y Selector)
+          const lp = getLorentzParams();
+          // Cuadrícula de símbolos B (⊗ o ⊙)
+          if (Math.abs(s.B) > 0.02) {
+            const into = s.B > 0;
+            for (let y = 38; y < h - 24; y += 52) {
+              for (let x = 38; x < w - 24; x += 56) {
+                drawFieldSymbol(simCtx, x, y, into, into ? "rgba(56,189,248,0.35)" : "rgba(245,158,11,0.35)");
+              }
+            }
+          }
+
+          // Si Selector de Velocidades está activo, dibujar placas E arriba y abajo
+          if (s.selOn) {
+            simCtx.fillStyle = "rgba(239, 68, 68, 0.35)";
+            simCtx.fillRect(40, 12, w - 80, 10);
+            simCtx.fillStyle = "rgba(59, 130, 246, 0.35)";
+            simCtx.fillRect(40, h - 22, w - 80, 10);
+          }
+
+          // Detector de Reto 1 (Espectrómetro de Masas)
+          if (state.mode === "challenge" && state.chType === 1 && state.challenge) {
+            const detY = h * 0.50 - state.challenge.detOffsetPx;
+            simCtx.save();
+            simCtx.fillStyle = "rgba(16, 185, 129, 0.25)";
+            simCtx.strokeStyle = "#10b981"; simCtx.lineWidth = 2.5;
+            simCtx.fillRect(w * 0.14 - 16, detY - 14, 32, 28);
+            simCtx.strokeRect(w * 0.14 - 16, detY - 14, 32, 28);
+            simCtx.fillStyle = "#34d399"; simCtx.font = "bold 10.5px sans-serif";
+            simCtx.fillText("Detector (d=2r)", w * 0.14 + 22, detY + 4);
+            simCtx.restore();
+          }
+
+          // Estela luminosa
+          if (s.trail.length > 1) {
+            simCtx.save();
+            simCtx.strokeStyle = lp.qE >= 0 ? "#ef4444" : "#38bdf8";
+            simCtx.lineWidth = 2.6;
+            simCtx.beginPath();
+            s.trail.forEach((pt, i) => (i === 0 ? simCtx.moveTo(pt.x * w, pt.y * h) : simCtx.lineTo(pt.x * w, pt.y * h)));
+            simCtx.stroke();
+            simCtx.restore();
+          }
+
+          // Partícula + vectores v (verde) y F_B (ámbar)
+          const px = s.px * w, py = s.py * h;
+          const vMag = Math.hypot(s.vx, s.vy);
+          if (vMag > 1e-4) {
+            drawArrow(simCtx, px, py, px + (s.vx / vMag) * 48, py + (s.vy / vMag) * 48, "#10b981", 2.4);
+            const fx = (lp.qE / lp.mU) * s.vy * s.B;
+            const fy = -(lp.qE / lp.mU) * s.vx * s.B;
+            const fMag = Math.hypot(fx, fy);
+            if (fMag > 1e-4) {
+              drawArrow(simCtx, px, py, px + (fx / fMag) * 44, py + (fy / fMag) * 44, "#f59e0b", 2.4);
+            }
+          }
+
+          simCtx.beginPath(); simCtx.arc(px, py, 9, 0, Math.PI * 2);
+          simCtx.fillStyle = lp.qE >= 0 ? "#ef4444" : "#3b82f6"; simCtx.fill();
+          simCtx.strokeStyle = "#ffffff"; simCtx.lineWidth = 2; simCtx.stroke();
+          simCtx.fillStyle = "#ffffff"; simCtx.font = "bold 11px sans-serif";
+          simCtx.textAlign = "center"; simCtx.textBaseline = "middle";
+          simCtx.fillText(lp.qE > 0 ? "+" : "−", px, py);
+        }
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 2: CONDUCTORES Y MOTOR DC
+         ========================================================= */
+      function drawMotorStation(w, h) {
+        const s = state.s2;
+        simCtx.fillStyle = "#0b1120";
+        simCtx.fillRect(0, 0, w, h);
+
+        if (s.sub === "wire") {
+          const F = getWireForce();
+          const into = s.bDir === "in";
+          for (let y = 42; y < h - 30; y += 54) {
+            for (let x = 44; x < w - 30; x += 58) {
+              drawFieldSymbol(simCtx, x, y, into, "rgba(56,189,248,0.34)");
+            }
+          }
+
+          const wireW = Math.min(w * 0.65, 160 + s.L * 140);
+          const x1 = (w - wireW) / 2, x2 = (w + wireW) / 2;
+          const baseY = h * 0.52;
+          const deflect = Math.max(-85, Math.min(85, -F * 6.5));
+          const wy = baseY + deflect;
+
+          // Resortes dinamométricos en ambos extremos
+          simCtx.strokeStyle = "#64748b"; simCtx.lineWidth = 2;
+          simCtx.beginPath();
+          simCtx.moveTo(x1, baseY); simCtx.lineTo(x1, wy);
+          simCtx.moveTo(x2, baseY); simCtx.lineTo(x2, wy);
+          simCtx.stroke();
+
+          // Cable conductor
+          simCtx.strokeStyle = "#d97706"; simCtx.lineWidth = 10; simCtx.lineCap = "round";
+          simCtx.beginPath(); simCtx.moveTo(x1, wy); simCtx.lineTo(x2, wy); simCtx.stroke();
+
+          // Portadores de corriente animados
+          if (Math.abs(s.I) > 0.1) {
+            const dir = Math.sign(s.I);
+            for (let i = 0; i < 9; i++) {
+              let u = (i / 9 + dir * state.time * Math.abs(s.I) * 0.08) % 1;
+              if (u < 0) u += 1;
+              simCtx.beginPath(); simCtx.arc(x1 + u * wireW, wy, 3.8, 0, Math.PI * 2);
+              simCtx.fillStyle = "#fef08a"; simCtx.fill();
+            }
+          }
+
+          // Vector de Fuerza Magnética F
+          if (Math.abs(F) > 0.05) {
+            const fLen = Math.min(110, Math.max(24, Math.abs(F) * 8));
+            drawArrow(simCtx, w / 2, wy, w / 2, wy - Math.sign(F) * fLen, "#10b981", 3.2);
+            simCtx.fillStyle = "#34d399"; simCtx.font = "bold 12px sans-serif"; simCtx.textAlign = "left";
+            simCtx.fillText(`F_B = ${F.toFixed(2)} N`, w / 2 + 12, wy - Math.sign(F) * fLen * 0.6);
+          }
+
+          // Si estamos en Reto 2 (Levitación), dibujar vector Peso mg hacia abajo
+          if (state.mode === "challenge" && state.chType === 2 && state.challenge) {
+            const W = state.challenge.massKg * 9.81;
+            drawArrow(simCtx, w / 2 - 26, wy, w / 2 - 26, wy + Math.min(110, W * 8), "#ef4444", 3);
+            simCtx.fillStyle = "#fca5a5"; simCtx.font = "bold 11.5px sans-serif"; simCtx.textAlign = "right";
+            simCtx.fillText(`Peso mg = ${W.toFixed(2)} N`, w / 2 - 36, wy + 34);
+          }
+
+          // Mini-guía Regla de la Mano Derecha
+          simCtx.fillStyle = "rgba(30, 41, 59, 0.85)";
+          simCtx.beginPath(); simCtx.roundRect(16, 14, 240, 34, 8); simCtx.fill();
+          simCtx.fillStyle = "#cbd5e1"; simCtx.font = "600 11px sans-serif"; simCtx.textAlign = "left";
+          simCtx.fillText("Mano Derecha: Dedos=I · Palma=B · Pulgar=F", 26, 35);
+        } else {
+          // 2B: Espira y Motor Eléctrico DC
+          const cx = w / 2, cy = h / 2;
+          const poleW = 54, poleH = 190;
+          // Polo Norte (izq) y Polo Sur (der)
+          simCtx.fillStyle = "#ef4444"; simCtx.fillRect(36, cy - poleH / 2, poleW, poleH);
+          simCtx.fillStyle = "#3b82f6"; simCtx.fillRect(w - 36 - poleW, cy - poleH / 2, poleW, poleH);
+          simCtx.fillStyle = "#ffffff"; simCtx.font = "bold 20px sans-serif"; simCtx.textAlign = "center";
+          simCtx.fillText("N", 36 + poleW / 2, cy + 7);
+          simCtx.fillText("S", w - 36 - poleW / 2, cy + 7);
+
+          // Líneas de B horizontales N -> S
+          simCtx.strokeStyle = "rgba(148, 163, 184, 0.25)"; simCtx.lineWidth = 1.5;
+          for (let y = cy - 75; y <= cy + 75; y += 30) {
+            simCtx.beginPath(); simCtx.moveTo(96, y); simCtx.lineTo(w - 96, y); simCtx.stroke();
+          }
+
+          // Espira giratoria vista frontal (proyección de lados activos)
+          const R = Math.min(110, h * 0.28);
+          const xA = cx + Math.cos(s.phi) * R, yA = cy + Math.sin(s.phi) * R;
+          const xB = cx - Math.cos(s.phi) * R, yB = cy - Math.sin(s.phi) * R;
+
+          simCtx.strokeStyle = "#f59e0b"; simCtx.lineWidth = 5;
+          simCtx.beginPath(); simCtx.moveTo(xA, yA); simCtx.lineTo(xB, yB); simCtx.stroke();
+
+          // Conmutador central
+          simCtx.beginPath(); simCtx.arc(cx, cy, 14, 0, Math.PI * 2);
+          simCtx.fillStyle = s.comm ? "#10b981" : "#64748b"; simCtx.fill();
+          simCtx.strokeStyle = "#ffffff"; simCtx.lineWidth = 2; simCtx.stroke();
+
+          // Lados activos con dirección de corriente y flechas de fuerza
+          const flip = s.comm && Math.sin(s.phi) < 0 ? -1 : 1;
+          drawFieldSymbol(simCtx, xA, yA, flip > 0, "#fde047");
+          drawFieldSymbol(simCtx, xB, yB, flip < 0, "#fde047");
+
+          const fLen = 30 + s.mtI * 4.5;
+          drawArrow(simCtx, xA, yA, xA, yA - flip * fLen, "#10b981", 2.6);
+          drawArrow(simCtx, xB, yB, xB, yB + flip * fLen, "#10b981", 2.6);
+        }
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 3: BIOT-SAVART Y AMPÈRE
+         ========================================================= */
+      function drawSourcesStation(w, h) {
+        const s = state.s3;
+        simCtx.fillStyle = "#0b1120";
+        simCtx.fillRect(0, 0, w, h);
+
+        if (s.sub === "wire") {
+          const cy = h / 2;
+          const w1x = s.use2 ? w * 0.35 : w * 0.50;
+          const w2x = w * 0.65;
+
+          // Líneas circulares concéntricas alrededor de Cable 1
+          simCtx.save();
+          for (let r = 28; r < 220; r += 34) {
+            simCtx.strokeStyle = "rgba(56, 189, 248, 0.38)"; simCtx.lineWidth = 1.6;
+            simCtx.beginPath(); simCtx.arc(w1x, cy, r, 0, Math.PI * 2); simCtx.stroke();
+            if (s.use2) {
+              simCtx.strokeStyle = "rgba(245, 158, 11, 0.32)";
+              simCtx.beginPath(); simCtx.arc(w2x, cy, r, 0, Math.PI * 2); simCtx.stroke();
+            }
+          }
+
+          // Cable 1
+          simCtx.beginPath(); simCtx.arc(w1x, cy, 14, 0, Math.PI * 2);
+          simCtx.fillStyle = "#1e293b"; simCtx.fill();
+          drawFieldSymbol(simCtx, w1x, cy, s.I1 < 0, "#fde047");
+
+          if (s.use2) {
+            simCtx.beginPath(); simCtx.arc(w2x, cy, 14, 0, Math.PI * 2);
+            simCtx.fillStyle = "#1e293b"; simCtx.fill();
+            drawFieldSymbol(simCtx, w2x, cy, s.I2 < 0, "#fb923c");
+
+            // Flechas de atracción (corrientes igual signo) o repulsión (opuesto)
+            const attract = s.I1 * s.I2 > 0;
+            if (s.I1 !== 0 && s.I2 !== 0) {
+              const dir = attract ? 1 : -1;
+              drawArrow(simCtx, w1x, cy - 32, w1x + dir * 44, cy - 32, attract ? "#10b981" : "#ef4444", 2.8);
+              drawArrow(simCtx, w2x, cy - 32, w2x - dir * 44, cy - 32, attract ? "#10b981" : "#ef4444", 2.8);
+              simCtx.fillStyle = attract ? "#34d399" : "#fca5a5";
+              simCtx.font = "bold 12px sans-serif"; simCtx.textAlign = "center";
+              simCtx.fillText(attract ? "ATRACCIÓN (Corrientes iguales)" : "REPULSIÓN (Corrientes opuestas)", w / 2, 28);
+            }
+          }
+
+          // Sonda magnética arrastrable
+          const px = s.probeX * w, py = s.probeY * h;
+          simCtx.beginPath(); simCtx.arc(px, py, 8, 0, Math.PI * 2);
+          simCtx.fillStyle = "#10b981"; simCtx.fill();
+          simCtx.strokeStyle = "#ffffff"; simCtx.lineWidth = 2; simCtx.stroke();
+          simCtx.restore();
+        } else if (s.sub === "loop") {
+          // Corte transversal de espira circular en el centro
+          const cx = w / 2, cy = h / 2;
+          const rPx = 50 + (s.lR / 0.8) * 110;
+
+          // Eje x
+          simCtx.strokeStyle = "#334155"; simCtx.setLineDash([5, 4]);
+          simCtx.beginPath(); simCtx.moveTo(24, cy); simCtx.lineTo(w - 24, cy); simCtx.stroke();
+          simCtx.setLineDash([]);
+
+          // Líneas de campo cerradas
+          simCtx.strokeStyle = "rgba(56, 189, 248, 0.48)"; simCtx.lineWidth = 1.6;
+          for (let k = 1; k <= 4; k++) {
+            simCtx.beginPath(); simCtx.ellipse(cx, cy - rPx, k * 34, k * 24, 0, 0, Math.PI * 2); simCtx.stroke();
+            simCtx.beginPath(); simCtx.ellipse(cx, cy + rPx, k * 34, k * 24, 0, 0, Math.PI * 2); simCtx.stroke();
+          }
+
+          // Espira (arriba saliendo ⊙, abajo entrando ⊗)
+          simCtx.strokeStyle = "#d97706"; simCtx.lineWidth = 3;
+          simCtx.beginPath(); simCtx.moveTo(cx, cy - rPx); simCtx.lineTo(cx, cy + rPx); simCtx.stroke();
+          drawFieldSymbol(simCtx, cx, cy - rPx, false, "#fde047");
+          drawFieldSymbol(simCtx, cx, cy + rPx, true, "#fde047");
+
+          // Sonda sobre el eje x
+          const px = cx + s.loopProbeX * (w * 0.42);
+          simCtx.beginPath(); simCtx.arc(px, cy, 8, 0, Math.PI * 2);
+          simCtx.fillStyle = "#10b981"; simCtx.fill();
+          simCtx.strokeStyle = "#ffffff"; simCtx.lineWidth = 2; simCtx.stroke();
+        } else {
+          // 3C: Solenoide (Ley de Ampère)
+          const cx = w / 2, cy = h / 2;
+          const solW = Math.min(w * 0.68, 160 + s.sL * 320);
+          const solH = 128;
+          const x1 = cx - solW / 2, x2 = cx + solW / 2;
+          const yTop = cy - solH / 2, yBot = cy + solH / 2;
+
+          // Líneas internas uniformes y densas
+          const nLines = Math.min(9, Math.max(3, Math.round((s.sN / s.sL) / 220)));
+          simCtx.strokeStyle = "rgba(56, 189, 248, 0.72)"; simCtx.lineWidth = 1.8;
+          for (let i = 0; i < nLines; i++) {
+            const ly = yTop + 16 + (i * (solH - 32)) / Math.max(1, nLines - 1);
+            simCtx.beginPath(); simCtx.moveTo(x1 - 35, ly); simCtx.lineTo(x2 + 35, ly); simCtx.stroke();
+          }
+
+          // Espiras superiores (⊙) e inferiores (⊗)
+          const coils = Math.min(18, Math.max(6, Math.round(s.sN / 90)));
+          for (let i = 0; i < coils; i++) {
+            const wx = x1 + ((i + 0.5) * solW) / coils;
+            drawFieldSymbol(simCtx, wx, yTop, false, "#f59e0b");
+            drawFieldSymbol(simCtx, wx, yBot, true, "#f59e0b");
+          }
+
+          // Bucle Amperiano
+          if (s.showAmpLoop) {
+            const lx1 = cx - solW * 0.25, lx2 = cx + solW * 0.25;
+            const ly1 = yTop - 48, ly2 = cy;
+            simCtx.save();
+            simCtx.strokeStyle = "#10b981"; simCtx.lineWidth = 2.5; simCtx.setLineDash([6, 4]);
+            simCtx.strokeRect(lx1, ly1, lx2 - lx1, ly2 - ly1);
+            simCtx.setLineDash([]);
+            simCtx.fillStyle = "#34d399"; simCtx.font = "bold 11px sans-serif"; simCtx.textAlign = "center";
+            simCtx.fillText("Bucle Amperiano: ∮ B·dl = μ₀·I_enc", cx, ly1 - 10);
+            simCtx.restore();
+          }
+        }
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 4: MAGNETISMO EN LA MATERIA
+         ========================================================= */
+      function drawMatterStation(w, h) {
+        const s = state.s4;
+        const mat = getMatterItem();
+        simCtx.fillStyle = "#0b1120";
+        simCtx.fillRect(0, 0, w, h);
+
+        const splitX = w * 0.50;
+        simCtx.strokeStyle = "#334155"; simCtx.lineWidth = 1.5;
+        simCtx.beginPath(); simCtx.moveTo(splitX, 16); simCtx.lineTo(splitX, h - 16); simCtx.stroke();
+
+        // Izquierda: Vista Macroscópica (Barra en B0)
+        const bx = splitX * 0.50, by = h * 0.52, bw = 130, bh = 54;
+        simCtx.fillStyle = "#94a3b8"; simCtx.font = "bold 11.5px sans-serif"; simCtx.textAlign = "center";
+        simCtx.fillText("Vista Macroscópica (Líneas de B)", bx, 24);
+
+        const bend = s.cat === "dia" ? -14 : s.cat === "para" ? 10 : (s.T >= mat.tc ? 8 : 38 * Math.abs(s.M));
+        simCtx.strokeStyle = "rgba(56, 189, 248, 0.72)"; simCtx.lineWidth = 1.8;
+        for (let i = -3; i <= 3; i++) {
+          const y0 = by + i * 26;
+          const pull = i === 0 ? 0 : -Math.sign(i) * bend * (1 - Math.abs(i) / 4.5);
+          simCtx.beginPath();
+          simCtx.moveTo(16, y0);
+          simCtx.bezierCurveTo(bx - bw * 0.8, y0, bx - bw * 0.4, y0 + pull, bx, y0 + pull);
+          simCtx.bezierCurveTo(bx + bw * 0.4, y0 + pull, bx + bw * 0.8, y0, splitX - 16, y0);
+          simCtx.stroke();
+        }
+
+        simCtx.fillStyle = "rgba(30, 41, 59, 0.88)";
+        simCtx.strokeStyle = "#94a3b8"; simCtx.lineWidth = 2;
+        simCtx.fillRect(bx - bw / 2, by - bh / 2, bw, bh);
+        simCtx.strokeRect(bx - bw / 2, by - bh / 2, bw, bh);
+        simCtx.fillStyle = "#ffffff"; simCtx.font = "bold 11px sans-serif";
+        simCtx.fillText(mat.name.split(" (")[0], bx, by + 4);
+
+        // Derecha: Vista Microscópica (Dipolos o Dominios Magnéticos)
+        const mx = splitX + (w - splitX) * 0.50;
+        simCtx.fillStyle = "#94a3b8"; simCtx.font = "bold 11.5px sans-serif";
+        simCtx.fillText(s.cat === "ferro" && s.T < mat.tc ? "Vista Microscópica (Dominios)" : "Vista Microscópica (Dipolos Atómicos)", mx, 24);
+
+        const cols = 4, rows = 4;
+        const boxW = Math.min(240, w - splitX - 48), boxH = 240;
+        const x0 = mx - boxW / 2, y0 = h * 0.52 - boxH / 2;
+        simCtx.strokeStyle = "#475569"; simCtx.strokeRect(x0, y0, boxW, boxH);
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const dx = x0 + ((c + 0.5) * boxW) / cols;
+            const dy = y0 + ((r + 0.5) * boxH) / rows;
+            const seed = (r * 7 + c * 13) % 11;
+            const thermalNoise = (s.T / 1200) * Math.sin(state.time * 8 + seed) * 1.4;
+            let ang = 0;
+            if (s.cat === "dia") {
+              ang = s.B0 >= 0 ? Math.PI : 0; // antiparalelo a B0
+            } else {
+              const targetAng = s.M >= 0 ? 0 : Math.PI;
+              const align = Math.min(1, Math.abs(s.M));
+              const randAng = (seed / 11) * Math.PI * 2;
+              ang = targetAng * align + randAng * (1 - align) + thermalNoise;
+            }
+            const col = Math.abs(Math.cos(ang)) > 0.7 ? (Math.cos(ang) > 0 ? "#ef4444" : "#3b82f6") : "#94a3b8";
+            drawArrow(simCtx, dx - Math.cos(ang) * 14, dy - Math.sin(ang) * 14, dx + Math.cos(ang) * 14, dy + Math.sin(ang) * 14, col, 2.2);
+          }
+        }
+      }
+
+      /* =========================================================
+         GRÁFICA ANALÍTICA INFERIOR (PESTAÑA 1)
+         ========================================================= */
+      function drawAnalysisChart() {
+        const w = chartWrapper.clientWidth, h = chartWrapper.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const pad = { left: 52, right: 20, top: 20, bottom: 28 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top); chartCtx.lineTo(pad.left, h - pad.bottom); chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        if (state.station === "lorentz" && state.s1.sub === "magnets") {
+          chartTitle.textContent = "Perfil de Campo Dipolar B(r) ~ 1/r³";
+          chartCtx.strokeStyle = "#2563eb"; chartCtx.lineWidth = 2.4;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const r = 0.25 + (i / 100) * 1.75;
+            const y = Math.min(1, 0.0156 / (r * r * r));
+            const px = pad.left + (i / 100) * plotW;
+            const py = pad.top + plotH - y * (plotH - 12);
+            if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
+          }
+          chartCtx.stroke();
+        } else if (state.station === "lorentz" && state.s1.sub === "lorentz") {
+          chartTitle.textContent = "Radio de Ciclotrón r vs. Velocidad v (r = mv / |q|B)";
+          const lp = getLorentzParams();
+          chartCtx.strokeStyle = "#10b981"; chartCtx.lineWidth = 2.4;
+          chartCtx.beginPath();
+          chartCtx.moveTo(pad.left, h - pad.bottom);
+          chartCtx.lineTo(w - pad.right, pad.top + 12);
+          chartCtx.stroke();
+          const frac = (state.s1.v6 - 0.5) / 4.5;
+          chartCtx.beginPath(); chartCtx.arc(pad.left + frac * plotW, h - pad.bottom - frac * (plotH - 12), 6, 0, Math.PI * 2);
+          chartCtx.fillStyle = "#ef4444"; chartCtx.fill();
+        } else if (state.station === "motor") {
+          chartTitle.textContent = state.s2.sub === "wire" ? "Fuerza Magnética F(θ) = I·L·B·sen(θ)" : "Torque τ(φ) con y sin Conmutador";
+          const mapX = (deg) => pad.left + (deg / 180) * plotW;
+          const mapY = (val) => pad.top + plotH - val * (plotH - 14);
+          chartCtx.strokeStyle = "#2563eb"; chartCtx.lineWidth = 2.4;
+          chartCtx.beginPath();
+          for (let d = 0; d <= 180; d += 2) {
+            const val = Math.sin((d * Math.PI) / 180);
+            if (d === 0) chartCtx.moveTo(mapX(d), mapY(val)); else chartCtx.lineTo(mapX(d), mapY(val));
+          }
+          chartCtx.stroke();
+        } else if (state.station === "sources") {
+          chartTitle.textContent = state.s3.sub === "wire" ? "Campo B(r) = μ₀I / (2πr)" : state.s3.sub === "loop" ? "Campo Axial B(x) de la Espira Circular" : "Perfil Axial B(x) Interior / Exterior del Solenoide";
+          chartCtx.strokeStyle = "#2563eb"; chartCtx.lineWidth = 2.4;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const u = i / 120;
+            let val = 0;
+            if (state.s3.sub === "wire") val = 0.15 / (0.15 + u * 0.85);
+            else if (state.s3.sub === "loop") { const x = (u - 0.5) * 2; val = 1 / Math.pow(1 + x * x * 4, 1.5); }
+            else { const x = (u - 0.5) * 2; val = 0.5 * (Math.tanh((0.55 - Math.abs(x)) * 8) + 1); }
+            const px = pad.left + u * plotW;
+            const py = pad.top + plotH - val * (plotH - 12);
+            if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
+          }
+          chartCtx.stroke();
+        } else {
+          // Curva de Magnetización / Lazo de Histéresis M vs B0
+          chartTitle.textContent = "Curva de Magnetización M vs. B₀ (Lazo de Histéresis con Memoria Real)";
+          const midX = pad.left + plotW / 2, midY = pad.top + plotH / 2;
+          chartCtx.strokeStyle = "#cbd5e1";
+          chartCtx.beginPath(); chartCtx.moveTo(pad.left, midY); chartCtx.lineTo(w - pad.right, midY); chartCtx.moveTo(midX, pad.top); chartCtx.lineTo(midX, h - pad.bottom); chartCtx.stroke();
+
+          const mapX = (b) => midX + (b / 1.6) * (plotW / 2 - 10);
+          const mapY = (m) => midY - m * (plotH / 2 - 10);
+
+          if (state.s4.hystPath.length > 1) {
+            chartCtx.strokeStyle = "#2563eb"; chartCtx.lineWidth = 2.4;
+            chartCtx.beginPath();
+            state.s4.hystPath.forEach((pt, i) => (i === 0 ? chartCtx.moveTo(mapX(pt.B0), mapY(pt.M)) : chartCtx.lineTo(mapX(pt.B0), mapY(pt.M))));
+            chartCtx.stroke();
+          }
+          chartCtx.beginPath(); chartCtx.arc(mapX(state.s4.B0), mapY(state.s4.M), 6, 0, Math.PI * 2);
+          chartCtx.fillStyle = "#ef4444"; chartCtx.fill();
+        }
+      }
+
+      /* =========================================================
+         TELEMETRÍA EN VIVO
+         ========================================================= */
+      function renderTelemetry() {
+        if (state.station === "lorentz" && state.s1.sub === "magnets") {
+          const cf = evalMagnetField(state.s1.compass.x, state.s1.compass.y);
+          const deg = ((Math.atan2(cf.By, cf.Bx) * 180) / Math.PI + 360) % 360;
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Ángulo Brújula</span><span class="tel-val" style="color:var(--primary);">${deg.toFixed(1)}<span class="tel-unit">°</span></span></div>
+            <div class="tel-card"><span class="tel-label">|B| Relativo</span><span class="tel-val">${cf.Bmag.toFixed(1)}<span class="tel-unit">u.a.</span></span></div>
+            <div class="tel-card"><span class="tel-label">Imanes Activos</span><span class="tel-val">${state.s1.split ? "2 Mitades (N-S)" : state.s1.use2 ? "2 Dipolos" : "1 Dipolo"}</span></div>
+          `;
+        } else if (state.station === "lorentz" && state.s1.sub === "lorentz") {
+          const lp = getLorentzParams();
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Radio Ciclotrón r</span><span class="tel-val" style="color:var(--primary);">${isFinite(lp.rM) ? (lp.rM * 100).toFixed(2) : "∞"}<span class="tel-unit">cm</span></span></div>
+            <div class="tel-card"><span class="tel-label">Frecuencia f_c</span><span class="tel-val">${lp.freqMHz.toFixed(2)}<span class="tel-unit">MHz</span></span></div>
+            <div class="tel-card"><span class="tel-label">Período T</span><span class="tel-val">${isFinite(lp.Tns) ? lp.Tns.toFixed(1) : "∞"}<span class="tel-unit">ns</span></span></div>
+            <div class="tel-card"><span class="tel-label">v_sel = E/B</span><span class="tel-val" style="color:var(--amber);">${state.s1.selOn ? lp.vSel6.toFixed(2) + "×10⁶ m/s" : "Off"}</span></div>
+          `;
+        } else if (state.station === "motor" && state.s2.sub === "wire") {
+          const F = getWireForce();
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Fuerza F = ILBsenθ</span><span class="tel-val" style="color:var(--green);">${F.toFixed(2)}<span class="tel-unit">N</span></span></div>
+            <div class="tel-card"><span class="tel-label">Corriente I</span><span class="tel-val">${state.s2.I.toFixed(1)}<span class="tel-unit">A</span></span></div>
+            <div class="tel-card"><span class="tel-label">Campo B</span><span class="tel-val">${state.s2.B.toFixed(2)}<span class="tel-unit">T</span></span></div>
+            <div class="tel-card"><span class="tel-label">Ángulo θ</span><span class="tel-val">${state.s2.theta}<span class="tel-unit">°</span></span></div>
+          `;
+        } else if (state.station === "motor" && state.s2.sub === "motor") {
+          const mt = getMotorTorque();
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Ángulo φ</span><span class="tel-val">${((state.s2.phi * 180) / Math.PI).toFixed(0)}<span class="tel-unit">°</span></span></div>
+            <div class="tel-card"><span class="tel-label">Torque τ(φ)</span><span class="tel-val" style="color:var(--primary);">${mt.tau.toFixed(3)}<span class="tel-unit">N·m</span></span></div>
+            <div class="tel-card"><span class="tel-label">Torque Máx.</span><span class="tel-val">${mt.tauMax.toFixed(3)}<span class="tel-unit">N·m</span></span></div>
+            <div class="tel-card"><span class="tel-label">Vel. Angular ω</span><span class="tel-val">${state.s2.omega.toFixed(2)}<span class="tel-unit">rad/s</span></span></div>
+          `;
+        } else if (state.station === "sources") {
+          if (state.s3.sub === "wire") {
+            const rM = Math.max(0.05, Math.hypot(state.s3.probeX - (state.s3.use2 ? 0.35 : 0.50), state.s3.probeY - 0.50) * 1.5);
+            const B_uT = ((MU_0 * Math.abs(state.s3.I1)) / (2 * Math.PI * rM)) * 1e6;
+            const FL_uN = state.s3.use2 ? ((MU_0 * state.s3.I1 * state.s3.I2) / (2 * Math.PI * state.s3.d)) * 1e6 : 0;
+            telemetryGrid.innerHTML = `
+              <div class="tel-card"><span class="tel-label">Distancia r</span><span class="tel-val">${rM.toFixed(2)}<span class="tel-unit">m</span></span></div>
+              <div class="tel-card"><span class="tel-label">Campo B(r)</span><span class="tel-val" style="color:var(--primary);">${B_uT.toFixed(2)}<span class="tel-unit">µT</span></span></div>
+              <div class="tel-card"><span class="tel-label">Fuerza F/L</span><span class="tel-val">${state.s3.use2 ? FL_uN.toFixed(1) + " µN/m" : "1 cable"}</span></div>
+            `;
+          } else if (state.s3.sub === "loop") {
+            const s = state.s3;
+            const B0 = ((MU_0 * s.lN * s.lI) / (2 * s.lR)) * 1e6;
+            const Bx = ((MU_0 * s.lN * s.lI * s.lR * s.lR) / (2 * Math.pow(s.lR * s.lR + s.loopProbeX * s.loopProbeX, 1.5))) * 1e6;
+            telemetryGrid.innerHTML = `
+              <div class="tel-card"><span class="tel-label">Posición x</span><span class="tel-val">${s.loopProbeX.toFixed(2)}<span class="tel-unit">m</span></span></div>
+              <div class="tel-card"><span class="tel-label">B(x) en Sonda</span><span class="tel-val" style="color:var(--primary);">${Bx.toFixed(1)}<span class="tel-unit">µT</span></span></div>
+              <div class="tel-card"><span class="tel-label">B_centro (x=0)</span><span class="tel-val">${B0.toFixed(1)}<span class="tel-unit">µT</span></span></div>
+            `;
+          } else {
+            const sp = getSolenoidB();
+            telemetryGrid.innerHTML = `
+              <div class="tel-card"><span class="tel-label">Densidad n=N/L</span><span class="tel-val">${sp.nDens.toFixed(0)}<span class="tel-unit">vueltas/m</span></span></div>
+              <div class="tel-card"><span class="tel-label">B_int = μ₀nI</span><span class="tel-val" style="color:var(--primary);">${sp.Bint_mT.toFixed(2)}<span class="tel-unit">mT</span></span></div>
+              <div class="tel-card"><span class="tel-label">∮ B·dl = μ₀I_enc</span><span class="tel-val" style="color:var(--green);">Verificado ✓</span></div>
+            `;
+          }
+        } else {
+          const mat = getMatterItem();
+          const aboveCurie = state.s4.cat === "ferro" && state.s4.T >= mat.tc;
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Campo B₀</span><span class="tel-val">${state.s4.B0 >= 0 ? "+" : ""}${state.s4.B0.toFixed(2)}<span class="tel-unit">T</span></span></div>
+            <div class="tel-card"><span class="tel-label">Magnetización M</span><span class="tel-val" style="color:var(--primary);">${(state.s4.M * 100).toFixed(1)}<span class="tel-unit">% M_sat</span></span></div>
+            <div class="tel-card"><span class="tel-label">Temperatura</span><span class="tel-val" style="color:${aboveCurie ? "var(--north)" : "var(--text)"};">${state.s4.T} °C ${aboveCurie ? "(> T_C!)" : ""}</span></div>
+          `;
+        }
+      }
+
+      /* =========================================================
+         BUCLE PRINCIPAL DE ANIMACIÓN
+         ========================================================= */
+      let lastTs = null;
+      function mainLoop(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        updatePhysics(dt);
+
+        const w = simWrapper.clientWidth, h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        if (state.station === "lorentz") drawLorentzStation(w, h);
+        else if (state.station === "motor") drawMotorStation(w, h);
+        else if (state.station === "sources") drawSourcesStation(w, h);
+        else drawMatterStation(w, h);
+
+        renderTelemetry();
+        drawAnalysisChart();
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* =========================================================
+         INTERACCIÓN CON POINTER EVENTS
+         ========================================================= */
+      simCanvas.addEventListener("pointerdown", (e) => {
+        simCanvas.setPointerCapture(e.pointerId);
+        const rect = simCanvas.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / simWrapper.clientWidth;
+        const ny = (e.clientY - rect.top) / simWrapper.clientHeight;
+
+        if (state.station === "lorentz" && state.s1.sub === "magnets") {
+          if (Math.hypot(nx - state.s1.compass.x, ny - state.s1.compass.y) < 0.06) state.s1.dragging = "compass";
+          else if (state.s1.use2 && Math.hypot(nx - state.s1.m2.x, ny - state.s1.m2.y) < 0.10) state.s1.dragging = "m2";
+          else if (Math.hypot(nx - state.s1.m1.x, ny - state.s1.m1.y) < 0.10) state.s1.dragging = "m1";
+        } else if (state.station === "sources") {
+          state.s3.draggingProbe = true;
+        }
+      });
+
+      simCanvas.addEventListener("pointermove", (e) => {
+        const rect = simCanvas.getBoundingClientRect();
+        const nx = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / simWrapper.clientWidth));
+        const ny = Math.max(0.08, Math.min(0.92, (e.clientY - rect.top) / simWrapper.clientHeight));
+
+        if (state.s1.dragging === "compass") { state.s1.compass.x = nx; state.s1.compass.y = ny; }
+        else if (state.s1.dragging === "m1") { state.s1.m1.x = nx; state.s1.m1.y = ny; }
+        else if (state.s1.dragging === "m2") { state.s1.m2.x = nx; state.s1.m2.y = ny; }
+        else if (state.s3.draggingProbe) {
+          if (state.s3.sub === "wire") { state.s3.probeX = nx; state.s3.probeY = ny; }
+          else if (state.s3.sub === "loop") { state.s3.loopProbeX = Math.max(-1, Math.min(1, (nx - 0.5) / 0.42)); }
+        }
+      });
+
+      simCanvas.addEventListener("pointerup", () => {
+        state.s1.dragging = null;
+        state.s3.draggingProbe = false;
+      });
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS EVALUABLES)
+         ========================================================= */
+      function updateScoreUI() {
+        chHits.textContent = state.hits;
+        chAttempts.textContent = state.attempts;
+        hdrScore.textContent = `${state.hits}/${state.attempts}`;
+      }
+
+      function generateChallenge(type = state.chType) {
+        state.chType = type;
+        chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+        chFeedback.className = "ch-feedback";
+
+        if (type === 1) {
+          setStation("lorentz");
+          state.s1.sub = "lorentz"; state.s1.part = "proton"; state.s1.v6 = 2.0; state.s1.angDeg = 0; state.s1.selOn = false; state.s1.B = 0.40;
+          syncS1UI(); launchLorentzParticle();
+          const targetB = [0.60, 0.85, 1.15][Math.floor(Math.random() * 3)];
+          const targetRcm = ((AMU * 2e6) / (E_CHARGE * targetB)) * 100;
+          state.challenge = { type: 1, targetB, targetRcm, detOffsetPx: 110 / targetB, resolved: false };
+          chBadge.textContent = "Espectrómetro de Masas";
+          chPrompt.textContent = `Un protón entra con v = 2.0×10⁶ m/s. Ajusta el campo B (> 0) para lograr un radio de ciclotrón r = ${targetRcm.toFixed(2)} cm (±4%) e impactar en el detector.`;
+          chFeedback.textContent = "Usa r = mv / (|q|B), ajusta el slider B y pulsa Verificar.";
+        } else if (type === 2) {
+          setStation("motor");
+          state.s2.sub = "wire"; state.s2.L = 1.0; state.s2.B = 0.80; state.s2.theta = 90; state.s2.bDir = "in"; state.s2.I = 1.0;
+          syncS2UI();
+          const massKg = [0.30, 0.45, 0.60][Math.floor(Math.random() * 3)];
+          state.challenge = { type: 2, massKg, resolved: false };
+          chBadge.textContent = "Levitación Magnética";
+          chPrompt.textContent = `Un cable de masa m = ${massKg.toFixed(2)} kg y L = 1.0 m está en B = 0.80 T (⊗). Ajusta la corriente I (y su signo) para que levite (I·L·B = m·g, ±3%).`;
+          chFeedback.textContent = "Equilibra la fuerza magnética hacia arriba con el peso mg hacia abajo.";
+        } else {
+          setStation("sources");
+          state.s3.sub = "solenoid"; state.s3.sL = 0.50; state.s3.sN = 200; state.s3.sI = 2.0;
+          syncS3UI();
+          const targetBmT = [12.5, 20.0, 30.0][Math.floor(Math.random() * 3)];
+          state.challenge = { type: 3, targetBmT, resolved: false };
+          chBadge.textContent = "Ingeniero de Solenoide";
+          chPrompt.textContent = `En un solenoide de longitud fija L = 0.50 m, ajusta el número de vueltas N y la corriente I para generar exactamente B_int = ${targetBmT.toFixed(1)} mT (±3%).`;
+          chFeedback.textContent = "Usa B = μ₀·(N/L)·I y verifica tu diseño.";
+        }
+      }
+
+      function verifyChallenge() {
+        if (!state.challenge || state.challenge.resolved) return;
+        state.attempts++;
+
+        if (state.challenge.type === 1) {
+          const curRcm = getLorentzParams().rM * 100;
+          const err = Math.abs(curRcm - state.challenge.targetRcm) / state.challenge.targetRcm;
+          if (state.s1.B > 0 && err <= 0.04) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Impacto en el detector! Con B = ${state.s1.B.toFixed(2)} T obtienes r = ${curRcm.toFixed(2)} cm.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Radio actual r = ${curRcm.toFixed(2)} cm (objetivo: ${state.challenge.targetRcm.toFixed(2)} cm). Ajusta B.`;
+          }
+        } else if (state.challenge.type === 2) {
+          const F = getWireForce();
+          const W = state.challenge.massKg * 9.81;
+          if (Math.abs(F - W) / W <= 0.03) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Levitación lograda! F_B = ${F.toFixed(2)} N equilibra exactamente el peso mg = ${W.toFixed(2)} N.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `F_B actual = ${F.toFixed(2)} N (necesitas +${W.toFixed(2)} N hacia arriba). Ajusta I.`;
+          }
+        } else {
+          const curBmT = getSolenoidB().Bint_mT;
+          const err = Math.abs(curBmT - state.challenge.targetBmT) / state.challenge.targetBmT;
+          if (err <= 0.03) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Diseño exacto! Generaste B_int = ${curBmT.toFixed(2)} mT.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Campo actual B_int = ${curBmT.toFixed(2)} mT (objetivo: ${state.challenge.targetBmT.toFixed(1)} mT). Ajusta N e I.`;
+          }
+        }
+        updateScoreUI();
+      }
+
+      /* =========================================================
+         REGISTRO DE ENSAYOS Y EXPORTACIÓN CSV (BOM UTF-8)
+         ========================================================= */
+      function addLogRow() {
+        let row = null;
+        if (state.station === "lorentz") {
+          if (state.s1.sub === "magnets") {
+            const cf = evalMagnetField(state.s1.compass.x, state.s1.compass.y);
+            row = { st: "Imanes", par: state.s1.split ? "Imán partido" : state.s1.use2 ? "2 Imanes" : "1 Imán", med: `|B|=${cf.Bmag.toFixed(1)} u.a.`, res: "Dipolo N-S" };
+          } else {
+            const lp = getLorentzParams();
+            row = { st: "Lorentz", par: `${state.s1.part}, B=${state.s1.B}T, v=${state.s1.v6}×10⁶`, med: `r=${isFinite(lp.rM) ? (lp.rM * 100).toFixed(2) : "∞"} cm`, res: `f_c=${lp.freqMHz.toFixed(2)} MHz` };
+          }
+        } else if (state.station === "motor") {
+          row = state.s2.sub === "wire"
+            ? { st: "Cable IL×B", par: `I=${state.s2.I}A, L=${state.s2.L}m, B=${state.s2.B}T, θ=${state.s2.theta}°`, med: `F=${getWireForce().toFixed(2)} N`, res: "Fuerza magnética" }
+            : { st: "Motor DC", par: `N=${state.s2.mtN}, I=${state.s2.mtI}A, B=${state.s2.mtB}T`, med: `τ_máx=${getMotorTorque().tauMax.toFixed(3)} N·m`, res: state.s2.comm ? "Conmutador ON" : "Oscilación" };
+        } else if (state.station === "sources") {
+          const sp = getSolenoidB();
+          row = { st: `Fuentes (${state.s3.sub})`, par: state.s3.sub === "solenoid" ? `N=${state.s3.sN}, L=${state.s3.sL}m, I=${state.s3.sI}A` : `I=${state.s3.I1}A`, med: state.s3.sub === "solenoid" ? `B=${sp.Bint_mT.toFixed(2)} mT` : "Campo medido", res: "Biot-Savart / Ampère" };
+        } else {
+          const mat = getMatterItem();
+          row = { st: "Materia", par: `${mat.name.split(" (")[0]}, T=${state.s4.T}°C`, med: `B₀=${state.s4.B0}T → M=${(state.s4.M * 100).toFixed(1)}%`, res: state.s4.cat };
+        }
+        state.logs.push(row);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML = '<tr class="empty-row"><td colspan="5">Aún no hay mediciones guardadas. Pulsa "Registrar Medición" para comenzar.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.st}</strong></td><td>${r.par}</td><td>${r.med}</td><td>${r.res}</td></tr>`)
+          .join("");
+      }
+
+      function exportCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Estacion,Parametros Clave,Medicion Principal,Resultado\n";
+        const body = state.logs.map((r, i) => `${i + 1},"${r.st}","${r.par}","${r.med}","${r.res}"`).join("\n");
+        const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "registro_magnetostatica.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE UI Y ESTACIONES
+         ========================================================= */
+      function setStation(st) {
+        state.station = st;
+        stationBtns.forEach((b) => {
+          const active = b.dataset.station === st;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+
+        ctrlLorentz.classList.toggle("visible", st === "lorentz");
+        ctrlMotor.classList.toggle("visible", st === "motor");
+        ctrlSources.classList.toggle("visible", st === "sources");
+        ctrlMatter.classList.toggle("visible", st === "matter");
+
+        if (st === "lorentz") {
+          controlsHeading.textContent = "Controles · Imanes y Lorentz";
+          stageTitle.textContent = state.s1.sub === "magnets" ? "Estación 1A · Imanes y Líneas de Campo" : "Estación 1B · Fuerza de Lorentz (Ciclotrón y Selector)";
+          stageHint.textContent = state.s1.sub === "magnets" ? "Arrastra el imán o la brújula sonda sobre el lienzo" : "Observa la trayectoria circular y el selector de velocidades";
+        } else if (st === "motor") {
+          controlsHeading.textContent = "Controles · Conductores y Motor DC";
+          stageTitle.textContent = state.s2.sub === "wire" ? "Estación 2A · Cable en Campo Magnético (F = IL × B)" : "Estación 2B · Espira y Motor Eléctrico DC";
+          stageHint.textContent = state.s2.sub === "wire" ? "Invierte I o B para comprobar la Regla de la Mano Derecha" : "Activa/desactiva el Conmutador para ver giro continuo vs oscilación";
+        } else if (st === "sources") {
+          controlsHeading.textContent = "Controles · Biot-Savart y Ampère";
+          stageTitle.textContent = state.s3.sub === "wire" ? "Estación 3A · Cable Recto Infinito y Cables Paralelos" : state.s3.sub === "loop" ? "Estación 3B · Espira Circular (Biot-Savart)" : "Estación 3C · Solenoide / Bobina (Ley de Ampère)";
+          stageHint.textContent = "Arrastra la sonda verde para medir el campo B en vivo";
+        } else {
+          controlsHeading.textContent = "Controles · Magnetismo en la Materia";
+          stageTitle.textContent = "Estación 4 · Diamagnetismo, Paramagnetismo y Ferromagnetismo";
+          stageHint.textContent = "Supera la Temperatura de Curie T_C o ejecuta el Ciclo de Histéresis";
+        }
+      }
+
+      function syncS1UI() {
+        const s = state.s1;
+        s1SubBtns.forEach((b) => b.classList.toggle("active", b.dataset.s1sub === s.sub));
+        subMagnets.style.display = s.sub === "magnets" ? "flex" : "none";
+        subLorentz.style.display = s.sub === "lorentz" ? "flex" : "none";
+
+        m1Ang.value = s.m1.ang; m1AngVal.textContent = `${s.m1.ang}°`;
+        mUse2.checked = s.use2;
+        m2AngWrap.style.display = s.use2 ? "flex" : "none";
+        m2Ang.value = s.m2.ang; m2AngVal.textContent = `${s.m2.ang}°`;
+        btnSplitMag.textContent = s.split ? "Unir Imán Completo" : "Partir Imán (Sin Monopolos)";
+
+        lPart.value = s.part;
+        lCustomBox.style.display = s.part === "custom" ? "flex" : "none";
+        lQ.value = s.qE; lQVal.textContent = `${s.qE >= 0 ? "+" : ""}${s.qE} e`;
+        lM.value = s.mU; lMVal.textContent = `${s.mU.toFixed(1)} u`;
+        lB.value = s.B; lBVal.textContent = `${s.B >= 0 ? "+" : ""}${s.B.toFixed(2)} T (${s.B >= 0 ? "⊗" : "⊙"})`;
+        lV.value = s.v6; lVVal.textContent = `${s.v6.toFixed(1)}×10⁶ m/s`;
+        lAng.value = s.angDeg; lAngVal.textContent = `${s.angDeg}°`;
+        lSelOn.checked = s.selOn;
+        lEWrap.style.display = s.selOn ? "flex" : "none";
+        lE.value = s.E6; lEVal.textContent = `${s.E6.toFixed(1)} MV/m`;
+        if (state.station === "lorentz") setStation("lorentz");
+      }
+
+      function syncS2UI() {
+        const s = state.s2;
+        s2SubBtns.forEach((b) => b.classList.toggle("active", b.dataset.s2sub === s.sub));
+        subWire.style.display = s.sub === "wire" ? "flex" : "none";
+        subMotor.style.display = s.sub === "motor" ? "flex" : "none";
+        wI.value = s.I; wIVal.textContent = `${s.I >= 0 ? "+" : ""}${s.I.toFixed(1)} A`;
+        wL.value = s.L; wLVal.textContent = `${s.L.toFixed(2)} m`;
+        wB.value = s.B; wBVal.textContent = `${s.B.toFixed(2)} T`;
+        wTh.value = s.theta; wThVal.textContent = `${s.theta}°`;
+        bdirBtns.forEach((b) => b.classList.toggle("active", b.dataset.bdir === s.bDir));
+
+        mtI.value = s.mtI; mtIVal.textContent = `${s.mtI.toFixed(1)} A`;
+        mtB.value = s.mtB; mtBVal.textContent = `${s.mtB.toFixed(2)} T`;
+        mtN.value = s.mtN; mtNVal.textContent = `${s.mtN}`;
+        mtA.value = s.mtA; mtAVal.textContent = `${s.mtA.toFixed(2)} m²`;
+        mtComm.checked = s.comm;
+        if (state.station === "motor") setStation("motor");
+      }
+
+      function syncS3UI() {
+        const s = state.s3;
+        s3SubBtns.forEach((b) => b.classList.toggle("active", b.dataset.s3sub === s.sub));
+        subS3Wire.style.display = s.sub === "wire" ? "flex" : "none";
+        subS3Loop.style.display = s.sub === "loop" ? "flex" : "none";
+        subS3Sol.style.display = s.sub === "solenoid" ? "flex" : "none";
+
+        s3I1.value = s.I1; s3I1Val.textContent = `${s.I1 >= 0 ? "+" : ""}${s.I1} A (${s.I1 >= 0 ? "⊙" : "⊗"})`;
+        s3Use2.checked = s.use2; s3W2Box.style.display = s.use2 ? "flex" : "none";
+        s3I2.value = s.I2; s3I2Val.textContent = `${s.I2 >= 0 ? "+" : ""}${s.I2} A (${s.I2 >= 0 ? "⊙" : "⊗"})`;
+        s3D.value = s.d; s3DVal.textContent = `${s.d.toFixed(2)} m`;
+
+        s3LI.value = s.lI; s3LIVal.textContent = `${s.lI.toFixed(1)} A`;
+        s3LR.value = s.lR; s3LRVal.textContent = `${s.lR.toFixed(2)} m`;
+        s3LN.value = s.lN; s3LNVal.textContent = `${s.lN}`;
+
+        s3SI.value = s.sI; s3SIVal.textContent = `${s.sI.toFixed(1)} A`;
+        s3SN.value = s.sN; s3SNVal.textContent = `${s.sN}`;
+        s3SL.value = s.sL; s3SLVal.textContent = `${s.sL.toFixed(2)} m`;
+        s3AmpLoop.checked = s.showAmpLoop;
+        if (state.station === "sources") setStation("sources");
+      }
+
+      function populateMatterSelect() {
+        const list = MATTER_DB[state.s4.cat];
+        s4Mat.innerHTML = list.map((m) => `<option value="${m.id}">${m.name}</option>`).join("");
+        state.s4.matId = list[0].id;
+      }
+
+      function syncS4UI() {
+        const s = state.s4;
+        mcatBtns.forEach((b) => b.classList.toggle("active", b.dataset.mcat === s.cat));
+        s4B0.value = s.B0; s4B0Val.textContent = `${s.B0 >= 0 ? "+" : ""}${s.B0.toFixed(2)} T`;
+        s4T.value = s.T; s4TVal.textContent = `${s.T} °C`;
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => {
+        state.mode = "free";
+        tabFree.classList.add("active");
+        tabChallenge.classList.remove("active");
+        challengeCard.classList.remove("visible");
+      });
+
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengeCard.classList.add("visible");
+        generateChallenge(state.chType);
+      });
+
+      chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+      btnChVerify.addEventListener("click", verifyChallenge);
+      btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+      stationBtns.forEach((b) => b.addEventListener("click", () => setStation(b.dataset.station)));
+
+      btnPlay.addEventListener("click", () => { state.paused = !state.paused; btnPlay.textContent = state.paused ? "Reanudar" : "Pausar"; });
+      btnReset.addEventListener("click", () => {
+        if (state.station === "lorentz") { state.s1.split = false; state.s1.m1 = { x: 0.50, y: 0.50, ang: 0 }; launchLorentzParticle(); syncS1UI(); }
+        else if (state.station === "motor") { state.s2.phi = 0.4; state.s2.omega = 0; }
+        else if (state.station === "matter") { state.s4.B0 = 0; state.s4.M = 0; state.s4.hystPath = []; state.s4.hystRunning = false; syncS4UI(); }
+      });
+
+      // Estación 1
+      s1SubBtns.forEach((b) => b.addEventListener("click", () => { state.s1.sub = b.dataset.s1sub; if (state.s1.sub === "lorentz") launchLorentzParticle(); syncS1UI(); }));
+      m1Ang.addEventListener("input", () => { state.s1.m1.ang = parseInt(m1Ang.value, 10); syncS1UI(); });
+      mUse2.addEventListener("change", () => { state.s1.use2 = mUse2.checked; if (state.s1.use2) state.s1.split = false; syncS1UI(); });
+      m2Ang.addEventListener("input", () => { state.s1.m2.ang = parseInt(m2Ang.value, 10); syncS1UI(); });
+      btnSplitMag.addEventListener("click", () => { state.s1.split = !state.s1.split; if (state.s1.split) state.s1.use2 = false; syncS1UI(); });
+      mChkLines.addEventListener("change", () => { state.s1.showLines = mChkLines.checked; });
+      mChkGrid.addEventListener("change", () => { state.s1.showGrid = mChkGrid.checked; });
+
+      lPart.addEventListener("change", () => { state.s1.part = lPart.value; launchLorentzParticle(); syncS1UI(); });
+      lQ.addEventListener("input", () => { state.s1.qE = parseInt(lQ.value, 10) || 1; syncS1UI(); });
+      lM.addEventListener("input", () => { state.s1.mU = parseFloat(lM.value); syncS1UI(); });
+      lB.addEventListener("input", () => { state.s1.B = parseFloat(lB.value); syncS1UI(); });
+      lV.addEventListener("input", () => { state.s1.v6 = parseFloat(lV.value); syncS1UI(); });
+      lAng.addEventListener("input", () => { state.s1.angDeg = parseInt(lAng.value, 10); syncS1UI(); });
+      lSelOn.addEventListener("change", () => { state.s1.selOn = lSelOn.checked; syncS1UI(); });
+      lE.addEventListener("input", () => { state.s1.E6 = parseFloat(lE.value); syncS1UI(); });
+      btnLFire.addEventListener("click", launchLorentzParticle);
+
+      // Estación 2
+      s2SubBtns.forEach((b) => b.addEventListener("click", () => { state.s2.sub = b.dataset.s2sub; syncS2UI(); }));
+      wI.addEventListener("input", () => { state.s2.I = parseFloat(wI.value); syncS2UI(); });
+      wL.addEventListener("input", () => { state.s2.L = parseFloat(wL.value); syncS2UI(); });
+      wB.addEventListener("input", () => { state.s2.B = parseFloat(wB.value); syncS2UI(); });
+      wTh.addEventListener("input", () => { state.s2.theta = parseInt(wTh.value, 10); syncS2UI(); });
+      bdirBtns.forEach((b) => b.addEventListener("click", () => { state.s2.bDir = b.dataset.bdir; syncS2UI(); }));
+      mtI.addEventListener("input", () => { state.s2.mtI = parseFloat(mtI.value); syncS2UI(); });
+      mtB.addEventListener("input", () => { state.s2.mtB = parseFloat(mtB.value); syncS2UI(); });
+      mtN.addEventListener("input", () => { state.s2.mtN = parseInt(mtN.value, 10); syncS2UI(); });
+      mtA.addEventListener("input", () => { state.s2.mtA = parseFloat(mtA.value); syncS2UI(); });
+      mtComm.addEventListener("change", () => { state.s2.comm = mtComm.checked; });
+
+      // Estación 3
+      s3SubBtns.forEach((b) => b.addEventListener("click", () => { state.s3.sub = b.dataset.s3sub; syncS3UI(); }));
+      s3I1.addEventListener("input", () => { state.s3.I1 = parseInt(s3I1.value, 10); syncS3UI(); });
+      s3Use2.addEventListener("change", () => { state.s3.use2 = s3Use2.checked; syncS3UI(); });
+      s3I2.addEventListener("input", () => { state.s3.I2 = parseInt(s3I2.value, 10); syncS3UI(); });
+      s3D.addEventListener("input", () => { state.s3.d = parseFloat(s3D.value); syncS3UI(); });
+      s3LI.addEventListener("input", () => { state.s3.lI = parseFloat(s3LI.value); syncS3UI(); });
+      s3LR.addEventListener("input", () => { state.s3.lR = parseFloat(s3LR.value); syncS3UI(); });
+      s3LN.addEventListener("input", () => { state.s3.lN = parseInt(s3LN.value, 10); syncS3UI(); });
+      s3SI.addEventListener("input", () => { state.s3.sI = parseFloat(s3SI.value); syncS3UI(); });
+      s3SN.addEventListener("input", () => { state.s3.sN = parseInt(s3SN.value, 10); syncS3UI(); });
+      s3SL.addEventListener("input", () => { state.s3.sL = parseFloat(s3SL.value); syncS3UI(); });
+      s3AmpLoop.addEventListener("change", () => { state.s3.showAmpLoop = s3AmpLoop.checked; });
+
+      // Estación 4
+      mcatBtns.forEach((b) => b.addEventListener("click", () => {
+        state.s4.cat = b.dataset.mcat;
+        state.s4.hystPath = [];
+        populateMatterSelect();
+        updateMatterMagnetization();
+        syncS4UI();
+      }));
+      s4Mat.addEventListener("change", () => { state.s4.matId = s4Mat.value; state.s4.hystPath = []; updateMatterMagnetization(); });
+      s4B0.addEventListener("input", () => { state.s4.B0 = parseFloat(s4B0.value); updateMatterMagnetization(); syncS4UI(); });
+      s4T.addEventListener("input", () => { state.s4.T = parseInt(s4T.value, 10); updateMatterMagnetization(); syncS4UI(); });
+      btnHyst.addEventListener("click", () => {
+        state.s4.hystRunning = !state.s4.hystRunning;
+        if (state.s4.hystRunning) { state.s4.hystPhase = 0; state.s4.hystPath = []; }
+        btnHyst.textContent = state.s4.hystRunning ? "Detener Ciclo" : "Ciclo Automático de Histéresis";
+      });
+      btnDemag.addEventListener("click", () => { state.s4.B0 = 0; state.s4.M = 0; state.s4.hystPath = []; state.s4.hystRunning = false; syncS4UI(); });
+
+      // Panel inferior (4 pestañas)
+      bottomTabs.forEach((t) => t.addEventListener("click", () => {
+        const key = t.dataset.btab;
+        bottomTabs.forEach((x) => {
+          const active = x === t;
+          x.classList.toggle("active", active);
+          x.setAttribute("aria-selected", String(active));
+        });
+        ["graph", "history", "equations", "log"].forEach((p) => {
+          document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+        });
+        if (key === "graph") resizeCanvases();
+      }));
+
+      // Padres del Magnetismo
+      document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+        const h = btn.dataset.hist;
+        if (h === "gilbert") { setStation("lorentz"); state.s1.sub = "magnets"; state.s1.split = true; syncS1UI(); }
+        else if (h === "orsted") { setStation("sources"); state.s3.sub = "wire"; state.s3.I1 = 15; state.s3.use2 = false; syncS3UI(); }
+        else if (h === "ampere") { setStation("sources"); state.s3.sub = "solenoid"; state.s3.showAmpLoop = true; syncS3UI(); }
+        else if (h === "biotsavart") { setStation("sources"); state.s3.sub = "loop"; state.s3.lI = 12; syncS3UI(); }
+        else if (h === "lorentz") { setStation("lorentz"); state.s1.sub = "lorentz"; state.s1.part = "proton"; state.s1.B = 0.85; launchLorentzParticle(); syncS1UI(); }
+        else if (h === "curie") { setStation("matter"); state.s4.cat = "ferro"; populateMatterSelect(); state.s4.T = 820; updateMatterMagnetization(); syncS4UI(); }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      // Registro
+      btnQuickLog.addEventListener("click", addLogRow);
+      btnLogAdd.addEventListener("click", addLogRow);
+      btnLogCsv.addEventListener("click", exportCSV);
+      btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        populateMatterSelect();
+        launchLorentzParticle();
+        updateMatterMagnetization();
+        syncS1UI();
+        syncS2UI();
+        syncS3UI();
+        syncS4UI();
+        setStation("lorentz");
+        resizeCanvases();
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 13 · Naturaleza y Velocidad de la Luz</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta institucional azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --navy: #1d4ed8;
+      --navy-dark: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #475569;
+      --text-strong: #0f172a;
+      --muted: #64748b;
+
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --cyan: #0891b2;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.88rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Barra de 3 Estaciones */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .station-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.52rem 0.7rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .station-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .station-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL EN DOS COLUMNAS
+       ========================================================= */
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: grid;
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       COLUMNA IZQUIERDA: RETO, CONTROLES Y TELEMETRÍA
+       ========================================================= */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .controls-card {
+      padding: 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .station-controls.visible {
+      display: flex;
+    }
+
+    .mini-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.28rem;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.38rem;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.34rem;
+    }
+
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.32rem;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-strong);
+      padding: 0.4rem 0.35rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    select.ctrl-select,
+    input.ctrl-input {
+      width: 100%;
+      padding: 0.45rem 0.62rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-strong);
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    select.ctrl-select:focus,
+    input.ctrl-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .sub-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    /* Botones generales */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.52rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* Telemetría en columna izquierda */
+    .telemetry-card-wrap {
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .telemetry-card-wrap h3 {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.52rem;
+    }
+
+    .tel-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.08rem;
+    }
+
+    .tel-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tel-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .tel-unit {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    /* Panel de Modo Reto */
+    .challenge-card {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .challenge-card.visible {
+      display: flex;
+    }
+
+    .ch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .ch-badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--primary-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+    }
+
+    .ch-prompt {
+      font-size: 0.84rem;
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .ch-feedback {
+      font-size: 0.81rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .ch-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .ch-feedback.miss {
+      background: var(--warn-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* =========================================================
+       COLUMNA DERECHA: CANVAS Y PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Panel Inferior con 4 Pestañas */
+    .bottom-card {
+      overflow: hidden;
+    }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 0 0.5rem;
+      gap: 0.25rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.78rem 1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .bottom-tab:hover {
+      color: var(--navy);
+    }
+
+    .bottom-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .tab-pane {
+      display: none;
+      padding: 1rem;
+    }
+
+    .tab-pane.visible {
+      display: block;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 245px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* Rincón Histórico (5 tarjetas) */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .scientist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.92rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .scientist-era {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .scientist-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-top: 0.12rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.81rem;
+      color: var(--text);
+      margin-top: 0.25rem;
+    }
+
+    /* Ecuaciones y Constantes */
+    .equations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.76rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.38rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.01rem;
+      color: var(--navy);
+      margin: 0.2rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* Registro de Ensayos */
+    .log-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.56rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.54rem 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.2rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1120px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .station-nav {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-wrapper {
+        height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" fill="rgba(253,224,71,0.45)" />
+              <line x1="12" y1="2" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+              <line x1="4.93" y1="4.93" x2="7.05" y2="7.05" />
+              <line x1="16.95" y1="16.95" x2="19.07" y2="19.07" />
+              <line x1="2" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="22" y2="12" />
+              <line x1="4.93" y1="19.07" x2="7.05" y2="16.95" />
+              <line x1="16.95" y1="7.05" x2="19.07" y2="4.93" />
+            </svg>
+          </div>
+          <div>
+            <h1>Módulo 13 · Naturaleza y Velocidad de la Luz</h1>
+            <p>Teorías de la luz, dualidad onda-partícula, espectro electromagnético y medición de c</p>
+          </div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo de simulación">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto (<span id="hdr-score">0/0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Selector de 3 Estaciones -->
+      <nav class="station-nav" role="tablist" aria-label="Estaciones experimentales">
+        <button class="station-btn active" data-station="spectrum" role="tab" aria-selected="true">Estación 1: Espectro EM y Onda (c = λ·f)</button>
+        <button class="station-btn" data-station="duality" role="tab" aria-selected="false">Estación 2: Dualidad Onda-Partícula (Young vs. Einstein)</button>
+        <button class="station-btn" data-station="speed" role="tab" aria-selected="false">Estación 3: Velocidad de la Luz (c) y Mediciones</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- COLUMNA IZQUIERDA: RETO, CONTROLES Y TELEMETRÍA -->
+    <aside class="left-column">
+      <!-- Panel de Modo Reto -->
+      <section id="challenge-card" class="card challenge-card" aria-live="polite">
+        <div class="ch-header">
+          <span class="ch-badge" id="ch-title">Reto</span>
+          <span class="ch-badge">Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-attempts">0</strong></span>
+        </div>
+        <p id="ch-prompt" class="ch-prompt"></p>
+        <div id="ch-input-wrap"></div>
+        <div class="btn-grid-2">
+          <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+          <button id="btn-ch-new" class="btn btn-outline">Nuevo Reto</button>
+        </div>
+        <div id="ch-feedback" class="ch-feedback">Ajusta los parámetros y pulsa "Verificar".</div>
+      </section>
+
+      <!-- Tarjeta de Controles -->
+      <section class="card controls-card" aria-label="Panel de controles">
+        <h2 id="controls-heading">Controles · Espectro EM</h2>
+
+        <!-- ESTACIÓN 1: ESPECTRO ELECTROMAGNÉTICO -->
+        <div id="ctrl-spectrum" class="station-controls visible">
+          <div>
+            <div class="mini-title">Modo de Ajuste</div>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-s1mode="full">Espectro Completo</button>
+              <button class="seg-btn" data-s1mode="visible">Zoom Luz Visible</button>
+            </div>
+          </div>
+
+          <!-- Slider Espectro Completo (log10 lambda) -->
+          <div id="s1-full-wrap" class="control-group">
+            <div class="control-label-row">
+              <label for="s1-loglam">Longitud de onda (log₁₀ λ)</label>
+              <span id="s1-loglam-val" class="control-value">550 nm</span>
+            </div>
+            <input id="s1-loglam" type="range" min="-13" max="3" step="0.02" value="-6.26" />
+          </div>
+
+          <!-- Slider Zoom Visible (380-750 nm) -->
+          <div id="s1-vis-wrap" class="control-group" style="display:none;">
+            <div class="control-label-row">
+              <label for="s1-vislam">Longitud de onda visible (λ₀)</label>
+              <span id="s1-vislam-val" class="control-value">550 nm</span>
+            </div>
+            <input id="s1-vislam" type="range" min="380" max="750" step="1" value="550" />
+          </div>
+
+          <div>
+            <div class="mini-title">Accesos Rápidos de Bandas</div>
+            <div class="btn-grid-3">
+              <button class="seg-btn" data-band="1">Radio</button>
+              <button class="seg-btn" data-band="-2">Microondas</button>
+              <button class="seg-btn" data-band="-5">Infrarrojo</button>
+              <button class="seg-btn" data-vis="410">Violeta</button>
+              <button class="seg-btn" data-vis="470">Azul</button>
+              <button class="seg-btn" data-vis="540">Verde</button>
+              <button class="seg-btn" data-vis="585">Amarillo</button>
+              <button class="seg-btn" data-vis="650">Rojo</button>
+              <button class="seg-btn" data-band="-7.5">Ultravioleta</button>
+              <button class="seg-btn" data-band="-10">Rayos X</button>
+              <button class="seg-btn" data-band="-12.5">Rayos Gamma</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="s1-medium" class="control-label-row">Medio de propagación (índice n)</label>
+            <select id="s1-medium" class="ctrl-select">
+              <option value="vacuum" selected>Vacío (n = 1.000)</option>
+              <option value="air">Aire (n = 1.0003)</option>
+              <option value="water">Agua (n = 1.333)</option>
+              <option value="glass">Vidrio Crown (n = 1.520)</option>
+              <option value="diamond">Diamante (n = 2.417)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="mini-title">Representación Visual</div>
+            <div class="btn-grid-3">
+              <button class="seg-btn active" data-s1view="em">Onda EM</button>
+              <button class="seg-btn" data-s1view="photons">Fotones</button>
+              <button class="seg-btn" data-s1view="dual">Vista Dual</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s1-speed">Velocidad de animación</label>
+              <span id="s1-speed-val" class="control-value">1.0x</span>
+            </div>
+            <input id="s1-speed" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </div>
+        </div>
+
+        <!-- ESTACIÓN 2: DUALIDAD ONDA-PARTÍCULA -->
+        <div id="ctrl-duality" class="station-controls">
+          <div>
+            <div class="mini-title">Experimento Clásico</div>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-s2sub="young">Doble Rendija (Young)</button>
+              <button class="seg-btn" data-s2sub="photo">Fotoeléctrico (Einstein)</button>
+            </div>
+          </div>
+
+          <!-- Submodo 2A: Young -->
+          <div id="sub-young" style="display:flex;flex-direction:column;gap:0.72rem;">
+            <div class="control-group">
+              <div class="control-label-row"><label for="y-lam">Longitud de onda (λ)</label><span id="y-lam-val" class="control-value">532 nm</span></div>
+              <input id="y-lam" type="range" min="380" max="750" step="1" value="532" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="y-d">Separación rendijas (d)</label><span id="y-d-val" class="control-value">60 µm</span></div>
+              <input id="y-d" type="range" min="20" max="120" step="2" value="60" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="y-L">Distancia pantalla (L)</label><span id="y-L-val" class="control-value">1.50 m</span></div>
+              <input id="y-L" type="range" min="0.5" max="3.0" step="0.1" value="1.5" />
+            </div>
+            <div>
+              <div class="mini-title">Modo de Detección</div>
+              <div class="btn-grid-2">
+                <button class="seg-btn active" data-ymode="wave">Onda Continua</button>
+                <button class="seg-btn" data-ymode="photon">Fotón por Fotón</button>
+              </div>
+            </div>
+            <div id="y-photon-box" class="sub-box" style="display:none;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="y-rate">Tasa de emisión</label><span id="y-rate-val" class="control-value">40 fot/s</span></div>
+                <input id="y-rate" type="range" min="5" max="150" step="5" value="40" />
+              </div>
+              <button id="btn-y-clear" class="btn btn-outline">Reiniciar Detector</button>
+            </div>
+          </div>
+
+          <!-- Submodo 2B: Efecto Fotoeléctrico -->
+          <div id="sub-photo" style="display:none;flex-direction:column;gap:0.72rem;">
+            <div class="control-group">
+              <label for="p-metal" class="control-label-row">Metal del cátodo (φ)</label>
+              <select id="p-metal" class="ctrl-select">
+                <option value="cs">Cesio (φ = 2.14 eV)</option>
+                <option value="na" selected>Sodio (φ = 2.28 eV)</option>
+                <option value="k">Potasio (φ = 2.30 eV)</option>
+                <option value="zn">Zinc (φ = 4.30 eV)</option>
+                <option value="cu">Cobre (φ = 4.70 eV)</option>
+                <option value="pt">Platino (φ = 5.65 eV)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="p-lam">Longitud de onda (λ)</label><span id="p-lam-val" class="control-value">400 nm (Violeta)</span></div>
+              <input id="p-lam" type="range" min="150" max="750" step="5" value="400" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="p-int">Intensidad luminosa</label><span id="p-int-val" class="control-value">60%</span></div>
+              <input id="p-int" type="range" min="10" max="100" step="5" value="60" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ESTACIÓN 3: VELOCIDAD DE LA LUZ (c) -->
+        <div id="ctrl-speed" class="station-controls">
+          <div>
+            <div class="mini-title">Experimento de Velocidad de la Luz</div>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-s3sub="fizeau">Rueda de Fizeau (1849)</button>
+              <button class="seg-btn" data-s3sub="cosmic">Escala Cósmica</button>
+            </div>
+          </div>
+
+          <!-- Submodo 3A: Fizeau -->
+          <div id="sub-fizeau" style="display:flex;flex-direction:column;gap:0.72rem;">
+            <div class="control-group">
+              <div class="control-label-row"><label for="f-D">Distancia al espejo (D)</label><span id="f-D-val" class="control-value">8.633 km</span></div>
+              <input id="f-D" type="range" min="2.0" max="20.0" step="0.001" value="8.633" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="f-N">Número de dientes (N)</label><span id="f-N-val" class="control-value">720</span></div>
+              <input id="f-N" type="range" min="100" max="1000" step="10" value="720" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="f-nu">Frecuencia de giro (ν)</label><span id="f-nu-val" class="control-value">6.00 rev/s</span></div>
+              <input id="f-nu" type="range" min="0" max="40" step="0.05" value="6.0" />
+            </div>
+            <div class="btn-grid-2">
+              <button id="btn-f-minus" class="btn btn-outline">−0.05 rev/s</button>
+              <button id="btn-f-plus" class="btn btn-outline">+0.05 rev/s</button>
+            </div>
+          </div>
+
+          <!-- Submodo 3B: Escala Cósmica -->
+          <div id="sub-cosmic" style="display:none;flex-direction:column;gap:0.72rem;">
+            <div class="control-group">
+              <label for="c-dest" class="control-label-row">Destino astronómico</label>
+              <select id="c-dest" class="ctrl-select">
+                <option value="moon" selected>Tierra → Luna (384 400 km · 1.28 s)</option>
+                <option value="mars">Tierra → Marte cercano (56 M km · 3.11 min)</option>
+                <option value="sun">Sol → Tierra (149.6 M km · 8.32 min)</option>
+                <option value="jupiter">Tierra → Júpiter (628 M km · 34.9 min)</option>
+                <option value="pluto">Sol → Plutón (5 900 M km · 5.47 h)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="c-accel">Aceleración temporal</label><span id="c-accel-val" class="control-value">1x (Tiempo real)</span></div>
+              <input id="c-accel" type="range" min="0" max="4" step="1" value="0" />
+            </div>
+            <button id="btn-c-fire" class="btn btn-primary">Disparar Pulso de Luz</button>
+          </div>
+        </div>
+
+        <!-- Controles globales Play/Pausa -->
+        <div style="border-top:1px solid var(--border);padding-top:0.7rem;display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+          <button id="btn-play" class="btn btn-primary">Pausar</button>
+          <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+        </div>
+      </section>
+
+      <!-- Tarjeta de Telemetría Numérica -->
+      <section class="card telemetry-card-wrap" aria-label="Telemetría en vivo">
+        <h3>
+          <span>Telemetría en Vivo</span>
+          <button id="btn-quick-log" class="btn btn-outline" style="padding:0.25rem 0.55rem;font-size:0.74rem;">+ Registrar</button>
+        </h3>
+        <div id="telemetry-grid" class="telemetry-grid"></div>
+      </section>
+    </aside>
+
+    <!-- COLUMNA DERECHA: LIENZO PRINCIPAL Y PANEL INFERIOR -->
+    <section class="right-column">
+      <div class="card canvas-card">
+        <div class="canvas-header">
+          <div class="canvas-title">
+            <span id="stage-title">Estación 1 · Espectro Electromagnético y Onda EM</span>
+            <span id="stage-hint" class="hint-badge">Haz clic o arrastra sobre la barra superior del espectro</span>
+          </div>
+        </div>
+        <div id="sim-canvas-wrapper" class="canvas-wrapper">
+          <canvas id="sim-canvas" aria-label="Lienzo interactivo del simulador de luz"></canvas>
+        </div>
+      </div>
+
+      <!-- Panel Inferior con 4 Pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graph" role="tab" aria-selected="true">Gráfica y Análisis</button>
+          <button class="bottom-tab" data-btab="history" role="tab" aria-selected="false">Teorías y Padres de la Luz</button>
+          <button class="bottom-tab" data-btab="equations" role="tab" aria-selected="false">Ecuaciones y Constantes</button>
+          <button class="bottom-tab" data-btab="log" role="tab" aria-selected="false">Registro de Ensayos</button>
+        </div>
+
+        <!-- Pestaña 1: Gráfica y Análisis -->
+        <div id="pane-graph" class="tab-pane visible">
+          <div class="chart-toolbar">
+            <span id="chart-title" style="font-size:0.84rem;font-weight:700;color:var(--navy);">Energía del Fotón E(f) = h·f (Recta de Planck)</span>
+            <span id="chart-sub" class="hint-badge">Tiempo real</span>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráfica analítica en vivo"></canvas>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Teorías y Padres de la Luz (5 tarjetas) -->
+        <div id="pane-history" class="tab-pane">
+          <div class="history-grid">
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1704 · Teoría Corpuscular (Opticks)</div>
+                <h4 class="scientist-name">Isaac Newton</h4>
+                <p class="scientist-desc">Propuso que la luz está formada por diminutos corpúsculos (partículas) que viajan en línea recta a gran velocidad, explicando la reflexión y la formación de sombras nítidas.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="newton">Ver Paquetes de Partículas</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1678 · Teoría Ondulatoria</div>
+                <h4 class="scientist-name">Christiaan Huygens</h4>
+                <p class="scientist-desc">Describió la luz como una onda que se propaga mediante frentes de onda secundarios. Esta visión explica de forma natural la interferencia y la difracción demostradas por Young.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="huygens">Abrir Doble Rendija de Young</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1865 · Teoría Electromagnética</div>
+                <h4 class="scientist-name">James Clerk Maxwell</h4>
+                <p class="scientist-desc">Unificó electricidad, magnetismo y óptica demostrando que la luz es una onda electromagnética transversal con campos E y B perpendiculares cuya rapidez es c = 1/√(ε₀μ₀).</p>
+              </div>
+              <button class="btn btn-outline" data-hist="maxwell">Abrir Onda EM (Maxwell)</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1905 · Teoría Cuántica / Fotones</div>
+                <h4 class="scientist-name">Albert Einstein</h4>
+                <p class="scientist-desc">Explicó el efecto fotoeléctrico proponiendo que la luz se absorbe en cuantos discretos de energía (fotones) con E = h·f, consolidando la dualidad onda-partícula.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="einstein">Abrir Efecto Fotoeléctrico</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1676 y 1849 · Velocidad Finita de c</div>
+                <h4 class="scientist-name">Ole Rømer e Hippolyte Fizeau</h4>
+                <p class="scientist-desc">Rømer demostró que la luz tiene velocidad finita observando los eclipses de Ío (luna de Júpiter), y Fizeau realizó la primera medición terrestre exacta con su rueda dentada (N=720, D=8.633 km).</p>
+              </div>
+              <button class="btn btn-outline" data-hist="fizeau">Cargar Fizeau Histórico</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Ecuaciones y Constantes -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="equations-grid">
+            <div class="eq-box">
+              <h4>Onda EM y Medio Material</h4>
+              <p class="eq-formula">c = λ₀ · f</p>
+              <p class="eq-formula">v = c / n &nbsp;|&nbsp; λₙ = λ₀ / n</p>
+              <p class="eq-note">Al entrar en un medio con índice n &gt; 1, la velocidad y la longitud de onda disminuyen, pero la frecuencia f no cambia.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Energía del Fotón y Fotoeléctrico</h4>
+              <p class="eq-formula">E = h · f = (h · c) / λ</p>
+              <p class="eq-formula">K_máx = h · f − φ</p>
+              <p class="eq-note">Solo hay emisión de electrones si E &gt; φ (o λ &lt; λ₀ = hc/φ).</p>
+            </div>
+            <div class="eq-box">
+              <h4>Interferencia de Young y Fizeau</h4>
+              <p class="eq-formula">Δy = (λ · L) / d</p>
+              <p class="eq-formula">c = 4 · N · D · ν₁</p>
+              <p class="eq-note">En Fizeau, ν₁ es la frecuencia mínima de giro que produce el primer eclipse total.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Constantes Fundamentales (SI)</h4>
+              <p class="eq-formula">c = 299 792 458 m/s</p>
+              <p class="eq-formula">h = 6.626 × 10⁻³⁴ J·s</p>
+              <p class="eq-formula">h = 4.136 × 10⁻¹⁵ eV·s</p>
+              <p class="eq-note">1 eV = 1.602 × 10⁻¹⁹ J &nbsp;|&nbsp; hc ≈ 1239.84 eV·nm.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Registro de Ensayos -->
+        <div id="pane-log" class="tab-pane">
+          <div class="log-toolbar">
+            <span style="font-size:0.84rem;font-weight:700;color:var(--navy);">Historial de mediciones de la sesión</span>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button id="btn-log-add" class="btn btn-primary" style="padding:0.38rem 0.7rem;font-size:0.78rem;">Registrar Ensayo</button>
+              <button id="btn-log-csv" class="btn btn-outline" style="padding:0.38rem 0.7rem;font-size:0.78rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.38rem 0.7rem;font-size:0.78rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Estación</th>
+                  <th>Parámetros Clave</th>
+                  <th>Resultado Principal</th>
+                  <th>Nota / Observación</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar Ensayo" para guardar datos.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         CONSTANTES FÍSICAS EXACTAS
+         ========================================================= */
+      const C_LIGHT = 299792458;           // m/s
+      const H_PLANCK_J = 6.62607015e-34;   // J·s
+      const E_CHARGE = 1.602176634e-19;    // C
+      const H_PLANCK_EV = H_PLANCK_J / E_CHARGE; // 4.135667696e-15 eV·s
+      const HC_EV_NM = (H_PLANCK_EV * C_LIGHT) * 1e9; // ~1239.84198 eV·nm
+      const M_ELECTRON = 9.1093837015e-31; // kg
+
+      const MEDIA = {
+        vacuum:  { name: "Vacío",        n: 1.0000 },
+        air:     { name: "Aire",         n: 1.0003 },
+        water:   { name: "Agua",         n: 1.3330 },
+        glass:   { name: "Vidrio Crown", n: 1.5200 },
+        diamond: { name: "Diamante",     n: 2.4170 }
+      };
+
+      const METALS = {
+        cs:      { name: "Cesio",    phi: 2.14 },
+        na:      { name: "Sodio",    phi: 2.28 },
+        k:       { name: "Potasio",  phi: 2.30 },
+        zn:      { name: "Zinc",     phi: 4.30 },
+        cu:      { name: "Cobre",    phi: 4.70 },
+        pt:      { name: "Platino",  phi: 5.65 },
+        mystery: { name: "Metal Misterioso", phi: 3.10 }
+      };
+
+      const DESTINATIONS = {
+        moon:    { name: "Tierra → Luna",          distKm: 384400,     from: "Tierra", to: "Luna" },
+        mars:    { name: "Tierra → Marte cercano", distKm: 56000000,   from: "Tierra", to: "Marte" },
+        sun:     { name: "Sol → Tierra",           distKm: 149600000,  from: "Sol",    to: "Tierra" },
+        jupiter: { name: "Tierra → Júpiter",       distKm: 628000000,  from: "Tierra", to: "Júpiter" },
+        pluto:   { name: "Sol → Plutón",           distKm: 5900000000, from: "Sol",    to: "Plutón" }
+      };
+
+      const ACCEL_LEVELS = [1, 10, 60, 600, 3600];
+
+      const HISTORICAL_C = [
+        { label: "Rømer 1676",    val: 220000 },
+        { label: "Bradley 1728",  val: 301000 },
+        { label: "Fizeau 1849",   val: 313000 },
+        { label: "Foucault 1862", val: 298000 },
+        { label: "Michelson 1926",val: 299796 },
+        { label: "SI 1983",       val: 299792.458 }
+      ];
+
+      /* =========================================================
+         CONVERSIÓN PRECISA DE LONGITUD DE ONDA (nm) A COLOR RGB
+         ========================================================= */
+      function wavelengthToRGB(nm) {
+        let r = 0, g = 0, b = 0;
+        if (nm < 380) return { r: 139, g: 92, b: 246, css: "rgba(139, 92, 246, 0.85)" }; // UV violeta
+        if (nm > 750) return { r: 185, g: 28, b: 28, css: "rgba(185, 28, 28, 0.8)" };   // IR rojo oscuro
+
+        if (nm >= 380 && nm < 440) { r = -(nm - 440) / 60; g = 0; b = 1; }
+        else if (nm >= 440 && nm < 490) { r = 0; g = (nm - 440) / 50; b = 1; }
+        else if (nm >= 490 && nm < 510) { r = 0; g = 1; b = -(nm - 510) / 20; }
+        else if (nm >= 510 && nm < 580) { r = (nm - 510) / 70; g = 1; b = 0; }
+        else if (nm >= 580 && nm < 645) { r = 1; g = -(nm - 645) / 65; b = 0; }
+        else if (nm >= 645 && nm <= 750) { r = 1; g = 0; b = 0; }
+
+        let factor = 1.0;
+        if (nm >= 380 && nm < 420) factor = 0.35 + 0.65 * (nm - 380) / 40;
+        else if (nm > 700 && nm <= 750) factor = 0.35 + 0.65 * (750 - nm) / 50;
+
+        const R = Math.round(255 * Math.pow(r * factor, 0.85));
+        const G = Math.round(255 * Math.pow(g * factor, 0.85));
+        const B = Math.round(255 * Math.pow(b * factor, 0.85));
+        return { r: R, g: G, b: B, css: `rgb(${R}, ${G}, ${B})` };
+      }
+
+      function getBandInfo(lambdaM) {
+        const nm = lambdaM * 1e9;
+        if (lambdaM > 1e-1) return { name: "Ondas de Radio", app: "Radiodifusión AM/FM, TV y comunicaciones", scale: "Edificios / Humanos (1 m – 1 km)" };
+        if (lambdaM > 1e-3) return { name: "Microondas", app: "Wi-Fi, radar, hornos microondas y satélites", scale: "Insectos / Monedas (1 mm – 10 cm)" };
+        if (nm > 750)       return { name: "Infrarrojo (IR)", app: "Controles remotos, cámaras térmicas y fibra óptica", scale: "Punta de aguja / Células (1 µm – 1 mm)" };
+        if (nm >= 380) {
+          let col = "Rojo";
+          if (nm < 450) col = "Violeta";
+          else if (nm < 495) col = "Azul";
+          else if (nm < 570) col = "Verde";
+          else if (nm < 590) col = "Amarillo";
+          else if (nm < 620) col = "Naranja";
+          return { name: `Luz Visible (${col})`, app: "Visión humana, fotosíntesis y láseres ópticos", scale: "Bacterias / Virus (380 – 750 nm)" };
+        }
+        if (nm >= 10)       return { name: "Ultravioleta (UV)", app: "Esterilización, lámparas UV y astronomía", scale: "Moléculas (10 – 380 nm)" };
+        if (lambdaM >= 1e-11) return { name: "Rayos X", app: "Radiografías médicas y cristalografía", scale: "Átomos (0.01 – 10 nm)" };
+        return { name: "Rayos Gamma", app: "Radioterapia, física nuclear y astrofísica", scale: "Núcleos atómicos (< 10 pm)" };
+      }
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      const state = {
+        mode: "free",        // "free" | "challenge"
+        station: "spectrum", // "spectrum" | "duality" | "speed"
+        paused: false,
+        time: 0,
+
+        // Estación 1: Espectro EM
+        s1: {
+          adjustMode: "full", // "full" | "visible"
+          logLam: -6.26,      // ~550 nm
+          medium: "vacuum",
+          view: "em",         // "em" | "photons" | "dual"
+          speed: 1.0,
+          draggingBar: false
+        },
+
+        // Estación 2: Dualidad
+        s2: {
+          sub: "young",       // "young" | "photo"
+          // Young
+          yLam: 532,          // nm
+          yD: 60,             // µm
+          yL: 1.5,            // m
+          yMode: "wave",      // "wave" | "photon"
+          yRate: 40,          // fotones/s
+          yHits: [],          // { yNorm, xJitter }
+          yEmitAcc: 0,
+          // Fotoeléctrico
+          pMetal: "na",
+          pLam: 400,          // nm
+          pInt: 60,           // %
+          photons: [],        // { x, y, vx, vy }
+          electrons: [],      // { x, y, vx, vy }
+          pEmitAcc: 0
+        },
+
+        // Estación 3: Velocidad de la Luz
+        s3: {
+          sub: "fizeau",      // "fizeau" | "cosmic"
+          // Fizeau
+          D: 8.633,           // km
+          N: 720,
+          nu: 6.0,            // rev/s
+          wheelAngle: 0,
+          // Escala cósmica
+          dest: "moon",
+          accelIdx: 0,
+          cosmicRunning: false,
+          cosmicT: 0
+        },
+
+        // Registro de ensayos
+        logs: [],
+
+        // Modo Reto
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const hdrScore = document.getElementById("hdr-score");
+      const stationBtns = document.querySelectorAll(".station-btn");
+
+      const controlsHeading = document.getElementById("controls-heading");
+      const stageTitle = document.getElementById("stage-title");
+      const stageHint = document.getElementById("stage-hint");
+      const telemetryGrid = document.getElementById("telemetry-grid");
+      const chartTitle = document.getElementById("chart-title");
+      const chartSub = document.getElementById("chart-sub");
+
+      const ctrlSpectrum = document.getElementById("ctrl-spectrum");
+      const ctrlDuality = document.getElementById("ctrl-duality");
+      const ctrlSpeed = document.getElementById("ctrl-speed");
+
+      // Reto
+      const challengeCard = document.getElementById("challenge-card");
+      const chTitle = document.getElementById("ch-title");
+      const chHits = document.getElementById("ch-hits");
+      const chAttempts = document.getElementById("ch-attempts");
+      const chPrompt = document.getElementById("ch-prompt");
+      const chInputWrap = document.getElementById("ch-input-wrap");
+      const chFeedback = document.getElementById("ch-feedback");
+      const btnChVerify = document.getElementById("btn-ch-verify");
+      const btnChNew = document.getElementById("btn-ch-new");
+
+      // Estación 1
+      const s1ModeBtns = document.querySelectorAll("[data-s1mode]");
+      const s1FullWrap = document.getElementById("s1-full-wrap");
+      const s1VisWrap = document.getElementById("s1-vis-wrap");
+      const s1LogLam = document.getElementById("s1-loglam");
+      const s1LogLamVal = document.getElementById("s1-loglam-val");
+      const s1VisLam = document.getElementById("s1-vislam");
+      const s1VisLamVal = document.getElementById("s1-vislam-val");
+      const s1Medium = document.getElementById("s1-medium");
+      const s1ViewBtns = document.querySelectorAll("[data-s1view]");
+      const s1Speed = document.getElementById("s1-speed");
+      const s1SpeedVal = document.getElementById("s1-speed-val");
+
+      // Estación 2
+      const s2SubBtns = document.querySelectorAll("[data-s2sub]");
+      const subYoung = document.getElementById("sub-young");
+      const subPhoto = document.getElementById("sub-photo");
+      const yLam = document.getElementById("y-lam");
+      const yLamVal = document.getElementById("y-lam-val");
+      const yD = document.getElementById("y-d");
+      const yDVal = document.getElementById("y-d-val");
+      const yL = document.getElementById("y-L");
+      const yLVal = document.getElementById("y-L-val");
+      const yModeBtns = document.querySelectorAll("[data-ymode]");
+      const yPhotonBox = document.getElementById("y-photon-box");
+      const yRate = document.getElementById("y-rate");
+      const yRateVal = document.getElementById("y-rate-val");
+      const btnYClear = document.getElementById("btn-y-clear");
+
+      const pMetal = document.getElementById("p-metal");
+      const pLam = document.getElementById("p-lam");
+      const pLamVal = document.getElementById("p-lam-val");
+      const pInt = document.getElementById("p-int");
+      const pIntVal = document.getElementById("p-int-val");
+
+      // Estación 3
+      const s3SubBtns = document.querySelectorAll("[data-s3sub]");
+      const subFizeau = document.getElementById("sub-fizeau");
+      const subCosmic = document.getElementById("sub-cosmic");
+      const fD = document.getElementById("f-D");
+      const fDVal = document.getElementById("f-D-val");
+      const fN = document.getElementById("f-N");
+      const fNVal = document.getElementById("f-N-val");
+      const fNu = document.getElementById("f-nu");
+      const fNuVal = document.getElementById("f-nu-val");
+      const btnFMinus = document.getElementById("btn-f-minus");
+      const btnFPlus = document.getElementById("btn-f-plus");
+
+      const cDest = document.getElementById("c-dest");
+      const cAccel = document.getElementById("c-accel");
+      const cAccelVal = document.getElementById("c-accel-val");
+      const btnCFire = document.getElementById("btn-c-fire");
+
+      // Globales y Registro
+      const btnPlay = document.getElementById("btn-play");
+      const btnReset = document.getElementById("btn-reset");
+      const btnQuickLog = document.getElementById("btn-quick-log");
+      const bottomTabs = document.querySelectorAll(".bottom-tab");
+      const btnLogAdd = document.getElementById("btn-log-add");
+      const btnLogCsv = document.getElementById("btn-log-csv");
+      const btnLogClear = document.getElementById("btn-log-clear");
+      const logTbody = document.getElementById("log-tbody");
+
+      /* =========================================================
+         CÁLCULOS FÍSICOS EXACTOS
+         ========================================================= */
+      function formatLambda(lamM) {
+        if (lamM >= 1) return `${lamM.toFixed(2)} m`;
+        if (lamM >= 1e-3) return `${(lamM * 1e3).toFixed(2)} mm`;
+        if (lamM >= 1e-6) return `${(lamM * 1e6).toFixed(2)} µm`;
+        if (lamM >= 1e-9) return `${(lamM * 1e9).toFixed(1)} nm`;
+        if (lamM >= 1e-12) return `${(lamM * 1e12).toFixed(2)} pm`;
+        return `${lamM.toExponential(2)} m`;
+      }
+
+      function formatFreq(fHz) {
+        if (fHz >= 1e18) return `${(fHz / 1e18).toFixed(2)} EHz`;
+        if (fHz >= 1e15) return `${(fHz / 1e15).toFixed(2)} PHz`;
+        if (fHz >= 1e12) return `${(fHz / 1e12).toFixed(2)} THz`;
+        if (fHz >= 1e9)  return `${(fHz / 1e9).toFixed(2)} GHz`;
+        if (fHz >= 1e6)  return `${(fHz / 1e6).toFixed(2)} MHz`;
+        return `${(fHz / 1e3).toFixed(2)} kHz`;
+      }
+
+      function getS1Physics() {
+        const s = state.s1;
+        const lam0 = Math.pow(10, s.logLam); // m
+        const med = MEDIA[s.medium];
+        const v = C_LIGHT / med.n;
+        const lamN = lam0 / med.n;
+        const f = C_LIGHT / lam0; // invariante
+        const E_J = H_PLANCK_J * f;
+        const E_eV = H_PLANCK_EV * f;
+        const band = getBandInfo(lam0);
+        const rgb = wavelengthToRGB(lam0 * 1e9);
+        return { lam0, lamN, med, v, f, E_J, E_eV, band, rgb };
+      }
+
+      function getYoungPhysics() {
+        const s = state.s2;
+        const lamM = s.yLam * 1e-9;
+        const dM = s.yD * 1e-6;
+        const dyM = (lamM * s.yL) / dM; // m
+        const theta1Deg = (Math.asin(Math.min(1, lamM / dM)) * 180) / Math.PI;
+        return { dyMm: dyM * 1000, theta1Deg, rgb: wavelengthToRGB(s.yLam) };
+      }
+
+      function getPhotoPhysics() {
+        const s = state.s2;
+        const met = METALS[s.pMetal] || METALS.na;
+        const E_eV = HC_EV_NM / s.pLam;
+        const lam0Nm = HC_EV_NM / met.phi;
+        const fHz = C_LIGHT / (s.pLam * 1e-9);
+        const f0Hz = met.phi / H_PLANCK_EV;
+        const Kmax_eV = Math.max(0, E_eV - met.phi);
+        const emitted = E_eV > met.phi;
+        const vMaxKmS = emitted ? Math.sqrt((2 * Kmax_eV * E_CHARGE) / M_ELECTRON) / 1000 : 0;
+        const currentRel = emitted ? s.pInt : 0;
+        return { met, E_eV, lam0Nm, fHz, f0Hz, Kmax_eV, emitted, vMaxKmS, currentRel, rgb: wavelengthToRGB(s.pLam) };
+      }
+
+      function getFizeauPhysics() {
+        const s = state.s3;
+        const Dm = s.D * 1000;
+        const tRoundUs = ((2 * Dm) / C_LIGHT) * 1e6;
+        const nu1 = C_LIGHT / (4 * s.N * Dm); // primer eclipse
+        const phase = (2 * Math.PI * s.N * Dm * s.nu) / C_LIGHT;
+        const intensityPct = Math.pow(Math.cos(phase), 2) * 100;
+        const isFirstEclipse = Math.abs(s.nu - nu1) / nu1 < 0.04 && intensityPct < 3;
+        const cExp = 4 * s.N * Dm * s.nu;
+        const errPct = ((cExp - C_LIGHT) / C_LIGHT) * 100;
+        return { tRoundUs, nu1, intensityPct, isFirstEclipse, cExp, errPct };
+      }
+
+      function getCosmicPhysics() {
+        const dest = DESTINATIONS[state.s3.dest];
+        const tLightSec = (dest.distKm * 1000) / C_LIGHT;
+        const progress = Math.min(1, state.s3.cosmicT / tLightSec);
+        const distNowKm = progress * dest.distKm;
+        const soundDistKm = (state.s3.cosmicT * 343) / 1000;
+        const planeDistKm = (state.s3.cosmicT * 250) / 1000; // 900 km/h = 250 m/s
+        return { dest, tLightSec, progress, distNowKm, soundDistKm, planeDistKm };
+      }
+
+      /* =========================================================
+         ACTUALIZACIÓN POR FOTOGRAMA
+         ========================================================= */
+      function updatePhysics(dt) {
+        if (state.paused) return;
+        state.time += dt;
+
+        // Estación 2A: Fotón por fotón en Young
+        if (state.station === "duality" && state.s2.sub === "young" && state.s2.yMode === "photon") {
+          const yp = getYoungPhysics();
+          state.s2.yEmitAcc += state.s2.yRate * dt;
+          const toEmit = Math.min(15, Math.floor(state.s2.yEmitAcc));
+          state.s2.yEmitAcc -= toEmit;
+
+          for (let i = 0; i < toEmit; i++) {
+            // Muestreo por rechazo sobre pantalla [-30 mm, +30 mm]
+            for (let tries = 0; tries < 20; tries++) {
+              const yNorm = (Math.random() - 0.5) * 2; // -1..1
+              const yMm = yNorm * 30;
+              const prob = Math.pow(Math.cos((Math.PI * yMm) / yp.dyMm), 2);
+              if (Math.random() <= prob) {
+                state.s2.yHits.push({ yNorm, xJit: (Math.random() - 0.5) * 26 });
+                if (state.s2.yHits.length > 2500) state.s2.yHits.shift();
+                break;
+              }
+            }
+          }
+        }
+
+        // Estación 2B: Efecto Fotoeléctrico (fotones y electrones)
+        if (state.station === "duality" && state.s2.sub === "photo") {
+          const pp = getPhotoPhysics();
+          const rate = 4 + (state.s2.pInt / 100) * 18;
+          state.s2.pEmitAcc += rate * dt;
+          while (state.s2.pEmitAcc >= 1) {
+            state.s2.pEmitAcc -= 1;
+            const targetY = 0.25 + Math.random() * 0.50;
+            state.s2.photons.push({ x: 0.42, y: 0.06, tx: 0.16, ty: targetY, prog: 0 });
+          }
+
+          for (let i = state.s2.photons.length - 1; i >= 0; i--) {
+            const ph = state.s2.photons[i];
+            ph.prog += dt * 1.9;
+            if (ph.prog >= 1) {
+              if (pp.emitted) {
+                const spd = 0.18 + Math.sqrt(pp.Kmax_eV) * 0.26;
+                state.s2.electrons.push({ x: 0.17, y: ph.ty, vx: spd, vy: (Math.random() - 0.5) * 0.08 });
+              }
+              state.s2.photons.splice(i, 1);
+            }
+          }
+
+          for (let i = state.s2.electrons.length - 1; i >= 0; i--) {
+            const el = state.s2.electrons[i];
+            el.x += el.vx * dt;
+            el.y += el.vy * dt;
+            if (el.x >= 0.84 || el.y < 0.15 || el.y > 0.85) {
+              state.s2.electrons.splice(i, 1);
+            }
+          }
+        }
+
+        // Estación 3: Fizeau o Escala Cósmica
+        if (state.station === "speed") {
+          if (state.s3.sub === "fizeau") {
+            state.s3.wheelAngle += state.s3.nu * 0.35 * dt;
+          } else if (state.s3.cosmicRunning) {
+            const accel = ACCEL_LEVELS[state.s3.accelIdx];
+            const cp = getCosmicPhysics();
+            state.s3.cosmicT += dt * accel;
+            if (state.s3.cosmicT >= cp.tLightSec) {
+              state.s3.cosmicT = cp.tLightSec;
+              state.s3.cosmicRunning = false;
+            }
+          }
+        }
+      }
+
+      /* =========================================================
+         CANVAS HiDPI Y RENDERIZADO DE LAS 3 ESTACIONES
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        if (r2.width > 0 && r2.height > 0) {
+          chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+          chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+          chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 1: ESPECTRO EM Y ONDA 3D --- */
+      function drawSpectrumStation(w, h) {
+        const s = state.s1;
+        const phys = getS1Physics();
+
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        // 1. Barra superior interactiva del espectro (y: 16..62)
+        const barX = 24;
+        const barY = 18;
+        const barW = w - 48;
+        const barH = 34;
+
+        simCtx.save();
+        const grad = simCtx.createLinearGradient(barX, 0, barX + barW, 0);
+        // logLam de -13 (izq, Gamma) a +3 (der, Radio)
+        grad.addColorStop(0.00, "#4c1d95"); // Gamma
+        grad.addColorStop(0.20, "#6d28d9"); // Rayos X
+        grad.addColorStop(0.35, "#7c3aed"); // UV
+        grad.addColorStop(0.405, "#8b5cf6");// Violeta (380nm -> -6.42)
+        grad.addColorStop(0.415, "#2563eb");// Azul
+        grad.addColorStop(0.422, "#16a34a");// Verde
+        grad.addColorStop(0.428, "#eab308");// Amarillo
+        grad.addColorStop(0.435, "#dc2626");// Rojo (750nm -> -6.12)
+        grad.addColorStop(0.55, "#991b1b"); // IR
+        grad.addColorStop(0.75, "#475569"); // Microondas
+        grad.addColorStop(1.00, "#1e293b"); // Radio
+
+        simCtx.fillStyle = grad;
+        simCtx.beginPath();
+        simCtx.roundRect(barX, barY, barW, barH, 7);
+        simCtx.fill();
+        simCtx.strokeStyle = "#cbd5e1";
+        simCtx.lineWidth = 1.5;
+        simCtx.stroke();
+
+        // Puntero dinámico sobre la barra
+        const u = (s.logLam - (-13)) / 16; // 0..1
+        const ptrX = barX + Math.max(0, Math.min(1, u)) * barW;
+        simCtx.fillStyle = "#ffffff";
+        simCtx.strokeStyle = "#0f172a";
+        simCtx.lineWidth = 2.2;
+        simCtx.beginPath();
+        simCtx.moveTo(ptrX, barY - 5);
+        simCtx.lineTo(ptrX - 7, barY - 14);
+        simCtx.lineTo(ptrX + 7, barY - 14);
+        simCtx.closePath();
+        simCtx.fill();
+        simCtx.stroke();
+
+        simCtx.beginPath();
+        simCtx.moveTo(ptrX, barY);
+        simCtx.lineTo(ptrX, barY + barH);
+        simCtx.strokeStyle = "#ffffff";
+        simCtx.lineWidth = 2.5;
+        simCtx.stroke();
+
+        // Etiquetas de banda, aplicación y escala física comparable
+        simCtx.fillStyle = "#0f172a";
+        simCtx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "left";
+        simCtx.fillText(`Banda: ${phys.band.name}`, barX, barY + barH + 18);
+        simCtx.fillStyle = "#475569";
+        simCtx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.fillText(`Aplicación: ${phys.band.app}  ·  Escala: ${phys.band.scale}`, barX, barY + barH + 34);
+        simCtx.restore();
+
+        // 2. Zona central: Onda EM 3D en perspectiva (E vertical, B horizontal) y/o Fotones
+        const midY = h * 0.62;
+        const xStart = 42;
+        const xEnd = w - 42;
+        const spanX = xEnd - xStart;
+
+        // Fondo de medio si n > 1
+        if (phys.med.n > 1.001) {
+          simCtx.fillStyle = "rgba(37, 99, 235, 0.08)";
+          simCtx.fillRect(xStart, 110, spanX, h - 135);
+          simCtx.fillStyle = "#1d4ed8";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "right";
+          simCtx.fillText(`Medio: ${phys.med.name} (n = ${phys.med.n}) · v = ${(1 / phys.med.n).toFixed(2)} c`, xEnd - 8, 128);
+        }
+
+        // Eje de propagación
+        simCtx.strokeStyle = "#94a3b8";
+        simCtx.lineWidth = 1.4;
+        simCtx.beginPath();
+        simCtx.moveTo(xStart, midY);
+        simCtx.lineTo(xEnd, midY);
+        simCtx.stroke();
+
+        // Longitud de onda visual en pantalla (se comprime al subir f o subir n)
+        const visCycles = (2.2 + (1 - u) * 3.8) * Math.min(2.2, phys.med.n);
+        const phase = state.time * s.speed * 4.5;
+        const amp = Math.min(76, h * 0.20);
+        const waveCol = (phys.lam0 * 1e9 >= 380 && phys.lam0 * 1e9 <= 750) ? phys.rgb.css : "#2563eb";
+
+        if (s.view === "em" || s.view === "dual") {
+          // Campo Magnético B (horizontal en perspectiva 3D, cian/gris)
+          simCtx.save();
+          simCtx.strokeStyle = "rgba(8, 145, 178, 0.45)";
+          simCtx.lineWidth = 1.5;
+          for (let i = 0; i <= 50; i++) {
+            const frac = i / 50;
+            const px = xStart + frac * spanX;
+            const val = Math.sin(frac * visCycles * Math.PI * 2 - phase);
+            const bx = px - val * amp * 0.42;
+            const by = midY + val * amp * 0.34;
+            simCtx.beginPath();
+            simCtx.moveTo(px, midY);
+            simCtx.lineTo(bx, by);
+            simCtx.stroke();
+          }
+
+          simCtx.strokeStyle = "#0891b2";
+          simCtx.lineWidth = 2.4;
+          simCtx.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const frac = i / 140;
+            const px = xStart + frac * spanX;
+            const val = Math.sin(frac * visCycles * Math.PI * 2 - phase);
+            const bx = px - val * amp * 0.42;
+            const by = midY + val * amp * 0.34;
+            if (i === 0) simCtx.moveTo(bx, by);
+            else simCtx.lineTo(bx, by);
+          }
+          simCtx.stroke();
+
+          // Campo Eléctrico E (vertical, color espectral o azul)
+          simCtx.strokeStyle = waveCol;
+          simCtx.globalAlpha = 0.4;
+          simCtx.lineWidth = 1.5;
+          for (let i = 0; i <= 50; i++) {
+            const frac = i / 50;
+            const px = xStart + frac * spanX;
+            const val = Math.sin(frac * visCycles * Math.PI * 2 - phase);
+            simCtx.beginPath();
+            simCtx.moveTo(px, midY);
+            simCtx.lineTo(px, midY - val * amp);
+            simCtx.stroke();
+          }
+          simCtx.globalAlpha = 1;
+          simCtx.lineWidth = 3.0;
+          simCtx.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const frac = i / 140;
+            const px = xStart + frac * spanX;
+            const val = Math.sin(frac * visCycles * Math.PI * 2 - phase);
+            if (i === 0) simCtx.moveTo(px, midY - val * amp);
+            else simCtx.lineTo(px, midY - val * amp);
+          }
+          simCtx.stroke();
+
+          // Leyenda E y B
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.fillStyle = waveCol;
+          simCtx.fillText("↕ Campo Eléctrico E", xStart, h - 14);
+          simCtx.fillStyle = "#0891b2";
+          simCtx.fillText("⤢ Campo Magnético B (⊥)", xStart + 145, h - 14);
+          simCtx.restore();
+        }
+
+        if (s.view === "photons" || s.view === "dual") {
+          const count = 7;
+          simCtx.save();
+          for (let i = 0; i < count; i++) {
+            const frac = ((state.time * s.speed * 0.28 / phys.med.n) + i / count) % 1;
+            const px = xStart + frac * spanX;
+            const gr = simCtx.createRadialGradient(px, midY, 2, px, midY, 18);
+            gr.addColorStop(0, "#ffffff");
+            gr.addColorStop(0.4, waveCol);
+            gr.addColorStop(1, "rgba(37,99,235,0)");
+            simCtx.fillStyle = gr;
+            simCtx.beginPath();
+            simCtx.arc(px, midY, 18, 0, Math.PI * 2);
+            simCtx.fill();
+
+            simCtx.fillStyle = "#0f172a";
+            simCtx.font = "bold 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
+            simCtx.textAlign = "center";
+            simCtx.fillText("hν", px, midY - 20);
+          }
+          simCtx.restore();
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 2: DUALIDAD (YOUNG / FOTOELÉCTRICO) --- */
+      function drawDualityStation(w, h) {
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        if (state.s2.sub === "young") {
+          const s = state.s2;
+          const yp = getYoungPhysics();
+          const laserX = 48;
+          const slitX = w * 0.34;
+          const screenX = w * 0.80;
+          const midY = h * 0.50;
+          const slitGap = 16 + (s.yD / 120) * 34;
+
+          // Fuente láser
+          simCtx.save();
+          simCtx.fillStyle = "#1e293b";
+          simCtx.beginPath();
+          simCtx.roundRect(12, midY - 14, 38, 28, 5);
+          simCtx.fill();
+
+          // Haz incidente
+          simCtx.fillStyle = `rgba(${yp.rgb.r}, ${yp.rgb.g}, ${yp.rgb.b}, 0.25)`;
+          simCtx.fillRect(laserX, midY - slitGap - 14, slitX - laserX, (slitGap + 14) * 2);
+
+          // Frentes de onda circulares desde ambas rendijas
+          const s1Y = midY - slitGap;
+          const s2Y = midY + slitGap;
+          if (s.yMode === "wave") {
+            const maxR = screenX - slitX;
+            const ringStep = 14 + ((s.yLam - 380) / 370) * 14;
+            simCtx.strokeStyle = `rgba(${yp.rgb.r}, ${yp.rgb.g}, ${yp.rgb.b}, 0.35)`;
+            simCtx.lineWidth = 1.6;
+            for (let r = (state.time * 65) % ringStep; r < maxR; r += ringStep) {
+              simCtx.beginPath(); simCtx.arc(slitX, s1Y, r, -Math.PI / 2, Math.PI / 2); simCtx.stroke();
+              simCtx.beginPath(); simCtx.arc(slitX, s2Y, r, -Math.PI / 2, Math.PI / 2); simCtx.stroke();
+            }
+          }
+
+          // Barrera con dos rendijas
+          simCtx.fillStyle = "#334155";
+          simCtx.fillRect(slitX - 4, 24, 8, s1Y - 24 - 6);
+          simCtx.fillRect(slitX - 4, s1Y + 6, 8, (s2Y - s1Y) - 12);
+          simCtx.fillRect(slitX - 4, s2Y + 6, 8, h - 24 - (s2Y + 6));
+
+          // Pantalla detectora a la derecha
+          const scrTop = 24;
+          const scrH = h - 48;
+          simCtx.fillStyle = "#0f172a";
+          simCtx.fillRect(screenX, scrTop, 36, scrH);
+
+          if (s.yMode === "wave") {
+            for (let py = 0; py < scrH; py += 2) {
+              const yNorm = ((py / scrH) - 0.5) * 2; // -1..1
+              const yMm = yNorm * 30;
+              const inten = Math.pow(Math.cos((Math.PI * yMm) / yp.dyMm), 2);
+              simCtx.fillStyle = `rgba(${yp.rgb.r}, ${yp.rgb.g}, ${yp.rgb.b}, ${inten.toFixed(2)})`;
+              simCtx.fillRect(screenX + 2, scrTop + py, 32, 2);
+            }
+          } else {
+            // Impactos individuales de fotones
+            simCtx.fillStyle = yp.rgb.css;
+            for (const hit of s.yHits) {
+              const py = midY + hit.yNorm * (scrH / 2);
+              simCtx.fillRect(screenX + 18 + hit.xJit * 0.5, py, 2.5, 2.5);
+            }
+          }
+
+          // Perfil de intensidad a la derecha de la pantalla
+          simCtx.strokeStyle = yp.rgb.css;
+          simCtx.lineWidth = 2;
+          simCtx.beginPath();
+          for (let py = 0; py <= scrH; py += 2) {
+            const yNorm = ((py / scrH) - 0.5) * 2;
+            const yMm = yNorm * 30;
+            const inten = Math.pow(Math.cos((Math.PI * yMm) / yp.dyMm), 2);
+            const px = screenX + 42 + inten * (w - screenX - 54);
+            if (py === 0) simCtx.moveTo(px, scrTop + py);
+            else simCtx.lineTo(px, scrTop + py);
+          }
+          simCtx.stroke();
+          simCtx.restore();
+        } else {
+          // Submodo 2B: Efecto Fotoeléctrico
+          const pp = getPhotoPhysics();
+          const tubeX = 44;
+          const tubeY = 54;
+          const tubeW = w - 88;
+          const tubeH = h - 125;
+
+          simCtx.save();
+          // Tubo de vacío
+          simCtx.fillStyle = "#f8fafc";
+          simCtx.strokeStyle = "#94a3b8";
+          simCtx.lineWidth = 2.5;
+          simCtx.beginPath();
+          simCtx.roundRect(tubeX, tubeY, tubeW, tubeH, 28);
+          simCtx.fill();
+          simCtx.stroke();
+
+          // Cátodo (placa metálica izquierda) y Ánodo (derecha)
+          const catX = tubeX + tubeW * 0.14;
+          const anoX = tubeX + tubeW * 0.86;
+          simCtx.fillStyle = "#475569";
+          simCtx.fillRect(catX - 7, tubeY + 34, 14, tubeH - 68);
+          simCtx.fillStyle = "#64748b";
+          simCtx.fillRect(anoX - 5, tubeY + 34, 10, tubeH - 68);
+
+          // Etiquetas de placas
+          simCtx.fillStyle = "#0f172a";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(`Cátodo (${pp.met.name})`, catX, tubeY + tubeH - 12);
+          simCtx.fillText("Ánodo", anoX, tubeY + tubeH - 12);
+
+          // Lámpara arriba
+          simCtx.fillStyle = "#1e293b";
+          simCtx.beginPath();
+          simCtx.roundRect(tubeX + tubeW * 0.36, 12, 68, 28, 6);
+          simCtx.fill();
+          simCtx.fillStyle = "#ffffff";
+          simCtx.font = "bold 10px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.fillText(state.s2.pLam < 380 ? "Lámpara UV" : "Lámpara", tubeX + tubeW * 0.36 + 34, 29);
+
+          // Fotones incidentes
+          for (const ph of state.s2.photons) {
+            const px = tubeX + (ph.x + (ph.tx - ph.x) * ph.prog) * tubeW;
+            const py = tubeY + (ph.y + (ph.ty - ph.y) * ph.prog) * tubeH;
+            simCtx.beginPath();
+            simCtx.arc(px, py, 5, 0, Math.PI * 2);
+            simCtx.fillStyle = pp.rgb.css;
+            simCtx.fill();
+          }
+
+          // Electrones emitidos
+          for (const el of state.s2.electrons) {
+            const ex = tubeX + el.x * tubeW;
+            const ey = tubeY + el.y * tubeH;
+            simCtx.beginPath();
+            simCtx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+            simCtx.fillStyle = "#2563eb";
+            simCtx.fill();
+            simCtx.fillStyle = "#ffffff";
+            simCtx.font = "bold 8px sans-serif";
+            simCtx.fillText("-", ex, ey + 2.5);
+          }
+
+          // Aviso claro si E <= phi
+          if (!pp.emitted) {
+            simCtx.fillStyle = "rgba(254, 242, 242, 0.94)";
+            simCtx.strokeStyle = "#dc2626";
+            simCtx.lineWidth = 1.6;
+            simCtx.beginPath();
+            simCtx.roundRect(w / 2 - 175, tubeY + tubeH / 2 - 22, 350, 44, 8);
+            simCtx.fill();
+            simCtx.stroke();
+            simCtx.fillStyle = "#b91c1c";
+            simCtx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+            simCtx.fillText("0 electrones emitidos (por debajo de la frecuencia umbral)", w / 2, tubeY + tubeH / 2 + 4);
+          }
+
+          // Circuito inferior con Amperímetro
+          const botY = tubeY + tubeH + 34;
+          simCtx.strokeStyle = "#334155";
+          simCtx.lineWidth = 2;
+          simCtx.beginPath();
+          simCtx.moveTo(catX, tubeY + tubeH - 34);
+          simCtx.lineTo(catX, botY);
+          simCtx.lineTo(anoX, botY);
+          simCtx.lineTo(anoX, tubeY + tubeH - 34);
+          simCtx.stroke();
+
+          simCtx.beginPath();
+          simCtx.arc(w / 2, botY, 22, 0, Math.PI * 2);
+          simCtx.fillStyle = "#ffffff";
+          simCtx.fill();
+          simCtx.strokeStyle = pp.emitted ? "#16a34a" : "#64748b";
+          simCtx.lineWidth = 2.4;
+          simCtx.stroke();
+          simCtx.fillStyle = pp.emitted ? "#15803d" : "#64748b";
+          simCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.fillText(`${pp.currentRel}%`, w / 2, botY + 4);
+          simCtx.restore();
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 3: VELOCIDAD DE LA LUZ --- */
+      function drawSpeedStation(w, h) {
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        if (state.s3.sub === "fizeau") {
+          const fp = getFizeauPhysics();
+          const midY = h * 0.50;
+          const srcX = 54;
+          const splitX = 140;
+          const wheelX = w * 0.42;
+          const mirX = w - 58;
+
+          simCtx.save();
+          // Fuente de luz
+          simCtx.fillStyle = "#1e293b";
+          simCtx.fillRect(srcX - 24, midY - 14, 48, 28);
+          simCtx.fillStyle = "#fde047";
+          simCtx.beginPath(); simCtx.arc(srcX + 24, midY, 8, 0, Math.PI * 2); simCtx.fill();
+
+          // Espejo semitransparente (45°)
+          simCtx.strokeStyle = "#0891b2";
+          simCtx.lineWidth = 4;
+          simCtx.beginPath();
+          simCtx.moveTo(splitX - 18, midY + 18);
+          simCtx.lineTo(splitX + 18, midY - 18);
+          simCtx.stroke();
+
+          // Haces de luz ida y vuelta
+          simCtx.strokeStyle = "rgba(234, 179, 8, 0.55)";
+          simCtx.lineWidth = 4;
+          simCtx.beginPath();
+          simCtx.moveTo(srcX + 24, midY);
+          simCtx.lineTo(mirX, midY);
+          simCtx.stroke();
+
+          // Pulsos animados viajando
+          for (let i = 0; i < 4; i++) {
+            const frac = (state.time * 0.9 + i * 0.25) % 1;
+            const px = wheelX + frac * (mirX - wheelX);
+            simCtx.beginPath(); simCtx.arc(px, midY - 5, 4, 0, Math.PI * 2);
+            simCtx.fillStyle = "#eab308"; simCtx.fill();
+            const pxBack = mirX - frac * (mirX - wheelX);
+            simCtx.beginPath(); simCtx.arc(pxBack, midY + 5, 4, 0, Math.PI * 2);
+            simCtx.fillStyle = "#f59e0b"; simCtx.fill();
+          }
+
+          // Espejo lejano
+          simCtx.fillStyle = "#334155";
+          simCtx.fillRect(mirX, midY - 46, 10, 92);
+          simCtx.fillStyle = "#475569";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(`Espejo (D = ${state.s3.D.toFixed(3)} km)`, mirX - 24, midY - 56);
+
+          // Rueda dentada girando
+          simCtx.save();
+          simCtx.translate(wheelX, midY + 34);
+          simCtx.rotate(state.s3.wheelAngle);
+          simCtx.fillStyle = "#475569";
+          simCtx.beginPath(); simCtx.arc(0, 0, 36, 0, Math.PI * 2); simCtx.fill();
+          const teeth = 24;
+          for (let i = 0; i < teeth; i++) {
+            const a = (i * Math.PI * 2) / teeth;
+            simCtx.fillRect(Math.cos(a) * 34 - 3, Math.sin(a) * 34 - 3, 6, 6);
+          }
+          simCtx.fillStyle = "#cbd5e1";
+          simCtx.beginPath(); simCtx.arc(0, 0, 12, 0, Math.PI * 2); simCtx.fill();
+          simCtx.restore();
+
+          // Visor del observador (arriba del divisor de haz)
+          const obsY = midY - 105;
+          simCtx.strokeStyle = `rgba(234, 179, 8, ${(fp.intensityPct / 100).toFixed(2)})`;
+          simCtx.lineWidth = 4;
+          simCtx.beginPath();
+          simCtx.moveTo(splitX, midY);
+          simCtx.lineTo(splitX, obsY + 26);
+          simCtx.stroke();
+
+          simCtx.beginPath();
+          simCtx.arc(splitX, obsY, 26, 0, Math.PI * 2);
+          simCtx.fillStyle = "#0f172a";
+          simCtx.fill();
+          simCtx.beginPath();
+          simCtx.arc(splitX, obsY, 20, 0, Math.PI * 2);
+          simCtx.fillStyle = `rgba(253, 224, 71, ${(fp.intensityPct / 100).toFixed(2)})`;
+          simCtx.fill();
+          simCtx.strokeStyle = "#475569";
+          simCtx.lineWidth = 2.5;
+          simCtx.stroke();
+
+          simCtx.fillStyle = "#0f172a";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.fillText(`Visor: ${fp.intensityPct.toFixed(1)}%`, splitX, obsY - 34);
+
+          if (fp.isFirstEclipse) {
+            simCtx.fillStyle = "#dcfce7";
+            simCtx.strokeStyle = "#16a34a";
+            simCtx.lineWidth = 2;
+            simCtx.beginPath();
+            simCtx.roundRect(w / 2 - 140, 18, 280, 34, 8);
+            simCtx.fill();
+            simCtx.stroke();
+            simCtx.fillStyle = "#166534";
+            simCtx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+            simCtx.fillText("¡PRIMER ECLIPSE ALCANZADO!", w / 2, 39);
+          }
+          simCtx.restore();
+        } else {
+          // Submodo 3B: Escala Cósmica
+          const cp = getCosmicPhysics();
+          simCtx.fillStyle = "#0f172a";
+          simCtx.fillRect(0, 0, w, h);
+
+          const x1 = 76;
+          const x2 = w - 76;
+          const midY = h * 0.44;
+
+          // Estrellas de fondo
+          simCtx.fillStyle = "rgba(255,255,255,0.45)";
+          for (let i = 0; i < 36; i++) {
+            simCtx.fillRect(((i * 97) % w), ((i * 53) % (h - 90)), 2, 2);
+          }
+
+          // Emisor y Destino
+          simCtx.fillStyle = cp.dest.from === "Sol" ? "#f59e0b" : "#3b82f6";
+          simCtx.beginPath(); simCtx.arc(x1, midY, 24, 0, Math.PI * 2); simCtx.fill();
+          simCtx.fillStyle = "#cbd5e1";
+          simCtx.beginPath(); simCtx.arc(x2, midY, 18, 0, Math.PI * 2); simCtx.fill();
+
+          simCtx.fillStyle = "#ffffff";
+          simCtx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(cp.dest.from, x1, midY + 42);
+          simCtx.fillText(cp.dest.to, x2, midY + 42);
+
+          // Trayectoria y pulso fotónico
+          simCtx.strokeStyle = "rgba(255,255,255,0.2)";
+          simCtx.setLineDash([5, 5]);
+          simCtx.beginPath(); simCtx.moveTo(x1 + 26, midY); simCtx.lineTo(x2 - 20, midY); simCtx.stroke();
+          simCtx.setLineDash([]);
+
+          const pulseX = x1 + 26 + cp.progress * (x2 - x1 - 46);
+          simCtx.strokeStyle = "#fde047";
+          simCtx.lineWidth = 4;
+          simCtx.beginPath(); simCtx.moveTo(x1 + 26, midY); simCtx.lineTo(pulseX, midY); simCtx.stroke();
+
+          simCtx.beginPath(); simCtx.arc(pulseX, midY, 8, 0, Math.PI * 2);
+          simCtx.fillStyle = "#ffffff"; simCtx.fill();
+
+          // Panel inferior de comparación
+          simCtx.fillStyle = "rgba(30, 41, 59, 0.9)";
+          simCtx.beginPath(); simCtx.roundRect(24, h - 98, w - 48, 78, 10); simCtx.fill();
+          simCtx.fillStyle = "#fde047";
+          simCtx.font = "bold 12.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "left";
+          simCtx.fillText(`Tiempo-luz: ${state.s3.cosmicT.toFixed(2)} s / ${cp.tLightSec.toFixed(2)} s (${(cp.progress * 100).toFixed(1)}%)`, 40, h - 72);
+          simCtx.fillStyle = "#cbd5e1";
+          simCtx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.fillText(`En el mismo tiempo: Sonido (343 m/s) = ${cp.soundDistKm.toFixed(1)} km  ·  Avión (900 km/h) = ${cp.planeDistKm.toFixed(1)} km`, 40, h - 46);
+        }
+      }
+
+      /* =========================================================
+         GRÁFICA DE ANÁLISIS INFERIOR
+         ========================================================= */
+      function drawAnalysisChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const pad = { left: 54, right: 20, top: 20, bottom: 30 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        if (state.station === "spectrum") {
+          chartTitle.textContent = "Energía del Fotón E(f) = h·f (Recta de Planck en escala visible/UV)";
+          const phys = getS1Physics();
+          const fMax = 2e15; // 2000 THz
+          const eMax = H_PLANCK_EV * fMax;
+          const mapX = (f) => pad.left + (Math.min(fMax, f) / fMax) * plotW;
+          const mapY = (e) => pad.top + plotH - (Math.min(eMax, e) / eMax) * plotH;
+
+          chartCtx.strokeStyle = "#2563eb";
+          chartCtx.lineWidth = 2.4;
+          chartCtx.beginPath();
+          chartCtx.moveTo(mapX(0), mapY(0));
+          chartCtx.lineTo(mapX(fMax), mapY(eMax));
+          chartCtx.stroke();
+
+          chartCtx.beginPath();
+          chartCtx.arc(mapX(phys.f), mapY(phys.E_eV), 6, 0, Math.PI * 2);
+          chartCtx.fillStyle = "#dc2626";
+          chartCtx.fill();
+        } else if (state.station === "duality" && state.s2.sub === "young") {
+          chartTitle.textContent = "Perfil Analítico de Intensidad I(y) = I₀ cos²(π d y / λL)";
+          const yp = getYoungPhysics();
+          chartCtx.strokeStyle = yp.rgb.css;
+          chartCtx.lineWidth = 2.4;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const yMm = -30 + (60 * i) / 180;
+            const inten = Math.pow(Math.cos((Math.PI * yMm) / yp.dyMm), 2);
+            const px = pad.left + (i / 180) * plotW;
+            const py = pad.top + plotH - inten * (plotH - 10);
+            if (i === 0) chartCtx.moveTo(px, py);
+            else chartCtx.lineTo(px, py);
+          }
+          chartCtx.stroke();
+        } else if (state.station === "duality" && state.s2.sub === "photo") {
+          chartTitle.textContent = "Gráfica de Einstein/Millikan: K_máx (eV) vs. Frecuencia f (10¹⁴ Hz)";
+          const pp = getPhotoPhysics();
+          const fMax = 22e14;
+          const kMaxScale = 7.0;
+          const mapX = (f) => pad.left + (Math.min(fMax, f) / fMax) * plotW;
+          const mapY = (k) => pad.top + plotH - (Math.max(0, Math.min(kMaxScale, k)) / kMaxScale) * plotH;
+
+          chartCtx.strokeStyle = "#2563eb";
+          chartCtx.lineWidth = 2.4;
+          chartCtx.beginPath();
+          chartCtx.moveTo(mapX(pp.f0Hz), mapY(0));
+          chartCtx.lineTo(mapX(fMax), mapY(H_PLANCK_EV * fMax - pp.met.phi));
+          chartCtx.stroke();
+
+          chartCtx.beginPath();
+          chartCtx.arc(mapX(pp.fHz), mapY(pp.Kmax_eV), 6, 0, Math.PI * 2);
+          chartCtx.fillStyle = pp.emitted ? "#16a34a" : "#dc2626";
+          chartCtx.fill();
+        } else if (state.station === "speed" && state.s3.sub === "fizeau") {
+          chartTitle.textContent = "Intensidad Observada (%) vs. Frecuencia de Giro ν (rev/s)";
+          const s = state.s3;
+          const Dm = s.D * 1000;
+          const mapX = (nu) => pad.left + (nu / 40) * plotW;
+          const mapY = (pct) => pad.top + plotH - (pct / 100) * (plotH - 8);
+
+          chartCtx.strokeStyle = "#2563eb";
+          chartCtx.lineWidth = 2.2;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 200; i++) {
+            const nu = (40 * i) / 200;
+            const pct = Math.pow(Math.cos((2 * Math.PI * s.N * Dm * nu) / C_LIGHT), 2) * 100;
+            if (i === 0) chartCtx.moveTo(mapX(nu), mapY(pct));
+            else chartCtx.lineTo(mapX(nu), mapY(pct));
+          }
+          chartCtx.stroke();
+
+          const fp = getFizeauPhysics();
+          chartCtx.beginPath();
+          chartCtx.arc(mapX(s.nu), mapY(fp.intensityPct), 6, 0, Math.PI * 2);
+          chartCtx.fillStyle = "#dc2626";
+          chartCtx.fill();
+        } else {
+          // Gráfica histórica de precisión de c
+          chartTitle.textContent = "Evolución Histórica de la Medición de c (km/s)";
+          const colW = plotW / HISTORICAL_C.length;
+          HISTORICAL_C.forEach((item, idx) => {
+            const cx = pad.left + colW * idx + colW / 2;
+            const bw = Math.min(46, colW * 0.55);
+            const bh = (item.val / 340000) * (plotH - 22);
+            chartCtx.fillStyle = idx === HISTORICAL_C.length - 1 ? "#16a34a" : "#2563eb";
+            chartCtx.fillRect(cx - bw / 2, h - pad.bottom - bh, bw, bh);
+
+            chartCtx.fillStyle = "#0f172a";
+            chartCtx.font = "bold 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
+            chartCtx.textAlign = "center";
+            chartCtx.fillText(`${Math.round(item.val / 1000)}k`, cx, h - pad.bottom - bh - 5);
+            chartCtx.fillText(item.label.split(" ")[0], cx, h - 10);
+          });
+        }
+      }
+
+      /* =========================================================
+         TELEMETRÍA EN VIVO
+         ========================================================= */
+      function renderTelemetry() {
+        if (state.station === "spectrum") {
+          const p = getS1Physics();
+          telemetryGrid.innerHTML = `
+            <div class="tel-item"><span class="tel-label">λ₀ (Vacío)</span><span class="tel-val">${formatLambda(p.lam0)}</span></div>
+            <div class="tel-item"><span class="tel-label">λₙ (Medio)</span><span class="tel-val" style="color:var(--primary);">${formatLambda(p.lamN)}</span></div>
+            <div class="tel-item"><span class="tel-label">Frecuencia (f)</span><span class="tel-val">${formatFreq(p.f)}</span></div>
+            <div class="tel-item"><span class="tel-label">Velocidad (v)</span><span class="tel-val">${(p.v / 1000).toFixed(0)}<span class="tel-unit">km/s (${(1 / p.med.n).toFixed(2)}c)</span></span></div>
+            <div class="tel-item"><span class="tel-label">Energía (eV)</span><span class="tel-val">${p.E_eV >= 0.01 && p.E_eV < 1e4 ? p.E_eV.toFixed(3) : p.E_eV.toExponential(2)}<span class="tel-unit">eV</span></span></div>
+            <div class="tel-item"><span class="tel-label">Energía (J)</span><span class="tel-val">${p.E_J.toExponential(2)}<span class="tel-unit">J</span></span></div>
+          `;
+        } else if (state.station === "duality" && state.s2.sub === "young") {
+          const yp = getYoungPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="tel-item"><span class="tel-label">Sep. Franjas Δy</span><span class="tel-val" style="color:var(--primary);">${yp.dyMm.toFixed(2)}<span class="tel-unit">mm</span></span></div>
+            <div class="tel-item"><span class="tel-label">Ángulo θ₁</span><span class="tel-val">${yp.theta1Deg.toFixed(3)}<span class="tel-unit">°</span></span></div>
+            <div class="tel-item"><span class="tel-label">Longitud λ</span><span class="tel-val">${state.s2.yLam}<span class="tel-unit">nm</span></span></div>
+            <div class="tel-item"><span class="tel-label">Fotones Det.</span><span class="tel-val">${state.s2.yMode === "photon" ? state.s2.yHits.length : "Continuo"}</span></div>
+          `;
+        } else if (state.station === "duality" && state.s2.sub === "photo") {
+          const pp = getPhotoPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="tel-item"><span class="tel-label">E_fotón</span><span class="tel-val" style="color:var(--primary);">${pp.E_eV.toFixed(2)}<span class="tel-unit">eV</span></span></div>
+            <div class="tel-item"><span class="tel-label">Función φ</span><span class="tel-val">${state.s2.pMetal === "mystery" ? "??? eV" : pp.met.phi.toFixed(2) + " eV"}</span></div>
+            <div class="tel-item"><span class="tel-label">K_máx</span><span class="tel-val" style="color:${pp.emitted ? "var(--success)" : "var(--danger)"};">${pp.Kmax_eV.toFixed(2)}<span class="tel-unit">eV</span></span></div>
+            <div class="tel-item"><span class="tel-label">Umbral λ₀</span><span class="tel-val">${state.s2.pMetal === "mystery" ? "???" : pp.lam0Nm.toFixed(0) + " nm"}</span></div>
+            <div class="tel-item"><span class="tel-label">v_máx e⁻</span><span class="tel-val">${pp.vMaxKmS.toFixed(0)}<span class="tel-unit">km/s</span></span></div>
+            <div class="tel-item"><span class="tel-label">Corriente</span><span class="tel-val">${pp.currentRel}<span class="tel-unit">%</span></span></div>
+          `;
+        } else if (state.station === "speed" && state.s3.sub === "fizeau") {
+          const fp = getFizeauPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="tel-item"><span class="tel-label">Tiempo 2D/c</span><span class="tel-val">${fp.tRoundUs.toFixed(2)}<span class="tel-unit">µs</span></span></div>
+            <div class="tel-item"><span class="tel-label">Frecuencia ν</span><span class="tel-val">${state.s3.nu.toFixed(2)}<span class="tel-unit">rev/s</span></span></div>
+            <div class="tel-item"><span class="tel-label">Intensidad</span><span class="tel-val" style="color:${fp.intensityPct < 3 ? "var(--success)" : "var(--primary)"};">${fp.intensityPct.toFixed(1)}<span class="tel-unit">%</span></span></div>
+            <div class="tel-item"><span class="tel-label">c_exp = 4NDν</span><span class="tel-val">${(fp.cExp / 1000).toFixed(0)}<span class="tel-unit">km/s</span></span></div>
+            <div class="tel-item"><span class="tel-label">Error vs c</span><span class="tel-val">${fp.errPct >= 0 ? "+" : ""}${fp.errPct.toFixed(2)}<span class="tel-unit">%</span></span></div>
+          `;
+        } else {
+          const cp = getCosmicPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="tel-item"><span class="tel-label">Distancia</span><span class="tel-val">${cp.dest.distKm.toLocaleString("es-ES")}<span class="tel-unit">km</span></span></div>
+            <div class="tel-item"><span class="tel-label">Tiempo Luz</span><span class="tel-val" style="color:var(--primary);">${cp.tLightSec.toFixed(2)}<span class="tel-unit">s</span></span></div>
+            <div class="tel-item"><span class="tel-label">Recorrido</span><span class="tel-val">${(cp.progress * 100).toFixed(1)}<span class="tel-unit">%</span></span></div>
+            <div class="tel-item"><span class="tel-label">c Exacta</span><span class="tel-val">299 792<span class="tel-unit">km/s</span></span></div>
+          `;
+        }
+      }
+
+      /* =========================================================
+         BUCLE PRINCIPAL DE ANIMACIÓN
+         ========================================================= */
+      let lastTs = null;
+      function mainLoop(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        updatePhysics(dt);
+
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        if (state.station === "spectrum") drawSpectrumStation(w, h);
+        else if (state.station === "duality") drawDualityStation(w, h);
+        else drawSpeedStation(w, h);
+
+        renderTelemetry();
+        drawAnalysisChart();
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* =========================================================
+         INTERACCIÓN CON LA BARRA DEL ESPECTRO (ESTACIÓN 1)
+         ========================================================= */
+      function updateSpectrumFromPointer(evt) {
+        const rect = simCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const x = cx - rect.left;
+        const u = Math.max(0, Math.min(1, (x - 24) / Math.max(10, simWrapper.clientWidth - 48)));
+        state.s1.logLam = -13 + u * 16;
+        syncS1UI();
+      }
+
+      simCanvas.addEventListener("mousedown", (e) => {
+        if (state.station !== "spectrum") return;
+        const rect = simCanvas.getBoundingClientRect();
+        if (e.clientY - rect.top <= 70) {
+          state.s1.draggingBar = true;
+          updateSpectrumFromPointer(e);
+        }
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (state.s1.draggingBar) updateSpectrumFromPointer(e);
+      });
+      window.addEventListener("mouseup", () => { state.s1.draggingBar = false; });
+
+      simCanvas.addEventListener("touchstart", (e) => {
+        if (state.station !== "spectrum") return;
+        const rect = simCanvas.getBoundingClientRect();
+        if (e.touches[0].clientY - rect.top <= 75) {
+          state.s1.draggingBar = true;
+          updateSpectrumFromPointer(e);
+        }
+      }, { passive: false });
+      window.addEventListener("touchmove", (e) => {
+        if (state.s1.draggingBar) { e.preventDefault(); updateSpectrumFromPointer(e); }
+      }, { passive: false });
+      window.addEventListener("touchend", () => { state.s1.draggingBar = false; });
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS EVALUABLES)
+         ========================================================= */
+      function updateScoreUI() {
+        chHits.textContent = state.hits;
+        chAttempts.textContent = state.attempts;
+        hdrScore.textContent = `${state.hits}/${state.attempts}`;
+      }
+
+      function generateChallenge() {
+        const type = Math.floor(Math.random() * 3) + 1;
+        chFeedback.className = "ch-feedback";
+        chInputWrap.innerHTML = "";
+
+        if (type === 1) {
+          // 1. Sintonizador Cuántico
+          setStation("spectrum");
+          state.s1.adjustMode = "visible";
+          state.s1.logLam = Math.log10(550e-9);
+          syncS1UI();
+
+          const targetEv = +(1.8 + Math.random() * 1.3).toFixed(2); // 1.80..3.10 eV (visible)
+          state.challenge = { type: 1, targetEv, resolved: false };
+          chTitle.textContent = "Sintonizador Cuántico";
+          chPrompt.textContent = `Ajusta la longitud de onda λ para obtener fotones con una energía exacta de E = ${targetEv.toFixed(2)} eV (tolerancia ±3%).`;
+          chFeedback.textContent = "Usa λ(nm) = 1239.84 / E(eV), mueve el slider λ₀ y pulsa Verificar.";
+        } else if (type === 2) {
+          // 2. El Umbral de Einstein
+          setStation("duality");
+          state.s2.sub = "photo";
+          const secretPhi = +(2.0 + Math.random() * 2.8).toFixed(2);
+          METALS.mystery.phi = secretPhi;
+          state.s2.pMetal = "mystery";
+          state.s2.pLam = 250;
+          syncS2UI();
+
+          state.challenge = { type: 2, secretPhi, resolved: false };
+          chTitle.textContent = "El Umbral de Einstein";
+          chPrompt.textContent = "Hemos colocado un 'Metal Misterioso'. Aumenta λ lentamente hasta encontrar el punto exacto donde dejan de emitirse electrones e ingresa tu estimación de φ (eV).";
+          chInputWrap.innerHTML = `<input id="ch-phi-in" class="ctrl-input" type="number" step="0.05" placeholder="Función trabajo φ (eV)" />`;
+          chFeedback.textContent = "En el umbral, φ ≈ E_fotón = 1239.84 / λ_umbral.";
+        } else {
+          // 3. Cronometrista de Fizeau
+          setStation("speed");
+          state.s3.sub = "fizeau";
+          state.s3.D = +(5.0 + Math.random() * 10.0).toFixed(2);
+          state.s3.N = [400, 500, 600, 720, 800][Math.floor(Math.random() * 5)];
+          state.s3.nu = 2.0;
+          syncS3UI();
+
+          state.challenge = { type: 3, resolved: false };
+          chTitle.textContent = "Cronometrista de Fizeau";
+          chPrompt.textContent = `Con D = ${state.s3.D.toFixed(2)} km y N = ${state.s3.N} dientes, aumenta la frecuencia de giro ν hasta encontrar el PRIMER eclipse total (intensidad < 3%) y valida tu medición de c.`;
+          chFeedback.textContent = "Pista: ν₁ = c / (4·N·D). Usa los botones de ajuste fino ±0.05 rev/s.";
+        }
+      }
+
+      function verifyChallenge() {
+        if (!state.challenge || state.challenge.resolved) return;
+        state.attempts++;
+
+        if (state.challenge.type === 1) {
+          const curEv = getS1Physics().E_eV;
+          const err = Math.abs(curEv - state.challenge.targetEv) / state.challenge.targetEv;
+          if (err <= 0.03) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Excelente! Lograste E = ${curEv.toFixed(2)} eV (objetivo: ${state.challenge.targetEv.toFixed(2)} eV).`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Actualmente E = ${curEv.toFixed(2)} eV (objetivo: ${state.challenge.targetEv.toFixed(2)} eV). ${curEv < state.challenge.targetEv ? "Reduce λ." : "Aumenta λ."}`;
+          }
+        } else if (state.challenge.type === 2) {
+          const guess = parseFloat(document.getElementById("ch-phi-in").value);
+          if (isNaN(guess) || guess <= 0) {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = "Ingresa un valor numérico válido en eV.";
+            state.attempts--;
+            return;
+          }
+          if (Math.abs(guess - state.challenge.secretPhi) <= 0.15) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Correcto! La función trabajo del metal misterioso es φ = ${state.challenge.secretPhi.toFixed(2)} eV.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Tu estimación (${guess.toFixed(2)} eV) está alejada. Busca la mayor λ que aún emite electrones y observa E_fotón.`;
+          }
+        } else {
+          const fp = getFizeauPhysics();
+          if (fp.isFirstEclipse) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Primer eclipse logrado! c_exp = ${(fp.cExp / 1000).toFixed(0)} km/s (error ${fp.errPct.toFixed(2)}%).`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Intensidad actual: ${fp.intensityPct.toFixed(1)}%. Busca el primer mínimo (intensidad < 3%) cerca de ν₁ = ${fp.nu1.toFixed(2)} rev/s.`;
+          }
+        }
+        updateScoreUI();
+      }
+
+      /* =========================================================
+         REGISTRO DE ENSAYOS Y EXPORTACIÓN CSV (BOM UTF-8)
+         ========================================================= */
+      function addLogRow() {
+        let row = null;
+        if (state.station === "spectrum") {
+          const p = getS1Physics();
+          row = { st: "Espectro EM", par: `λ₀=${formatLambda(p.lam0)}, ${p.med.name}`, res: `f=${formatFreq(p.f)} | E=${p.E_eV.toFixed(2)} eV`, note: p.band.name };
+        } else if (state.station === "duality" && state.s2.sub === "young") {
+          const yp = getYoungPhysics();
+          row = { st: "Young", par: `λ=${state.s2.yLam}nm, d=${state.s2.yD}µm, L=${state.s2.yL}m`, res: `Δy=${yp.dyMm.toFixed(2)} mm`, note: state.s2.yMode === "photon" ? `${state.s2.yHits.length} fotones` : "Onda continua" };
+        } else if (state.station === "duality" && state.s2.sub === "photo") {
+          const pp = getPhotoPhysics();
+          row = { st: "Fotoeléctrico", par: `${pp.met.name}, λ=${state.s2.pLam}nm, I=${state.s2.pInt}%`, res: `K_máx=${pp.Kmax_eV.toFixed(2)} eV`, note: pp.emitted ? `v_máx=${pp.vMaxKmS.toFixed(0)} km/s` : "Sin emisión" };
+        } else if (state.station === "speed" && state.s3.sub === "fizeau") {
+          const fp = getFizeauPhysics();
+          row = { st: "Fizeau", par: `D=${state.s3.D}km, N=${state.s3.N}, ν=${state.s3.nu.toFixed(2)}`, res: `I=${fp.intensityPct.toFixed(1)}% | c_exp=${(fp.cExp / 1000).toFixed(0)} km/s`, note: fp.isFirstEclipse ? "Primer eclipse" : "En ajuste" };
+        } else {
+          const cp = getCosmicPhysics();
+          row = { st: "Escala Cósmica", par: cp.dest.name, res: `t_luz=${cp.tLightSec.toFixed(2)} s`, note: `d=${cp.dest.distKm.toLocaleString("es-ES")} km` };
+        }
+        state.logs.push(row);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML = '<tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar Ensayo" para guardar datos.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.st}</strong></td><td>${r.par}</td><td>${r.res}</td><td>${r.note}</td></tr>`)
+          .join("");
+      }
+
+      function exportCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Estacion,Parametros Clave,Resultado Principal,Nota\n";
+        const body = state.logs.map((r, i) => `${i + 1},"${r.st}","${r.par}","${r.res}","${r.note}"`).join("\n");
+        const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "registro_luz.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE UI Y ESTACIONES
+         ========================================================= */
+      function setStation(st) {
+        state.station = st;
+        stationBtns.forEach((b) => {
+          const active = b.dataset.station === st;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+
+        ctrlSpectrum.classList.toggle("visible", st === "spectrum");
+        ctrlDuality.classList.toggle("visible", st === "duality");
+        ctrlSpeed.classList.toggle("visible", st === "speed");
+
+        if (st === "spectrum") {
+          controlsHeading.textContent = "Controles · Espectro EM";
+          stageTitle.textContent = "Estación 1 · Espectro Electromagnético y Onda EM";
+          stageHint.textContent = "Haz clic o arrastra sobre la barra superior del espectro";
+        } else if (st === "duality") {
+          controlsHeading.textContent = "Controles · Dualidad Onda-Partícula";
+          stageTitle.textContent = state.s2.sub === "young" ? "Estación 2A · Doble Rendija de Young" : "Estación 2B · Efecto Fotoeléctrico (Einstein)";
+          stageHint.textContent = state.s2.sub === "young" ? "Prueba 'Fotón por Fotón' para ver la interferencia cuántica" : "Observa cómo solo la frecuencia (no la intensidad) supera el umbral φ";
+        } else {
+          controlsHeading.textContent = "Controles · Velocidad de la Luz (c)";
+          stageTitle.textContent = state.s3.sub === "fizeau" ? "Estación 3A · Rueda Dentada de Fizeau (1849)" : "Estación 3B · Escala Cósmica y Tiempo-Luz";
+          stageHint.textContent = state.s3.sub === "fizeau" ? "Ajusta ν hasta oscurecer el visor (primer eclipse)" : "Dispara un pulso fotónico y compáralo con el sonido";
+        }
+      }
+
+      function syncS1UI() {
+        const s = state.s1;
+        s1ModeBtns.forEach((b) => b.classList.toggle("active", b.dataset.s1mode === s.adjustMode));
+        s1FullWrap.style.display = s.adjustMode === "full" ? "flex" : "none";
+        s1VisWrap.style.display = s.adjustMode === "visible" ? "flex" : "none";
+
+        const lamM = Math.pow(10, s.logLam);
+        s1LogLam.value = s.logLam;
+        s1LogLamVal.textContent = formatLambda(lamM);
+
+        const nm = Math.max(380, Math.min(750, Math.round(lamM * 1e9)));
+        s1VisLam.value = nm;
+        s1VisLamVal.textContent = `${nm} nm`;
+
+        s1Medium.value = s.medium;
+        s1ViewBtns.forEach((b) => b.classList.toggle("active", b.dataset.s1view === s.view));
+        s1Speed.value = s.speed;
+        s1SpeedVal.textContent = `${s.speed.toFixed(1)}x`;
+      }
+
+      function syncS2UI() {
+        const s = state.s2;
+        s2SubBtns.forEach((b) => b.classList.toggle("active", b.dataset.s2sub === s.sub));
+        subYoung.style.display = s.sub === "young" ? "flex" : "none";
+        subPhoto.style.display = s.sub === "photo" ? "flex" : "none";
+
+        yLam.value = s.yLam; yLamVal.textContent = `${s.yLam} nm`;
+        yD.value = s.yD; yDVal.textContent = `${s.yD} µm`;
+        yL.value = s.yL; yLVal.textContent = `${s.yL.toFixed(2)} m`;
+        yModeBtns.forEach((b) => b.classList.toggle("active", b.dataset.ymode === s.yMode));
+        yPhotonBox.style.display = s.yMode === "photon" ? "flex" : "none";
+        yRate.value = s.yRate; yRateVal.textContent = `${s.yRate} fot/s`;
+
+        if (s.pMetal !== "mystery") pMetal.value = s.pMetal;
+        pLam.value = s.pLam;
+        pLamVal.textContent = `${s.pLam} nm (${s.pLam < 380 ? "UV" : getBandInfo(s.pLam * 1e-9).name.replace("Luz Visible ", "")})`;
+        pInt.value = s.pInt; pIntVal.textContent = `${s.pInt}%`;
+        if (state.station === "duality") setStation("duality");
+      }
+
+      function syncS3UI() {
+        const s = state.s3;
+        s3SubBtns.forEach((b) => b.classList.toggle("active", b.dataset.s3sub === s.sub));
+        subFizeau.style.display = s.sub === "fizeau" ? "flex" : "none";
+        subCosmic.style.display = s.sub === "cosmic" ? "flex" : "none";
+
+        fD.value = s.D; fDVal.textContent = `${s.D.toFixed(3)} km`;
+        fN.value = s.N; fNVal.textContent = `${s.N}`;
+        fNu.value = s.nu; fNuVal.textContent = `${s.nu.toFixed(2)} rev/s`;
+
+        cDest.value = s.dest;
+        cAccel.value = s.accelIdx;
+        cAccelVal.textContent = `${ACCEL_LEVELS[s.accelIdx]}x`;
+        if (state.station === "speed") setStation("speed");
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => {
+        state.mode = "free";
+        tabFree.classList.add("active");
+        tabChallenge.classList.remove("active");
+        challengeCard.classList.remove("visible");
+        if (state.s2.pMetal === "mystery") { state.s2.pMetal = "na"; syncS2UI(); }
+      });
+
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengeCard.classList.add("visible");
+        generateChallenge();
+      });
+
+      btnChVerify.addEventListener("click", verifyChallenge);
+      btnChNew.addEventListener("click", generateChallenge);
+      stationBtns.forEach((b) => b.addEventListener("click", () => setStation(b.dataset.station)));
+
+      // Estación 1
+      s1ModeBtns.forEach((b) => b.addEventListener("click", () => {
+        state.s1.adjustMode = b.dataset.s1mode;
+        if (state.s1.adjustMode === "visible") {
+          const nm = Math.max(380, Math.min(750, Math.round(Math.pow(10, state.s1.logLam) * 1e9)));
+          state.s1.logLam = Math.log10(nm * 1e-9);
+        }
+        syncS1UI();
+      }));
+      s1LogLam.addEventListener("input", () => { state.s1.logLam = parseFloat(s1LogLam.value); syncS1UI(); });
+      s1VisLam.addEventListener("input", () => { state.s1.logLam = Math.log10(parseInt(s1VisLam.value, 10) * 1e-9); syncS1UI(); });
+      document.querySelectorAll("[data-band]").forEach((b) => b.addEventListener("click", () => {
+        state.s1.adjustMode = "full";
+        state.s1.logLam = parseFloat(b.dataset.band);
+        syncS1UI();
+      }));
+      document.querySelectorAll("[data-vis]").forEach((b) => b.addEventListener("click", () => {
+        state.s1.adjustMode = "visible";
+        state.s1.logLam = Math.log10(parseInt(b.dataset.vis, 10) * 1e-9);
+        syncS1UI();
+      }));
+      s1Medium.addEventListener("change", () => { state.s1.medium = s1Medium.value; });
+      s1ViewBtns.forEach((b) => b.addEventListener("click", () => { state.s1.view = b.dataset.s1view; syncS1UI(); }));
+      s1Speed.addEventListener("input", () => { state.s1.speed = parseFloat(s1Speed.value); syncS1UI(); });
+
+      // Estación 2
+      s2SubBtns.forEach((b) => b.addEventListener("click", () => { state.s2.sub = b.dataset.s2sub; syncS2UI(); }));
+      yLam.addEventListener("input", () => { state.s2.yLam = parseInt(yLam.value, 10); state.s2.yHits = []; syncS2UI(); });
+      yD.addEventListener("input", () => { state.s2.yD = parseInt(yD.value, 10); state.s2.yHits = []; syncS2UI(); });
+      yL.addEventListener("input", () => { state.s2.yL = parseFloat(yL.value); state.s2.yHits = []; syncS2UI(); });
+      yModeBtns.forEach((b) => b.addEventListener("click", () => { state.s2.yMode = b.dataset.ymode; state.s2.yHits = []; syncS2UI(); }));
+      yRate.addEventListener("input", () => { state.s2.yRate = parseInt(yRate.value, 10); syncS2UI(); });
+      btnYClear.addEventListener("click", () => { state.s2.yHits = []; });
+
+      pMetal.addEventListener("change", () => { state.s2.pMetal = pMetal.value; syncS2UI(); });
+      pLam.addEventListener("input", () => { state.s2.pLam = parseInt(pLam.value, 10); syncS2UI(); });
+      pInt.addEventListener("input", () => { state.s2.pInt = parseInt(pInt.value, 10); syncS2UI(); });
+
+      // Estación 3
+      s3SubBtns.forEach((b) => b.addEventListener("click", () => { state.s3.sub = b.dataset.s3sub; syncS3UI(); }));
+      fD.addEventListener("input", () => { state.s3.D = parseFloat(fD.value); syncS3UI(); });
+      fN.addEventListener("input", () => { state.s3.N = parseInt(fN.value, 10); syncS3UI(); });
+      fNu.addEventListener("input", () => { state.s3.nu = parseFloat(fNu.value); syncS3UI(); });
+      btnFMinus.addEventListener("click", () => { state.s3.nu = Math.max(0, +(state.s3.nu - 0.05).toFixed(2)); syncS3UI(); });
+      btnFPlus.addEventListener("click", () => { state.s3.nu = Math.min(40, +(state.s3.nu + 0.05).toFixed(2)); syncS3UI(); });
+
+      cDest.addEventListener("change", () => { state.s3.dest = cDest.value; state.s3.cosmicT = 0; state.s3.cosmicRunning = false; });
+      cAccel.addEventListener("input", () => { state.s3.accelIdx = parseInt(cAccel.value, 10); syncS3UI(); });
+      btnCFire.addEventListener("click", () => { state.s3.cosmicT = 0; state.s3.cosmicRunning = true; });
+
+      // Globales
+      btnPlay.addEventListener("click", () => {
+        state.paused = !state.paused;
+        btnPlay.textContent = state.paused ? "Reanudar" : "Pausar";
+      });
+      btnReset.addEventListener("click", () => {
+        state.s2.yHits = [];
+        state.s2.photons = [];
+        state.s2.electrons = [];
+        state.s3.cosmicT = 0;
+        state.s3.cosmicRunning = false;
+      });
+
+      // Panel inferior (4 pestañas)
+      bottomTabs.forEach((t) => t.addEventListener("click", () => {
+        const key = t.dataset.btab;
+        bottomTabs.forEach((x) => {
+          const active = x === t;
+          x.classList.toggle("active", active);
+          x.setAttribute("aria-selected", String(active));
+        });
+        ["graph", "history", "equations", "log"].forEach((p) => {
+          document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+        });
+        if (key === "graph") resizeCanvases();
+      }));
+
+      // Rincón Histórico (5 tarjetas)
+      document.querySelectorAll("[data-hist]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          if (h === "newton") {
+            setStation("spectrum"); state.s1.view = "photons"; syncS1UI();
+          } else if (h === "huygens") {
+            setStation("duality"); state.s2.sub = "young"; state.s2.yMode = "wave"; syncS2UI();
+          } else if (h === "maxwell") {
+            setStation("spectrum"); state.s1.view = "em"; state.s1.adjustMode = "visible"; state.s1.logLam = Math.log10(520e-9); syncS1UI();
+          } else if (h === "einstein") {
+            setStation("duality"); state.s2.sub = "photo"; state.s2.pMetal = "na"; state.s2.pLam = 360; syncS2UI();
+          } else if (h === "fizeau") {
+            setStation("speed"); state.s3.sub = "fizeau"; state.s3.D = 8.633; state.s3.N = 720; state.s3.nu = 12.06; syncS3UI();
+          }
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // Registro
+      btnQuickLog.addEventListener("click", addLogRow);
+      btnLogAdd.addEventListener("click", addLogRow);
+      btnLogCsv.addEventListener("click", exportCSV);
+      btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        syncS1UI();
+        syncS2UI();
+        syncS3UI();
+        setStation("spectrum");
+        resizeCanvases();
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

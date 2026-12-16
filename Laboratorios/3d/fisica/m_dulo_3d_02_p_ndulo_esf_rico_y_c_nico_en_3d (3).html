@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 3D-02 · Laboratorio de Péndulo Esférico y Cónico en 3D</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS INSTITUCIONALES (Azul / Blanco / Gris)
+       ========================================================= */
+    :root {
+      --navy-dark: #0f2952;
+      --navy: #1e3a8a;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+
+      --vec-t: #2563eb;
+      --vec-g: #ef4444;
+      --vec-f: #10b981;
+      --vec-v: #f59e0b;
+
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warn: #f59e0b;
+      --warn-bg: #fffbeb;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR (Responsive sin recortes en 1280px+)
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy), var(--primary));
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-mod {
+      display: inline-block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      color: #dbeafe;
+      padding: 0.06rem 0.44rem;
+      border-radius: 999px;
+      margin-bottom: 0.1rem;
+    }
+
+    .brand h1 { font-size: 0.98rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
+
+    .env-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem;
+      background: rgba(15, 23, 42, 0.36);
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .env-btn {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.34rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .env-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .env-btn.active { background: #ffffff; color: var(--navy); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+
+    .hdr-right { display: flex; align-items: center; gap: 0.38rem; flex-shrink: 0; }
+
+    .hdr-btn {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.36rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .hdr-btn.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .hdr-btn.audio-on { background: var(--success); border-color: #a7f3d0; color: #ffffff; }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL 3 COLUMNAS EN DESKTOP
+       ========================================================= */
+    .workspace {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: 315px minmax(0, 1fr) 265px;
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-left, .sidebar-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: calc(100vh - 82px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .sidebar-left::-webkit-scrollbar, .sidebar-right::-webkit-scrollbar { width: 5px; }
+    .sidebar-left::-webkit-scrollbar-thumb, .sidebar-right::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    .ctrl-section {
+      padding: 0.82rem 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .ctrl-section h2 {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: 0.36rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.38rem 0.3rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover { border-color: var(--primary-bright); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary-bright); color: #ffffff; border-color: var(--primary-bright); }
+
+    .control-group { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .val-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--primary-bright);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-row input { width: 15px; height: 15px; accent-color: var(--primary-bright); cursor: pointer; }
+
+    /* Telemetría en Panel Derecho */
+    .tel-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.42rem; }
+
+    .tel-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.42rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.05rem;
+    }
+
+    .tel-box.full { grid-column: 1 / -1; }
+    .tel-lbl { font-size: 0.61rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .tel-val { font-size: 0.87rem; font-weight: 800; color: var(--navy-dark); font-variant-numeric: tabular-nums; }
+
+    /* Panel Modo Reto */
+    .challenge-box {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary-bright);
+      padding: 0.8rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .challenge-box.visible { display: flex; }
+
+    .ch-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .ch-prompt { font-size: 0.78rem; color: var(--text); font-weight: 500; }
+
+    .ch-feedback {
+      font-size: 0.75rem;
+      padding: 0.44rem 0.56rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .ch-feedback.hit { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS
+       ========================================================= */
+    .center-stage { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+    .viewport-card { overflow: hidden; }
+
+    #viewport-3d {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      min-height: 460px;
+      background: #dbeafe;
+      touch-action: none;
+      overflow: hidden;
+      cursor: grab;
+    }
+    #viewport-3d:active { cursor: grabbing; }
+    #viewport-3d canvas { display: block; width: 100%; height: 100%; }
+
+    /* Etiquetas HTML proyectadas sobre vectores 3D */
+    .vec-label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: #ffffff;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      z-index: 8;
+      display: none;
+    }
+
+    .hud-top-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .regime-pill {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      color: var(--navy);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+
+    .orbit-hint {
+      background: rgba(15, 23, 42, 0.76);
+      color: #e2e8f0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Barra flotante de 5 cámaras rápidas */
+    .cam-floating-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(6px);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 12;
+      max-width: 96%;
+    }
+
+    .cam-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.34rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .cam-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .cam-btn.active { background: var(--primary-bright); color: #ffffff; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.58rem 0.88rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary { background: var(--primary-bright); color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary-bright); }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0 0.5rem;
+      gap: 0.2rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.7rem 0.92rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .bottom-tab:hover { color: var(--navy); }
+    .bottom-tab.active { color: var(--primary-bright); border-bottom-color: var(--primary-bright); background: #ffffff; }
+
+    .tab-pane { display: none; padding: 0.95rem; }
+    .tab-pane.visible { display: block; }
+
+    .charts-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .chart-box { border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; overflow: hidden; }
+    .chart-box-title {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 0.35rem 0.65rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-wrap { width: 100%; height: 225px; }
+    .chart-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .eq-grid, .hist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .eq-box, .hist-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+    .eq-box h4 { font-size: 0.75rem; color: var(--primary-bright); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.35rem; }
+    .eq-formula { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 0.97rem; color: var(--navy); margin: 0.16rem 0; }
+    .eq-note { font-size: 0.74rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .hist-card { display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+    .hist-era { font-size: 0.69rem; font-weight: 700; color: var(--primary-bright); text-transform: uppercase; }
+    .hist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .hist-desc { font-size: 0.79rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    .chart-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.79rem; text-align: left; }
+    th { background: var(--bg); color: var(--muted); font-weight: 600; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 0.48rem 0.65rem; border-bottom: 1px solid #f1f5f9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.15rem; }
+
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 310px minmax(0, 1fr); }
+      .sidebar-right { grid-column: 1 / -1; max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar-left { max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(2, 1fr); }
+      #viewport-3d { height: 460px; }
+    }
+    @media (max-width: 680px) {
+      .charts-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="3" x2="17" y2="15" stroke="#93c5fd" />
+            <ellipse cx="12" cy="15" rx="7" ry="2.5" stroke="#38bdf8" />
+            <circle cx="17" cy="15" r="2.5" fill="#f59e0b" stroke="#ffffff" />
+          </svg>
+        </div>
+        <div>
+          <span class="badge-mod">MÓDULO 3D-02</span>
+          <h1>Laboratorio de Péndulo Esférico y Cónico en 3D</h1>
+        </div>
+      </div>
+
+      <!-- Selector de 3 Entornos Físicos -->
+      <nav class="env-bar" aria-label="Entorno físico">
+        <button class="env-btn active" data-env="earth">🏛️ Lab. Terrestre (9.81)</button>
+        <button class="env-btn" data-env="moon">🌕 Base Lunar (1.62)</button>
+        <button class="env-btn" data-env="mars">🔴 Estación Marte (3.72)</button>
+      </nav>
+
+      <div class="hdr-right">
+        <button id="btn-audio" class="hdr-btn" aria-pressed="false">🔇 Audio</button>
+        <button id="btn-mode-challenge" class="hdr-btn">🎯 Modo Reto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL LATERAL IZQUIERDO -->
+    <aside class="sidebar-left">
+      <!-- Modo Reto -->
+      <section id="challenge-box" class="card challenge-box" aria-live="polite">
+        <div class="ch-stats">
+          <span>🎯 MODO RETO</span>
+          <span>Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-att">0</strong></span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="seg-btn active" data-chtype="1">1. Período</button>
+          <button class="seg-btn" data-chtype="2">2. Tensión</button>
+          <button class="seg-btn" data-chtype="3">3. Precesión</button>
+        </div>
+        <p id="ch-prompt" class="ch-prompt"></p>
+        <div class="btn-grid-2">
+          <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+          <button id="btn-ch-new" class="btn btn-outline">Nuevo Reto</button>
+        </div>
+        <div id="ch-feedback" class="ch-feedback">Configura los parámetros y pulsa "Verificar".</div>
+      </section>
+
+      <!-- Presets Rápidos -->
+      <section class="card ctrl-section">
+        <h2>Presets Rápidos</h2>
+        <div class="btn-grid-2">
+          <button class="seg-btn" data-preset="plane">Péndulo Plano Simple</button>
+          <button class="seg-btn active" data-preset="conic">Péndulo Cónico Perfecto</button>
+          <button class="seg-btn" data-preset="rosette">Precesión en Roseta</button>
+          <button class="seg-btn" data-preset="amp70">Gran Amplitud (70°)</button>
+        </div>
+      </section>
+
+      <!-- Parámetros Físicos -->
+      <section class="card ctrl-section">
+        <h2>Parámetros del Péndulo</h2>
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-L">Longitud del cable (L)</label><span id="val-L" class="val-pill">1.40 m</span></div>
+          <input id="sl-L" type="range" min="0.50" max="2.20" step="0.05" value="1.40" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-m">Masa de la esfera (m)</label><span id="val-m" class="val-pill">1.50 kg</span></div>
+          <input id="sl-m" type="range" min="0.20" max="5.00" step="0.10" value="1.50" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-theta">Ángulo inicial (θ₀)</label><span id="val-theta" class="val-pill">35.0°</span></div>
+          <input id="sl-theta" type="range" min="5" max="75" step="0.5" value="35" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-kappa">Relación vel. tangencial (κ)</label><span id="val-kappa" class="val-pill">1.00</span></div>
+          <input id="sl-kappa" type="range" min="0.00" max="1.80" step="0.01" value="1.00" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-b">Amortiguamiento (b)</label><span id="val-b" class="val-pill">0.00 kg/s</span></div>
+          <input id="sl-b" type="range" min="0.00" max="0.50" step="0.01" value="0.00" />
+        </div>
+
+        <div class="control-group">
+          <label for="sel-bob" class="control-label-row">Material de la esfera</label>
+          <select id="sel-bob" class="ctrl-select">
+            <option value="steel" selected>Acero Cromado</option>
+            <option value="brass">Latón Dorado</option>
+            <option value="copper">Cobre Pulido</option>
+            <option value="crystal">Cristal Azul Translúcido</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Capas Visuales -->
+      <section class="card ctrl-section">
+        <h2>Capas Visuales 3D</h2>
+        <label class="chk-row"><input id="chk-vecs" type="checkbox" checked /><span>Vectores 3D (T, mg, F_neta, v)</span></label>
+        <label class="chk-row"><input id="chk-labels" type="checkbox" checked /><span>Etiquetas 3D en tiempo real</span></label>
+        <label class="chk-row"><input id="chk-cone" type="checkbox" checked /><span>Cono geométrico translúcido</span></label>
+        <label class="chk-row"><input id="chk-trail" type="checkbox" checked /><span>Estela espacial 3D</span></label>
+        <label class="chk-row"><input id="chk-proj" type="checkbox" checked /><span>Proyección en mesa (plano XZ)</span></label>
+      </section>
+    </aside>
+
+    <!-- COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS -->
+    <section class="center-stage">
+      <div class="card viewport-card">
+        <div id="viewport-3d">
+          <!-- Etiquetas HTML proyectadas sobre vectores 3D -->
+          <div id="lbl-T" class="vec-label-3d" style="background:#2563eb;">T</div>
+          <div id="lbl-G" class="vec-label-3d" style="background:#ef4444;">mg</div>
+          <div id="lbl-F" class="vec-label-3d" style="background:#10b981;">F_neta</div>
+          <div id="lbl-V" class="vec-label-3d" style="background:#d97706;">v</div>
+
+          <div class="hud-top-badge">
+            <span id="hud-regime" class="regime-pill">Régimen: Péndulo Cónico Perfecto (κ = 1.00)</span>
+            <span class="orbit-hint">Arrastra: Rotar · Shift/Der: Pan · Rueda: Zoom</span>
+          </div>
+
+          <!-- Barra flotante de 5 cámaras rápidas -->
+          <div class="cam-floating-bar" role="toolbar" aria-label="Cámaras rápidas">
+            <button class="cam-btn active" data-cam="orbital">Orbital 3/4</button>
+            <button class="cam-btn" data-cam="top">Superior XZ</button>
+            <button class="cam-btn" data-cam="lateral">Lateral XY</button>
+            <button class="cam-btn" data-cam="pivot">Desde Pivote</button>
+            <button class="cam-btn" data-cam="follow">Seguir Esfera</button>
+          </div>
+        </div>
+
+        <!-- Barra de acciones -->
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="btn-play" class="btn btn-primary">Pausar</button>
+            <button id="btn-step" class="btn btn-outline">Paso a paso</button>
+            <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+            <button id="btn-clear-trail" class="btn btn-outline">Limpiar Estela</button>
+          </div>
+          <div class="action-group">
+            <span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Velocidad:</span>
+            <button class="seg-btn" data-spd="0.25">0.25x</button>
+            <button class="seg-btn" data-spd="0.5">0.5x</button>
+            <button class="seg-btn active" data-spd="1">1x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel inferior con 4 pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graphs">1. Gráficas en Vivo</button>
+          <button class="bottom-tab" data-btab="equations">2. Ecuaciones 3D</button>
+          <button class="bottom-tab" data-btab="history">3. Padres del Péndulo</button>
+          <button class="bottom-tab" data-btab="log">4. Registro de Ensayos (CSV)</button>
+        </div>
+
+        <!-- Pestaña 1: Gráficas en Vivo -->
+        <div id="pane-graphs" class="tab-pane visible">
+          <div class="charts-split">
+            <div class="chart-box">
+              <div class="chart-box-title">Proyección Orbital Z vs. X (metros)</div>
+              <div id="wrap-xz" class="chart-wrap"><canvas id="chart-xz"></canvas></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-box-title">Tensión T(t) (azul) y Energías E_c, E_p, E_m vs. t (s)</div>
+              <div id="wrap-time" class="chart-wrap"><canvas id="chart-time"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Ecuaciones 3D -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="eq-grid">
+            <div class="eq-box">
+              <h4>Equilibrio y Tensión del Cable</h4>
+              <p class="eq-formula">T · cos(θ) = m · g</p>
+              <p class="eq-formula">T · sen(θ) = m · v² / R</p>
+              <p class="eq-formula">T = m · g / cos(θ) &nbsp;|&nbsp; R = L · sen(θ)</p>
+              <p class="eq-note">Para θ = 60°, cos(60°) = 0.5, por lo que T = 2·mg.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Velocidad Cónica y Período</h4>
+              <p class="eq-formula">v<sub>cónico</sub> = √[ g · L · sen(θ₀) · tan(θ₀) ]</p>
+              <p class="eq-formula">T<sub>c</sub> = 2π · √[ (L · cos θ₀) / g ]</p>
+              <p class="eq-note">Con κ = v₀ / v<sub>cónico</sub> = 1.00 la trayectoria es un círculo horizontal exacto.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Conservación de Energía y L_y</h4>
+              <p class="eq-formula">E<sub>m</sub> = ½mv² + m·g·(L + y<sub>rel</sub>) = cte (b = 0)</p>
+              <p class="eq-formula">L<sub>y</sub> = m · (z · v<sub>x</sub> − x · v<sub>z</sub>) = cte</p>
+              <p class="eq-note">Si κ ≠ 0 y κ ≠ 1, la órbita precesa describiendo una roseta esférica.</p>
+            </div>
+            <div class="eq-box">
+              <h4>RK4 Cartesiano 3D (dt = 1/240 s)</h4>
+              <p class="eq-formula">T = (m / L) · (|v|² + r · g)</p>
+              <p class="eq-formula">a = g − (b/m)v − [ r·(g − (b/m)v) + |v|² ] / L² · r</p>
+              <p class="eq-note">Mantiene |r| = L y r·v = 0 sin singularidades en θ = 0°.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Padres del Péndulo -->
+        <div id="pane-history" class="tab-pane">
+          <div class="hist-grid">
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1583 · Catedral de Pisa</div>
+                <h4 class="hist-name">Galileo Galilei</h4>
+                <p class="hist-desc">Descubrió el isocronismo del péndulo simple: para ángulos pequeños el período depende de L y g, pero es independiente de la masa.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="galileo">Cargar Péndulo Plano (Galileo)</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1673 · Horologium Oscillatorium</div>
+                <h4 class="hist-name">Christiaan Huygens</h4>
+                <p class="hist-desc">Analizó el péndulo cónico y dedujo T<sub>c</sub> = 2π√(L·cosθ / g) y la fuerza centrífuga para regular relojes de precisión.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="huygens">Cargar Péndulo Cónico (Huygens)</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1851 · Panteón de París</div>
+                <h4 class="hist-name">Léon Foucault</h4>
+                <p class="hist-desc">Demostró la rotación de la Tierra mediante la precesión del plano de oscilación de un péndulo esférico sobre un círculo graduado.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="foucault">Cargar Precesión Esférica (Foucault)</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Registro de Ensayos (CSV) -->
+        <div id="pane-log" class="tab-pane">
+          <div class="chart-toolbar">
+            <span style="font-size:0.82rem;font-weight:700;color:var(--navy);">Historial de mediciones de la sesión</span>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button id="btn-log-add" class="btn btn-primary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">+ Registrar Ensayo</button>
+              <button id="btn-log-csv" class="btn btn-outline" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Entorno</th>
+                  <th>L (m)</th>
+                  <th>m (kg)</th>
+                  <th>θ (°)</th>
+                  <th>κ</th>
+                  <th>T (N)</th>
+                  <th>T / mg</th>
+                  <th>T_c teór. (s)</th>
+                  <th>T_exp (s)</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="10">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: TELEMETRÍA EN VIVO -->
+    <aside class="sidebar-right">
+      <section class="card ctrl-section">
+        <h2>Telemetría en Vivo</h2>
+        <div class="tel-list">
+          <div class="tel-box"><span class="tel-lbl">Ángulo Polar θ(t)</span><span id="tel-theta" class="tel-val">35.0°</span></div>
+          <div class="tel-box"><span class="tel-lbl">Azimut φ(t)</span><span id="tel-phi" class="tel-val">0°</span></div>
+          <div class="tel-box"><span class="tel-lbl">Tensión T</span><span id="tel-T" class="tel-val" style="color:var(--primary-bright);">17.96 N</span></div>
+          <div class="tel-box"><span class="tel-lbl">Relación T / mg</span><span id="tel-Tmg" class="tel-val">1.22</span></div>
+          <div class="tel-box"><span class="tel-lbl">Rapidez |v|</span><span id="tel-v" class="tel-val">2.35 m/s</span></div>
+          <div class="tel-box"><span class="tel-lbl">Radio Orbital R</span><span id="tel-r" class="tel-val">0.80 m</span></div>
+          <div class="tel-box"><span class="tel-lbl">Período Teór. T_c</span><span id="tel-Tc" class="tel-val">2.15 s</span></div>
+          <div class="tel-box"><span class="tel-lbl">Período Med. T_exp</span><span id="tel-Texp" class="tel-val">-- s</span></div>
+          <div class="tel-box"><span class="tel-lbl">E. Cinética E_c</span><span id="tel-ec" class="tel-val" style="color:var(--vec-v);">4.13 J</span></div>
+          <div class="tel-box"><span class="tel-lbl">E. Potencial E_p</span><span id="tel-ep" class="tel-val" style="color:var(--primary-bright);">3.72 J</span></div>
+          <div class="tel-box full"><span class="tel-lbl">Energía Mecánica Total E_m = E_c + E_p</span><span id="tel-em" class="tel-val" style="color:var(--success);">7.85 J</span></div>
+        </div>
+        <button id="btn-right-log" class="btn btn-primary" style="width:100%;">+ Registrar Ensayo en Tabla</button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Carga principal de Three.js r128 con fallback automático a unpkg -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      function bootWhenReady() {
+        if (typeof window.THREE !== "undefined") {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp, { once: true });
+          } else {
+            initApp();
+          }
+          return;
+        }
+        // Fallback dinámico a unpkg si cdnjs no respondió
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/three@0.128.0/build/three.min.js";
+        s.onload = function () {
+          if (typeof window.THREE !== "undefined") initApp();
+          else showFatalError("No se pudo cargar Three.js r128 desde CDN.");
+        };
+        s.onerror = function () {
+          showFatalError("No se pudo cargar Three.js r128. Verifica tu conexión a internet.");
+        };
+        document.head.appendChild(s);
+      }
+
+      function showFatalError(msg) {
+        const vp = document.getElementById("viewport-3d");
+        if (vp) {
+          vp.innerHTML =
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:2rem;color:#0f172a;background:#f8fafc;text-align:center;font-weight:700;">' +
+            msg + "</div>";
+        }
+      }
+
+      function initApp() {
+        const viewportEl = document.getElementById("viewport-3d");
+        const PIVOT_Y = 2.65; // Pivote exacto en (0, 2.65, 0)
+        const MAX_TRAIL_PTS = 360;
+
+        /* =========================================================
+           ENTORNOS FÍSICOS Y MATERIALES DE LA ESFERA
+           ========================================================= */
+        const ENVS = {
+          earth: {
+            key: "earth", name: "Laboratorio Terrestre", g: 9.81,
+            bg: 0xdbeafe, fogCol: 0xdbeafe, fogDens: 0.015,
+            hemiSky: 0xe0f2fe, hemiGround: 0x475569, hemiInt: 1.05,
+            dirCol: 0xffffff, dirInt: 1.15
+          },
+          moon: {
+            key: "moon", name: "Base Lunar", g: 1.62,
+            bg: 0x050b18, fogCol: null, fogDens: 0,
+            hemiSky: 0x64748b, hemiGround: 0x1e293b, hemiInt: 0.48,
+            dirCol: 0xffffff, dirInt: 1.35
+          },
+          mars: {
+            key: "mars", name: "Estación Marte", g: 3.72,
+            bg: 0xd97742, fogCol: 0xe6a17c, fogDens: 0.020,
+            hemiSky: 0xfdba74, hemiGround: 0x7c2d12, hemiInt: 0.80,
+            dirCol: 0xffedd5, dirInt: 1.05
+          }
+        };
+
+        const BOB_MATS = {
+          steel:   { color: 0xe2e8f0, metalness: 0.85, roughness: 0.16, transparent: false, opacity: 1.0 },
+          brass:   { color: 0xf59e0b, metalness: 0.82, roughness: 0.22, transparent: false, opacity: 1.0 },
+          copper:  { color: 0xd97706, metalness: 0.80, roughness: 0.24, transparent: false, opacity: 1.0 },
+          crystal: { color: 0x38bdf8, metalness: 0.15, roughness: 0.08, transparent: true,  opacity: 0.72 }
+        };
+
+        /* =========================================================
+           ESTADO GLOBAL
+           ========================================================= */
+        const state = {
+          env: "earth",
+          L: 1.40,
+          m: 1.50,
+          theta0Deg: 35.0,
+          kappa: 1.00,
+          b: 0.00,
+          bobMat: "steel",
+
+          showVecs: true,
+          showLabels: true,
+          showCone: true,
+          showTrail: true,
+          showProj: true,
+
+          camMode: "orbital",
+          timeScale: 1.0,
+          paused: false,
+          audioOn: false,
+
+          t: 0,
+          r: new THREE.Vector3(0.8, -1.15, 0), // relativo al pivote
+          v: new THREE.Vector3(0, 0, 2.35),
+          prevPhi: 0,
+          lastCrossT: null,
+          measuredTexp: null,
+          sampleAcc: 0,
+          trailCount: 0,
+          trailCoords: [], // { x, y, z } para gráfica XZ
+          graphSamples: [],
+          logs: [],
+
+          challengeMode: false,
+          chType: 1,
+          challenge: null,
+          hits: 0,
+          attempts: 0
+        };
+
+        /* =========================================================
+           REFERENCIAS AL DOM
+           ========================================================= */
+        const envBtns = document.querySelectorAll(".env-btn");
+        const presetBtns = document.querySelectorAll("[data-preset]");
+        const btnAudio = document.getElementById("btn-audio");
+        const btnModeChallenge = document.getElementById("btn-mode-challenge");
+
+        const slL = document.getElementById("sl-L"), valL = document.getElementById("val-L");
+        const slM = document.getElementById("sl-m"), valM = document.getElementById("val-m");
+        const slTheta = document.getElementById("sl-theta"), valTheta = document.getElementById("val-theta");
+        const slKappa = document.getElementById("sl-kappa"), valKappa = document.getElementById("val-kappa");
+        const slB = document.getElementById("sl-b"), valB = document.getElementById("val-b");
+        const selBob = document.getElementById("sel-bob");
+
+        const chkVecs = document.getElementById("chk-vecs");
+        const chkLabels = document.getElementById("chk-labels");
+        const chkCone = document.getElementById("chk-cone");
+        const chkTrail = document.getElementById("chk-trail");
+        const chkProj = document.getElementById("chk-proj");
+
+        const lblT = document.getElementById("lbl-T");
+        const lblG = document.getElementById("lbl-G");
+        const lblF = document.getElementById("lbl-F");
+        const lblV = document.getElementById("lbl-V");
+        const hudRegime = document.getElementById("hud-regime");
+
+        const telTheta = document.getElementById("tel-theta");
+        const telPhi = document.getElementById("tel-phi");
+        const telT = document.getElementById("tel-T");
+        const telTmg = document.getElementById("tel-Tmg");
+        const telV = document.getElementById("tel-v");
+        const telR = document.getElementById("tel-r");
+        const telTc = document.getElementById("tel-Tc");
+        const telTexp = document.getElementById("tel-Texp");
+        const telEc = document.getElementById("tel-ec");
+        const telEp = document.getElementById("tel-ep");
+        const telEm = document.getElementById("tel-em");
+
+        const camBtns = document.querySelectorAll(".cam-btn");
+        const spdBtns = document.querySelectorAll("[data-spd]");
+        const btnPlay = document.getElementById("btn-play");
+        const btnStep = document.getElementById("btn-step");
+        const btnReset = document.getElementById("btn-reset");
+        const btnClearTrail = document.getElementById("btn-clear-trail");
+
+        const challengeBox = document.getElementById("challenge-box");
+        const chHits = document.getElementById("ch-hits");
+        const chAtt = document.getElementById("ch-att");
+        const chTypeBtns = document.querySelectorAll("[data-chtype]");
+        const chPrompt = document.getElementById("ch-prompt");
+        const chFeedback = document.getElementById("ch-feedback");
+        const btnChVerify = document.getElementById("btn-ch-verify");
+        const btnChNew = document.getElementById("btn-ch-new");
+
+        const bottomTabs = document.querySelectorAll(".bottom-tab");
+        const logTbody = document.getElementById("log-tbody");
+        const btnLogAdd = document.getElementById("btn-log-add");
+        const btnRightLog = document.getElementById("btn-right-log");
+        const btnCsv = document.getElementById("btn-log-csv");
+        const btnLogClear = document.getElementById("btn-log-clear");
+
+        const cXz = document.getElementById("chart-xz"), ctxXz = cXz.getContext("2d");
+        const wrapXz = document.getElementById("wrap-xz");
+        const cTime = document.getElementById("chart-time"), ctxTime = cTime.getContext("2d");
+        const wrapTime = document.getElementById("wrap-time");
+
+        /* =========================================================
+           WEB AUDIO API (PULSO ARMÓNICO SUTIL AL CRUZAR φ = 0)
+           ========================================================= */
+        let audioCtx = null;
+        function playOrbitalPing() {
+          if (!state.audioOn) return;
+          try {
+            if (!audioCtx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AC();
+            }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(360 + Math.min(440, state.v.length() * 55), now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          } catch (e) {}
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN THREE.JS r128 (A PRUEBA DE FALLOS)
+           ========================================================= */
+        let scene, camera, renderer, hemiLight, dirLight, rimLight, pointLight;
+        try {
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0xdbeafe);
+          scene.fog = new THREE.FogExp2(0xdbeafe, 0.015);
+
+          const initW = Math.max(320, viewportEl.clientWidth || 800);
+          const initH = Math.max(460, viewportEl.clientHeight || 540);
+
+          camera = new THREE.PerspectiveCamera(44, initW / initH, 0.08, 220);
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(initW, initH);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          viewportEl.appendChild(renderer.domElement);
+
+          // Iluminación rica SIN PMREMGenerator
+          hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x475569, 1.05);
+          scene.add(hemiLight);
+
+          dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+          dirLight.position.set(5.5, 9.0, 5.5);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.width = 1024;
+          dirLight.shadow.mapSize.height = 1024;
+          dirLight.shadow.camera.near = 1;
+          dirLight.shadow.camera.far = 26;
+          const dS = 4.2;
+          dirLight.shadow.camera.left = -dS;
+          dirLight.shadow.camera.right = dS;
+          dirLight.shadow.camera.top = dS;
+          dirLight.shadow.camera.bottom = -dS;
+          dirLight.shadow.bias = -0.0005;
+          scene.add(dirLight);
+
+          rimLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+          rimLight.position.set(-6, 5, -5);
+          scene.add(rimLight);
+
+          pointLight = new THREE.PointLight(0xfffbeb, 0.55, 20);
+          pointLight.position.set(0, 3.8, 2.2);
+          scene.add(pointLight);
+        } catch (err) {
+          showFatalError("No se pudo inicializar WebGL 3D: " + err.message);
+          return;
+        }
+
+        /* =========================================================
+           CONTROLADOR ORBITAL 100% NATIVO (AMORTIGUAMIENTO SUAVE)
+           ========================================================= */
+        const orbit = {
+          target: new THREE.Vector3(0, 1.15, 0),
+          targetGoal: new THREE.Vector3(0, 1.15, 0),
+          spherical: { radius: 4.6, theta: (38 * Math.PI) / 180, phi: ((90 - 26) * Math.PI) / 180 },
+          goal: { radius: 4.6, theta: (38 * Math.PI) / 180, phi: ((90 - 26) * Math.PI) / 180 },
+          dragging: false,
+          panning: false,
+          lastX: 0,
+          lastY: 0,
+          pinchDist: 0,
+
+          setFromVectors(camPos, lookVec) {
+            this.targetGoal.copy(lookVec);
+            const off = camPos.clone().sub(lookVec);
+            const r = Math.max(0.9, Math.min(18, off.length()));
+            const phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.04, Math.acos(Math.max(-1, Math.min(1, off.y / r)))));
+            const theta = Math.atan2(off.x, off.z);
+            this.goal.radius = r;
+            this.goal.phi = phi;
+            this.goal.theta = theta;
+          },
+
+          snapNow() {
+            this.target.copy(this.targetGoal);
+            this.spherical.radius = this.goal.radius;
+            this.spherical.theta = this.goal.theta;
+            this.spherical.phi = this.goal.phi;
+            this.apply();
+          },
+
+          update() {
+            const d = 0.16;
+            this.target.lerp(this.targetGoal, d);
+            this.spherical.radius += (this.goal.radius - this.spherical.radius) * d;
+            this.spherical.theta += (this.goal.theta - this.spherical.theta) * d;
+            this.spherical.phi += (this.goal.phi - this.spherical.phi) * d;
+            this.apply();
+          },
+
+          apply() {
+            const { radius, theta, phi } = this.spherical;
+            const sinP = Math.sin(phi);
+            camera.position.set(
+              this.target.x + radius * sinP * Math.sin(theta),
+              Math.max(0.18, this.target.y + radius * Math.cos(phi)),
+              this.target.z + radius * sinP * Math.cos(theta)
+            );
+            camera.lookAt(this.target);
+          }
+        };
+
+        const domEl = renderer.domElement;
+        domEl.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        domEl.addEventListener("pointerdown", (e) => {
+          domEl.setPointerCapture(e.pointerId);
+          orbit.dragging = true;
+          orbit.panning = (e.button === 2 || e.shiftKey);
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+        });
+
+        domEl.addEventListener("pointermove", (e) => {
+          if (!orbit.dragging) return;
+          const dx = e.clientX - orbit.lastX;
+          const dy = e.clientY - orbit.lastY;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+
+          if (orbit.panning) {
+            const sc = orbit.goal.radius * 0.0014;
+            const right = new THREE.Vector3();
+            camera.getWorldDirection(right);
+            right.cross(new THREE.Vector3(0, 1, 0)).normalize();
+            orbit.targetGoal.addScaledVector(right, -dx * sc);
+            orbit.targetGoal.y = Math.max(0.15, Math.min(3.8, orbit.targetGoal.y + dy * sc));
+          } else {
+            orbit.goal.theta -= dx * 0.007;
+            orbit.goal.phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.04, orbit.goal.phi - dy * 0.007));
+          }
+        });
+
+        domEl.addEventListener("pointerup", () => {
+          orbit.dragging = false;
+          orbit.panning = false;
+        });
+
+        domEl.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          orbit.goal.radius = Math.max(1.0, Math.min(16, orbit.goal.radius * (e.deltaY > 0 ? 1.09 : 0.91)));
+        }, { passive: false });
+
+        domEl.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 2) {
+            orbit.dragging = false;
+            orbit.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        domEl.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 2 && orbit.pinchDist > 0) {
+            const d = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            orbit.goal.radius = Math.max(1.0, Math.min(16, orbit.goal.radius * (orbit.pinchDist / Math.max(10, d))));
+            orbit.pinchDist = d;
+          }
+        }, { passive: true });
+
+        /* =========================================================
+           TEXTURAS PROCEDURALES NÍTIDAS (CanvasTexture)
+           ========================================================= */
+        function createSkyDomeTexture(topHex, midHex, botHex) {
+          const c = document.createElement("canvas");
+          c.width = 64; c.height = 256;
+          const ctx = c.getContext("2d");
+          const g = ctx.createLinearGradient(0, 0, 0, 256);
+          g.addColorStop(0.0, topHex);
+          g.addColorStop(0.45, midHex);
+          g.addColorStop(1.0, botHex);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 64, 256);
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createGraniteTexture() {
+          const size = 512;
+          const c = document.createElement("canvas");
+          c.width = c.height = size;
+          const ctx = c.getContext("2d");
+          const img = ctx.createImageData(size, size);
+          for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+              const idx = (y * size + x) * 4;
+              const vein = Math.sin(x * 0.04 + Math.cos(y * 0.03) * 2.2) * 0.5 + 0.5;
+              const speck = ((Math.sin(x * 127.1 + y * 311.7) * 43758.5453) % 1 + 1) % 1;
+              const shade = 0.78 + vein * 0.12 + (speck - 0.5) * 0.12;
+              img.data[idx] = Math.floor(215 * shade);
+              img.data[idx + 1] = Math.floor(224 * shade);
+              img.data[idx + 2] = Math.floor(235 * shade);
+              img.data[idx + 3] = 255;
+            }
+          }
+          ctx.putImageData(img, 0, 0);
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(2, 2);
+          return tex;
+        }
+
+        function createPolarDiscTexture() {
+          const size = 1024;
+          const c = document.createElement("canvas");
+          c.width = c.height = size;
+          const ctx = c.getContext("2d");
+          const cx = size / 2, cy = size / 2;
+          const maxR = size * 0.445; // 2.00 m
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath(); ctx.arc(cx, cy, maxR + 28, 0, Math.PI * 2); ctx.fill();
+
+          ctx.font = "bold 20px sans-serif";
+          ctx.textAlign = "center";
+          for (let rm = 0.25; rm <= 2.00; rm += 0.25) {
+            const rPx = (rm / 2.00) * maxR;
+            const major = Math.round(rm * 100) % 50 === 0;
+            ctx.strokeStyle = major ? "#1e3a8a" : "#94a3b8";
+            ctx.lineWidth = major ? 2.4 : 1.3;
+            ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI * 2); ctx.stroke();
+            if (major) {
+              ctx.fillStyle = "#1e3a8a";
+              ctx.fillText(`${rm.toFixed(1)}m`, cx + rPx, cy - 6);
+            }
+          }
+
+          ctx.font = "bold 18px sans-serif";
+          for (let deg = 0; deg < 360; deg += 15) {
+            const rad = (deg * Math.PI) / 180;
+            const isCard = deg % 90 === 0;
+            const rIn = isCard ? 0 : maxR * 0.88;
+            ctx.strokeStyle = isCard ? "#2563eb" : "#94a3b8";
+            ctx.lineWidth = isCard ? 2.4 : 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(rad) * rIn, cy + Math.sin(rad) * rIn);
+            ctx.lineTo(cx + Math.cos(rad) * maxR, cy + Math.sin(rad) * maxR);
+            ctx.stroke();
+
+            const rTxt = maxR + 22;
+            ctx.fillStyle = isCard ? "#1d4ed8" : "#475569";
+            ctx.fillText(`${deg}°`, cx + Math.cos(rad) * rTxt, cy + Math.sin(rad) * rTxt + 6);
+          }
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.anisotropy = 4;
+          return tex;
+        }
+
+        function createRulerTexture() {
+          const c = document.createElement("canvas");
+          c.width = 128; c.height = 512;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(0, 0, 128, 512);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 18px sans-serif";
+          for (let cm = 0; cm <= 265; cm += 10) {
+            const y = 512 - (cm / 265) * 512;
+            const major = cm % 50 === 0;
+            ctx.fillRect(0, y - 1, major ? 34 : 18, 2);
+            if (major) ctx.fillText(`${(cm / 100).toFixed(1)}m`, 40, y + 6);
+          }
+          return new THREE.CanvasTexture(c);
+        }
+
+        /* =========================================================
+           ENTORNOS 3D (Tierra, Luna, Marte)
+           ========================================================= */
+        const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false });
+        const skyDome = new THREE.Mesh(new THREE.SphereGeometry(85, 36, 24), skyMat);
+        scene.add(skyDome);
+
+        const envGroups = {
+          earth: new THREE.Group(),
+          moon: new THREE.Group(),
+          mars: new THREE.Group()
+        };
+        Object.values(envGroups).forEach((g) => scene.add(g));
+
+        // 1. Laboratorio Terrestre: piso sutil + aro arquitectónico azul
+        const labFloor = new THREE.Mesh(
+          new THREE.CircleGeometry(45, 48),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 })
+        );
+        labFloor.rotation.x = -Math.PI / 2;
+        labFloor.position.y = -1.2;
+        envGroups.earth.add(labFloor);
+
+        // 2. Base Lunar: terreno con cráteres parabólicos + estrellas + Tierra azul con nubes
+        const moonGeo = new THREE.PlaneGeometry(76, 76, 72, 72);
+        moonGeo.rotateX(-Math.PI / 2);
+        const mPos = moonGeo.attributes.position;
+        for (let i = 0; i < mPos.count; i++) {
+          const mx = mPos.getX(i), mz = mPos.getZ(i);
+          const r = Math.hypot(mx, mz);
+          const blend = Math.max(0, Math.min(1, (r - 4.5) / 10));
+          const h = Math.sin(mx * 0.28) * Math.cos(mz * 0.28) * 1.4 + Math.sin(r * 0.45) * 0.55;
+          mPos.setY(i, -1.25 + blend * h);
+        }
+        moonGeo.computeVertexNormals();
+        envGroups.moon.add(new THREE.Mesh(moonGeo, new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.95 })));
+
+        const starArr = new Float32Array(1200 * 3);
+        for (let i = 0; i < 1200; i++) {
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.random() * Math.PI * 0.48;
+          starArr[i * 3] = 70 * Math.sin(ph) * Math.cos(th);
+          starArr[i * 3 + 1] = 70 * Math.cos(ph) + 2;
+          starArr[i * 3 + 2] = 70 * Math.sin(ph) * Math.sin(th);
+        }
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute("position", new THREE.BufferAttribute(starArr, 3));
+        envGroups.moon.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, fog: false })));
+
+        const earthInSky = new THREE.Mesh(
+          new THREE.SphereGeometry(4.2, 36, 28),
+          new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x1e40af, emissiveIntensity: 0.35, roughness: 0.5, fog: false })
+        );
+        earthInSky.position.set(22, 16, -32);
+        envGroups.moon.add(earthInSky);
+
+        // 3. Estación Marte: dunas y mesetas ocres
+        const marsGeo = new THREE.PlaneGeometry(76, 76, 72, 72);
+        marsGeo.rotateX(-Math.PI / 2);
+        const maPos = marsGeo.attributes.position;
+        for (let i = 0; i < maPos.count; i++) {
+          const mx = maPos.getX(i), mz = maPos.getZ(i);
+          const r = Math.hypot(mx, mz);
+          const blend = Math.max(0, Math.min(1, (r - 4.5) / 10));
+          const dune = Math.sin(mx * 0.22 + Math.cos(mz * 0.16) * 1.4) * 1.8;
+          maPos.setY(i, -1.25 + blend * dune);
+        }
+        marsGeo.computeVertexNormals();
+        envGroups.mars.add(new THREE.Mesh(marsGeo, new THREE.MeshStandardMaterial({ color: 0xb4532a, roughness: 0.92 })));
+
+        /* =========================================================
+           MONTAJE EXPERIMENTAL 3D (MESA, DISCO, PÓRTICO, GIMBAL, PÉNDULO)
+           ========================================================= */
+        // Mesa de granito pulido
+        const tableTop = new THREE.Mesh(
+          new THREE.BoxGeometry(5.6, 0.20, 5.6),
+          new THREE.MeshStandardMaterial({ map: createGraniteTexture(), roughness: 0.42, metalness: 0.08 })
+        );
+        tableTop.position.y = -0.10;
+        tableTop.receiveShadow = true;
+        scene.add(tableTop);
+
+        const tableTrim = new THREE.Mesh(
+          new THREE.BoxGeometry(5.72, 0.08, 5.72),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.35 })
+        );
+        tableTrim.position.y = -0.22;
+        scene.add(tableTrim);
+
+        // Disco Polar Graduado (radio 2.15 m)
+        const discMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.15, 2.18, 0.016, 64),
+          new THREE.MeshStandardMaterial({ map: createPolarDiscTexture(), roughness: 0.48 })
+        );
+        discMesh.position.y = 0.008;
+        discMesh.receiveShadow = true;
+        scene.add(discMesh);
+
+        // Pórtico metálico torneado con LatheGeometry (dos columnas + puente superior)
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.78, roughness: 0.22 });
+        const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.68, roughness: 0.32 });
+        const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.82, roughness: 0.22 });
+
+        const baseProfile = [
+          new THREE.Vector2(0.00, 0.00),
+          new THREE.Vector2(0.32, 0.00),
+          new THREE.Vector2(0.32, 0.05),
+          new THREE.Vector2(0.22, 0.10),
+          new THREE.Vector2(0.10, 0.16),
+          new THREE.Vector2(0.00, 0.16)
+        ];
+        const baseLatheGeo = new THREE.LatheGeometry(baseProfile, 36);
+
+        const colOffset = 1.95;
+        [-colOffset, colOffset].forEach((xCol, idx) => {
+          const foot = new THREE.Mesh(baseLatheGeo, darkSteelMat);
+          foot.position.set(xCol, 0, -1.65);
+          foot.castShadow = true;
+          scene.add(foot);
+
+          const col = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.042, 0.048, PIVOT_Y + 0.08, 32),
+            idx === 0 ? new THREE.MeshStandardMaterial({ map: createRulerTexture(), metalness: 0.4, roughness: 0.35 }) : steelMat
+          );
+          col.position.set(xCol, (PIVOT_Y + 0.08) / 2, -1.65);
+          col.castShadow = true;
+          scene.add(col);
+        });
+
+        // Puente superior + brazo central hacia el pivote (0, PIVOT_Y, 0)
+        const topBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, colOffset * 2 + 0.16, 32), steelMat);
+        topBridge.rotation.z = Math.PI / 2;
+        topBridge.position.set(0, PIVOT_Y + 0.04, -1.65);
+        topBridge.castShadow = true;
+        scene.add(topBridge);
+
+        const centerArm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 1.72, 32), steelMat);
+        centerArm.rotation.x = Math.PI / 2;
+        centerArm.position.set(0, PIVOT_Y + 0.04, -0.82);
+        centerArm.castShadow = true;
+        scene.add(centerArm);
+
+        // Articulación Cardán (Gimbal) de latón en el pivote
+        const gimbalOuter = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.014, 16, 36), brassMat);
+        gimbalOuter.position.set(0, PIVOT_Y, 0);
+        scene.add(gimbalOuter);
+
+        const gimbalInner = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 16, 36), steelMat);
+        gimbalInner.position.set(0, PIVOT_Y, 0);
+        scene.add(gimbalInner);
+
+        // Cable metálico y Esfera 48x36
+        const wireMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 1, 18), darkSteelMat);
+        wireMesh.castShadow = true;
+        scene.add(wireMesh);
+
+        const bobMat = new THREE.MeshStandardMaterial(BOB_MATS.steel);
+        const bobMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 36), bobMat);
+        bobMesh.castShadow = true;
+        scene.add(bobMesh);
+
+        // Cono geométrico translúcido
+        const coneMesh = new THREE.Mesh(
+          new THREE.ConeGeometry(1, 1, 48, 1, true),
+          new THREE.MeshStandardMaterial({
+            color: 0x3b82f6,
+            transparent: true,
+            opacity: 0.14,
+            roughness: 0.35,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        scene.add(coneMesh);
+
+        // Plomada vertical punteada desde la esfera hasta su sombra en el disco
+        const plumbPositions = new Float32Array(6);
+        const plumbGeo = new THREE.BufferGeometry();
+        plumbGeo.setAttribute("position", new THREE.BufferAttribute(plumbPositions, 3));
+        const plumbLine = new THREE.Line(plumbGeo, new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.65 }));
+        scene.add(plumbLine);
+
+        // Vectores 3D (ArrowHelper)
+        const arrowT = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.7, 0x2563eb, 0.14, 0.09);
+        const arrowG = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(), 0.6, 0xef4444, 0.14, 0.09);
+        const arrowF = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(), 0.5, 0x10b981, 0.14, 0.09);
+        const arrowV = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 0.6, 0xf59e0b, 0.14, 0.09);
+        scene.add(arrowT, arrowG, arrowF, arrowV);
+
+        // Buffers preasignados para Estela 3D y Proyección XZ (cero asignaciones por frame)
+        const trailPosArr = new Float32Array(MAX_TRAIL_PTS * 3);
+        const trailGeo = new THREE.BufferGeometry();
+        trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPosArr, 3));
+        trailGeo.setDrawRange(0, 0);
+        const trailLine = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0x0284c7 }));
+        scene.add(trailLine);
+
+        const projPosArr = new Float32Array(MAX_TRAIL_PTS * 3);
+        const projGeo = new THREE.BufferGeometry();
+        projGeo.setAttribute("position", new THREE.BufferAttribute(projPosArr, 3));
+        projGeo.setDrawRange(0, 0);
+        const projLine = new THREE.Line(projGeo, new THREE.LineBasicMaterial({ color: 0x2563eb }));
+        scene.add(projLine);
+
+        const projDot = new THREE.Mesh(
+          new THREE.CircleGeometry(0.06, 28),
+          new THREE.MeshBasicMaterial({ color: 0x1d4ed8 })
+        );
+        projDot.rotation.x = -Math.PI / 2;
+        projDot.position.y = 0.019;
+        scene.add(projDot);
+
+        /* =========================================================
+           HELPER SEGURO PARA ARROWHELPER (SIN CRASHES POR NaN/0)
+           ========================================================= */
+        function updateArrowSafe(arrow, origin, vec, scale, maxLen) {
+          const mag = vec.length();
+          if (!state.showVecs || !Number.isFinite(mag) || mag < 1e-4) {
+            arrow.visible = false;
+            return null;
+          }
+          const len = Math.min(maxLen, Math.max(0.18, mag * scale));
+          if (!Number.isFinite(len) || len < 1e-4) {
+            arrow.visible = false;
+            return null;
+          }
+          const dir = vec.clone().divideScalar(mag);
+          arrow.visible = true;
+          arrow.position.copy(origin);
+          arrow.setDirection(dir);
+          arrow.setLength(len, Math.min(0.15, len * 0.35), Math.min(0.09, len * 0.22));
+          return origin.clone().addScaledVector(dir, len + 0.14);
+        }
+
+        /* =========================================================
+           FÍSICA RK4 CARTESIANA 3D SIN SINGULARIDADES
+           ========================================================= */
+        function getMetrics() {
+          const g = ENVS[state.env].g;
+          const r = state.r, v = state.v;
+          const v2 = v.lengthSq();
+          const vMag = Math.sqrt(v2);
+          // r · g_vec = -g * r.y (positivo pues r.y < 0)
+          const T = Math.max(0, (state.m / state.L) * (v2 - g * r.y));
+          const mg = state.m * g;
+          const R = Math.hypot(r.x, r.z);
+          const cosTh = Math.max(-1, Math.min(1, -r.y / state.L));
+          const thetaDeg = (Math.acos(cosTh) * 180) / Math.PI;
+          const phiDeg = (((Math.atan2(r.z, r.x) * 180) / Math.PI) + 360) % 360;
+          const Tc = 2 * Math.PI * Math.sqrt((state.L * Math.cos((state.theta0Deg * Math.PI) / 180)) / g);
+          const Ec = 0.5 * state.m * v2;
+          const Ep = state.m * g * Math.max(0, state.L + r.y);
+          return { g, vMag, T, mg, ToverMg: T / mg, R, thetaDeg, phiDeg, Tc, Ec, Ep, Em: Ec + Ep };
+        }
+
+        function computeAccel(r, v) {
+          const g = ENVS[state.env].g;
+          const L2 = state.L * state.L;
+          const damp = state.b / state.m;
+          // f = g_vec - (b/m)*v
+          const fx = -damp * v.x;
+          const fy = -g - damp * v.y;
+          const fz = -damp * v.z;
+          const rDotF = r.x * fx + r.y * fy + r.z * fz;
+          const v2 = v.lengthSq();
+          const mult = (rDotF + v2) / L2;
+          return new THREE.Vector3(fx - mult * r.x, fy - mult * r.y, fz - mult * r.z);
+        }
+
+        function stepRK4(dt) {
+          const r0 = state.r.clone(), v0 = state.v.clone();
+
+          const k1v = computeAccel(r0, v0);
+          const k1r = v0.clone();
+
+          const r2 = r0.clone().addScaledVector(k1r, 0.5 * dt);
+          const v2 = v0.clone().addScaledVector(k1v, 0.5 * dt);
+          const k2v = computeAccel(r2, v2);
+          const k2r = v2.clone();
+
+          const r3 = r0.clone().addScaledVector(k2r, 0.5 * dt);
+          const v3 = v0.clone().addScaledVector(k2v, 0.5 * dt);
+          const k3v = computeAccel(r3, v3);
+          const k3r = v3.clone();
+
+          const r4 = r0.clone().addScaledVector(k3r, dt);
+          const v4 = v0.clone().addScaledVector(k3v, dt);
+          const k4v = computeAccel(r4, v4);
+          const k4r = v4.clone();
+
+          state.r.addScaledVector(k1r, dt / 6).addScaledVector(k2r, dt / 3)
+                 .addScaledVector(k3r, dt / 3).addScaledVector(k4r, dt / 6);
+          state.v.addScaledVector(k1v, dt / 6).addScaledVector(k2v, dt / 3)
+                 .addScaledVector(k3v, dt / 3).addScaledVector(k4v, dt / 6);
+
+          // Proyección exacta sobre la esfera |r| = L y plano tangente r·v = 0
+          const nHat = state.r.clone().normalize();
+          state.r.copy(nHat).multiplyScalar(state.L);
+          const vRad = state.v.dot(nHat);
+          state.v.addScaledVector(nHat, -vRad);
+
+          state.t += dt;
+        }
+
+        function pushTrailPoint(wx, wy, wz) {
+          if (state.trailCount < MAX_TRAIL_PTS) {
+            const idx = state.trailCount * 3;
+            trailPosArr[idx] = wx; trailPosArr[idx + 1] = wy; trailPosArr[idx + 2] = wz;
+            projPosArr[idx] = wx; projPosArr[idx + 1] = 0.019; projPosArr[idx + 2] = wz;
+            state.trailCount++;
+          } else {
+            trailPosArr.copyWithin(0, 3);
+            projPosArr.copyWithin(0, 3);
+            const idx = (MAX_TRAIL_PTS - 1) * 3;
+            trailPosArr[idx] = wx; trailPosArr[idx + 1] = wy; trailPosArr[idx + 2] = wz;
+            projPosArr[idx] = wx; projPosArr[idx + 1] = 0.019; projPosArr[idx + 2] = wz;
+          }
+          trailGeo.attributes.position.needsUpdate = true;
+          trailGeo.setDrawRange(0, state.trailCount);
+          projGeo.attributes.position.needsUpdate = true;
+          projGeo.setDrawRange(0, state.trailCount);
+
+          state.trailCoords.push({ x: wx, z: wz });
+          if (state.trailCoords.length > MAX_TRAIL_PTS) state.trailCoords.shift();
+        }
+
+        function clearTrail() {
+          state.trailCount = 0;
+          state.trailCoords = [];
+          state.graphSamples = [];
+          trailGeo.setDrawRange(0, 0);
+          projGeo.setDrawRange(0, 0);
+        }
+
+        function resetPendulum() {
+          const g = ENVS[state.env].g;
+          const th = (state.theta0Deg * Math.PI) / 180;
+          const r0 = state.L * Math.sin(th);
+          const y0 = -state.L * Math.cos(th);
+          const vConic = Math.sqrt(g * state.L * Math.sin(th) * Math.tan(th));
+
+          state.t = 0;
+          state.r.set(r0, y0, 0);
+          state.v.set(0, 0, state.kappa * vConic);
+          state.prevPhi = 0;
+          state.lastCrossT = null;
+          state.measuredTexp = null;
+          state.sampleAcc = 0;
+          clearTrail();
+          pushTrailPoint(r0, PIVOT_Y + y0, 0);
+          updateVisuals();
+        }
+
+        /* =========================================================
+           ACTUALIZACIÓN VISUAL 3D Y ETIQUETAS PROYECTADAS
+           ========================================================= */
+        function projectLabel(worldVec, el, visible) {
+          if (!visible || !worldVec) { el.style.display = "none"; return; }
+          const v = worldVec.clone().project(camera);
+          if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || v.z > 1) { el.style.display = "none"; return; }
+          el.style.display = "block";
+          el.style.left = `${(v.x * 0.5 + 0.5) * viewportEl.clientWidth}px`;
+          el.style.top = `${(-v.y * 0.5 + 0.5) * viewportEl.clientHeight}px`;
+        }
+
+        function updateVisuals() {
+          const m = getMetrics();
+          const pivotW = new THREE.Vector3(0, PIVOT_Y, 0);
+          const bobW = new THREE.Vector3(state.r.x, PIVOT_Y + state.r.y, state.r.z);
+
+          const bobR = 0.08 + Math.cbrt(state.m) * 0.036;
+          bobMesh.scale.setScalar(bobR);
+          bobMesh.position.copy(bobW);
+
+          // Cable
+          const diff = bobW.clone().sub(pivotW);
+          const len = diff.length();
+          if (len > 1e-4) {
+            wireMesh.scale.set(1, len, 1);
+            wireMesh.position.copy(pivotW).addScaledVector(diff, 0.5);
+            wireMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), diff.clone().divideScalar(len));
+          }
+
+          // Gimbal
+          gimbalOuter.rotation.z = Math.atan2(-state.r.x, -state.r.y);
+          gimbalInner.rotation.x = Math.atan2(state.r.z, Math.hypot(state.r.x, state.r.y));
+
+          // Cono geométrico
+          const hCone = Math.max(0.05, -state.r.y);
+          coneMesh.visible = state.showCone && m.R > 0.03;
+          if (coneMesh.visible) {
+            coneMesh.scale.set(m.R, hCone, m.R);
+            coneMesh.position.set(0, PIVOT_Y - hCone / 2, 0);
+          }
+
+          // Plomada desde esfera hasta el disco
+          plumbLine.visible = state.showProj;
+          plumbPositions[0] = bobW.x; plumbPositions[1] = bobW.y; plumbPositions[2] = bobW.z;
+          plumbPositions[3] = bobW.x; plumbPositions[4] = 0.019;  plumbPositions[5] = bobW.z;
+          plumbGeo.attributes.position.needsUpdate = true;
+
+          projDot.visible = state.showProj;
+          projDot.position.set(bobW.x, 0.019, bobW.z);
+          trailLine.visible = state.showTrail;
+          projLine.visible = state.showProj;
+
+          // Vectores 3D seguros
+          const fScale = 0.036;
+          const vecT = pivotW.clone().sub(bobW).normalize().multiplyScalar(m.T);
+          const vecG = new THREE.Vector3(0, -m.mg, 0);
+          const vecF = vecT.clone().add(vecG);
+
+          const tipT = updateArrowSafe(arrowT, bobW, vecT, fScale, 1.25);
+          const tipG = updateArrowSafe(arrowG, bobW, vecG, fScale, 1.15);
+          const tipF = updateArrowSafe(arrowF, bobW, vecF, fScale, 1.15);
+          const tipV = updateArrowSafe(arrowV, bobW, state.v, 0.28, 1.20);
+
+          const showLbl = state.showVecs && state.showLabels;
+          lblT.textContent = `T = ${m.T.toFixed(1)} N`;
+          lblG.textContent = `mg = ${m.mg.toFixed(1)} N`;
+          lblF.textContent = `F_neta = ${vecF.length().toFixed(1)} N`;
+          lblV.textContent = `v = ${m.vMag.toFixed(2)} m/s`;
+
+          projectLabel(tipT, lblT, showLbl);
+          projectLabel(tipG, lblG, showLbl);
+          projectLabel(tipF, lblF, showLbl);
+          projectLabel(tipV, lblV, showLbl);
+
+          // HUD y Telemetría
+          const regTxt = state.kappa < 0.02
+            ? "Péndulo Plano Simple (κ = 0.00)"
+            : Math.abs(state.kappa - 1.0) < 0.02
+            ? "Péndulo Cónico Perfecto (κ = 1.00)"
+            : `Precesión Esférica / Roseta (κ = ${state.kappa.toFixed(2)})`;
+          hudRegime.textContent = `Régimen: ${regTxt}`;
+
+          telTheta.textContent = `${m.thetaDeg.toFixed(1)}°`;
+          telPhi.textContent = `${m.phiDeg.toFixed(0)}°`;
+          telT.textContent = `${m.T.toFixed(2)} N`;
+          telTmg.textContent = `${m.ToverMg.toFixed(2)}`;
+          telV.textContent = `${m.vMag.toFixed(2)} m/s`;
+          telR.textContent = `${m.R.toFixed(2)} m`;
+          telTc.textContent = `${m.Tc.toFixed(2)} s`;
+          telTexp.textContent = state.measuredTexp !== null ? `${state.measuredTexp.toFixed(2)} s` : "-- s";
+          telEc.textContent = `${m.Ec.toFixed(2)} J`;
+          telEp.textContent = `${m.Ep.toFixed(2)} J`;
+          telEm.textContent = `${m.Em.toFixed(2)} J`;
+        }
+
+        /* =========================================================
+           ENTORNOS, CÁMARAS Y MODO RETO
+           ========================================================= */
+        function applyEnvironment(envKey) {
+          state.env = envKey;
+          const E = ENVS[envKey];
+          envBtns.forEach((b) => b.classList.toggle("active", b.dataset.env === envKey));
+
+          scene.background = new THREE.Color(E.bg);
+          scene.fog = E.fogCol !== null ? new THREE.FogExp2(E.fogCol, E.fogDens) : null;
+
+          if (envKey === "earth") {
+            skyMat.map = createSkyDomeTexture("#93c5fd", "#dbeafe", "#f8fafc");
+          } else if (envKey === "moon") {
+            skyMat.map = createSkyDomeTexture("#020617", "#050b18", "#0f172a");
+          } else {
+            skyMat.map = createSkyDomeTexture("#9a3412", "#ea580c", "#fdba74");
+          }
+          skyMat.needsUpdate = true;
+
+          hemiLight.color.setHex(E.hemiSky);
+          hemiLight.groundColor.setHex(E.hemiGround);
+          hemiLight.intensity = E.hemiInt;
+          dirLight.color.setHex(E.dirCol);
+          dirLight.intensity = E.dirInt;
+
+          Object.keys(envGroups).forEach((k) => { envGroups[k].visible = k === envKey; });
+          resetPendulum();
+        }
+
+        function setCameraView(mode) {
+          state.camMode = mode;
+          camBtns.forEach((b) => b.classList.toggle("active", b.dataset.cam === mode));
+          if (mode === "orbital") {
+            orbit.targetGoal.set(0, 1.15, 0);
+            orbit.goal.radius = 4.6;
+            orbit.goal.theta = (38 * Math.PI) / 180;
+            orbit.goal.phi = ((90 - 26) * Math.PI) / 180;
+          } else if (mode === "top") {
+            orbit.setFromVectors(new THREE.Vector3(0.02, 5.2, 0.02), new THREE.Vector3(0, 0.2, 0));
+          } else if (mode === "lateral") {
+            orbit.setFromVectors(new THREE.Vector3(0, 1.4, 4.8), new THREE.Vector3(0, 1.25, 0));
+          } else if (mode === "pivot") {
+            orbit.setFromVectors(new THREE.Vector3(0.18, PIVOT_Y - 0.14, 0.18), new THREE.Vector3(0, 0.4, 0));
+          }
+        }
+
+        function generateChallenge(type = state.chType) {
+          state.chType = type;
+          chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+          chFeedback.className = "ch-feedback";
+          if (type === 1) {
+            state.challenge = { type: 1, resolved: false };
+            chPrompt.textContent = `1) Calibra el Período Cónico: Ajusta L, θ₀ y fija κ = 1.00 para lograr T_c = 2.00 ± 0.05 s.`;
+            chFeedback.textContent = "Usa T_c = 2π√(L·cosθ₀ / g) con κ = 1.00.";
+          } else if (type === 2) {
+            state.challenge = { type: 2, resolved: false };
+            chPrompt.textContent = `2) Tensión Crítica T = 2mg: Logra un régimen cónico (κ = 1.00) donde T / mg = 2.00 ± 0.05.`;
+            chFeedback.textContent = "Pista: T / mg = 1 / cos(θ₀) → busca θ₀ = 60°.";
+          } else {
+            state.challenge = { type: 3, resolved: false };
+            chPrompt.textContent = `3) Precesión Controlada: Cambia a Marte o la Luna y ajusta κ entre 0.45 y 0.70 para generar una roseta esférica.`;
+            chFeedback.textContent = "Selecciona Base Lunar o Estación Marte en la barra superior y ajusta κ.";
+          }
+        }
+
+        function verifyChallenge() {
+          if (!state.challenge || state.challenge.resolved) return;
+          state.attempts++;
+          const m = getMetrics();
+          let ok = false;
+          if (state.challenge.type === 1) {
+            ok = Math.abs(state.kappa - 1.0) <= 0.02 && Math.abs(m.Tc - 2.00) <= 0.05;
+          } else if (state.challenge.type === 2) {
+            ok = Math.abs(state.kappa - 1.0) <= 0.02 && Math.abs(m.ToverMg - 2.00) <= 0.05;
+          } else {
+            ok = (state.env === "mars" || state.env === "moon") && state.kappa >= 0.45 && state.kappa <= 0.70;
+          }
+          if (ok) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = "¡Reto superado con éxito!";
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = "Aún no cumple la condición. Revisa la telemetría y vuelve a intentar.";
+          }
+          chHits.textContent = state.hits;
+          chAtt.textContent = state.attempts;
+        }
+
+        /* =========================================================
+           GRÁFICAS 2D HiDPI Y REGISTRO CSV
+           ========================================================= */
+        function draw2DCharts() {
+          const dpr = window.devicePixelRatio || 1;
+          const prep = (canvas, ctx, wrap) => {
+            const w = wrap.clientWidth, h = wrap.clientHeight;
+            if (w <= 0 || h <= 0) return null;
+            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+              canvas.width = Math.floor(w * dpr);
+              canvas.height = Math.floor(h * dpr);
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            return { w, h };
+          };
+
+          const g1 = prep(cXz, ctxXz, wrapXz);
+          if (g1) {
+            const cx = g1.w / 2, cy = g1.h / 2;
+            const rMaxPx = Math.min(cx, cy) - 16;
+            const spanM = Math.max(1.0, state.L * 1.05);
+            ctxXz.strokeStyle = "#e2e8f0";
+            ctxXz.beginPath();
+            ctxXz.moveTo(12, cy); ctxXz.lineTo(g1.w - 12, cy);
+            ctxXz.moveTo(cx, 12); ctxXz.lineTo(cx, g1.h - 12);
+            ctxXz.arc(cx, cy, rMaxPx * 0.5, 0, Math.PI * 2);
+            ctxXz.arc(cx, cy, rMaxPx, 0, Math.PI * 2);
+            ctxXz.stroke();
+
+            if (state.trailCoords.length > 1) {
+              ctxXz.strokeStyle = "#2563eb"; ctxXz.lineWidth = 2.1;
+              ctxXz.beginPath();
+              state.trailCoords.forEach((p, i) => {
+                const px = cx + (p.x / spanM) * rMaxPx;
+                const py = cy + (p.z / spanM) * rMaxPx;
+                if (i === 0) ctxXz.moveTo(px, py); else ctxXz.lineTo(px, py);
+              });
+              ctxXz.stroke();
+            }
+            ctxXz.fillStyle = "#ef4444";
+            ctxXz.beginPath();
+            ctxXz.arc(cx + (state.r.x / spanM) * rMaxPx, cy + (state.r.z / spanM) * rMaxPx, 5, 0, Math.PI * 2);
+            ctxXz.fill();
+          }
+
+          const g2 = prep(cTime, ctxTime, wrapTime);
+          if (g2 && state.graphSamples.length > 1) {
+            const pad = { l: 40, r: 12, t: 12, b: 20 };
+            const pw = g2.w - pad.l - pad.r, ph = g2.h - pad.t - pad.b;
+            ctxTime.strokeStyle = "#64748b";
+            ctxTime.beginPath(); ctxTime.moveTo(pad.l, pad.t); ctxTime.lineTo(pad.l, g2.h - pad.b); ctxTime.lineTo(g2.w - pad.r, g2.h - pad.b); ctxTime.stroke();
+
+            const pts = state.graphSamples;
+            const tMin = pts[0].t, tMax = Math.max(tMin + 1, pts[pts.length - 1].t);
+            const maxVal = Math.max(10, ...pts.map((p) => Math.max(p.T, p.Em))) * 1.12;
+            const plotLine = (getter, col, lw = 2) => {
+              ctxTime.strokeStyle = col; ctxTime.lineWidth = lw;
+              ctxTime.beginPath();
+              pts.forEach((p, i) => {
+                const px = pad.l + ((p.t - tMin) / (tMax - tMin)) * pw;
+                const py = pad.t + ph - (Math.max(0, getter(p)) / maxVal) * ph;
+                if (i === 0) ctxTime.moveTo(px, py); else ctxTime.lineTo(px, py);
+              });
+              ctxTime.stroke();
+            };
+            plotLine((p) => p.T, "#2563eb", 2.2);
+            plotLine((p) => p.Ec, "#f59e0b", 1.7);
+            plotLine((p) => p.Ep, "#06b6d4", 1.7);
+            plotLine((p) => p.Em, "#10b981", 1.9);
+          }
+        }
+
+        function addLogEntry() {
+          const m = getMetrics();
+          state.logs.push({
+            env: ENVS[state.env].name,
+            L: state.L.toFixed(2),
+            m: state.m.toFixed(2),
+            th: m.thetaDeg.toFixed(1),
+            kap: state.kappa.toFixed(2),
+            T: m.T.toFixed(2),
+            Tmg: m.ToverMg.toFixed(2),
+            Tc: m.Tc.toFixed(2),
+            Texp: state.measuredTexp !== null ? state.measuredTexp.toFixed(2) : "--"
+          });
+          renderLogs();
+        }
+
+        function renderLogs() {
+          if (state.logs.length === 0) {
+            logTbody.innerHTML = '<tr class="empty-row"><td colspan="10">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>';
+            return;
+          }
+          logTbody.innerHTML = state.logs
+            .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.env}</strong></td><td>${r.L}</td><td>${r.m}</td><td>${r.th}</td><td>${r.kap}</td><td><strong>${r.T}</strong></td><td>${r.Tmg}</td><td>${r.Tc}</td><td>${r.Texp}</td></tr>`)
+            .join("");
+        }
+
+        function exportCSV() {
+          if (state.logs.length === 0) return;
+          const header = "#,Entorno,L (m),m (kg),theta (deg),kappa,Tension T (N),T/mg,Tc teorico (s),T_exp medido (s)\n";
+          const body = state.logs.map((r, i) => `${i + 1},"${r.env}",${r.L},${r.m},${r.th},${r.kap},${r.T},${r.Tmg},${r.Tc},${r.Texp}`).join("\n");
+          const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "registro_pendulo_3d.csv";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        /* =========================================================
+           BUCLE PRINCIPAL DE ANIMACIÓN (60 FPS PROTEGIDO)
+           ========================================================= */
+        let lastTs = null, physAcc = 0;
+        const FIXED_DT = 1 / 240;
+
+        function advancePhysics(dtSpan) {
+          physAcc += dtSpan;
+          while (physAcc >= FIXED_DT) {
+            stepRK4(FIXED_DT);
+            physAcc -= FIXED_DT;
+            state.sampleAcc += FIXED_DT;
+
+            const curPhi = Math.atan2(state.r.z, state.r.x);
+            if (state.prevPhi < 0 && curPhi >= 0 && state.r.x > 0.04) {
+              if (state.lastCrossT !== null) state.measuredTexp = state.t - state.lastCrossT;
+              state.lastCrossT = state.t;
+              playOrbitalPing();
+            }
+            state.prevPhi = curPhi;
+
+            if (state.sampleAcc >= 0.025) {
+              state.sampleAcc = 0;
+              pushTrailPoint(state.r.x, PIVOT_Y + state.r.y, state.r.z);
+              const m = getMetrics();
+              state.graphSamples.push({ t: state.t, T: m.T, Ec: m.Ec, Ep: m.Ep, Em: m.Em });
+              if (state.graphSamples.length > 200) state.graphSamples.shift();
+            }
+          }
+        }
+
+        function animate(ts) {
+          try {
+            if (lastTs === null) lastTs = ts;
+            const dtReal = Math.min(0.05, (ts - lastTs) / 1000);
+            lastTs = ts;
+
+            if (!state.paused) {
+              advancePhysics(dtReal * state.timeScale);
+            }
+
+            if (state.camMode === "follow") {
+              orbit.targetGoal.set(state.r.x * 0.65, PIVOT_Y + state.r.y * 0.65, state.r.z * 0.65);
+            }
+
+            orbit.update();
+            updateVisuals();
+            renderer.render(scene, camera);
+            draw2DCharts();
+            requestAnimationFrame(animate);
+          } catch (err) {
+            showFatalError("Error en el bucle de renderizado 3D: " + err.message);
+          }
+        }
+
+        /* =========================================================
+           SINCRONIZACIÓN DE UI Y EVENTOS
+           ========================================================= */
+        function syncUI() {
+          slL.value = state.L; valL.textContent = `${state.L.toFixed(2)} m`;
+          slM.value = state.m; valM.textContent = `${state.m.toFixed(2)} kg`;
+          slTheta.value = state.theta0Deg; valTheta.textContent = `${state.theta0Deg.toFixed(1)}°`;
+          slKappa.value = state.kappa; valKappa.textContent = state.kappa.toFixed(2);
+          slB.value = state.b; valB.textContent = `${state.b.toFixed(2)} kg/s`;
+        }
+
+        envBtns.forEach((b) => b.addEventListener("click", () => applyEnvironment(b.dataset.env)));
+
+        presetBtns.forEach((b) => b.addEventListener("click", () => {
+          const p = b.dataset.preset;
+          presetBtns.forEach((x) => x.classList.toggle("active", x === b));
+          if (p === "plane") { state.L = 1.40; state.theta0Deg = 35; state.kappa = 0.00; state.b = 0; }
+          else if (p === "conic") { state.L = 1.40; state.theta0Deg = 35; state.kappa = 1.00; state.b = 0; }
+          else if (p === "rosette") { state.L = 1.40; state.theta0Deg = 42; state.kappa = 0.58; state.b = 0; }
+          else { state.L = 1.30; state.theta0Deg = 70; state.kappa = 1.00; state.b = 0; }
+          syncUI();
+          resetPendulum();
+        }));
+
+        slL.addEventListener("input", () => { state.L = parseFloat(slL.value); syncUI(); resetPendulum(); });
+        slM.addEventListener("input", () => { state.m = parseFloat(slM.value); syncUI(); resetPendulum(); });
+        slTheta.addEventListener("input", () => { state.theta0Deg = parseFloat(slTheta.value); syncUI(); resetPendulum(); });
+        slKappa.addEventListener("input", () => { state.kappa = parseFloat(slKappa.value); syncUI(); resetPendulum(); });
+        slB.addEventListener("input", () => { state.b = parseFloat(slB.value); syncUI(); });
+
+        selBob.addEventListener("change", () => {
+          const M = BOB_MATS[selBob.value];
+          bobMat.color.setHex(M.color);
+          bobMat.metalness = M.metalness;
+          bobMat.roughness = M.roughness;
+          bobMat.transparent = M.transparent;
+          bobMat.opacity = M.opacity;
+          bobMat.needsUpdate = true;
+        });
+
+        chkVecs.addEventListener("change", () => { state.showVecs = chkVecs.checked; });
+        chkLabels.addEventListener("change", () => { state.showLabels = chkLabels.checked; });
+        chkCone.addEventListener("change", () => { state.showCone = chkCone.checked; });
+        chkTrail.addEventListener("change", () => { state.showTrail = chkTrail.checked; });
+        chkProj.addEventListener("change", () => { state.showProj = chkProj.checked; });
+
+        camBtns.forEach((b) => b.addEventListener("click", () => setCameraView(b.dataset.cam)));
+        spdBtns.forEach((b) => b.addEventListener("click", () => {
+          state.timeScale = parseFloat(b.dataset.spd);
+          spdBtns.forEach((x) => x.classList.toggle("active", x === b));
+        }));
+
+        btnPlay.addEventListener("click", () => {
+          state.paused = !state.paused;
+          btnPlay.textContent = state.paused ? "Reanudar" : "Pausar";
+        });
+        btnStep.addEventListener("click", () => {
+          state.paused = true;
+          btnPlay.textContent = "Reanudar";
+          advancePhysics(0.03);
+          updateVisuals();
+        });
+        btnReset.addEventListener("click", resetPendulum);
+        btnClearTrail.addEventListener("click", clearTrail);
+
+        btnLogAdd.addEventListener("click", addLogEntry);
+        btnRightLog.addEventListener("click", addLogEntry);
+        btnCsv.addEventListener("click", exportCSV);
+        btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+        btnAudio.addEventListener("click", () => {
+          state.audioOn = !state.audioOn;
+          btnAudio.classList.toggle("audio-on", state.audioOn);
+          btnAudio.setAttribute("aria-pressed", String(state.audioOn));
+          btnAudio.textContent = state.audioOn ? "🔊 Audio ON" : "🔇 Audio";
+        });
+
+        btnModeChallenge.addEventListener("click", () => {
+          state.challengeMode = !state.challengeMode;
+          btnModeChallenge.classList.toggle("active", state.challengeMode);
+          challengeBox.classList.toggle("visible", state.challengeMode);
+          if (state.challengeMode) generateChallenge(state.chType);
+        });
+        chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+        btnChVerify.addEventListener("click", verifyChallenge);
+        btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+
+        bottomTabs.forEach((t) => t.addEventListener("click", () => {
+          const key = t.dataset.btab;
+          bottomTabs.forEach((x) => x.classList.toggle("active", x === t));
+          ["graphs", "equations", "history", "log"].forEach((p) => {
+            document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+          });
+        }));
+
+        document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          applyEnvironment("earth");
+          if (h === "galileo") { state.L = 1.40; state.theta0Deg = 20; state.kappa = 0.00; state.b = 0; }
+          else if (h === "huygens") { state.L = 1.40; state.theta0Deg = 35; state.kappa = 1.00; state.b = 0; }
+          else { state.L = 1.50; state.theta0Deg = 45; state.kappa = 0.56; state.b = 0; }
+          syncUI();
+          resetPendulum();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }));
+
+        function onResize() {
+          const w = Math.max(320, viewportEl.clientWidth);
+          const h = Math.max(460, viewportEl.clientHeight);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(viewportEl);
+        window.addEventListener("resize", onResize);
+
+        // Arranque inmediato y verificado
+        applyEnvironment("earth");
+        syncUI();
+        setCameraView("orbital");
+        orbit.snapNow();
+        onResize();
+        requestAnimationFrame(animate);
+      }
+
+      bootWhenReady();
+    })();
+  </script>
+</body>
+</html>

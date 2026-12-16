@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Estadística - Módulo 3: Dispersión y Variabilidad</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX para fórmulas matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Tooltip flotante dinámico -->
+  <div id="chartTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-xl px-3 py-2.5 shadow-xl border border-slate-700 backdrop-blur-sm max-w-xs"></div>
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md border-b border-blue-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Boxplot / Dispersión -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h3m10 0h3M7 4h10v6H7V4zm5 0v6M4 17h5m6 0h5M9 14h6v6H9v-6zm3 0v6" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                MÓDULO 3 · ESTADÍSTICA DESCRIPTIVA
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Bachillerato · Grados 9° y 10°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Estadística — Dispersión y Variabilidad
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Comparación de grupos, Desviación Estándar ($s$), Rango Intercuartílico ($IQR$) y Coeficiente de Variación ($CV$)
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles superiores rápidos -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Selector Muestral (n-1) vs Poblacional (N) -->
+          <div class="bg-blue-950/60 p-1 rounded-xl border border-blue-400/25 flex items-center" title="Selecciona si el denominador de la varianza es n - 1 (Muestra) o N (Población)">
+            <button id="btnCalcSample" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-900 shadow-xs transition cursor-pointer">
+              Muestral ($n-1$)
+            </button>
+            <button id="btnCalcPop" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-100 hover:text-white transition cursor-pointer">
+              Poblacional ($N$)
+            </button>
+          </div>
+
+          <button id="btnResetScenario" type="button" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border border-white/20 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reiniciar
+          </button>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar (.CSV)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- FILA SUPERIOR: PANEL DE CONTROLES (4 COL) + VISUALIZACIONES Y DIAGNOSTICO (8 COL) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- =================================================================== -->
+      <!-- PANEL IZQUIERDO: ESCENARIOS, GENERADOR Y EDICIÓN DE DOS GRUPOS      -->
+      <!-- =================================================================== -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            1. Escenarios y Grupos
+          </h2>
+          <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+            A vs. B
+          </span>
+        </div>
+
+        <!-- Selector de 3 Escenarios Precargados -->
+        <div>
+          <label for="scenarioSelect" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+            Escenario Contextualizado
+          </label>
+          <select id="scenarioSelect" class="w-full bg-slate-50 text-slate-800 text-xs sm:text-sm font-medium rounded-xl px-3 py-2.5 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <option value="igual_media">1. Igual Media, Distinta Dispersión (Notas 901 vs 902)</option>
+            <option value="escalas_distintas">2. Escalas Distintas (Masa kg vs Estatura cm)</option>
+            <option value="tiempos_outliers">3. Tiempos de Entrega con Outliers (Ruta Norte vs Sur)</option>
+          </select>
+        </div>
+
+        <!-- Pestañas de Edición / Generación por Grupo (Grupo A vs Grupo B) -->
+        <div class="space-y-4">
+          <!-- GRUPO A -->
+          <div class="bg-blue-50/50 rounded-xl border border-blue-200 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1">
+                <span class="w-3 h-3 rounded-full bg-blue-600 shrink-0"></span>
+                <input id="nameGroupA" type="text" value="Curso 901" class="w-full text-xs sm:text-sm font-bold text-blue-950 bg-white/80 border border-blue-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Nombre del Grupo A" />
+              </div>
+              <span id="badgeCountA" class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md shrink-0">n = 15</span>
+            </div>
+
+            <textarea id="dataInputA" rows="2" class="w-full text-xs font-mono bg-white rounded-xl border border-blue-200 p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Datos Grupo A..."></textarea>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnOutlierA" type="button" class="py-1 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-[11px] font-bold transition cursor-pointer">
+                + Outlier A
+              </button>
+              <button id="btnCleanOutliersA" type="button" class="py-1 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+                Limpiar Outliers
+              </button>
+            </div>
+          </div>
+
+          <!-- GRUPO B -->
+          <div class="bg-teal-50/50 rounded-xl border border-teal-200 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1">
+                <span class="w-3 h-3 rounded-full bg-teal-600 shrink-0"></span>
+                <input id="nameGroupB" type="text" value="Curso 902" class="w-full text-xs sm:text-sm font-bold text-teal-950 bg-white/80 border border-teal-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-500" aria-label="Nombre del Grupo B" />
+              </div>
+              <span id="badgeCountB" class="text-[11px] font-bold bg-teal-100 text-teal-800 px-2 py-0.5 rounded-md shrink-0">n = 15</span>
+            </div>
+
+            <textarea id="dataInputB" rows="2" class="w-full text-xs font-mono bg-white rounded-xl border border-teal-200 p-2 focus:outline-none focus:ring-2 focus:ring-teal-500 transition" placeholder="Datos Grupo B..."></textarea>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnOutlierB" type="button" class="py-1 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-[11px] font-bold transition cursor-pointer">
+                + Outlier B
+              </button>
+              <button id="btnCleanOutliersB" type="button" class="py-1 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+                Limpiar Outliers
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GENERADOR PARAMÉTRICO DE MUESTRAS -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-900 uppercase tracking-wide flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              Generador Paramétrico
+            </span>
+            <select id="genTargetGroup" class="text-xs font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="A">Para Grupo A</option>
+              <option value="B">Para Grupo B</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="genNInput" class="block text-[11px] font-medium text-slate-600 mb-0.5">Tamaño $N$</label>
+              <input id="genNInput" type="number" min="5" max="100" value="25" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="genMeanInput" class="block text-[11px] font-medium text-slate-600 mb-0.5">Media $\mu$</label>
+              <input id="genMeanInput" type="number" step="0.5" value="4.0" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="genSdInput" class="block text-[11px] font-medium text-slate-600 mb-0.5">Desv. $\sigma$</label>
+              <input id="genSdInput" type="number" min="0.1" step="0.1" value="0.5" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <button id="btnGenerateSample" type="button" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold py-2 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Generar Muestra Normal
+          </button>
+        </div>
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- PANEL CENTRAL: KPIS + VISUALIZACIONES SVG SINCRONIZADAS (8 COL)     -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- Banner de Diagnóstico Automático de Homogeneidad -->
+        <div id="homogeneityBanner" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="bg-blue-100 text-blue-800 p-2 rounded-xl shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-blue-800">Diagnóstico Comparativo de Variabilidad</h2>
+              <p id="diagnosticText" class="text-xs sm:text-sm text-slate-700 mt-0.5 leading-relaxed">
+                Calculando indicadores comparativos...
+              </p>
+            </div>
+          </div>
+          <div class="flex sm:flex-col items-end justify-between gap-1.5 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
+            <span id="badgeCvA" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">CV A: -</span>
+            <span id="badgeCvB" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200">CV B: -</span>
+          </div>
+        </div>
+
+        <!-- CONTENEDOR DE VISUALIZACIONES SVG -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Barra superior de pestañas y controles del lienzo -->
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <!-- Selector de Vista 1 vs Vista 2 -->
+            <div class="flex flex-wrap gap-1.5">
+              <button id="tabViewBoxplot" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+                1. Boxplots + Dotplots Paralelos
+              </button>
+              <button id="tabViewDeviations" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+                2. Desviaciones y Cuadrados $(x_i - \bar{x})^2$
+              </button>
+            </div>
+
+            <!-- Interruptores contextuales -->
+            <div id="boxplotControls" class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+                <input id="chkShowSdBands" type="checkbox" checked class="accent-blue-600 rounded" />
+                <span>Bandas $\bar{x} \pm 1s, 2s$</span>
+              </label>
+
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none" title="Útil cuando Grupo A y Grupo B tienen unidades o escalas muy diferentes (ej. kg vs cm)">
+                <input id="chkIndependentScale" type="checkbox" class="accent-blue-600 rounded" />
+                <span>Escala independiente</span>
+              </label>
+            </div>
+
+            <div id="deviationControls" class="hidden flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+                <input id="chkShowSquares" type="checkbox" checked class="accent-blue-600 rounded" />
+                <span>Mostrar áreas cuadradas $(x_i - \bar{x})^2$</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Lienzo SVG Principal -->
+          <div class="p-3 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+              <h3 id="svgTitle" class="text-sm font-bold text-slate-800">
+                Comparación Paralela: Diagramas de Caja y Puntos Arrastrables
+              </h3>
+              <span id="svgSubtitle" class="text-[11px] text-slate-500">
+                Arrastra los puntos horizontalmente para ver cambiar $s$, $IQR$ y $CV$ en tiempo real
+              </span>
+            </div>
+
+            <div class="w-full bg-slate-50/70 rounded-xl border border-slate-200/80 p-2 relative">
+              <svg id="mainSvg" viewBox="0 0 800 450" class="w-full h-auto max-h-[460px] select-none touch-none overflow-visible" role="img" aria-label="Gráfico comparativo de dispersión y variabilidad"></svg>
+            </div>
+
+            <!-- Leyenda Visual -->
+            <div id="svgLegend" class="mt-3.5 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rotate-45 bg-amber-500 border border-amber-800 inline-block"></span> Media ($\bar{x}$)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-0.5 bg-slate-900 inline-block"></span> Mediana ($Me$)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-4 h-3 rounded-xs bg-blue-200/70 border border-blue-400 inline-block"></span> Banda $\bar{x} \pm 1s$
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Valor Atípico ($1.5 \cdot IQR$)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RETOS DE INDAGACIÓN PARA EL AULA -->
+        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center gap-2.5 mb-2.5">
+            <span class="bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Actividades de Aula</span>
+            <h3 id="promptsHeading" class="text-sm sm:text-base font-bold text-blue-950">
+              Retos de Indagación sobre Dispersión y Variabilidad
+            </h3>
+          </div>
+          <div id="classroomPrompts" class="space-y-2 text-xs sm:text-sm text-slate-700">
+            <!-- Dinámico según escenario -->
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FILA INFERIOR: TABLA COMPARATIVA LADO A LADO + INSPECTOR PASO A PASO  -->
+    <!-- ===================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- TABLA COMPARATIVA DE INDICADORES (7 COLUMNAS) -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              2. Tabla Comparativa de Indicadores Estadísticos
+            </h2>
+            <p class="text-xs text-slate-500">
+              Comparación sincronizada entre <span id="tblSubA" class="font-semibold text-blue-800">Grupo A</span> y <span id="tblSubB" class="font-semibold text-teal-800">Grupo B</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-blue-950 text-white text-xs uppercase tracking-wider">
+                <th class="py-3 px-4 font-semibold">Indicador Estadístico</th>
+                <th id="thGroupA" class="py-3 px-4 font-semibold text-right bg-blue-900/90">Curso 901</th>
+                <th id="thGroupB" class="py-3 px-4 font-semibold text-right bg-teal-900/90">Curso 902</th>
+                <th class="py-3 px-4 font-semibold text-center">Interpretación</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody" class="divide-y divide-slate-200 text-slate-700">
+              <!-- Filas generadas dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INSPECTOR DE FÓRMULAS PASO A PASO (5 COLUMNAS) -->
+      <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              3. Inspector de Fórmulas
+            </h2>
+            <p class="text-xs text-slate-500">Sustitución paso a paso en vivo</p>
+          </div>
+
+          <div class="flex gap-1 bg-slate-200/70 p-1 rounded-xl">
+            <button id="stepTabSd" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-800 shadow-2xs transition cursor-pointer">
+              Varianza y $s$
+            </button>
+            <button id="stepTabCv" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              Coef. Variación ($CV$)
+            </button>
+            <button id="stepTabIqr" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              $IQR$ y Outliers
+            </button>
+          </div>
+        </div>
+
+        <div id="formulaInspectorBody" class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <!-- Contenido con KaTeX dinámico -->
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Módulo 3: Dispersión y Variabilidad
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ESCENARIOS PRECARGADOS REALISTAS
+    // =========================================================================
+    const SCENARIOS = {
+      igual_media: {
+        title: "Igual Media, Distinta Dispersión",
+        unit: "pts",
+        independentScale: false,
+        nameA: "Curso 901 (Homogéneo)",
+        dataA: [3.5, 3.6, 3.7, 3.7, 3.8, 3.8, 3.8, 3.8, 3.9, 3.9, 4.0, 4.1],
+        nameB: "Curso 902 (Polarizado)",
+        dataB: [1.5, 2.0, 2.2, 2.5, 3.0, 3.8, 3.8, 4.6, 4.8, 5.0, 5.0, 5.0],
+        prompts: [
+          "<strong>1. Más allá del promedio:</strong> Observa que tanto el Curso 901 como el Curso 902 tienen prácticamente la misma media ($\\bar{x} \\approx 3.8$). Si fueras el coordinador académico, ¿en cuál curso es más urgente hacer refuerzo escolar y por qué?",
+          "<strong>2. Comparación de dispersión:</strong> Compara la desviación estándar ($s$) y el ancho de la caja ($IQR$) de ambos grupos. ¿Cuántas veces más disperso es el Curso 902 respecto al Curso 901?",
+          "<strong>3. Visualización de cuadrados de desviación:</strong> Cambia a la pestaña <em>\"2. Desviaciones y Cuadrados $(x_i - \\bar{x})^2$\"</em>. Explica con tus palabras por qué los cuadrados azules/verdes del Curso 902 tienen mucha mayor área total."
+        ]
+      },
+      escalas_distintas: {
+        title: "Comparación de Escalas y Unidades Distintas",
+        unit: "",
+        independentScale: true,
+        nameA: "Masa Corporal (kg)",
+        dataA: [48, 52, 55, 58, 60, 62, 65, 68, 72, 76],
+        nameB: "Estatura (cm)",
+        dataB: [158, 161, 163, 165, 167, 168, 170, 172, 175, 178],
+        prompts: [
+          "<strong>1. La trampa de comparar desviaciones estándar directamente:</strong> Observa que la Masa tiene $s \\approx 8.7\\text{ kg}$ y la Estatura tiene $s \\approx 6.2\\text{ cm}$ (o genera una muestra con $s = 12\\text{ cm}$). ¿Tiene sentido restar o comparar kilogramos con centímetros directamente?",
+          "<strong>2. El papel decisivo del Coeficiente de Variación ($CV$):</strong> Calcula o verifica en la tabla el $CV = \\frac{s}{|\\bar{x}|} \\times 100\\%$. Aunque la estatura tiene números más grandes (alrededor de $168\\text{ cm}$), su $CV$ es menor al $4\\%$, mientras la masa supera el $14\\%$. ¿Qué variable es relativamente más homogénea?",
+          "<strong>3. Escala compartida vs. independiente:</strong> Desactiva momentáneamente la casilla <em>\"Escala independiente\"</em> en la barra del gráfico. ¿Por qué las cajas se aplastan cuando se grafican en un mismo eje de $48$ a $178$?"
+        ]
+      },
+      tiempos_outliers: {
+        title: "Tiempos de Entrega con Valores Atípicos",
+        unit: "min",
+        independentScale: false,
+        nameA: "Ruta Norte (Estable)",
+        dataA: [18, 20, 21, 22, 22, 23, 24, 24, 25, 26, 28],
+        nameB: "Ruta Sur (Con Atascos)",
+        dataB: [16, 18, 19, 20, 21, 22, 22, 23, 24, 58, 65],
+        prompts: [
+          "<strong>1. Sensibilidad de $s$ frente a la robustez de $IQR$:</strong> En la Ruta Sur, los primeros 9 pedidos tardaron entre $16$ y $24\\text{ min}$ (muy similar a la Ruta Norte), pero dos pedidos sufrieron atascos de $58$ y $65\\text{ min}$. Compara cuánto se dispara la desviación estándar ($s$) frente a lo estable que permanece el $IQR$.",
+          "<strong>2. Detección matemática de Outliers:</strong> En el Boxplot de la Ruta Sur, los puntos $58$ y $65$ aparecen en rojo. Verifica en el inspector de fórmulas cuál es la valla superior $Q_3 + 1.5 \\cdot IQR$ a partir de la cual un tiempo se considera atípico.",
+          "<strong>3. Limpieza de anomalías:</strong> Presiona el botón <strong>\"Limpiar Outliers\"</strong> en el panel de la Ruta Sur. Observa cómo cambian inmediatamente $s$ y el semáforo de homogeneidad ($CV$)."
+        ]
+      }
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      scenarioKey: "igual_media",
+      isSample: true,              // true -> n - 1 (Muestral), false -> N (Poblacional)
+      activeView: "boxplot",       // 'boxplot' | 'deviations'
+      activeFormulaTab: "sd",      // 'sd' | 'cv' | 'iqr'
+      showSdBands: true,
+      independentScale: false,
+      showSquares: true,
+      nameA: "Curso 901",
+      nameB: "Curso 902",
+      dataA: [],
+      dataB: [],
+      statsA: null,
+      statsB: null,
+      dragging: null,              // { group: 'A'|'B', origIdx: number }
+      lockedBounds: null           // { shared: [min, max], A: [min, max], B: [min, max] }
+    };
+
+    // Referencias DOM
+    const dom = {
+      btnCalcSample: document.getElementById("btnCalcSample"),
+      btnCalcPop: document.getElementById("btnCalcPop"),
+      btnResetScenario: document.getElementById("btnResetScenario"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      scenarioSelect: document.getElementById("scenarioSelect"),
+
+      // Grupos A y B
+      nameGroupA: document.getElementById("nameGroupA"),
+      badgeCountA: document.getElementById("badgeCountA"),
+      dataInputA: document.getElementById("dataInputA"),
+      btnOutlierA: document.getElementById("btnOutlierA"),
+      btnCleanOutliersA: document.getElementById("btnCleanOutliersA"),
+
+      nameGroupB: document.getElementById("nameGroupB"),
+      badgeCountB: document.getElementById("badgeCountB"),
+      dataInputB: document.getElementById("dataInputB"),
+      btnOutlierB: document.getElementById("btnOutlierB"),
+      btnCleanOutliersB: document.getElementById("btnCleanOutliersB"),
+
+      // Generador paramétrico
+      genTargetGroup: document.getElementById("genTargetGroup"),
+      genNInput: document.getElementById("genNInput"),
+      genMeanInput: document.getElementById("genMeanInput"),
+      genSdInput: document.getElementById("genSdInput"),
+      btnGenerateSample: document.getElementById("btnGenerateSample"),
+
+      // Diagnóstico y Gráficos
+      diagnosticText: document.getElementById("diagnosticText"),
+      badgeCvA: document.getElementById("badgeCvA"),
+      badgeCvB: document.getElementById("badgeCvB"),
+      tabViewBoxplot: document.getElementById("tabViewBoxplot"),
+      tabViewDeviations: document.getElementById("tabViewDeviations"),
+      boxplotControls: document.getElementById("boxplotControls"),
+      chkShowSdBands: document.getElementById("chkShowSdBands"),
+      chkIndependentScale: document.getElementById("chkIndependentScale"),
+      deviationControls: document.getElementById("deviationControls"),
+      chkShowSquares: document.getElementById("chkShowSquares"),
+      svgTitle: document.getElementById("svgTitle"),
+      svgSubtitle: document.getElementById("svgSubtitle"),
+      mainSvg: document.getElementById("mainSvg"),
+      svgLegend: document.getElementById("svgLegend"),
+
+      // Retos, Tabla e Inspector
+      classroomPrompts: document.getElementById("classroomPrompts"),
+      tblSubA: document.getElementById("tblSubA"),
+      tblSubB: document.getElementById("tblSubB"),
+      thGroupA: document.getElementById("thGroupA"),
+      thGroupB: document.getElementById("thGroupB"),
+      comparisonTableBody: document.getElementById("comparisonTableBody"),
+      stepTabSd: document.getElementById("stepTabSd"),
+      stepTabCv: document.getElementById("stepTabCv"),
+      stepTabIqr: document.getElementById("stepTabIqr"),
+      formulaInspectorBody: document.getElementById("formulaInspectorBody"),
+
+      // Tooltip y Toast
+      chartTooltip: document.getElementById("chartTooltip"),
+      toastMessage: document.getElementById("toastMessage"),
+      toastText: document.getElementById("toastText")
+    };
+
+    // =========================================================================
+    // UTILIDADES Y RENDERIZADO DE KATEX
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toastText.textContent = msg;
+      dom.toastMessage.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        dom.toastMessage.classList.add("hidden");
+      }, 2800);
+    }
+
+    function fmt(val, dec = 2) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "-";
+      if (Number.isInteger(val)) return val.toString();
+      return Number(val.toFixed(dec)).toString();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function triggerMathRender(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // MOTOR DE CÁLCULO ESTADÍSTICO (DISPERSIÓN Y POSICIÓN)
+    // =========================================================================
+    function medianSorted(sortedArr) {
+      const n = sortedArr.length;
+      if (n === 0) return null;
+      const mid = Math.floor(n / 2);
+      return n % 2 === 1 ? sortedArr[mid] : (sortedArr[mid - 1] + sortedArr[mid]) / 2;
+    }
+
+    function computeGroupStats(arr, isSample) {
+      const n = arr.length;
+      if (n === 0) return null;
+
+      const indexed = arr.map((val, origIdx) => ({ val, origIdx }));
+      const sortedObj = [...indexed].sort((a, b) => a.val - b.val);
+      const sorted = sortedObj.map(o => o.val);
+
+      const min = sorted[0];
+      const max = sorted[n - 1];
+      const range = max - min;
+      const sum = sorted.reduce((acc, v) => acc + v, 0);
+      const mean = sum / n;
+      const median = medianSorted(sorted);
+
+      // Cuartiles Q1 y Q3
+      let q1 = min;
+      let q3 = max;
+      if (n >= 2) {
+        const half = Math.floor(n / 2);
+        const lowerHalf = sorted.slice(0, half);
+        const upperHalf = n % 2 === 0 ? sorted.slice(half) : sorted.slice(half + 1);
+        q1 = medianSorted(lowerHalf);
+        q3 = medianSorted(upperHalf);
+      }
+      const iqr = q3 - q1;
+
+      // Vallas para detección de valores atípicos (1.5 * IQR)
+      const lowerFence = q1 - 1.5 * iqr;
+      const upperFence = q3 + 1.5 * iqr;
+      const outliers = sorted.filter(v => v < lowerFence || v > upperFence);
+      const inliers = sorted.filter(v => v >= lowerFence && v <= upperFence);
+      const whiskerMin = inliers.length > 0 ? inliers[0] : min;
+      const whiskerMax = inliers.length > 0 ? inliers[inliers.length - 1] : max;
+
+      // Varianza y Desviación Estándar
+      const deviations = sorted.map(v => v - mean);
+      const squaredDevs = deviations.map(d => d * d);
+      const sumSq = squaredDevs.reduce((acc, sq) => acc + sq, 0);
+      const denom = isSample ? Math.max(1, n - 1) : n;
+      const variance = n === 1 && isSample ? 0 : sumSq / denom;
+      const sd = Math.sqrt(variance);
+
+      // Coeficiente de Variación (maneja caso borde media = 0)
+      const absMean = Math.abs(mean);
+      const cv = absMean < 1e-9 ? null : (sd / absMean) * 100;
+
+      // Clasificación semáforo de homogeneidad
+      let cvCategory = { label: "Indefinido (x̄ = 0)", badgeClass: "bg-slate-100 text-slate-700 border-slate-300", level: "none" };
+      if (cv !== null) {
+        if (cv < 15) {
+          cvCategory = { label: "Homogéneo (< 15%)", badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-300", level: "low" };
+        } else if (cv <= 30) {
+          cvCategory = { label: "Moderada (15% – 30%)", badgeClass: "bg-amber-50 text-amber-800 border-amber-300", level: "mid" };
+        } else {
+          cvCategory = { label: "Heterogéneo (> 30%)", badgeClass: "bg-rose-50 text-rose-800 border-rose-300", level: "high" };
+        }
+      }
+
+      return {
+        n,
+        sorted,
+        sortedObj,
+        min,
+        max,
+        range,
+        sum,
+        mean,
+        median,
+        q1,
+        q3,
+        iqr,
+        lowerFence,
+        upperFence,
+        outliers,
+        whiskerMin,
+        whiskerMax,
+        sumSq,
+        denom,
+        variance,
+        sd,
+        cv,
+        cvCategory
+      };
+    }
+
+    function parseNumbers(text) {
+      return text
+        .trim()
+        .split(/[\s,;]+/)
+        .map(s => Number(s.trim()))
+        .filter(num => !Number.isNaN(num) && Number.isFinite(num));
+    }
+
+    function computeBoundsForArr(arr) {
+      if (!arr || arr.length === 0) return [0, 10];
+      const minV = Math.min(...arr);
+      const maxV = Math.max(...arr);
+      const span = Math.max(maxV - minV, 1);
+      const pad = span * 0.14;
+      return [Math.floor((minV - pad) * 10) / 10, Math.ceil((maxV + pad) * 10) / 10];
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN GLOBAL DE ESTADO Y VISTAS
+    // =========================================================================
+    function updateAll(keepBounds = false) {
+      state.nameA = dom.nameGroupA.value.trim() || "Grupo A";
+      state.nameB = dom.nameGroupB.value.trim() || "Grupo B";
+
+      dom.badgeCountA.textContent = `n = ${state.dataA.length}`;
+      dom.badgeCountB.textContent = `n = ${state.dataB.length}`;
+      dom.tblSubA.textContent = state.nameA;
+      dom.tblSubB.textContent = state.nameB;
+      dom.thGroupA.textContent = state.nameA;
+      dom.thGroupB.textContent = state.nameB;
+
+      state.statsA = computeGroupStats(state.dataA, state.isSample);
+      state.statsB = computeGroupStats(state.dataB, state.isSample);
+
+      if (!keepBounds || !state.lockedBounds) {
+        const allVals = [...state.dataA, ...state.dataB];
+        state.lockedBounds = {
+          shared: computeBoundsForArr(allVals),
+          A: computeBoundsForArr(state.dataA),
+          B: computeBoundsForArr(state.dataB)
+        };
+      }
+
+      renderHomogeneityDiagnostic();
+      renderMainSvg();
+      renderComparisonTable();
+      renderFormulaInspector();
+    }
+
+    // =========================================================================
+    // DIAGNÓSTICO AUTOMÁTICO DE HOMOGENEIDAD (CV)
+    // =========================================================================
+    function renderHomogeneityDiagnostic() {
+      const a = state.statsA;
+      const b = state.statsB;
+
+      if (!a || !b) {
+        dom.diagnosticText.textContent = "Ingresa datos válidos en ambos grupos para comparar su variabilidad.";
+        dom.badgeCvA.textContent = "CV A: -";
+        dom.badgeCvB.textContent = "CV B: -";
+        return;
+      }
+
+      dom.badgeCvA.textContent = `CV ${state.nameA}: ${a.cv !== null ? fmt(a.cv, 1) + "%" : "N/A"}`;
+      dom.badgeCvB.textContent = `CV ${state.nameB}: ${b.cv !== null ? fmt(b.cv, 1) + "%" : "N/A"}`;
+
+      if (a.cv === null || b.cv === null) {
+        dom.diagnosticText.innerHTML = `Uno de los grupos tiene media $\\bar{x} = 0$, por lo que el Coeficiente de Variación no está definido. Compara la dispersión mediante la desviación estándar ($s_A = ${fmt(a.sd, 2)}$ vs. $s_B = ${fmt(b.sd, 2)}$) o el $IQR$.`;
+        triggerMathRender(dom.diagnosticText);
+        return;
+      }
+
+      const diffCv = Math.abs(a.cv - b.cv);
+      if (diffCv < 0.5) {
+        dom.diagnosticText.innerHTML = `Ambos grupos presentan un grado de dispersión relativa prácticamente idéntico ($CV_A = ${fmt(a.cv, 1)}\\%$ vs. $CV_B = ${fmt(b.cv, 1)}\\%$).`;
+      } else {
+        const moreHomogName = a.cv < b.cv ? state.nameA : state.nameB;
+        const lessHomogName = a.cv < b.cv ? state.nameB : state.nameA;
+        const lowCv = Math.min(a.cv, b.cv);
+        const highCv = Math.max(a.cv, b.cv);
+
+        dom.diagnosticText.innerHTML = `<strong>${escapeHtml(moreHomogName)}</strong> es el grupo <strong>más homogéneo</strong> ($CV = ${fmt(lowCv, 1)}\\%$) frente a <strong>${escapeHtml(lessHomogName)}</strong> ($CV = ${fmt(highCv, 1)}\\%$). Sus datos se concentran más estrechamente alrededor de su media.`;
+      }
+
+      triggerMathRender(dom.diagnosticText);
+    }
+
+    // =========================================================================
+    // VISUALIZACIÓN SVG: VISTA 1 (BOXPLOTS + DOTPLOTS PARALELOS ARRASTRABLES)
+    // =========================================================================
+    function mapValToX(val, bounds, padLeft, plotW) {
+      const [minV, maxV] = bounds;
+      const span = Math.max(maxV - minV, 1e-6);
+      return padLeft + ((val - minV) / span) * plotW;
+    }
+
+    function mapXToVal(svgX, bounds, padLeft, plotW) {
+      const [minV, maxV] = bounds;
+      const span = Math.max(maxV - minV, 1e-6);
+      const ratio = Math.max(0, Math.min(1, (svgX - padLeft) / plotW));
+      return minV + ratio * span;
+    }
+
+    function renderMainSvg() {
+      const svg = dom.mainSvg;
+      if (!state.statsA || !state.statsB) {
+        svg.innerHTML = `<text x="400" y="225" text-anchor="middle" fill="#94a3b8" font-size="14">Ingresa datos en ambos grupos para visualizar el gráfico</text>`;
+        return;
+      }
+
+      if (state.activeView === "boxplot") {
+        renderParallelBoxplotsAndDotplots(svg);
+      } else {
+        renderMeanDeviationsView(svg);
+      }
+    }
+
+    function renderParallelBoxplotsAndDotplots(svg) {
+      const W = 800, H = 450;
+      const pad = { left: 56, right: 44 };
+      const plotW = W - pad.left - pad.right;
+
+      const boundsA = state.independentScale ? state.lockedBounds.A : state.lockedBounds.shared;
+      const boundsB = state.independentScale ? state.lockedBounds.B : state.lockedBounds.shared;
+
+      let out = "";
+
+      // Renderizar pista para cada grupo (A arriba, B abajo)
+      const configs = [
+        {
+          key: "A",
+          name: state.nameA,
+          stats: state.statsA,
+          bounds: boundsA,
+          topY: 22,
+          dotBaseY: 112,
+          boxCenterY: 148,
+          axisY: 184,
+          primary: "#1d4ed8",
+          lightFill: "#dbeafe",
+          band1Fill: "#93c5fd",
+          band2Fill: "#dbeafe"
+        },
+        {
+          key: "B",
+          name: state.nameB,
+          stats: state.statsB,
+          bounds: boundsB,
+          topY: 234,
+          dotBaseY: 324,
+          boxCenterY: 360,
+          axisY: 396,
+          primary: "#0f766e",
+          lightFill: "#ccfbf1",
+          band1Fill: "#5eead4",
+          band2Fill: "#ccfbf1"
+        }
+      ];
+
+      configs.forEach((cfg) => {
+        const s = cfg.stats;
+        const b = cfg.bounds;
+        const xMean = mapValToX(s.mean, b, pad.left, plotW);
+
+        // Encabezado del grupo
+        out += `
+          <rect x="${pad.left}" y="${cfg.topY}" width="${plotW}" height="172" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" />
+          <circle cx="${pad.left + 14}" cy="${cfg.topY + 16}" r="5" fill="${cfg.primary}" />
+          <text x="${pad.left + 25}" y="${cfg.topY + 20}" fill="#0f172a" font-size="12" font-weight="700">
+            ${escapeHtml(cfg.name)}
+          </text>
+          <text x="${W - pad.right - 12}" y="${cfg.topY + 20}" text-anchor="end" fill="#475569" font-size="11" font-weight="600">
+            x̄ = ${fmt(s.mean, 2)} · s = ${fmt(s.sd, 2)} · IQR = ${fmt(s.iqr, 2)} · CV = ${s.cv !== null ? fmt(s.cv, 1) + "%" : "N/A"}
+          </text>
+        `;
+
+        // Bandas sombreadas de x̄ ± 1s y x̄ ± 2s
+        if (state.showSdBands && s.sd > 0) {
+          const xMinus2 = Math.max(pad.left, mapValToX(s.mean - 2 * s.sd, b, pad.left, plotW));
+          const xPlus2 = Math.min(pad.left + plotW, mapValToX(s.mean + 2 * s.sd, b, pad.left, plotW));
+          const xMinus1 = Math.max(pad.left, mapValToX(s.mean - s.sd, b, pad.left, plotW));
+          const xPlus1 = Math.min(pad.left + plotW, mapValToX(s.mean + s.sd, b, pad.left, plotW));
+
+          out += `
+            <rect x="${xMinus2}" y="${cfg.topY + 30}" width="${Math.max(0, xPlus2 - xMinus2)}" height="${cfg.axisY - (cfg.topY + 30)}" fill="${cfg.band2Fill}" fill-opacity="0.35" />
+            <rect x="${xMinus1}" y="${cfg.topY + 30}" width="${Math.max(0, xPlus1 - xMinus1)}" height="${cfg.axisY - (cfg.topY + 30)}" fill="${cfg.band1Fill}" fill-opacity="0.32" />
+            <text x="${xPlus1}" y="${cfg.topY + 41}" text-anchor="end" fill="${cfg.primary}" font-size="9" font-weight="700" opacity="0.8">±1s</text>
+          `;
+        }
+
+        // Línea vertical de la Media (x̄)
+        out += `
+          <line x1="${xMean}" y1="${cfg.topY + 30}" x2="${xMean}" y2="${cfg.axisY}" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
+        `;
+
+        // Apilamiento de puntos (Dotplot arrastrable)
+        const dotR = s.n > 60 ? 3.6 : (s.n > 30 ? 4.8 : 6.2);
+        const spacing = dotR * 2.1;
+        const binTol = (b[1] - b[0]) / 65;
+        const stacks = [];
+
+        s.sortedObj.forEach((item) => {
+          let st = stacks.find(x => Math.abs(x.anchor - item.val) <= binTol);
+          if (!st) {
+            st = { anchor: item.val, count: 0 };
+            stacks.push(st);
+          }
+          const level = st.count;
+          st.count += 1;
+
+          const cx = mapValToX(item.val, b, pad.left, plotW);
+          const cy = cfg.dotBaseY - dotR - level * spacing;
+          const isOutlier = item.val < s.lowerFence || item.val > s.upperFence;
+
+          out += `
+            <circle
+              cx="${cx}"
+              cy="${cy}"
+              r="${dotR}"
+              fill="${isOutlier ? '#e11d48' : cfg.primary}"
+              stroke="#ffffff"
+              stroke-width="1.5"
+              class="drag-point cursor-grab active:cursor-grabbing hover:opacity-85"
+              data-group="${cfg.key}"
+              data-orig-idx="${item.origIdx}"
+              data-val="${item.val}"
+            />
+          `;
+        });
+
+        // Diagrama de Caja y Bigotes (Boxplot)
+        const xWMin = mapValToX(s.whiskerMin, b, pad.left, plotW);
+        const xQ1 = mapValToX(s.q1, b, pad.left, plotW);
+        const xMed = mapValToX(s.median, b, pad.left, plotW);
+        const xQ3 = mapValToX(s.q3, b, pad.left, plotW);
+        const xWMax = mapValToX(s.whiskerMax, b, pad.left, plotW);
+        const boxH = 26;
+        const boxTop = cfg.boxCenterY - boxH / 2;
+
+        out += `
+          <!-- Bigotes -->
+          <line x1="${xWMin}" y1="${cfg.boxCenterY}" x2="${xQ1}" y2="${cfg.boxCenterY}" stroke="#334155" stroke-width="1.8" />
+          <line x1="${xWMin}" y1="${cfg.boxCenterY - 7}" x2="${xWMin}" y2="${cfg.boxCenterY + 7}" stroke="#334155" stroke-width="1.8" />
+          <line x1="${xQ3}" y1="${cfg.boxCenterY}" x2="${xWMax}" y2="${cfg.boxCenterY}" stroke="#334155" stroke-width="1.8" />
+          <line x1="${xWMax}" y1="${cfg.boxCenterY - 7}" x2="${xWMax}" y2="${cfg.boxCenterY + 7}" stroke="#334155" stroke-width="1.8" />
+
+          <!-- Caja IQR -->
+          <rect x="${xQ1}" y="${boxTop}" width="${Math.max(2, xQ3 - xQ1)}" height="${boxH}" rx="4" fill="${cfg.lightFill}" stroke="${cfg.primary}" stroke-width="2" class="box-hover cursor-pointer" data-group="${cfg.key}" />
+
+          <!-- Línea de Mediana -->
+          <line x1="${xMed}" y1="${boxTop}" x2="${xMed}" y2="${boxTop + boxH}" stroke="#0f172a" stroke-width="2.8" />
+
+          <!-- Rombo de la Media (x̄) -->
+          <polygon points="${xMean},${cfg.boxCenterY - 6} ${xMean + 6},${cfg.boxCenterY} ${xMean},${cfg.boxCenterY + 6} ${xMean - 6},${cfg.boxCenterY}" fill="#f59e0b" stroke="#78350f" stroke-width="1.3" />
+        `;
+
+        // Puntos atípicos en el Boxplot
+        s.outliers.forEach((ov) => {
+          const ox = mapValToX(ov, b, pad.left, plotW);
+          out += `<circle cx="${ox}" cy="${cfg.boxCenterY}" r="4.5" fill="#e11d48" stroke="#ffffff" stroke-width="1.4" />`;
+        });
+
+        // Eje horizontal de cada grupo (si es escala compartida, solo dibujar etiquetas abajo de B o en ambos si es independiente)
+        out += `<line x1="${pad.left}" y1="${cfg.axisY}" x2="${pad.left + plotW}" y2="${cfg.axisY}" stroke="#64748b" stroke-width="1.3" />`;
+        if (state.independentScale || cfg.key === "B") {
+          const ticks = 8;
+          for (let i = 0; i <= ticks; i++) {
+            const tv = b[0] + ((b[1] - b[0]) * i) / ticks;
+            const tx = mapValToX(tv, b, pad.left, plotW);
+            out += `
+              <line x1="${tx}" y1="${cfg.axisY - 4}" x2="${tx}" y2="${cfg.axisY + 4}" stroke="#64748b" stroke-width="1.2" />
+              <text x="${tx}" y="${cfg.axisY + 16}" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">${fmt(tv, 1)}</text>
+            `;
+          }
+        }
+      });
+
+      svg.innerHTML = out;
+
+      // Eventos de arrastre y tooltips en los puntos
+      svg.querySelectorAll(".drag-point").forEach((el) => {
+        const grp = el.getAttribute("data-group");
+        const origIdx = Number(el.getAttribute("data-orig-idx"));
+        const val = Number(el.getAttribute("data-val"));
+        const st = grp === "A" ? state.statsA : state.statsB;
+        const grpName = grp === "A" ? state.nameA : state.nameB;
+
+        el.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          state.dragging = { group: grp, origIdx };
+          el.setPointerCapture(e.pointerId);
+          hideTooltip();
+        });
+
+        el.addEventListener("mousemove", (e) => {
+          if (state.dragging) return;
+          const dev = val - st.mean;
+          const zScore = st.sd > 0 ? dev / st.sd : 0;
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-0.5">${escapeHtml(grpName)} · x = ${fmt(val, 2)}</div>
+            <div>Desviación ($x_i - \\bar{x}$): <b>${dev >= 0 ? "+" : ""}${fmt(dev, 2)}</b></div>
+            <div>Puntuación $z$: <b>${zScore >= 0 ? "+" : ""}${fmt(zScore, 2)}</b></div>
+            <div class="text-[10px] text-slate-300 mt-1">Arrastra horizontalmente para modificar</div>
+          `);
+        });
+
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+
+      // Tooltip en las cajas del boxplot
+      svg.querySelectorAll(".box-hover").forEach((el) => {
+        const grp = el.getAttribute("data-group");
+        const st = grp === "A" ? state.statsA : state.statsB;
+        const grpName = grp === "A" ? state.nameA : state.nameB;
+
+        el.addEventListener("mousemove", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-1">Caja IQR — ${escapeHtml(grpName)}</div>
+            <div>Q₁ (25%): <b>${fmt(st.q1, 2)}</b></div>
+            <div>Mediana (Me): <b>${fmt(st.median, 2)}</b></div>
+            <div>Q₃ (75%): <b>${fmt(st.q3, 2)}</b></div>
+            <div class="mt-1 pt-1 border-t border-slate-700">IQR = Q₃ − Q₁: <b>${fmt(st.iqr, 2)}</b></div>
+          `);
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    // Manejo de arrastre en SVG
+    function getSvgCoords(svgEl, evt) {
+      const rect = svgEl.getBoundingClientRect();
+      const vb = svgEl.viewBox.baseVal;
+      return {
+        x: (evt.clientX - rect.left) * (vb.width / rect.width),
+        y: (evt.clientY - rect.top) * (vb.height / rect.height)
+      };
+    }
+
+    dom.mainSvg.addEventListener("pointermove", (e) => {
+      if (!state.dragging || state.activeView !== "boxplot") return;
+      const pt = getSvgCoords(dom.mainSvg, e);
+      const padLeft = 56;
+      const plotW = 800 - padLeft - 44;
+      const grp = state.dragging.group;
+      const bounds = state.independentScale
+        ? (grp === "A" ? state.lockedBounds.A : state.lockedBounds.B)
+        : state.lockedBounds.shared;
+
+      const rawVal = mapXToVal(pt.x, bounds, padLeft, plotW);
+      const rounded = Number(rawVal.toFixed(1));
+
+      if (grp === "A") {
+        state.dataA[state.dragging.origIdx] = rounded;
+        dom.dataInputA.value = state.dataA.map(v => fmt(v, 2)).join(", ");
+      } else {
+        state.dataB[state.dragging.origIdx] = rounded;
+        dom.dataInputB.value = state.dataB.map(v => fmt(v, 2)).join(", ");
+      }
+      updateAll(true);
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (state.dragging) {
+        state.dragging = null;
+        updateAll(false);
+      }
+    });
+
+    // =========================================================================
+    // VISUALIZACIÓN SVG: VISTA 2 (DESVIACIONES Y ÁREAS CUADRADAS (x_i - x̄)^2)
+    // =========================================================================
+    function renderMeanDeviationsView(svg) {
+      const W = 800, H = 450;
+      const panels = [
+        {
+          name: state.nameA,
+          stats: state.statsA,
+          x0: 24,
+          w: 368,
+          primary: "#1d4ed8",
+          sqFill: "#3b82f6"
+        },
+        {
+          name: state.nameB,
+          stats: state.statsB,
+          x0: 408,
+          w: 368,
+          primary: "#0f766e",
+          sqFill: "#14b8a6"
+        }
+      ];
+
+      // Escala vertical compartida o adaptada para comparar desviaciones
+      const allSorted = [...state.statsA.sorted, ...state.statsB.sorted];
+      const globalMin = Math.min(...allSorted);
+      const globalMax = Math.max(...allSorted);
+      const globalSpan = Math.max(globalMax - globalMin, 1);
+
+      let out = "";
+
+      panels.forEach((p) => {
+        const s = p.stats;
+        const localMin = state.independentScale ? s.min : globalMin;
+        const localMax = state.independentScale ? s.max : globalMax;
+        const span = Math.max(localMax - localMin, 0.5);
+        const padTop = 58, padBottom = 56, padLeft = 44, padRight = 20;
+        const plotH = H - padTop - padBottom;
+        const plotW = p.w - padLeft - padRight;
+
+        const valToY = (v) => padTop + plotH - ((v - localMin) / span) * plotH;
+        const yMean = valToY(s.mean);
+
+        // Marco del subpanel
+        out += `
+          <rect x="${p.x0}" y="14" width="${p.w}" height="${H - 28}" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+          <text x="${p.x0 + 16}" y="35" fill="#0f172a" font-size="12.5" font-weight="700">${escapeHtml(p.name)}</text>
+          <text x="${p.x0 + p.w - 16}" y="35" text-anchor="end" fill="${p.primary}" font-size="11" font-weight="700">
+            ∑(xᵢ−x̄)² = ${fmt(s.sumSq, 2)} · s = ${fmt(s.sd, 2)}
+          </text>
+        `;
+
+        // Eje Y
+        const axX = p.x0 + padLeft;
+        out += `<line x1="${axX}" y1="${padTop}" x2="${axX}" y2="${padTop + plotH}" stroke="#64748b" stroke-width="1.2" />`;
+        for (let t = 0; t <= 4; t++) {
+          const tv = localMin + (span * t) / 4;
+          const ty = valToY(tv);
+          out += `
+            <line x1="${axX - 4}" y1="${ty}" x2="${p.x0 + p.w - padRight}" y2="${ty}" stroke="#f1f5f9" stroke-width="1" />
+            <text x="${axX - 7}" y="${ty + 3.5}" text-anchor="end" fill="#64748b" font-size="9.5">${fmt(tv, 1)}</text>
+          `;
+        }
+
+        // Línea horizontal de la Media (x̄)
+        out += `
+          <line x1="${axX}" y1="${yMean}" x2="${p.x0 + p.w - padRight}" y2="${yMean}" stroke="#d97706" stroke-width="2" />
+          <text x="${p.x0 + p.w - padRight}" y="${yMean - 5}" text-anchor="end" fill="#b45309" font-size="10" font-weight="700">
+            Media x̄ = ${fmt(s.mean, 2)}
+          </text>
+        `;
+
+        // Lollipops y Cuadrados de Desviación (x_i - x̄)^2
+        const stepX = plotW / (s.n + 1);
+        s.sorted.forEach((val, i) => {
+          const cx = axX + (i + 1) * stepX;
+          const cy = valToY(val);
+          const distPx = Math.abs(cy - yMean);
+          const sqSide = Math.min(distPx, stepX * 1.35);
+
+          if (state.showSquares && sqSide > 1.5) {
+            const sqY = Math.min(cy, yMean);
+            out += `
+              <rect x="${cx}" y="${sqY}" width="${sqSide}" height="${distPx}" fill="${p.sqFill}" fill-opacity="0.16" stroke="${p.sqFill}" stroke-opacity="0.45" stroke-width="1" />
+            `;
+          }
+
+          out += `
+            <line x1="${cx}" y1="${yMean}" x2="${cx}" y2="${cy}" stroke="${p.primary}" stroke-width="2" />
+            <circle cx="${cx}" cy="${cy}" r="4.2" fill="${p.primary}" stroke="#ffffff" stroke-width="1.3" class="dev-dot cursor-pointer" data-grp="${p.name}" data-val="${val}" data-mean="${s.mean}" />
+          `;
+        });
+
+        out += `
+          <text x="${p.x0 + p.w / 2}" y="${H - 22}" text-anchor="middle" fill="#64748b" font-size="10">
+            Observaciones ordenadas (i = 1 … ${s.n})
+          </text>
+        `;
+      });
+
+      svg.innerHTML = out;
+
+      svg.querySelectorAll(".dev-dot").forEach((el) => {
+        const grp = el.getAttribute("data-grp");
+        const val = Number(el.getAttribute("data-val"));
+        const mean = Number(el.getAttribute("data-mean"));
+        const dev = val - mean;
+        const sq = dev * dev;
+        el.addEventListener("mousemove", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-0.5">${escapeHtml(grp)} · xᵢ = ${fmt(val, 2)}</div>
+            <div>Desviación (xᵢ − x̄): <b>${dev >= 0 ? "+" : ""}${fmt(dev, 2)}</b></div>
+            <div>Cuadrado (xᵢ − x̄)²: <b>${fmt(sq, 3)}</b></div>
+          `);
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    // =========================================================================
+    // TABLA COMPARATIVA DE INDICADORES ESTADÍSTICOS
+    // =========================================================================
+    function renderComparisonTable() {
+      const a = state.statsA;
+      const b = state.statsB;
+      if (!a || !b) {
+        dom.comparisonTableBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Sin datos suficientes.</td></tr>`;
+        return;
+      }
+
+      const sdSymbol = state.isSample ? "$s$" : "$\\sigma$";
+      const varSymbol = state.isSample ? "$s^2$" : "$\\sigma^2$";
+
+      const rows = [
+        { label: "Tamaño de muestra ($n$)", valA: a.n, valB: b.n, note: "Cantidad de datos" },
+        { label: "Mínimo ($X_{\\min}$) / Máximo ($X_{\\max}$)", valA: `${fmt(a.min, 2)} / ${fmt(a.max, 2)}`, valB: `${fmt(b.min, 2)} / ${fmt(b.max, 2)}`, note: "Extremos" },
+        { label: "Rango Total ($R = X_{\\max} - X_{\\min}$)", valA: fmt(a.range, 2), valB: fmt(b.range, 2), note: "Sensible a extremos" },
+        { label: "Media Aritmética ($\\bar{x}$)", valA: fmt(a.mean, 2), valB: fmt(b.mean, 2), note: "Centro de masa", bold: true },
+        { label: "Mediana ($Me$)", valA: fmt(a.median, 2), valB: fmt(b.median, 2), note: "Percentil 50%" },
+        { label: "Cuartiles ($Q_1$ / $Q_3$)", valA: `${fmt(a.q1, 2)} / ${fmt(a.q3, 2)}`, valB: `${fmt(b.q1, 2)} / ${fmt(b.q3, 2)}`, note: "25% y 75%" },
+        { label: "Rango Intercuartílico ($IQR = Q_3 - Q_1$)", valA: fmt(a.iqr, 2), valB: fmt(b.iqr, 2), note: "Dispersión 50% central", highlight: "indigo" },
+        { label: `Varianza (${varSymbol})`, valA: fmt(a.variance, 3), valB: fmt(b.variance, 3), note: state.isSample ? "Divisor n − 1" : "Divisor N" },
+        { label: `Desviación Estándar (${sdSymbol})`, valA: fmt(a.sd, 2), valB: fmt(b.sd, 2), note: "Unidades originales", highlight: "blue" },
+        {
+          label: "Coeficiente de Variación ($CV$)",
+          valA: a.cv !== null ? `${fmt(a.cv, 1)} %` : "N/A",
+          valB: b.cv !== null ? `${fmt(b.cv, 1)} %` : "N/A",
+          note: "Dispersión relativa",
+          isCvRow: true
+        }
+      ];
+
+      let html = "";
+      rows.forEach((r) => {
+        const bgClass = r.isCvRow ? "bg-slate-50/90 font-bold" : (r.bold ? "font-semibold" : "");
+        const interpHtml = r.isCvRow
+          ? `<div class="flex flex-col items-center gap-1">
+               <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${a.cvCategory.badgeClass}">A: ${a.cvCategory.label}</span>
+               <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${b.cvCategory.badgeClass}">B: ${b.cvCategory.label}</span>
+             </div>`
+          : `<span class="text-xs text-slate-500">${r.note}</span>`;
+
+        html += `
+          <tr class="${bgClass} hover:bg-blue-50/40 transition-colors">
+            <td class="py-2.5 px-4 text-slate-800">${r.label}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-semibold text-blue-900">${r.valA}</td>
+            <td class="py-2.5 px-4 text-right font-mono font-semibold text-teal-900">${r.valB}</td>
+            <td class="py-2.5 px-4 text-center">${interpHtml}</td>
+          </tr>
+        `;
+      });
+
+      dom.comparisonTableBody.innerHTML = html;
+      triggerMathRender(dom.comparisonTableBody);
+    }
+
+    // =========================================================================
+    // INSPECTOR DE FÓRMULAS PASO A PASO (KATEX)
+    // =========================================================================
+    function renderFormulaInspector() {
+      const a = state.statsA;
+      const b = state.statsB;
+      if (!a || !b) return;
+
+      const tab = state.activeFormulaTab;
+      const isSample = state.isSample;
+
+      if (tab === "sd") {
+        const formulaTex = isSample
+          ? "$$s = \\sqrt{\\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}{n - 1}}$$"
+          : "$$\\sigma = \\sqrt{\\frac{\\sum_{i=1}^{N}(x_i - \\mu)^2}{N}}$$";
+        const sym = isSample ? "s" : "\\sigma";
+
+        dom.formulaInspectorBody.innerHTML = `
+          <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-bold uppercase text-blue-800 mb-1">
+              Desviación Estándar ${isSample ? "Muestral (n − 1)" : "Poblacional (N)"}
+            </p>
+            <div class="text-blue-950">${formulaTex}</div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-blue-900 text-xs mb-1">${escapeHtml(state.nameA)}:</p>
+              <p class="text-xs">Suma de cuadrados $\\sum(x_i - \\bar{x})^2 = ${fmt(a.sumSq, 2)}$; divisor $= ${a.denom}$.</p>
+              <p class="text-xs mt-1 font-semibold text-slate-800">
+                $${sym}_A = \\sqrt{\\frac{${fmt(a.sumSq, 2)}}{${a.denom}}} = \\sqrt{${fmt(a.variance, 3)}} = ${fmt(a.sd, 2)}$
+              </p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-teal-900 text-xs mb-1">${escapeHtml(state.nameB)}:</p>
+              <p class="text-xs">Suma de cuadrados $\\sum(x_i - \\bar{x})^2 = ${fmt(b.sumSq, 2)}$; divisor $= ${b.denom}$.</p>
+              <p class="text-xs mt-1 font-semibold text-slate-800">
+                $${sym}_B = \\sqrt{\\frac{${fmt(b.sumSq, 2)}}{${b.denom}}} = \\sqrt{${fmt(b.variance, 3)}} = ${fmt(b.sd, 2)}$
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (tab === "cv") {
+        const sdSym = isSample ? "s" : "\\sigma";
+        const cvAStr = a.cv !== null
+          ? `$$CV_A = \\frac{${fmt(a.sd, 2)}}{|${fmt(a.mean, 2)}|} \\times 100\\% = ${fmt(a.cv, 1)}\\%$$`
+          : "Indefinido porque $\\bar{x}_A = 0$.";
+        const cvBStr = b.cv !== null
+          ? `$$CV_B = \\frac{${fmt(b.sd, 2)}}{|${fmt(b.mean, 2)}|} \\times 100\\% = ${fmt(b.cv, 1)}\\%$$`
+          : "Indefinido porque $\\bar{x}_B = 0$.";
+
+        dom.formulaInspectorBody.innerHTML = `
+          <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-bold uppercase text-indigo-800 mb-1">Coeficiente de Variación (Adimensional)</p>
+            <div class="text-indigo-950">$$CV = \\frac{${sdSym}}{|\\bar{x}|} \\times 100\\%$$</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-blue-900 text-xs">${escapeHtml(state.nameA)}:</p>
+              <div class="text-xs">${cvAStr}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-teal-900 text-xs">${escapeHtml(state.nameB)}:</p>
+              <div class="text-xs">${cvBStr}</div>
+            </div>
+            <p class="text-xs text-slate-600">
+              <strong>Criterio:</strong> $CV < 15\\%$ indica baja dispersión (conjunto homogéneo); $CV > 30\\%$ indica alta dispersión (conjunto heterogéneo).
+            </p>
+          </div>
+        `;
+      } else {
+        dom.formulaInspectorBody.innerHTML = `
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-bold uppercase text-emerald-800 mb-1">Rango Intercuartílico y Regla de Atípicos</p>
+            <div class="text-emerald-950">$$IQR = Q_3 - Q_1 \\quad | \\quad [Q_1 - 1.5\\cdot IQR,\\; Q_3 + 1.5\\cdot IQR]$$</div>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-blue-900 mb-0.5">${escapeHtml(state.nameA)}:</p>
+              <p>$IQR_A = ${fmt(a.q3, 2)} - ${fmt(a.q1, 2)} = \\mathbf{${fmt(a.iqr, 2)}}$</p>
+              <p class="text-slate-600 mt-0.5">Vallas: $[${fmt(a.lowerFence, 2)},\\; ${fmt(a.upperFence, 2)}]$ · Outliers: <strong>${a.outliers.length}</strong></p>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-teal-900 mb-0.5">${escapeHtml(state.nameB)}:</p>
+              <p>$IQR_B = ${fmt(b.q3, 2)} - ${fmt(b.q1, 2)} = \\mathbf{${fmt(b.iqr, 2)}}$</p>
+              <p class="text-slate-600 mt-0.5">Vallas: $[${fmt(b.lowerFence, 2)},\\; ${fmt(b.upperFence, 2)}]$ · Outliers: <strong>${b.outliers.length}</strong></p>
+            </div>
+          </div>
+        `;
+      }
+
+      triggerMathRender(dom.formulaInspectorBody);
+    }
+
+    // =========================================================================
+    // CARGA DE ESCENARIOS, GENERADOR Y EXPORTACIÓN CSV
+    // =========================================================================
+    function loadScenario(key) {
+      const sc = SCENARIOS[key];
+      if (!sc) return;
+      state.scenarioKey = key;
+      state.nameA = sc.nameA;
+      state.nameB = sc.nameB;
+      state.dataA = [...sc.dataA];
+      state.dataB = [...sc.dataB];
+      state.independentScale = sc.independentScale;
+
+      dom.nameGroupA.value = state.nameA;
+      dom.nameGroupB.value = state.nameB;
+      dom.dataInputA.value = state.dataA.join(", ");
+      dom.dataInputB.value = state.dataB.join(", ");
+      dom.chkIndependentScale.checked = state.independentScale;
+
+      dom.classroomPrompts.innerHTML = sc.prompts.map(p => `<p>${p}</p>`).join("");
+      triggerMathRender(dom.classroomPrompts);
+
+      updateAll(false);
+    }
+
+    function randomNormalBoxMuller() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function generateNormalSample() {
+      const target = dom.genTargetGroup.value;
+      const n = Math.max(5, Math.min(100, parseInt(dom.genNInput.value, 10) || 25));
+      const mu = parseFloat(dom.genMeanInput.value);
+      const sigma = Math.max(0.05, parseFloat(dom.genSdInput.value) || 1);
+      const targetMean = Number.isNaN(mu) ? 10 : mu;
+
+      dom.genNInput.value = n;
+
+      // Generar muestra y centrar/escalar aproximadamente para que refleje mu y sigma deseados
+      const rawZ = [];
+      for (let i = 0; i < n; i++) {
+        rawZ.push(randomNormalBoxMuller());
+      }
+      const zMean = rawZ.reduce((a, b) => a + b, 0) / n;
+      const zSd = Math.sqrt(rawZ.reduce((a, b) => a + (b - zMean) ** 2, 0) / Math.max(1, n - 1)) || 1;
+
+      const decimals = sigma < 2 ? 2 : 1;
+      const generated = rawZ.map(z => {
+        const val = targetMean + ((z - zMean) / zSd) * sigma;
+        return Number(val.toFixed(decimals));
+      });
+
+      if (target === "A") {
+        state.dataA = generated;
+        dom.dataInputA.value = generated.join(", ");
+      } else {
+        state.dataB = generated;
+        dom.dataInputB.value = generated.join(", ");
+      }
+
+      updateAll(false);
+      showToast(`Muestra generada para ${target === "A" ? state.nameA : state.nameB} (n = ${n}).`);
+    }
+
+    function addOutlierToGroup(grp) {
+      const arr = grp === "A" ? state.dataA : state.dataB;
+      const st = grp === "A" ? state.statsA : state.statsB;
+      if (!st || arr.length === 0) return;
+
+      const jump = Math.max(st.iqr * 2.5, st.sd * 3.5, 2);
+      const outVal = Number((st.max + jump).toFixed(1));
+      arr.push(outVal);
+
+      if (grp === "A") {
+        dom.dataInputA.value = arr.map(v => fmt(v, 2)).join(", ");
+      } else {
+        dom.dataInputB.value = arr.map(v => fmt(v, 2)).join(", ");
+      }
+      updateAll(false);
+      showToast(`Valor atípico (${fmt(outVal, 1)}) añadido al ${grp === "A" ? state.nameA : state.nameB}.`);
+    }
+
+    function cleanOutliersFromGroup(grp) {
+      const st = grp === "A" ? state.statsA : state.statsB;
+      if (!st) return;
+      if (st.outliers.length === 0) {
+        showToast("Este grupo no tiene valores atípicos según 1.5·IQR.");
+        return;
+      }
+
+      const filtered = (grp === "A" ? state.dataA : state.dataB).filter(
+        v => v >= st.lowerFence && v <= st.upperFence
+      );
+      if (filtered.length < 2) return;
+
+      if (grp === "A") {
+        state.dataA = filtered;
+        dom.dataInputA.value = filtered.map(v => fmt(v, 2)).join(", ");
+      } else {
+        state.dataB = filtered;
+        dom.dataInputB.value = filtered.map(v => fmt(v, 2)).join(", ");
+      }
+      updateAll(false);
+      showToast(`Se eliminaron ${st.outliers.length} valor(es) atípico(s).`);
+    }
+
+    function exportReportCsv() {
+      const a = state.statsA;
+      const b = state.statsB;
+      if (!a || !b) {
+        showToast("No hay datos suficientes para exportar.");
+        return;
+      }
+
+      const modeLabel = state.isSample ? "Muestral (n-1)" : "Poblacional (N)";
+      const lines = [
+        "# Laboratorio de Estadistica - Modulo 3: Dispersion y Variabilidad",
+        `Tipo_Calculo,${modeLabel}`,
+        `Indicador,"${state.nameA.replace(/"/g, '""')}","${state.nameB.replace(/"/g, '""')}"`,
+        `n,${a.n},${b.n}`,
+        `Minimo,${fmt(a.min, 4)},${fmt(b.min, 4)}`,
+        `Maximo,${fmt(a.max, 4)},${fmt(b.max, 4)}`,
+        `Rango,${fmt(a.range, 4)},${fmt(b.range, 4)}`,
+        `Media,${fmt(a.mean, 4)},${fmt(b.mean, 4)}`,
+        `Mediana,${fmt(a.median, 4)},${fmt(b.median, 4)}`,
+        `Q1,${fmt(a.q1, 4)},${fmt(b.q1, 4)}`,
+        `Q3,${fmt(a.q3, 4)},${fmt(b.q3, 4)}`,
+        `IQR,${fmt(a.iqr, 4)},${fmt(b.iqr, 4)}`,
+        `Varianza,${fmt(a.variance, 4)},${fmt(b.variance, 4)}`,
+        `Desviacion_Estandar,${fmt(a.sd, 4)},${fmt(b.sd, 4)}`,
+        `Coeficiente_Variacion_Pct,${a.cv !== null ? fmt(a.cv, 2) : "N/A"},${b.cv !== null ? fmt(b.cv, 2) : "N/A"}`,
+        "",
+        `# Datos ${state.nameA}`,
+        a.sorted.join(","),
+        `# Datos ${state.nameB}`,
+        b.sorted.join(",")
+      ];
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `dispersion_variabilidad_modulo3.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Reporte comparativo exportado en CSV.");
+    }
+
+    // =========================================================================
+    // TOOLTIPS FLOTANTES
+    // =========================================================================
+    function showTooltip(event, html) {
+      dom.chartTooltip.innerHTML = html;
+      dom.chartTooltip.classList.remove("hidden");
+      triggerMathRender(dom.chartTooltip);
+
+      let left = event.clientX + 14;
+      let top = event.clientY + 14;
+      const rect = dom.chartTooltip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 10) left = event.clientX - rect.width - 14;
+      if (top + rect.height > window.innerHeight - 10) top = event.clientY - rect.height - 14;
+      dom.chartTooltip.style.left = `${left}px`;
+      dom.chartTooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      dom.chartTooltip.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    dom.btnCalcSample.addEventListener("click", () => {
+      state.isSample = true;
+      dom.btnCalcSample.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-900 shadow-xs transition cursor-pointer";
+      dom.btnCalcPop.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-100 hover:text-white transition cursor-pointer";
+      updateAll(true);
+    });
+
+    dom.btnCalcPop.addEventListener("click", () => {
+      state.isSample = false;
+      dom.btnCalcPop.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-900 shadow-xs transition cursor-pointer";
+      dom.btnCalcSample.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-100 hover:text-white transition cursor-pointer";
+      updateAll(true);
+    });
+
+    dom.btnResetScenario.addEventListener("click", () => {
+      loadScenario(state.scenarioKey);
+      showToast("Escenario reiniciado a sus valores originales.");
+    });
+
+    dom.btnExportCsv.addEventListener("click", exportReportCsv);
+    dom.scenarioSelect.addEventListener("change", (e) => loadScenario(e.target.value));
+
+    dom.nameGroupA.addEventListener("input", () => updateAll(true));
+    dom.nameGroupB.addEventListener("input", () => updateAll(true));
+
+    dom.dataInputA.addEventListener("input", () => {
+      state.dataA = parseNumbers(dom.dataInputA.value);
+      updateAll(false);
+    });
+
+    dom.dataInputB.addEventListener("input", () => {
+      state.dataB = parseNumbers(dom.dataInputB.value);
+      updateAll(false);
+    });
+
+    dom.btnOutlierA.addEventListener("click", () => addOutlierToGroup("A"));
+    dom.btnCleanOutliersA.addEventListener("click", () => cleanOutliersFromGroup("A"));
+    dom.btnOutlierB.addEventListener("click", () => addOutlierToGroup("B"));
+    dom.btnCleanOutliersB.addEventListener("click", () => cleanOutliersFromGroup("B"));
+
+    dom.btnGenerateSample.addEventListener("click", generateNormalSample);
+
+    // Pestañas de vista SVG
+    dom.tabViewBoxplot.addEventListener("click", () => {
+      state.activeView = "boxplot";
+      dom.tabViewBoxplot.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+      dom.tabViewDeviations.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer";
+      dom.boxplotControls.classList.remove("hidden");
+      dom.deviationControls.classList.add("hidden");
+      dom.svgLegend.classList.remove("hidden");
+      dom.svgTitle.textContent = "Comparación Paralela: Diagramas de Caja y Puntos Arrastrables";
+      dom.svgSubtitle.textContent = "Arrastra los puntos horizontalmente para ver cambiar s, IQR y CV en tiempo real";
+      triggerMathRender(dom.svgSubtitle);
+      renderMainSvg();
+    });
+
+    dom.tabViewDeviations.addEventListener("click", () => {
+      state.activeView = "deviations";
+      dom.tabViewDeviations.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+      dom.tabViewBoxplot.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer";
+      dom.boxplotControls.classList.add("hidden");
+      dom.deviationControls.classList.remove("hidden");
+      dom.svgLegend.classList.add("hidden");
+      dom.svgTitle.textContent = "Desviaciones Respecto a la Media y Cuadrados de Dispersión";
+      dom.svgSubtitle.textContent = "La varianza promedia las áreas cuadradas (xᵢ − x̄)² para evitar que las desviaciones positivas y negativas se cancelen";
+      renderMainSvg();
+    });
+
+    dom.chkShowSdBands.addEventListener("change", (e) => {
+      state.showSdBands = e.target.checked;
+      renderMainSvg();
+    });
+
+    dom.chkIndependentScale.addEventListener("change", (e) => {
+      state.independentScale = e.target.checked;
+      renderMainSvg();
+    });
+
+    dom.chkShowSquares.addEventListener("change", (e) => {
+      state.showSquares = e.target.checked;
+      renderMainSvg();
+    });
+
+    // Pestañas del Inspector de Fórmulas
+    function setFormulaTab(tabKey) {
+      state.activeFormulaTab = tabKey;
+      [dom.stepTabSd, dom.stepTabCv, dom.stepTabIqr].forEach(btn => {
+        btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      });
+      const activeBtn = tabKey === "sd" ? dom.stepTabSd : (tabKey === "cv" ? dom.stepTabCv : dom.stepTabIqr);
+      activeBtn.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-800 shadow-2xs transition cursor-pointer";
+      renderFormulaInspector();
+    }
+
+    dom.stepTabSd.addEventListener("click", () => setFormulaTab("sd"));
+    dom.stepTabCv.addEventListener("click", () => setFormulaTab("cv"));
+    dom.stepTabIqr.addEventListener("click", () => setFormulaTab("iqr"));
+
+    // Inicialización
+    window.addEventListener("DOMContentLoaded", () => {
+      loadScenario("igual_media");
+    });
+  </script>
+</body>
+</html>

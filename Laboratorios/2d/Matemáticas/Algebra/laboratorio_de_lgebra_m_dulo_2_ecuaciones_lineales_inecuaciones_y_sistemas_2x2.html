@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Álgebra — Módulo 2: Ecuaciones Lineales, Inecuaciones y Sistemas 2×2</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (100% katex.render, sin delimitadores crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Balanza y Rectas -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M4 7h16M6 7l-2 6h4l-2-6zm12 0l-2 6h4l-2-6zM8 21h8" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Álgebra y Pensamiento Variacional • Grados 8° y 9°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Álgebra — Módulo 2
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Ecuaciones Lineales (Balanza Algebraica), Inecuaciones e Intervalos, y Sistemas 2×2
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Reto Saber, Marcador y Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">Aciertos: 0 / 0</span>
+            </div>
+            <button id="btnNewSaberChallenge" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="balance" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Balanza Algebraica (Ecuaciones Lineales)
+        </button>
+        <button type="button" data-tab="inequality" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Inecuaciones e Intervalos
+        </button>
+        <button type="button" data-tab="systems" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Sistemas de Ecuaciones 2×2
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER (BLOQUEA RESULTADO HASTA RESPONDER) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Tipo Saber — <span id="saberTopicTag">Álgebra</span>
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Responde el Reto Saber para desbloquear la solución
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnCloseSaberCard" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración Libre
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <p id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></p>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: BALANZA ALGEBRAICA (ECUACIONES LINEALES)                   -->
+    <!-- ===================================================================== -->
+    <div id="panelBalance" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Ecuación y Operaciones
+          </h2>
+          <span id="balStatusPill" class="text-[11px] font-bold bg-blue-50 text-blue-900 px-2.5 py-1 rounded-full border border-blue-200">En equilibrio</span>
+        </div>
+
+        <!-- Selector de Presets -->
+        <div class="space-y-1.5">
+          <label for="balPresetSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500">
+            Ecuaciones de Práctica
+          </label>
+          <select id="balPresetSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="0">1) 2x + 3 = 11</option>
+            <option value="1">2) 3x + 2 = x + 10</option>
+            <option value="2">3) 4x − 5 = 2x + 3</option>
+            <option value="3">4) 5x − 4 = 2x + 5</option>
+            <option value="4">5) Personalizada (ax + b = cx + d)</option>
+          </select>
+        </div>
+
+        <!-- Sliders Personalizados (ocultos salvo preset 4) -->
+        <div id="balCustomSliders" class="hidden bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+          <span class="block text-xs font-bold uppercase text-slate-600">Coeficientes ax + b = cx + d</span>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <div class="flex justify-between font-semibold"><span>a (−5 a 5):</span><span id="valBalA" class="font-extrabold text-blue-900">2</span></div>
+              <input id="sliderBalA" type="range" min="-5" max="5" step="1" value="2" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>b (−12 a 12):</span><span id="valBalB" class="font-extrabold text-blue-900">3</span></div>
+              <input id="sliderBalB" type="range" min="-12" max="12" step="1" value="3" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>c (−5 a 5):</span><span id="valBalC" class="font-extrabold text-indigo-900">0</span></div>
+              <input id="sliderBalC" type="range" min="-5" max="5" step="1" value="0" class="w-full accent-indigo-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>d (−12 a 12):</span><span id="valBalD" class="font-extrabold text-indigo-900">11</span></div>
+              <input id="sliderBalD" type="range" min="-12" max="12" step="1" value="11" class="w-full accent-indigo-700 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Operaciones Simétricas en Ambos Platillos -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-blue-950 uppercase">Aplicar a Ambos Platillos</span>
+            <span class="text-[10px] font-bold text-blue-700">Principio de Equivalencia</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-balop="add1" class="bal-op-btn py-2 px-1 rounded-xl bg-white hover:bg-teal-50 text-teal-800 border border-teal-300 text-xs font-extrabold shadow-2xs transition cursor-pointer">+1</button>
+            <button type="button" data-balop="sub1" class="bal-op-btn py-2 px-1 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 text-xs font-extrabold shadow-2xs transition cursor-pointer">−1</button>
+            <button type="button" data-balop="addx" class="bal-op-btn py-2 px-1 rounded-xl bg-white hover:bg-blue-100 text-blue-800 border border-blue-300 text-xs font-extrabold shadow-2xs transition cursor-pointer">+x</button>
+            <button type="button" data-balop="subx" class="bal-op-btn py-2 px-1 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 text-xs font-extrabold shadow-2xs transition cursor-pointer">−x</button>
+          </div>
+
+          <button id="btnBalDivide" type="button" class="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+            Dividir ambos lados por coeficiente de x
+          </button>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnBalAutoStep" type="button" class="py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+              Paso automático →
+            </button>
+            <button id="btnBalReset" type="button" class="py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold rounded-xl transition cursor-pointer">
+              Reiniciar
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Verificación Automática -->
+        <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3.5 space-y-2">
+          <span class="block text-xs font-extrabold text-emerald-950 uppercase">Comprobación en Ecuación Original</span>
+          <div id="balVerifyKatex" class="bg-white rounded-lg border border-emerald-200 p-2.5 text-center text-emerald-950 overflow-x-auto text-xs"></div>
+        </div>
+      </aside>
+
+      <!-- Visualización SVG Balanza + Historial KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Balanza Algebraica de Dos Platillos
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Cada operación se aplica simultáneamente en ambos lados; pares opuestos (+1 con −1, +x con −x) se anulan
+              </p>
+            </div>
+            <div id="balCurrentEqBadge" class="bg-blue-50 px-3 py-1 rounded-xl border border-blue-200 text-blue-950 shrink-0"></div>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="balanceSvg" viewBox="0 0 740 310" class="w-full h-auto max-h-[325px] select-none" role="img" aria-label="Balanza algebraica de dos platillos"></svg>
+            </div>
+
+            <!-- Leyenda de Pesas -->
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-[11px] font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-3 rounded-xs bg-blue-600 inline-block"></span> Bloque +x</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-3 rounded-xs bg-rose-500 inline-block"></span> Bloque −x</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span> Ficha +1</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-orange-500 inline-block"></span> Ficha −1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Derivación Algebraica Paso a Paso (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-bold text-slate-800">Derivación Equivalente Paso a Paso</h3>
+            <span id="balStepsCount" class="text-xs font-semibold text-slate-500">1 paso</span>
+          </div>
+          <div id="balStepsContainer" class="space-y-2 max-h-[240px] overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: INECUACIONES E INTERVALOS                                  -->
+    <!-- ===================================================================== -->
+    <div id="panelInequality" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            Desigualdad Lineal
+          </h2>
+          <span id="ineqHeaderBadge" class="text-xs font-bold bg-indigo-50 text-indigo-900 px-2.5 py-1 rounded-full border border-indigo-200"></span>
+        </div>
+
+        <!-- Presets de Inecuaciones -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Casos Rápidos</span>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-ipreset="0" class="ineq-preset-btn text-left px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-xs font-bold transition cursor-pointer">
+              1) Estándar positivo: 2x − 4 &lt; 6
+            </button>
+            <button type="button" data-ipreset="1" class="ineq-preset-btn text-left px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-bold transition cursor-pointer">
+              2) Inversión de signo: −2x + 6 ≤ 10
+            </button>
+            <button type="button" data-ipreset="2" class="ineq-preset-btn text-left px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition cursor-pointer">
+              3) Variables en ambos lados: 3x − 4 &gt; 5x + 2
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector de Operador (<, <=, >, >=) -->
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">Símbolo de Desigualdad</span>
+          <div class="grid grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button type="button" data-iop="<" class="ineq-op-btn py-1.5 rounded-lg text-sm font-extrabold bg-blue-700 text-white shadow-2xs transition cursor-pointer">&lt;</button>
+            <button type="button" data-iop="<=" class="ineq-op-btn py-1.5 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">≤</button>
+            <button type="button" data-iop=">" class="ineq-op-btn py-1.5 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">&gt;</button>
+            <button type="button" data-iop=">=" class="ineq-op-btn py-1.5 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white transition cursor-pointer">≥</button>
+          </div>
+        </div>
+
+        <!-- Sliders a, b, c, d -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5 text-xs">
+          <span class="block font-bold uppercase text-slate-600">Coeficientes ax + b ⋚ cx + d</span>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex justify-between font-semibold"><span>a (−6 a 6):</span><span id="valIneqA" class="font-extrabold text-blue-900">2</span></div>
+              <input id="sliderIneqA" type="range" min="-6" max="6" step="1" value="2" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>b (−12 a 12):</span><span id="valIneqB" class="font-extrabold text-blue-900">-4</span></div>
+              <input id="sliderIneqB" type="range" min="-12" max="12" step="1" value="-4" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>c (−6 a 6):</span><span id="valIneqC" class="font-extrabold text-indigo-900">0</span></div>
+              <input id="sliderIneqC" type="range" min="-6" max="6" step="1" value="0" class="w-full accent-indigo-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>d (−12 a 12):</span><span id="valIneqD" class="font-extrabold text-indigo-900">6</span></div>
+              <input id="sliderIneqD" type="range" min="-12" max="12" step="1" value="6" class="w-full accent-indigo-700 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Punto de Prueba x0 -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2.5">
+          <div class="flex justify-between items-center text-xs font-bold text-blue-950">
+            <label for="sliderTestX0">Punto de Prueba (x₀):</label>
+            <span id="valTestX0" class="bg-white px-2.5 py-0.5 rounded-lg border border-blue-300 font-extrabold text-blue-900">x₀ = 0.0</span>
+          </div>
+          <input id="sliderTestX0" type="range" min="-10" max="10" step="0.5" value="0" class="w-full accent-blue-700 cursor-pointer" />
+          <div id="ineqTestCard" class="rounded-xl p-2.5 text-xs font-semibold border"></div>
+        </div>
+      </aside>
+
+      <!-- Recta Real SVG + Alerta Inversión de Signo + Tarjetas KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Recta Real y Conjunto Solución
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Círculo abierto (○) excluye el extremo (&lt;, &gt;); círculo cerrado (●) incluye el extremo (≤, ≥)
+              </p>
+            </div>
+            <span id="ineqBoundaryPill" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-blue-100 text-blue-900 border border-blue-200 shrink-0"></span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="inequalitySvg" viewBox="0 0 740 185" class="w-full h-auto max-h-[195px] select-none" role="img" aria-label="Recta real del conjunto solución de la inecuación"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOCO PEDAGÓGICO: INVERSIÓN DE SIGNO (visible cuando a - c < 0) -->
+        <div id="signReversalAlert" class="hidden bg-rose-50/95 border-2 border-rose-300 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start gap-3">
+            <div class="bg-rose-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg shrink-0 mt-0.5">¡INVERSIÓN DE SIGNO!</div>
+            <p class="text-xs text-rose-950 leading-relaxed">
+              El coeficiente de x es negativo (<strong id="negCoefVal">−2</strong> &lt; 0). Al dividir ambos lados por un número negativo, la recta numérica se <strong>refleja respecto al 0</strong>, por lo que el sentido de la desigualdad <strong>se invierte obligatoriamente</strong>.
+            </p>
+          </div>
+          <!-- Mini diagrama SVG de reflexión respecto al 0 -->
+          <div class="bg-white/90 rounded-xl border border-rose-200 p-2">
+            <svg id="reflectionMiniSvg" viewBox="0 0 680 76" class="w-full h-auto max-h-[82px] select-none" role="img" aria-label="Diagrama de reflexión por división negativa"></svg>
+          </div>
+        </div>
+
+        <!-- 3 Tarjetas KaTeX Sincronizadas -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2 md:col-span-3">
+            <span class="block text-xs font-extrabold uppercase text-blue-900">1. Resolución Paso a Paso</span>
+            <div id="ineqStepsKatex" class="bg-blue-50/70 rounded-xl border border-blue-200 p-3 text-center overflow-x-auto text-blue-950"></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2 md:col-span-1">
+            <span class="block text-xs font-extrabold uppercase text-indigo-900">2. Notación de Intervalo</span>
+            <div id="ineqIntervalKatex" class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-3 text-center overflow-x-auto text-indigo-950"></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2 md:col-span-2">
+            <span class="block text-xs font-extrabold uppercase text-emerald-900">3. Notación por Comprensión</span>
+            <div id="ineqSetKatex" class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3 text-center overflow-x-auto text-emerald-950"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: SISTEMAS DE ECUACIONES 2x2                                 -->
+    <!-- ===================================================================== -->
+    <div id="panelSystems" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Sistema Lineal 2×2
+          </h2>
+          <span id="sysDetPill" class="text-xs font-bold bg-slate-100 text-slate-800 px-2.5 py-1 rounded-full border border-slate-300"></span>
+        </div>
+
+        <!-- Selector de Presets -->
+        <div class="space-y-1.5">
+          <label for="sysPresetSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500">
+            Casos Clásicos de Sistemas 2×2
+          </label>
+          <select id="sysPresetSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="0">1) Solución Única (2x + y = 7, x − y = 2)</option>
+            <option value="1">2) Rectas Paralelas (2x + y = 6, 2x + y = −2)</option>
+            <option value="2">3) Rectas Coincidentes (x + 2y = 4, 2x + 4y = 8)</option>
+            <option value="3">4) Problema de Boletas (x + y = 10, 2x + 5y = 29)</option>
+          </select>
+        </div>
+
+        <!-- Ecuación 1 (Azul) -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2.5 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-extrabold text-blue-950 uppercase">Recta 1: a₁x + b₁y = c₁</span>
+            <span id="sysEq1SlopeLabel" class="font-mono font-bold text-blue-800"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <div class="flex justify-between font-semibold"><span>a₁:</span><span id="valSysA1" class="font-extrabold">2</span></div>
+              <input id="sliderSysA1" type="range" min="-6" max="6" step="1" value="2" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>b₁:</span><span id="valSysB1" class="font-extrabold">1</span></div>
+              <input id="sliderSysB1" type="range" min="-6" max="6" step="1" value="1" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>c₁:</span><span id="valSysC1" class="font-extrabold">7</span></div>
+              <input id="sliderSysC1" type="range" min="-20" max="30" step="1" value="7" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Ecuación 2 (Esmeralda) -->
+        <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3.5 space-y-2.5 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-extrabold text-emerald-950 uppercase">Recta 2: a₂x + b₂y = c₂</span>
+            <span id="sysEq2SlopeLabel" class="font-mono font-bold text-emerald-800"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <div class="flex justify-between font-semibold"><span>a₂:</span><span id="valSysA2" class="font-extrabold">1</span></div>
+              <input id="sliderSysA2" type="range" min="-6" max="6" step="1" value="1" class="w-full accent-emerald-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>b₂:</span><span id="valSysB2" class="font-extrabold">-1</span></div>
+              <input id="sliderSysB2" type="range" min="-6" max="6" step="1" value="-1" class="w-full accent-emerald-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>c₂:</span><span id="valSysC2" class="font-extrabold">2</span></div>
+              <input id="sliderSysC2" type="range" min="-20" max="30" step="1" value="2" class="w-full accent-emerald-700 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Selector de Método Algebraico -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Método de Resolución</span>
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button type="button" data-smethod="elimination" class="sys-method-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer">
+              Eliminación (Reducción)
+            </button>
+            <button type="button" data-smethod="substitution" class="sys-method-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">
+              Sustitución
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Plano Cartesiano SVG + Clasificación + Resolución KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Plano Cartesiano e Intersección de Rectas
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                El punto de corte (x, y) satisface simultáneamente ambas ecuaciones del sistema
+              </p>
+            </div>
+            <span id="sysClassBadge" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0"></span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="systemsSvg" viewBox="0 0 740 360" class="w-full h-auto max-h-[375px] select-none" role="img" aria-label="Plano cartesiano interactivo para sistemas 2x2"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel KaTeX: Determinante y Paso a Paso -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <h3 id="sysMethodHeading" class="text-sm font-bold text-slate-800">Resolución por Método de Eliminación</h3>
+            <div id="sysDetKatex" class="bg-slate-50 px-3 py-1 rounded-lg border border-slate-200 text-xs text-slate-800"></div>
+          </div>
+          <div id="sysStepsKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-4 text-center overflow-x-auto text-blue-950"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE EXPERIMENTACIÓN Y RETOS SABER -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Laboratorio y Retos Tipo Saber
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático de tus actividades y retos para exportar en formato .CSV</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnRecordFinding" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+            + Guardar Hallazgo Actual
+          </button>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[240px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Tema / Pestaña</th>
+              <th class="py-2.5 px-4 font-semibold">Actividad / ID</th>
+              <th class="py-2.5 px-4 font-semibold">Selección / Clave</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-400">
+                Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 8° y 9° — Módulo 2 de Álgebra: Ecuaciones Lineales, Inecuaciones y Sistemas 2×2
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES GENERALES Y RENDERIZADO KATEX PURO (CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    function renderMath(el, latex, displayMode = false) {
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === "function") {
+        try {
+          window.katex.render(latex, el, { displayMode, throwOnError: false });
+        } catch (err) {
+          el.textContent = latex;
+        }
+      } else {
+        el.textContent = latex;
+      }
+    }
+
+    // Formatea ax + b en LaTeX limpio
+    function formatLinearExprTex(coef, constVal, varName = "x") {
+      const parts = [];
+      if (Math.abs(coef) > 1e-9) {
+        if (Math.abs(coef - 1) < 1e-9) parts.push(varName);
+        else if (Math.abs(coef + 1) < 1e-9) parts.push(`-${varName}`);
+        else parts.push(`${fmtNum(coef, 2)}${varName}`);
+      }
+      if (Math.abs(constVal) > 1e-9) {
+        if (parts.length === 0) parts.push(fmtNum(constVal, 2));
+        else parts.push(constVal > 0 ? ` + ${fmtNum(constVal, 2)}` : ` - ${fmtNum(Math.abs(constVal), 2)}`);
+      }
+      return parts.length > 0 ? parts.join("") : "0";
+    }
+
+    // Formatea ax + by = c en LaTeX limpio
+    function formatStdLineTex(a, b, c) {
+      const parts = [];
+      if (a !== 0) {
+        if (a === 1) parts.push("x");
+        else if (a === -1) parts.push("-x");
+        else parts.push(`${a}x`);
+      }
+      if (b !== 0) {
+        const absB = Math.abs(b);
+        const term = absB === 1 ? "y" : `${absB}y`;
+        if (parts.length === 0) parts.push(b < 0 ? `-${term}` : term);
+        else parts.push(b > 0 ? ` + ${term}` : ` - ${term}`);
+      }
+      const lhs = parts.length > 0 ? parts.join("") : "0";
+      return `${lhs} = ${c}`;
+    }
+
+    function opToLatex(op) {
+      if (op === "<=") return "\\le";
+      if (op === ">=") return "\\ge";
+      return op;
+    }
+
+    function invertOp(op) {
+      if (op === "<") return ">";
+      if (op === "<=") return ">=";
+      if (op === ">") return "<";
+      return "<=";
+    }
+
+    function evalOp(lhs, op, rhs) {
+      if (op === "<") return lhs < rhs - 1e-9;
+      if (op === "<=") return lhs <= rhs + 1e-9;
+      if (op === ">") return lhs > rhs + 1e-9;
+      return lhs >= rhs - 1e-9;
+    }
+
+    // =========================================================================
+    // PRESETS DE LAS 3 PESTAÑAS
+    // =========================================================================
+    const BAL_PRESETS = [
+      { a: 2, b: 3, c: 0, d: 11 },
+      { a: 3, b: 2, c: 1, d: 10 },
+      { a: 4, b: -5, c: 2, d: 3 },
+      { a: 5, b: -4, c: 2, d: 5 },
+      { a: 2, b: 3, c: 0, d: 11, custom: true }
+    ];
+
+    const INEQ_PRESETS = [
+      { a: 2, b: -4, op: "<", c: 0, d: 6 },
+      { a: -2, b: 6, op: "<=", c: 0, d: 10 },
+      { a: 3, b: -4, op: ">", c: 5, d: 2 }
+    ];
+
+    const SYS_PRESETS = [
+      { a1: 2, b1: 1, c1: 7, a2: 1, b2: -1, c2: 2 },
+      { a1: 2, b1: 1, c1: 6, a2: 2, b2: 1, c2: -2 },
+      { a1: 1, b1: 2, c1: 4, a2: 2, b2: 4, c2: 8 },
+      { a1: 1, b1: 1, c1: 10, a2: 2, b2: 5, c2: 29 }
+    ];
+
+    // =========================================================================
+    // BANCO DE 8 RETOS TIPO SABER (2xA, 2xB, 2xC, 2xD)
+    // =========================================================================
+    const SABER_CHALLENGES = [
+      {
+        id: "S1",
+        tab: "balance",
+        topicTag: "Equilibrio de Paquetes (Ecuación Lineal)",
+        statement: "En una balanza en equilibrio, el platillo izquierdo tiene 3 cajas idénticas de peso x kg más 2 kg sueltos, y el platillo derecho tiene 1 caja de peso x kg más 10 kg sueltos (3x + 2 = x + 10). ¿Cuál es el peso x de cada caja?",
+        setup: () => {
+          loadBalanceEquation(3, 2, 1, 10, 1);
+        },
+        options: [
+          "x = 4 kg",
+          "x = 6 kg",
+          "x = 3 kg",
+          "x = 8 kg"
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! Restando x en ambos platillos: 2x + 2 = 10; restando 2: 2x = 8; dividiendo entre 2: x = 4 kg.",
+          "Error: sumaste 2 + 10 = 12 en lugar de restar 2 en ambos platillos.",
+          "Error: sumaste 3x + x = 4x en lugar de restar x en ambos lados.",
+          "Error: olvidaste dividir entre 2 al llegar a 2x = 8."
+        ]
+      },
+      {
+        id: "S2",
+        tab: "balance",
+        topicTag: "Plan de Telefonía (Equivalencia)",
+        statement: "Dos planes de datos igualan su costo mensual en miles de COP cuando se cumple la ecuación 4x − 5 = 2x + 3, donde x representa los gigabytes adicionales. ¿Para qué valor de x ambos planes cuestan exactamente lo mismo?",
+        setup: () => {
+          loadBalanceEquation(4, -5, 2, 3, 2);
+        },
+        options: [
+          "x = 1 GB",
+          "x = 4 GB",
+          "x = −1 GB",
+          "x = 8 GB"
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Error de signo: restaste 5 al 3 en lugar de sumar +5 en ambos lados.",
+          "¡Correcto! Restando 2x: 2x − 5 = 3; sumando 5 en ambos lados: 2x = 8; dividiendo entre 2: x = 4 GB.",
+          "Error de signo al despejar las constantes.",
+          "Error: olvidaste dividir entre el coeficiente 2 de x."
+        ]
+      },
+      {
+        id: "S3",
+        tab: "inequality",
+        topicTag: "Presupuesto Escolar (Inecuación)",
+        statement: "Un grupo estudiantil tiene un presupuesto limitado y modela el costo de x cuadernos mediante la inecuación 2x − 4 < 6. ¿Qué intervalo representa todos los valores reales de x que cumplen la condición?",
+        setup: () => {
+          state.ineqA = 2; state.ineqB = -4; state.ineqOp = "<"; state.ineqC = 0; state.ineqD = 6; state.testX0 = 3;
+        },
+        options: [
+          "(−∞, 5]",
+          "(5, +∞)",
+          "(−∞, 5)",
+          "(−∞, 1)"
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Error de extremo: el símbolo < es estricto (círculo abierto), por lo que 5 NO pertenece a la solución.",
+          "Error de sentido: al dividir por +2 positivo el sentido de la desigualdad NO se invierte.",
+          "¡Correcto! 2x < 10 → x < 5, lo cual corresponde al intervalo abierto (−∞, 5).",
+          "Error de signo: restaste 4 en lugar de sumar 4 a ambos lados."
+        ]
+      },
+      {
+        id: "S4",
+        tab: "inequality",
+        topicTag: "Inversión de Signo (Temperatura / Deuda)",
+        statement: "La variación térmica de un congelador satisface la desigualdad −2x + 6 ≤ 10. Al despejar x, ¿cuál es el conjunto solución correcto?",
+        setup: () => {
+          state.ineqA = -2; state.ineqB = 6; state.ineqOp = "<="; state.ineqC = 0; state.ineqD = 10; state.testX0 = 0;
+        },
+        options: [
+          "x ≤ −2, intervalo (−∞, −2]",
+          "x ≥ 2, intervalo [2, +∞)",
+          "x > −2, intervalo (−2, +∞)",
+          "x ≥ −2, intervalo [−2, +∞)"
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Error clásico: olvidaste invertir el sentido de ≤ a ≥ al dividir ambos lados por −2.",
+          "Error de signo: 4 ÷ (−2) = −2, no +2.",
+          "Error de extremo: la desigualdad original es ≤ (cerrada), por lo que −2 sí está incluido.",
+          "¡Correcto! −2x ≤ 4; al dividir entre −2 se invierte el símbolo: x ≥ −2, es decir, [−2, +∞)."
+        ]
+      },
+      {
+        id: "S5",
+        tab: "inequality",
+        topicTag: "Variables en Ambos Lados con Inversión",
+        statement: "Al resolver la inecuación 3x − 4 > 5x + 2 agrupando las x en el lado izquierdo se obtiene −2x > 6. ¿Qué punto de prueba x₀ pertenece al conjunto solución?",
+        setup: () => {
+          state.ineqA = 3; state.ineqB = -4; state.ineqOp = ">"; state.ineqC = 5; state.ineqD = 2; state.testX0 = -4;
+        },
+        options: [
+          "x₀ = −4 (porque la solución es x < −3)",
+          "x₀ = 0 (porque la solución es x > −3)",
+          "x₀ = −3 (porque −3 está incluido)",
+          "x₀ = 4 (porque la solución es x > 3)"
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! Al dividir −2x > 6 entre −2 se invierte el signo: x < −3. Con x₀ = −4: −16 > −18 (Verdadero).",
+          "Error: olvidaste invertir el signo al dividir por −2.",
+          "Error de extremo: el símbolo > es estricto, por lo que x = −3 da −13 > −13 (Falso).",
+          "Error de signo y de inversión."
+        ]
+      },
+      {
+        id: "S6",
+        tab: "systems",
+        topicTag: "Venta de Boletas (Sistema 2×2)",
+        statement: "Para un festival escolar se vendieron 10 boletas en total entre entradas de estudiante (x, a 2 mil COP) y adulto (y, a 5 mil COP), recaudando 29 mil COP (sistema: x + y = 10 y 2x + 5y = 29). ¿Cuántas boletas de cada tipo se vendieron?",
+        setup: () => {
+          loadSystemPreset(3);
+        },
+        options: [
+          "3 de estudiante y 7 de adulto",
+          "7 de estudiante y 3 de adulto",
+          "5 de estudiante y 5 de adulto",
+          "8 de estudiante y 2 de adulto"
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Invertiste las variables: 2(3) + 5(7) = 41 mil COP ≠ 29 mil COP.",
+          "¡Correcto! x = 7 y y = 3 cumplen 7 + 3 = 10 boletas y 2(7) + 5(3) = 14 + 15 = 29 mil COP.",
+          "Error: 2(5) + 5(5) = 35 mil COP ≠ 29 mil COP.",
+          "Error: 2(8) + 5(2) = 26 mil COP ≠ 29 mil COP."
+        ]
+      },
+      {
+        id: "S7",
+        tab: "systems",
+        topicTag: "Rectas Paralelas (Sin Solución)",
+        statement: "Dos empresas de mensajería modelan sus tarifas con las ecuaciones 2x + y = 6 y 2x + y = −2. Al graficar ambas rectas y calcular el determinante Δ, ¿cómo se clasifica este sistema?",
+        setup: () => {
+          loadSystemPreset(1);
+        },
+        options: [
+          "Compatible determinado con solución única (2, 2).",
+          "Compatible indeterminado con infinitas soluciones.",
+          "Incompatible (sin solución), porque Δ = 0 y las rectas son paralelas con distinta ordenada al origen.",
+          "Incompatible porque sus pendientes son perpendiculares."
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Falso: (2, 2) cumple la primera ecuación pero 2(2) + 2 = 6 ≠ −2.",
+          "Confusión: las rectas coincidentes requieren que también sean proporcionales los términos independientes (6 y −2 no lo son).",
+          "¡Correcto! Ambas tienen pendiente m = −2 (Δ = 2·1 − 2·1 = 0) pero distintos interceptos (6 y −2), así que nunca se cortan.",
+          "Incorrecto: rectas perpendiculares siempre se cortan en un punto único."
+        ]
+      },
+      {
+        id: "S8",
+        tab: "systems",
+        topicTag: "Rectas Coincidentes (Infinitas Soluciones)",
+        statement: "Considera el sistema formado por x + 2y = 4 y 2x + 4y = 8. ¿Qué ocurre al intentar resolverlo por eliminación y qué muestra su gráfica?",
+        setup: () => {
+          loadSystemPreset(2);
+        },
+        options: [
+          "Se obtiene 0 = 4, por lo que no tiene solución.",
+          "Tiene solución única en el punto (4, 0).",
+          "Tiene exactamente dos soluciones: (4, 0) y (0, 2).",
+          "Se obtiene la identidad 0 = 0 (rectas coincidentes), por lo que tiene infinitas soluciones."
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Error: la segunda ecuación es exactamente el doble de la primera, así que al restarlas queda 0 = 0, no 0 = 4.",
+          "Incompleto: (4, 0) es solo uno de los infinitos puntos sobre la recta.",
+          "Incorrecto: una recta contiene infinitos puntos, no solo sus dos cortes con los ejes.",
+          "¡Correcto! Ambas ecuaciones representan la misma recta y = −0.5x + 2, generando un sistema compatible indeterminado."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const state = {
+      activeTab: "balance", // 'balance' | 'inequality' | 'systems'
+
+      // Tab 1: Balanza Algebraica
+      balPresetIdx: 0,
+      balOrig: { a: 2, b: 3, c: 0, d: 11 },
+      balCur: { a: 2, b: 3, c: 0, d: 11 },
+      balLastOp: "Ecuación inicial",
+      balSteps: [],
+
+      // Tab 2: Inecuaciones
+      ineqA: 2, ineqB: -4, ineqOp: "<", ineqC: 0, ineqD: 6,
+      testX0: 0,
+
+      // Tab 3: Sistemas 2x2
+      sysPresetIdx: 0,
+      a1: 2, b1: 1, c1: 7,
+      a2: 1, b2: -1, c2: 2,
+      sysMethod: "elimination", // 'elimination' | 'substitution'
+
+      // Reto Tipo Saber
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelBalance").classList.toggle("hidden", tabName !== "balance");
+      document.getElementById("panelInequality").classList.toggle("hidden", tabName !== "inequality");
+      document.getElementById("panelSystems").classList.toggle("hidden", tabName !== "systems");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: BALANZA ALGEBRAICA (ECUACIONES LINEALES)
+    // =========================================================================
+    function loadBalanceEquation(a, b, c, d, presetIdx = 4) {
+      state.balPresetIdx = presetIdx;
+      state.balOrig = { a, b, c, d };
+      state.balCur = { a, b, c, d };
+      state.balLastOp = "Ecuación inicial";
+      state.balSteps = [{
+        opText: "Original",
+        eqTex: `${formatLinearExprTex(a, b)} = ${formatLinearExprTex(c, d)}`
+      }];
+      document.getElementById("balPresetSelect").value = String(presetIdx);
+      document.getElementById("sliderBalA").value = a;
+      document.getElementById("sliderBalB").value = b;
+      document.getElementById("sliderBalC").value = c;
+      document.getElementById("sliderBalD").value = d;
+      document.getElementById("valBalA").textContent = a;
+      document.getElementById("valBalB").textContent = b;
+      document.getElementById("valBalC").textContent = c;
+      document.getElementById("valBalD").textContent = d;
+    }
+
+    function applyBalanceOp(opKey) {
+      if (state.resultLocked) {
+        showToast("Responde primero el Reto Tipo Saber para desbloquear la balanza.");
+        return;
+      }
+      const cur = state.balCur;
+      let opLabel = "";
+      if (opKey === "add1") { cur.b += 1; cur.d += 1; opLabel = "+1 en ambos lados"; }
+      else if (opKey === "sub1") { cur.b -= 1; cur.d -= 1; opLabel = "−1 en ambos lados"; }
+      else if (opKey === "addx") { cur.a += 1; cur.c += 1; opLabel = "+x en ambos lados"; }
+      else if (opKey === "subx") { cur.a -= 1; cur.c -= 1; opLabel = "−x en ambos lados"; }
+      else if (opKey === "div") {
+        // Dividir por el coeficiente activo de x (si un solo lado tiene x)
+        const coef = Math.abs(cur.c) < 1e-9 ? cur.a : (Math.abs(cur.a) < 1e-9 ? cur.c : null);
+        if (coef === null || Math.abs(coef) < 1e-9 || Math.abs(coef - 1) < 1e-9) {
+          showToast("Agrupa primero las x en un solo platillo antes de dividir.");
+          return;
+        }
+        cur.a /= coef; cur.b /= coef; cur.c /= coef; cur.d /= coef;
+        opLabel = `÷ ${fmtNum(coef, 2)} en ambos lados`;
+      }
+
+      state.balLastOp = opLabel;
+      state.balSteps.push({
+        opText: opLabel,
+        eqTex: `${formatLinearExprTex(cur.a, cur.b)} = ${formatLinearExprTex(cur.c, cur.d)}`
+      });
+      renderBalanceTab();
+    }
+
+    function applyAutoBalanceStep() {
+      if (state.resultLocked) {
+        showToast("Responde primero el Reto Tipo Saber.");
+        return;
+      }
+      const cur = state.balCur;
+      // 1. Si hay x en el lado derecho, eliminarla
+      if (Math.abs(cur.c) > 1e-9) {
+        const delta = -cur.c;
+        cur.a += delta; cur.c = 0;
+        const lbl = delta > 0 ? `+${fmtNum(delta, 2)}x en ambos lados` : `−${fmtNum(Math.abs(delta), 2)}x en ambos lados`;
+        state.balLastOp = lbl;
+        state.balSteps.push({ opText: lbl, eqTex: `${formatLinearExprTex(cur.a, cur.b)} = ${formatLinearExprTex(cur.c, cur.d)}` });
+        renderBalanceTab();
+        return;
+      }
+      // 2. Si hay constante en el lado izquierdo, eliminarla
+      if (Math.abs(cur.b) > 1e-9 && Math.abs(cur.a) > 1e-9) {
+        const delta = -cur.b;
+        cur.b = 0; cur.d += delta;
+        const lbl = delta > 0 ? `+${fmtNum(delta, 2)} en ambos lados` : `−${fmtNum(Math.abs(delta), 2)} en ambos lados`;
+        state.balLastOp = lbl;
+        state.balSteps.push({ opText: lbl, eqTex: `${formatLinearExprTex(cur.a, cur.b)} = ${formatLinearExprTex(cur.c, cur.d)}` });
+        renderBalanceTab();
+        return;
+      }
+      // 3. Si el coeficiente de x != 1 y != 0, dividir
+      if (Math.abs(cur.a) > 1e-9 && Math.abs(cur.a - 1) > 1e-9) {
+        applyBalanceOp("div");
+        return;
+      }
+      showToast("La ecuación ya está completamente despejada.");
+    }
+
+    function renderBalanceTab() {
+      const cur = state.balCur;
+      const orig = state.balOrig;
+      const locked = state.resultLocked;
+
+      document.getElementById("balCustomSliders").classList.toggle("hidden", state.balPresetIdx !== 4);
+
+      const isSolved = (Math.abs(cur.a - 1) < 1e-9 && Math.abs(cur.b) < 1e-9 && Math.abs(cur.c) < 1e-9) ||
+                       (Math.abs(cur.c - 1) < 1e-9 && Math.abs(cur.d) < 1e-9 && Math.abs(cur.a) < 1e-9);
+      const pill = document.getElementById("balStatusPill");
+      if (locked) {
+        pill.textContent = "🔒 Reto Saber activo";
+        pill.className = "text-[11px] font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-300";
+      } else if (isSolved) {
+        pill.textContent = "✓ Incógnita despejada";
+        pill.className = "text-[11px] font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full border border-emerald-300";
+      } else {
+        pill.textContent = "En equilibrio";
+        pill.className = "text-[11px] font-bold bg-blue-50 text-blue-900 px-2.5 py-1 rounded-full border border-blue-200";
+      }
+
+      const eqTex = `${formatLinearExprTex(cur.a, cur.b)} = ${formatLinearExprTex(cur.c, cur.d)}`;
+      renderMath(document.getElementById("balCurrentEqBadge"), eqTex, false);
+
+      // Verificación automática
+      const diffA = orig.a - orig.c;
+      const verifyEl = document.getElementById("balVerifyKatex");
+      if (locked) {
+        renderMath(verifyEl, "x = ? \\quad (\\text{Responde el Reto Saber})", false);
+      } else if (Math.abs(diffA) < 1e-9) {
+        const msg = Math.abs(orig.b - orig.d) < 1e-9 ? "\\text{Identidad (Infinitas soluciones)}" : "\\text{Contradicción (Sin solución)}";
+        renderMath(verifyEl, msg, false);
+      } else {
+        const solX = (orig.d - orig.b) / diffA;
+        const lhsVal = orig.a * solX + orig.b;
+        const rhsVal = orig.c * solX + orig.d;
+        renderMath(verifyEl, `x = ${fmtNum(solX, 2)} \\implies ${fmtNum(lhsVal, 2)} = ${fmtNum(rhsVal, 2)} \\; \\checkmark`, false);
+      }
+
+      // Historial de pasos KaTeX
+      document.getElementById("balStepsCount").textContent = `${state.balSteps.length} ${state.balSteps.length === 1 ? "paso" : "pasos"}`;
+      const container = document.getElementById("balStepsContainer");
+      container.innerHTML = state.balSteps.map((st, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${idx === state.balSteps.length - 1 ? 'bg-blue-50/80 border-blue-200' : 'bg-slate-50 border-slate-200'}">
+          <span class="text-[11px] font-bold text-slate-500 shrink-0">${idx + 1}. ${escapeHtml(st.opText)}</span>
+          <div id="balStepTex_${idx}" class="text-blue-950 overflow-x-auto"></div>
+        </div>
+      `).join("");
+      state.balSteps.forEach((st, idx) => {
+        renderMath(document.getElementById(`balStepTex_${idx}`), st.eqTex, false);
+      });
+
+      drawBalanceSvg(cur, state.balLastOp, locked);
+    }
+
+    function drawBalanceSvg(cur, lastOp, locked) {
+      const svg = document.getElementById("balanceSvg");
+      const cx = 370, beamY = 212;
+      const leftPanX = 185, rightPanX = 555;
+
+      // Helper para dibujar pesas (+x, -x, +1, -1) sobre un platillo
+      const drawPanWeights = (panCx, coefX, constVal) => {
+        let s = "";
+        const nX = Math.min(8, Math.round(Math.abs(coefX)));
+        const n1 = Math.min(12, Math.round(Math.abs(constVal)));
+        const isPosX = coefX >= 0;
+        const isPos1 = constVal >= 0;
+
+        // Bloques de x en la fila inferior del platillo
+        const blockW = 28, blockH = 26, gap = 4;
+        const totalXW = nX * blockW + Math.max(0, nX - 1) * gap;
+        const startX = panCx - totalXW / 2;
+        for (let i = 0; i < nX; i++) {
+          const bx = startX + i * (blockW + gap);
+          const by = beamY - 10 - blockH;
+          s += `
+            <rect x="${bx}" y="${by}" width="${blockW}" height="${blockH}" rx="5" fill="${isPosX ? '#2563eb' : '#f43f5e'}" stroke="${isPosX ? '#1e3a8a' : '#9f1239'}" stroke-width="1.5" />
+            <text x="${bx + blockW / 2}" y="${by + 17}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">${isPosX ? '+x' : '−x'}</text>
+          `;
+        }
+
+        // Fichas de +1 / -1 encima de los bloques x (hasta 6 por fila)
+        const baseChipY = nX > 0 ? beamY - 46 : beamY - 22;
+        for (let i = 0; i < n1; i++) {
+          const row = Math.floor(i / 6);
+          const col = i % 6;
+          const colsInRow = Math.min(6, n1 - row * 6);
+          const rowW = colsInRow * 24;
+          const chipX = panCx - rowW / 2 + col * 24 + 12;
+          const chipY = baseChipY - row * 22;
+          s += `
+            <circle cx="${chipX}" cy="${chipY}" r="10" fill="${isPos1 ? '#0d9488' : '#f97316'}" stroke="${isPos1 ? '#115e59' : '#9a3412'}" stroke-width="1.4" />
+            <text x="${chipX}" y="${chipY + 3.5}" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">${isPos1 ? '+1' : '−1'}</text>
+          `;
+        }
+
+        // Si hay decimales o valores grandes, mostrar etiqueta exacta
+        if (!Number.isInteger(coefX) || !Number.isInteger(constVal) || Math.abs(coefX) > 8 || Math.abs(constVal) > 12) {
+          s += `<text x="${panCx}" y="${beamY - 96}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">(${fmtNum(coefX, 2)}x ${constVal >= 0 ? '+' : '−'} ${fmtNum(Math.abs(constVal), 2)})</text>`;
+        }
+        return s;
+      };
+
+      svg.innerHTML = `
+        <!-- Etiqueta de última operación aplicada a ambos lados -->
+        <rect x="235" y="14" width="270" height="28" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" />
+        <text x="370" y="32" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="800">${escapeHtml(lastOp)}</text>
+
+        <!-- Base y fulcro central -->
+        <polygon points="${cx},${beamY + 4} ${cx - 26},286 ${cx + 26},286" fill="#334155" />
+        <rect x="${cx - 65}" y="284" width="130" height="12" rx="6" fill="#0f172a" />
+
+        <!-- Viga horizontal en equilibrio -->
+        <line x1="${leftPanX}" y1="${beamY}" x2="${rightPanX}" y2="${beamY}" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
+        <circle cx="${cx}" cy="${beamY}" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+
+        <!-- Platillo Izquierdo -->
+        <rect x="${leftPanX - 110}" y="${beamY - 8}" width="220" height="10" rx="5" fill="#475569" />
+        <text x="${leftPanX}" y="${beamY + 26}" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">Miembro Izquierdo</text>
+        ${drawPanWeights(leftPanX, cur.a, cur.b)}
+
+        <!-- Platillo Derecho -->
+        <rect x="${rightPanX - 110}" y="${beamY - 8}" width="220" height="10" rx="5" fill="#475569" />
+        <text x="${rightPanX}" y="${beamY + 26}" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">Miembro Derecho</text>
+        ${drawPanWeights(rightPanX, cur.c, cur.d)}
+
+        <!-- Símbolo igual en el fulcro -->
+        <text x="${cx}" y="${beamY + 52}" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">=</text>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: INECUACIONES E INTERVALOS
+    // =========================================================================
+    function renderInequalityTab() {
+      const { ineqA: a, ineqB: b, ineqOp: op, ineqC: c, ineqD: d, testX0: x0 } = state;
+      const locked = state.resultLocked;
+
+      document.getElementById("valIneqA").textContent = a;
+      document.getElementById("valIneqB").textContent = b;
+      document.getElementById("valIneqC").textContent = c;
+      document.getElementById("valIneqD").textContent = d;
+      document.getElementById("valTestX0").textContent = `x₀ = ${x0.toFixed(1)}`;
+
+      document.querySelectorAll(".ineq-op-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-iop") === op;
+        btn.className = isCurr
+          ? "ineq-op-btn py-1.5 rounded-lg text-sm font-extrabold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "ineq-op-btn py-1.5 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      const origTex = `${formatLinearExprTex(a, b)} ${opToLatex(op)} ${formatLinearExprTex(c, d)}`;
+      renderMath(document.getElementById("ineqHeaderBadge"), origTex, false);
+
+      // Resolver (a - c)x op (d - b)
+      const coef = a - c;
+      const rhs = d - b;
+      const reversed = coef < 0;
+      const finalOp = reversed ? invertOp(op) : op;
+      const boundary = coef !== 0 ? rhs / coef : null;
+
+      // Alerta pedagógica de inversión de signo
+      const revBox = document.getElementById("signReversalAlert");
+      if (reversed && !locked) {
+        revBox.classList.remove("hidden");
+        document.getElementById("negCoefVal").textContent = String(coef);
+        drawReflectionMiniSvg(boundary);
+      } else {
+        revBox.classList.add("hidden");
+      }
+
+      // Evaluar punto de prueba x0 en la inecuación original
+      const lhs0 = a * x0 + b;
+      const rhs0 = c * x0 + d;
+      const isTrue = evalOp(lhs0, op, rhs0);
+      const testCard = document.getElementById("ineqTestCard");
+      testCard.className = isTrue
+        ? "rounded-xl p-2.5 text-xs font-semibold border bg-emerald-50 border-emerald-300 text-emerald-950"
+        : "rounded-xl p-2.5 text-xs font-semibold border bg-rose-50 border-rose-300 text-rose-950";
+      testCard.innerHTML = `
+        <div>Izq: <strong>${fmtNum(lhs0, 2)}</strong> ${escapeHtml(op)} Der: <strong>${fmtNum(rhs0, 2)}</strong></div>
+        <div class="mt-0.5 font-extrabold">${isTrue ? "✓ Verdadero (Pertenece a la solución)" : "✕ Falso (No pertenece a la solución)"}</div>
+      `;
+
+      const boundPill = document.getElementById("ineqBoundaryPill");
+      const stepsEl = document.getElementById("ineqStepsKatex");
+      const intEl = document.getElementById("ineqIntervalKatex");
+      const setEl = document.getElementById("ineqSetKatex");
+
+      if (locked) {
+        boundPill.textContent = "🔒 Solución oculta";
+        renderMath(stepsEl, `${origTex} \\implies x \\; ?`, false);
+        renderMath(intEl, "?", false);
+        renderMath(setEl, "\\{x \\in \\mathbb{R} \\mid ?\\}", false);
+        drawInequalitySvg(null, op, x0, isTrue, true);
+        return;
+      }
+
+      if (coef === 0) {
+        const alwaysTrue = evalOp(b, op, d);
+        boundPill.textContent = alwaysTrue ? "Todos los reales ℝ" : "Conjunto Vacío ∅";
+        renderMath(stepsEl, `${origTex} \\implies ${b} ${opToLatex(op)} ${d} \\; (${alwaysTrue ? "\\text{Siempre verdadero}" : "\\text{Falso}"})`, false);
+        renderMath(intEl, alwaysTrue ? "(-\\infty, +\\infty)" : "\\varnothing", false);
+        renderMath(setEl, alwaysTrue ? "\\mathbb{R}" : "\\varnothing", false);
+        drawInequalitySvg(alwaysTrue ? "ALL" : "NONE", op, x0, isTrue, false);
+        return;
+      }
+
+      const bStr = fmtNum(boundary, 2);
+      boundPill.textContent = `Extremo: x = ${bStr} (${finalOp === "<=" || finalOp === ">=" ? "Cerrado ●" : "Abierto ○"})`;
+
+      const step2 = `${fmtNum(coef, 2)}x ${opToLatex(op)} ${fmtNum(rhs, 2)}`;
+      const step3 = `x ${opToLatex(finalOp)} ${bStr}`;
+      renderMath(stepsEl, `${origTex} \\implies ${step2} \\implies ${step3}`, false);
+
+      let intervalTex = "";
+      if (finalOp === "<") intervalTex = `(-\\infty,\\; ${bStr})`;
+      else if (finalOp === "<=") intervalTex = `(-\\infty,\\; ${bStr}]`;
+      else if (finalOp === ">") intervalTex = `(${bStr},\\; +\\infty)`;
+      else intervalTex = `[${bStr},\\; +\\infty)`;
+
+      renderMath(intEl, intervalTex, false);
+      renderMath(setEl, `\\{x \\in \\mathbb{R} \\mid x ${opToLatex(finalOp)} ${bStr}\\}`, false);
+
+      drawInequalitySvg(boundary, finalOp, x0, isTrue, false);
+    }
+
+    function drawInequalitySvg(boundary, finalOp, x0, isTrue, locked) {
+      const svg = document.getElementById("inequalitySvg");
+      const W = 740, H = 185, pad = 42, axisY = 104;
+      const mapX = (x) => pad + ((Math.max(-10, Math.min(10, x)) + 10) / 20) * (W - 2 * pad);
+
+      let out = `
+        <line x1="${pad - 14}" y1="${axisY}" x2="${W - pad + 14}" y2="${axisY}" stroke="#334155" stroke-width="2.2" />
+        <polygon points="${W - pad + 18},${axisY} ${W - pad + 8},${axisY - 5} ${W - pad + 8},${axisY + 5}" fill="#334155" />
+        <polygon points="${pad - 18},${axisY} ${pad - 8},${axisY - 5} ${pad - 8},${axisY + 5}" fill="#334155" />
+      `;
+
+      for (let t = -10; t <= 10; t++) {
+        const px = mapX(t);
+        const isZero = t === 0;
+        const isEven = t % 2 === 0;
+        out += `<line x1="${px}" y1="${axisY - (isZero ? 11 : 6)}" x2="${px}" y2="${axisY + (isZero ? 11 : 6)}" stroke="${isZero ? '#0f172a' : '#64748b'}" stroke-width="${isZero ? 2.2 : 1.2}" />`;
+        if (isEven) {
+          out += `<text x="${px}" y="${axisY + 26}" text-anchor="middle" fill="${isZero ? '#0f172a' : '#475569'}" font-size="11" font-weight="${isZero ? 800 : 600}">${t}</text>`;
+        }
+      }
+
+      // Rayo solución (solo si no está bloqueado)
+      if (!locked && boundary !== "NONE") {
+        if (boundary === "ALL") {
+          out += `<line x1="${pad - 10}" y1="${axisY}" x2="${W - pad + 10}" y2="${axisY}" stroke="#2563eb" stroke-width="7" opacity="0.75" />`;
+        } else if (typeof boundary === "number") {
+          const bx = mapX(boundary);
+          const goesRight = finalOp === ">" || finalOp === ">=";
+          const isClosed = finalOp === "<=" || finalOp === ">=";
+          const rayEnd = goesRight ? W - pad + 10 : pad - 10;
+
+          out += `
+            <line x1="${bx}" y1="${axisY}" x2="${rayEnd}" y2="${axisY}" stroke="#2563eb" stroke-width="7" opacity="0.8" />
+            <circle cx="${bx}" cy="${axisY}" r="7.5" fill="${isClosed ? '#1d4ed8' : '#ffffff'}" stroke="#1d4ed8" stroke-width="3" />
+            <rect x="${Math.min(W - 95, Math.max(pad, bx - 32))}" y="30" width="64" height="22" rx="7" fill="#1d4ed8" />
+            <text x="${Math.min(W - 63, Math.max(pad + 32, bx))}" y="45" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">x = ${fmtNum(boundary, 2)}</text>
+            <line x1="${bx}" y1="52" x2="${bx}" y2="${axisY - 9}" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="3 2" />
+          `;
+        }
+      }
+
+      // Marcador del Punto de Prueba x0
+      const px0 = mapX(x0);
+      const col0 = isTrue ? "#059669" : "#e11d48";
+      out += `
+        <line x1="${px0}" y1="${axisY + 34}" x2="${px0}" y2="${axisY + 8}" stroke="${col0}" stroke-width="2" />
+        <polygon points="${px0},${axisY + 6} ${px0 - 6},${axisY + 16} ${px0 + 6},${axisY + 16}" fill="${col0}" />
+        <rect x="${Math.min(W - 96, Math.max(pad, px0 - 38))}" y="${axisY + 36}" width="76" height="22" rx="7" fill="${col0}" />
+        <text x="${Math.min(W - 58, Math.max(pad + 38, px0))}" y="${axisY + 51}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">x₀ = ${x0.toFixed(1)}</text>
+      `;
+
+      svg.innerHTML = out;
+    }
+
+    function drawReflectionMiniSvg(boundary) {
+      const svg = document.getElementById("reflectionMiniSvg");
+      svg.innerHTML = `
+        <line x1="60" y1="44" x2="620" y2="44" stroke="#64748b" stroke-width="1.8" />
+        <circle cx="340" cy="44" r="4.5" fill="#0f172a" />
+        <text x="340" y="64" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="800">0 (Eje de reflexión)</text>
+        <circle cx="450" cy="44" r="5" fill="#2563eb" />
+        <text x="450" y="64" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="700">+a</text>
+        <circle cx="230" cy="44" r="5" fill="#e11d48" />
+        <text x="230" y="64" text-anchor="middle" fill="#be123c" font-size="10" font-weight="700">−a</text>
+        <path d="M 445 36 Q 340 4 235 36" fill="none" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3" />
+        <text x="340" y="16" text-anchor="middle" fill="#be123c" font-size="10.5" font-weight="800">Multiplicar / dividir por negativo invierte izquierda ↔ derecha</text>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: SISTEMAS DE ECUACIONES 2x2
+    // =========================================================================
+    function loadSystemPreset(idx) {
+      const p = SYS_PRESETS[idx];
+      state.sysPresetIdx = idx;
+      state.a1 = p.a1; state.b1 = p.b1; state.c1 = p.c1;
+      state.a2 = p.a2; state.b2 = p.b2; state.c2 = p.c2;
+      document.getElementById("sysPresetSelect").value = String(idx);
+      syncSystemSliders();
+    }
+
+    function syncSystemSliders() {
+      const map = [
+        ["sliderSysA1", "valSysA1", state.a1], ["sliderSysB1", "valSysB1", state.b1], ["sliderSysC1", "valSysC1", state.c1],
+        ["sliderSysA2", "valSysA2", state.a2], ["sliderSysB2", "valSysB2", state.b2], ["sliderSysC2", "valSysC2", state.c2]
+      ];
+      map.forEach(([sid, vid, val]) => {
+        document.getElementById(sid).value = val;
+        document.getElementById(vid).textContent = val;
+      });
+    }
+
+    function formatSlopeInterceptPlain(a, b, c) {
+      if (b === 0) return a === 0 ? "0 = " + c : `x = ${fmtNum(c / a, 2)}`;
+      const m = -a / b;
+      const k = c / b;
+      const mStr = Math.abs(m) < 1e-9 ? "" : (Math.abs(m - 1) < 1e-9 ? "x" : (Math.abs(m + 1) < 1e-9 ? "−x" : `${fmtNum(m, 2)}x`));
+      const kStr = Math.abs(k) < 1e-9 ? (mStr ? "" : "0") : (mStr ? (k > 0 ? ` + ${fmtNum(k, 2)}` : ` − ${fmtNum(Math.abs(k), 2)}`) : fmtNum(k, 2));
+      return `y = ${mStr}${kStr}`;
+    }
+
+    function renderSystemsTab() {
+      const { a1, b1, c1, a2, b2, c2, sysMethod } = state;
+      const locked = state.resultLocked;
+
+      document.getElementById("sysEq1SlopeLabel").textContent = formatSlopeInterceptPlain(a1, b1, c1);
+      document.getElementById("sysEq2SlopeLabel").textContent = formatSlopeInterceptPlain(a2, b2, c2);
+
+      document.querySelectorAll(".sys-method-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-smethod") === sysMethod;
+        btn.className = isCurr
+          ? "sys-method-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "sys-method-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      const det = a1 * b2 - a2 * b1;
+      const detX = c1 * b2 - c2 * b1;
+      const detY = a1 * c2 - a2 * c1;
+
+      const detPill = document.getElementById("sysDetPill");
+      const classBadge = document.getElementById("sysClassBadge");
+      const detKatexEl = document.getElementById("sysDetKatex");
+      const stepsEl = document.getElementById("sysStepsKatex");
+
+      document.getElementById("sysMethodHeading").textContent = sysMethod === "elimination"
+        ? "Resolución por Método de Eliminación (Reducción)"
+        : "Resolución por Método de Sustitución";
+
+      let sysType = "unique";
+      let solX = null, solY = null;
+      if (det !== 0) {
+        sysType = "unique";
+        solX = detX / det;
+        solY = detY / det;
+      } else if (detX === 0 && detY === 0) {
+        sysType = "infinite";
+      } else {
+        sysType = "none";
+      }
+
+      if (locked) {
+        detPill.textContent = "Δ = ?";
+        classBadge.textContent = "🔒 Clasificación y solución ocultas";
+        classBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0";
+        renderMath(detKatexEl, "\\Delta = a_1 b_2 - a_2 b_1 = ?", false);
+        renderMath(stepsEl, `\\begin{cases} ${formatStdLineTex(a1, b1, c1)} \\\\ ${formatStdLineTex(a2, b2, c2)} \\end{cases} \\implies (x, y) = (?, ?)`, true);
+        drawSystemsSvg(a1, b1, c1, a2, b2, c2, null, null, sysType, true);
+        return;
+      }
+
+      detPill.textContent = `Δ = ${det}`;
+      renderMath(detKatexEl, `\\Delta = (${a1})(${b2}) - (${a2})(${b1}) = ${det}`, false);
+
+      if (sysType === "unique") {
+        classBadge.textContent = `✓ Compatible Determinado — Solución (${fmtNum(solX, 2)}, ${fmtNum(solY, 2)})`;
+        classBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0";
+      } else if (sysType === "none") {
+        classBadge.textContent = "✕ Incompatible (Sin Solución — Rectas Paralelas)";
+        classBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-rose-100 text-rose-900 border border-rose-300 shrink-0";
+      } else {
+        classBadge.textContent = "∞ Compatible Indeterminado (Infinitas Soluciones — Coincidentes)";
+        classBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-indigo-100 text-indigo-900 border border-indigo-300 shrink-0";
+      }
+
+      // Renderizar resolución KaTeX
+      const sysBlock = `\\begin{cases} ${formatStdLineTex(a1, b1, c1)} \\\\ ${formatStdLineTex(a2, b2, c2)} \\end{cases}`;
+      if (sysType === "unique") {
+        if (sysMethod === "elimination") {
+          renderMath(stepsEl, `${sysBlock} \\implies \\Delta_x = ${detX},\\; \\Delta_y = ${detY} \\implies x = \\frac{${detX}}{${det}} = ${fmtNum(solX, 2)},\\quad y = \\frac{${detY}}{${det}} = ${fmtNum(solY, 2)}`, true);
+        } else {
+          const isoTex = b1 !== 0
+            ? `y = \\frac{${c1} - (${a1})x}{${b1}}`
+            : `x = \\frac{${c1}}{${a1}}`;
+          renderMath(stepsEl, `${sysBlock} \\implies \\text{Despejando: } ${isoTex} \\implies x = ${fmtNum(solX, 2)},\\; y = ${fmtNum(solY, 2)}`, true);
+        }
+      } else if (sysType === "none") {
+        renderMath(stepsEl, `${sysBlock} \\implies \\Delta = 0,\\; \\text{se obtiene } 0 = ${fmtNum(detX !== 0 ? detX : detY, 2)} \\; (\\text{Sin solución})`, true);
+      } else {
+        renderMath(stepsEl, `${sysBlock} \\implies \\Delta = 0,\\; \\text{se obtiene } 0 = 0 \\; (\\text{Rectas coincidentes, infinitas soluciones})`, true);
+      }
+
+      drawSystemsSvg(a1, b1, c1, a2, b2, c2, solX, solY, sysType, false);
+    }
+
+    function drawSystemsSvg(a1, b1, c1, a2, b2, c2, solX, solY, sysType, locked) {
+      const svg = document.getElementById("systemsSvg");
+      const W = 740, H = 360, padX = 50, padY = 26;
+      const xMin = -10, xMax = 10, yMin = -10, yMax = 10;
+      const mapX = (x) => padX + ((x - xMin) / (xMax - xMin)) * (W - 2 * padX);
+      const mapY = (y) => H - padY - ((y - yMin) / (yMax - yMin)) * (H - 2 * padY);
+
+      let out = `<defs><clipPath id="sysPlotClip"><rect x="${padX}" y="${padY}" width="${W - 2 * padX}" height="${H - 2 * padY}" /></clipPath></defs>`;
+
+      // Cuadrícula
+      for (let g = -10; g <= 10; g += 2) {
+        const px = mapX(g), py = mapY(g);
+        out += `<line x1="${px}" y1="${padY}" x2="${px}" y2="${H - padY}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<line x1="${padX}" y1="${py}" x2="${W - padX}" y2="${py}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+
+      // Ejes
+      const ox = mapX(0), oy = mapY(0);
+      out += `
+        <line x1="${padX}" y1="${oy}" x2="${W - padX}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${padY}" x2="${ox}" y2="${H - padY}" stroke="#475569" stroke-width="1.8" />
+        <text x="${W - padX + 10}" y="${oy + 4}" fill="#334155" font-size="11" font-weight="800">x</text>
+        <text x="${ox + 8}" y="${padY + 6}" fill="#334155" font-size="11" font-weight="800">y</text>
+      `;
+
+      for (let g = -8; g <= 8; g += 2) {
+        if (g === 0) continue;
+        out += `<text x="${mapX(g)}" y="${oy + 14}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+        out += `<text x="${ox - 8}" y="${mapY(g) + 3}" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+      }
+
+      const buildLine = (a, b, c, color, dashed = false) => {
+        if (a === 0 && b === 0) return "";
+        let xA, yA, xB, yB;
+        if (b !== 0) {
+          xA = xMin; yA = (c - a * xA) / b;
+          xB = xMax; yB = (c - a * xB) / b;
+        } else {
+          xA = c / a; yA = yMin;
+          xB = c / a; yB = yMax;
+        }
+        return `<line x1="${mapX(xA).toFixed(1)}" y1="${mapY(yA).toFixed(1)}" x2="${mapX(xB).toFixed(1)}" y2="${mapY(yB).toFixed(1)}" stroke="${color}" stroke-width="2.8" ${dashed ? 'stroke-dasharray="7 5"' : ''} />`;
+      };
+
+      out += `<g clip-path="url(#sysPlotClip)">`;
+      out += buildLine(a1, b1, c1, "#2563eb", false);
+      out += buildLine(a2, b2, c2, "#059669", sysType === "infinite");
+
+      // Punto de intersección si es solución única y no está bloqueado
+      if (!locked && sysType === "unique" && solX >= xMin && solX <= xMax && solY >= yMin && solY <= yMax) {
+        const ix = mapX(solX), iy = mapY(solY);
+        out += `
+          <line x1="${ix}" y1="${oy}" x2="${ix}" y2="${iy}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" />
+          <line x1="${ox}" y1="${iy}" x2="${ix}" y2="${iy}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" />
+          <circle cx="${ix}" cy="${iy}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+          <rect x="${Math.min(W - padX - 108, Math.max(padX + 4, ix + 10))}" y="${Math.max(padY + 4, iy - 26)}" width="102" height="22" rx="7" fill="#d97706" />
+          <text x="${Math.min(W - padX - 57, Math.max(padX + 55, ix + 61))}" y="${Math.max(padY + 19, iy - 11)}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">
+            (${fmtNum(solX, 2)}, ${fmtNum(solY, 2)})
+          </text>
+        `;
+      }
+      out += `</g>`;
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (BLOQUEO PEDAGÓGICO Y DESBLOQUEO)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllInputsFromState();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+      document.getElementById("saberLockBadge").textContent = "🔒 Responde el Reto Saber para desbloquear la solución";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").textContent = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) state.saberScore += 1;
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore} / ${state.saberTotal}`;
+
+          state.resultLocked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Solución desbloqueada en el simulador";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `<strong>${isCorrect ? "¡Excelente!" : "Analicemos el distractor:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}`;
+
+          addLogEntry(q.topicTag, `Reto ${q.id}`, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(topic, actId, selected, correctOpt, result) {
+      const ts = new Date().toLocaleTimeString("es-CO", { hour12: false });
+      state.logEntries.push({ ts, topic, actId, selected, correctOpt, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${r.ts}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.topic)}</td>
+          <td class="py-2 px-4 text-slate-700">${escapeHtml(r.actId)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.selected)} (Clave: ${escapeHtml(r.correctOpt)})</td>
+          <td class="py-2 px-4 font-semibold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-slate-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = ["Timestamp,Modulo,Tema,Actividad_ID,Opcion_Seleccionada,Opcion_Correcta,Resultado"];
+      state.logEntries.forEach(r => {
+        const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+        lines.push([esc(r.ts), esc("Modulo 2"), esc(r.topic), esc(r.actId), esc(r.selected), esc(r.correctOpt), esc(r.result)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_algebra_modulo2.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_algebra_modulo2.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllInputsFromState() {
+      document.getElementById("sliderIneqA").value = state.ineqA;
+      document.getElementById("sliderIneqB").value = state.ineqB;
+      document.getElementById("sliderIneqC").value = state.ineqC;
+      document.getElementById("sliderIneqD").value = state.ineqD;
+      document.getElementById("sliderTestX0").value = state.testX0;
+      syncSystemSliders();
+    }
+
+    function updateAll() {
+      if (state.activeTab === "balance") renderBalanceTab();
+      if (state.activeTab === "inequality") renderInequalityTab();
+      if (state.activeTab === "systems") renderSystemsTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.getElementById("balPresetSelect").addEventListener("change", (e) => {
+      const idx = Number(e.target.value);
+      const p = BAL_PRESETS[idx];
+      loadBalanceEquation(p.a, p.b, p.c, p.d, idx);
+      renderBalanceTab();
+    });
+
+    ["sliderBalA", "sliderBalB", "sliderBalC", "sliderBalD"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        const a = Number(document.getElementById("sliderBalA").value);
+        const b = Number(document.getElementById("sliderBalB").value);
+        const c = Number(document.getElementById("sliderBalC").value);
+        const d = Number(document.getElementById("sliderBalD").value);
+        loadBalanceEquation(a, b, c, d, 4);
+        renderBalanceTab();
+      });
+    });
+
+    document.querySelectorAll(".bal-op-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyBalanceOp(btn.getAttribute("data-balop")));
+    });
+    document.getElementById("btnBalDivide").addEventListener("click", () => applyBalanceOp("div"));
+    document.getElementById("btnBalAutoStep").addEventListener("click", applyAutoBalanceStep);
+    document.getElementById("btnBalReset").addEventListener("click", () => {
+      const o = state.balOrig;
+      loadBalanceEquation(o.a, o.b, o.c, o.d, state.balPresetIdx);
+      renderBalanceTab();
+    });
+
+    // Tab 2 Listeners
+    document.querySelectorAll(".ineq-preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = INEQ_PRESETS[Number(btn.getAttribute("data-ipreset"))];
+        state.ineqA = p.a; state.ineqB = p.b; state.ineqOp = p.op; state.ineqC = p.c; state.ineqD = p.d;
+        syncAllInputsFromState();
+        renderInequalityTab();
+      });
+    });
+
+    document.querySelectorAll(".ineq-op-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.ineqOp = btn.getAttribute("data-iop");
+        renderInequalityTab();
+      });
+    });
+
+    ["sliderIneqA", "sliderIneqB", "sliderIneqC", "sliderIneqD", "sliderTestX0"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderIneqA") state.ineqA = v;
+        if (id === "sliderIneqB") state.ineqB = v;
+        if (id === "sliderIneqC") state.ineqC = v;
+        if (id === "sliderIneqD") state.ineqD = v;
+        if (id === "sliderTestX0") state.testX0 = v;
+        renderInequalityTab();
+      });
+    });
+
+    // Tab 3 Listeners
+    document.getElementById("sysPresetSelect").addEventListener("change", (e) => {
+      loadSystemPreset(Number(e.target.value));
+      renderSystemsTab();
+    });
+
+    ["sliderSysA1", "sliderSysB1", "sliderSysC1", "sliderSysA2", "sliderSysB2", "sliderSysC2"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderSysA1") state.a1 = v;
+        if (id === "sliderSysB1") state.b1 = v;
+        if (id === "sliderSysC1") state.c1 = v;
+        if (id === "sliderSysA2") state.a2 = v;
+        if (id === "sliderSysB2") state.b2 = v;
+        if (id === "sliderSysC2") state.c2 = v;
+        syncSystemSliders();
+        renderSystemsTab();
+      });
+    });
+
+    document.querySelectorAll(".sys-method-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.sysMethod = btn.getAttribute("data-smethod");
+        renderSystemsTab();
+      });
+    });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnNewSaberChallenge").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnCloseSaberCard").addEventListener("click", () => {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    });
+
+    document.getElementById("btnRecordFinding").addEventListener("click", () => {
+      if (state.resultLocked) { showToast("Responde primero el reto activo antes de guardar."); return; }
+      if (state.activeTab === "balance") {
+        addLogEntry("Balanza Algebraica", "Exploración", `${state.balOrig.a}x+${state.balOrig.b}=${state.balOrig.c}x+${state.balOrig.d}`, "-", "Registrado");
+      } else if (state.activeTab === "inequality") {
+        addLogEntry("Inecuaciones", "Exploración", `${state.ineqA}x+${state.ineqB} ${state.ineqOp} ${state.ineqC}x+${state.ineqD}`, "-", "Registrado");
+      } else {
+        addLogEntry("Sistemas 2×2", "Exploración", `Δ=${state.a1 * state.b2 - state.a2 * state.b1}`, "-", "Registrado");
+      }
+      showToast("Hallazgo guardado en la bitácora.");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      loadBalanceEquation(2, 3, 0, 11, 0);
+      loadSystemPreset(0);
+      syncAllInputsFromState();
+      switchTab("balance");
+    });
+  </script>
+</body>
+</html>

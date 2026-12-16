@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Cálculo — Módulo 3: Análisis de Curvas, Concavidad y Optimización (Grado 11°)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (100% katex.renderToString, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes softPulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+    }
+    @keyframes softPulseBlue {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); }
+    }
+    .pulse-inv { animation: softPulseGreen 0.75s ease-out 1; }
+    .pulse-var { animation: softPulseBlue 0.75s ease-out 1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL FIJO -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Curva con Máximo, Mínimo e Inflexión -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 18c2-11 5-11 9-6s7 5 9-6" />
+              <circle cx="7.2" cy="9.5" r="2" fill="#34d399" stroke="none" />
+              <circle cx="12" cy="12" r="2" fill="#fcd34d" stroke="none" />
+              <circle cx="16.8" cy="14.5" r="2" fill="#f87171" stroke="none" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Cálculo 11° · Módulo 3
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber 11°</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight mt-0.5">
+              Laboratorio de Cálculo — Módulo 3: Análisis de Curvas, Concavidad y Optimización (Grado 11°)
+            </h1>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Estudiante, Selector de Modo, Marcador y CSV -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-slate-950/40 p-1.5 rounded-xl border border-white/15">
+            <input id="inputStudentName" type="text" placeholder="Nombre del Estudiante" class="w-36 sm:w-40 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <input id="inputStudentCourse" type="text" placeholder="Curso (ej. 11A)" class="w-24 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          </div>
+
+          <!-- Selector de Modo: Exploración Guiada vs Reto Saber 11 -->
+          <div class="flex items-center bg-slate-950/60 p-1 rounded-xl border border-blue-400/25">
+            <button id="btnModeExplore" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-950 shadow-xs transition cursor-pointer">
+              Exploración Guiada
+            </button>
+            <button id="btnModeSaber" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-300 hover:bg-white/10 transition cursor-pointer">
+              Reto Tipo Saber 11 (9 preguntas)
+            </button>
+          </div>
+
+          <div class="bg-slate-950/50 border border-white/15 px-2.5 py-1 rounded-xl text-right">
+            <span id="headerScoreDisplay" class="block text-xs font-extrabold text-emerald-400">Aciertos: 0/9</span>
+            <span id="headerCompMini" class="block text-[10px] text-blue-200">IR: 0 · FE: 0 · AR: 0</span>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="curves" class="main-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Criterios de 1.ª y 2.ª Derivada (f, f', f'')
+        </button>
+        <button type="button" data-tab="geomopt" class="main-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Optimización Geométrica (Caja y Lata)
+        </button>
+        <button type="button" data-tab="econopt" class="main-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Optimización Económica (Marginales)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER 11 (SELECTOR 1-9 + BLOQUEO + VERIFICAR RESPUESTA) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Pregunta <span id="saberNumLabel">1</span>/9 — <span id="saberTopicTag">Optimización</span>
+          </span>
+          <span id="saberCompetencyBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border">
+            Interpretación y Representación
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultados bloqueados con ? hasta verificar
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnPrevSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            ← Anterior
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente →
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector numérico directo 1 al 9 -->
+      <div id="saberSelectorRow" class="flex flex-wrap items-center gap-1.5"></div>
+
+      <div id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <!-- Botón explícito Verificar Respuesta -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <span id="saberSelectedHint" class="text-xs font-semibold text-slate-600">Selecciona una opción (A, B, C o D) y presiona Verificar Respuesta.</span>
+        <button id="btnVerifySaber" type="button" disabled class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 hover:bg-blue-800 disabled:bg-slate-300 disabled:text-slate-500 text-white shadow-xs transition cursor-pointer disabled:cursor-not-allowed">
+          Verificar Respuesta
+        </button>
+      </div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: CRITERIOS DE LA 1.ª Y 2.ª DERIVADA (TRIPLE GRÁFICA)        -->
+    <!-- ===================================================================== -->
+    <div id="panelCurves" class="space-y-5">
+      <!-- Misión de Exploración Guiada -->
+      <section id="missionPanelCurves" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              Función y Cursor x₀
+            </h2>
+          </div>
+
+          <!-- Selector de 3 Funciones con Puntos Notables Exactos -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-cfn="f1" class="curve-fn-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"></button>
+            <button type="button" data-cfn="f2" class="curve-fn-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+            <button type="button" data-cfn="f3" class="curve-fn-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+          </div>
+
+          <!-- Slider x0 y Botones Rápidos -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderCurveX0">Cursor sincronizado x₀ (−3 a 3.5):</label>
+                <span id="valCurveX0" class="bg-white px-2.5 py-0.5 rounded border border-blue-300 font-extrabold text-blue-900">x₀ = 0.00</span>
+              </div>
+              <input id="sliderCurveX0" type="range" min="-3" max="3.5" step="0.05" value="0" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="block text-[10.5px] font-bold uppercase text-slate-500">Saltar a punto notable:</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="btnJumpMax" type="button" class="py-1.5 px-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold cursor-pointer">Máximo Local</button>
+                <button id="btnJumpMin" type="button" class="py-1.5 px-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 font-bold cursor-pointer">Mínimo Local</button>
+                <button id="btnJumpInf" type="button" class="py-1.5 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold cursor-pointer">Inflexión</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjetas en Vivo de Lectura (f, f', f'') -->
+          <div class="grid grid-cols-1 gap-2 text-xs">
+            <div id="curveCardF" class="rounded-xl border border-blue-200 bg-blue-50/60 p-2.5 flex items-center justify-between">
+              <span class="font-bold text-blue-900">Valor f(x₀):</span>
+              <span id="valCurveF" class="font-mono font-extrabold text-blue-950"></span>
+            </div>
+            <div id="curveCardDF" class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-2.5 flex items-center justify-between">
+              <span class="font-bold text-indigo-900">1.ª Derivada f'(x₀):</span>
+              <span id="valCurveDF" class="font-mono font-extrabold text-indigo-950"></span>
+            </div>
+            <div id="curveCardD2F" class="rounded-xl border border-purple-200 bg-purple-50/60 p-2.5 flex items-center justify-between">
+              <span class="font-bold text-purple-900">2.ª Derivada f''(x₀):</span>
+              <span id="valCurveD2F" class="font-mono font-extrabold text-purple-950"></span>
+            </div>
+          </div>
+
+          <!-- Clasificación Dinámica: Monotonía, Concavidad y Tipo de Punto -->
+          <div id="curveClassBox" class="rounded-xl p-3.5 border text-xs space-y-1.5 leading-relaxed"></div>
+
+          <!-- Alerta Didáctica Saber 11 -->
+          <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-3 text-[11.5px] text-amber-950 leading-relaxed space-y-1">
+            <strong class="block text-amber-900">💡 Cómo leer f(x) mirando solo la gráfica de f'(x)</strong>
+            <p>• Si <strong>f'(x) &gt; 0</strong> (arriba del eje X) → f(x) <strong>crece</strong>.<br/>• Si <strong>f'(x) cambia de + a −</strong> → hay un <strong>Máximo Local</strong>.<br/>• Si <strong>f'(x) tiene un máximo o mínimo</strong> → f''(x) = 0 (<strong>Punto de Inflexión</strong>).</p>
+          </div>
+        </aside>
+
+        <!-- Triple Gráfica SVG Sincronizada (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Triple Gráfica Sincronizada: f(x), f'(x) y f''(x) — Arrastra el cursor vertical
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  <span class="font-bold text-emerald-600">━ Crece (f'&gt;0)</span> · <span class="font-bold text-rose-600">━ Decrece (f'&lt;0)</span> · <span class="font-bold text-amber-600">━ Horizontal (f'=0)</span>
+                </p>
+              </div>
+              <span id="curvePointPill" class="text-xs font-extrabold px-3 py-1 rounded-xl border shrink-0"></span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="tripleCurvesSvg" viewBox="0 0 640 520" class="w-full h-auto max-h-[530px] select-none touch-none cursor-ew-resize rounded-xl border border-slate-200 bg-white" role="img" aria-label="Triple gráfica sincronizada de f, f prima y f doble prima"></svg>
+            </div>
+          </div>
+
+          <!-- Expresiones Simbólicas en KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-slate-500">Función f(x)</span>
+              <div id="curveEq1Katex" class="text-blue-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-slate-500">1.ª Derivada f'(x)</span>
+              <div id="curveEq2Katex" class="text-indigo-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-slate-500">2.ª Derivada f''(x)</span>
+              <div id="curveEq3Katex" class="text-purple-950 overflow-x-auto"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: TALLER DE OPTIMIZACIÓN GEOMÉTRICA (CAJA Y LATA)            -->
+    <!-- ===================================================================== -->
+    <div id="panelGeomOpt" class="hidden space-y-5">
+      <!-- Misión de Exploración Guiada -->
+      <section id="missionPanelGeom" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              Escenario Geométrico
+            </h2>
+            <span id="geomGoalPill" class="text-[11px] font-bold bg-emerald-50 text-emerald-900 px-2.5 py-0.5 rounded-full border border-emerald-200">Maximizar V</span>
+          </div>
+
+          <!-- Selector de 2 Escenarios -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-gsc="box" class="geom-sc-btn text-left px-3 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              1. Caja sin Tapa (Lámina 12×12 cm → Máx V)
+            </button>
+            <button type="button" data-gsc="can" class="geom-sc-btn text-left px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              2. Lata Cilíndrica (V = 16π cm³ → Mín Área)
+            </button>
+          </div>
+
+          <!-- Control de Variable (x o r) -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label id="lblGeomVar" for="sliderGeomVar">Corte de esquina x (0.2 a 5.8 cm):</label>
+                <span id="valGeomVar" class="bg-white px-2.5 py-0.5 rounded border border-blue-300 font-extrabold text-blue-900">x = 1.0 cm</span>
+              </div>
+              <input id="sliderGeomVar" type="range" min="0.2" max="5.8" step="0.1" value="1.0" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+
+            <!-- Interruptor Red Plana / Vista 3D (solo para Caja) -->
+            <div id="boxViewToggleWrap" class="grid grid-cols-2 gap-1.5 pt-1">
+              <button type="button" data-bview="net" class="box-view-btn py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 font-bold cursor-pointer">Ver Red Plana</button>
+              <button type="button" data-bview="3d" class="box-view-btn py-1.5 rounded-lg bg-indigo-700 text-white font-bold shadow-2xs cursor-pointer">Vista 3D Plegada</button>
+            </div>
+
+            <button id="btnGeomJumpOpt" type="button" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition cursor-pointer">
+              ★ Ir al Valor Óptimo (f' = 0)
+            </button>
+          </div>
+
+          <!-- Lecturas en Vivo -->
+          <div id="geomReadoutBox" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2 text-xs"></div>
+        </aside>
+
+        <!-- Doble SVG Sincronizado + Derivación KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- SVG Izquierdo: Escena Geométrica -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+              <div class="bg-slate-50 border-b border-slate-200 px-4 py-3">
+                <h3 id="geomSceneTitle" class="text-xs sm:text-sm font-bold text-slate-800">Caja sin Tapa (3D / Red Plana)</h3>
+              </div>
+              <div class="p-3 flex-1 flex items-center justify-center bg-slate-50/50">
+                <svg id="geomSceneSvg" viewBox="0 0 340 290" class="w-full h-auto max-h-[300px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Escena geométrica de optimización"></svg>
+              </div>
+            </div>
+
+            <!-- SVG Derecho: Curva V(x) o A(r) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+              <div class="bg-slate-50 border-b border-slate-200 px-4 py-3">
+                <h3 id="geomGraphTitle" class="text-xs sm:text-sm font-bold text-slate-800">Curva de Volumen V(x)</h3>
+              </div>
+              <div class="p-3 flex-1 flex items-center justify-center bg-slate-50/50">
+                <svg id="geomGraphSvg" viewBox="0 0 360 290" class="w-full h-auto max-h-[300px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Gráfica de la función objetivo de optimización"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Paso a Paso en KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2.5 text-xs">
+            <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+              Optimización Paso a Paso (Función Objetivo, Restricción y Derivadas)
+            </h3>
+            <div id="geomStep1Katex" class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center overflow-x-auto text-slate-900"></div>
+            <div id="geomStep2Katex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3 text-center overflow-x-auto text-blue-950"></div>
+            <div id="geomStep3Katex" class="bg-emerald-50/80 rounded-xl border border-emerald-200 p-3 text-center overflow-x-auto text-emerald-950"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: OPTIMIZACIÓN ECONÓMICA (ANÁLISIS MARGINAL EN MILES DE COP) -->
+    <!-- ===================================================================== -->
+    <div id="panelEconOpt" class="hidden space-y-5">
+      <!-- Misión de Exploración Guiada -->
+      <section id="missionPanelEcon" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Decisión Gerencial (miles de COP)
+            </h2>
+          </div>
+
+          <!-- Slider Producción q -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderEconQ">Producción q (0 a 12 cientos de u.):</label>
+                <span id="valEconQ" class="bg-white px-2.5 py-0.5 rounded border border-blue-300 font-extrabold text-blue-900">q = 3.0</span>
+              </div>
+              <input id="sliderEconQ" type="range" min="0" max="12" step="0.2" value="3.0" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+
+            <label class="flex items-center gap-2.5 cursor-pointer font-bold text-indigo-950 bg-white p-2.5 rounded-xl border border-indigo-200">
+              <input id="chkParallelTangents" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
+              <span>Mostrar Rectas Tangentes Paralelas</span>
+            </label>
+
+            <button id="btnEconJumpOpt" type="button" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition cursor-pointer">
+              ★ Ir a Utilidad Máxima (I' = C')
+            </button>
+          </div>
+
+          <!-- Semáforo de Decisión Gerencial -->
+          <div id="econSemaphoreCard" class="rounded-xl p-3.5 border-2 text-xs space-y-1.5 leading-relaxed"></div>
+
+          <!-- Lecturas Financieras en miles de COP -->
+          <div id="econReadoutBox" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-1.5 text-xs"></div>
+        </aside>
+
+        <!-- Doble SVG Sincronizado + Fórmulas Marginales KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- SVG Izquierdo: Ingreso I(q) y Costo C(q) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+              <div class="bg-slate-50 border-b border-slate-200 px-4 py-3">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-800">Ingreso I(q) vs. Costo C(q) (Brecha = U)</h3>
+              </div>
+              <div class="p-3 flex-1 flex items-center justify-center bg-slate-50/50">
+                <svg id="econICGraphSvg" viewBox="0 0 360 295" class="w-full h-auto max-h-[305px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Gráfica de ingreso y costo con tangentes paralelas"></svg>
+              </div>
+            </div>
+
+            <!-- SVG Derecho: Utilidad U(q) y Marginales I'(q), C'(q) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+              <div class="bg-slate-50 border-b border-slate-200 px-4 py-3">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-800">Utilidad U(q) y Marginales I'(q), C'(q)</h3>
+              </div>
+              <div class="p-3 flex-1 flex items-center justify-center bg-slate-50/50">
+                <svg id="econUMargSvg" viewBox="0 0 360 295" class="w-full h-auto max-h-[305px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Gráfica de utilidad y funciones marginales"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel KaTeX del Análisis Marginal -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2.5 text-xs">
+            <div id="econFuncsKatex" class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center overflow-x-auto text-slate-900"></div>
+            <div id="econMargKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3 text-center overflow-x-auto text-blue-950"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE RETOS SABER 11 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Desempeño por Competencias ICFES
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático listo para exportar en bitacora_calculo_modulo3.csv</p>
+        </div>
+        <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Limpiar</button>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Fecha/Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Reto</th>
+              <th class="py-2.5 px-4 font-semibold">Competencia ICFES</th>
+              <th class="py-2.5 px-4 font-semibold">Elegida / Clave</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-400">
+                Activa <strong>Reto Tipo Saber 11 (9 preguntas)</strong> para registrar tu evidencia por competencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grado 11° — Módulo 3 de Cálculo: Análisis de Curvas, Concavidad y Optimización
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HELPER KATEX PURO (100% katex.renderToString, CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    function renderLatex(latex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(latex, { displayMode, throwOnError: false });
+        } catch (err) {
+          return escapeHtml(latex);
+        }
+      }
+      return escapeHtml(latex);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    // =========================================================================
+    // MISIONES DE EXPLORACIÓN GUIADA (3 PASOS AUTOVERIFICABLES POR PESTAÑA)
+    // =========================================================================
+    const MISSIONS = {
+      curves: {
+        conclusion: "¡Misión 1 completada! Dominas la conexión vertical entre extremos de f(x), ceros de f'(x) y cambios de concavidad en f''(x).",
+        steps: [
+          { text: "Paso 1: Ubica un punto crítico donde f'(x₀) = 0 (deslizando x₀ o usando 'Máximo Local' / 'Mínimo Local').", done: false },
+          { text: "Paso 2: Ubica el punto de inflexión donde f''(x₀) = 0 y observa cómo cambia la concavidad de la curva.", done: false },
+          { text: "Paso 3: Cambia a la función 2 o 3 y comprueba en un máximo local que f''(x₀) < 0 (cóncava hacia abajo).", done: false }
+        ]
+      },
+      geomopt: {
+        conclusion: "¡Misión 2 completada! Verificaste cómo f'(x) = 0 encuentra el volumen máximo de la caja y el área mínima de la lata (h = 2r).",
+        steps: [
+          { text: "Paso 1: Desliza el corte x en la Caja sin Tapa para explorar cómo cambian la vista 3D y la curva V(x).", done: false },
+          { text: "Paso 2: Encuentra o salta al punto óptimo donde la tangente es horizontal (x = 2 cm en la caja o r = 2 cm en la lata).", done: false },
+          { text: "Paso 3: Cambia al escenario 'Lata Cilíndrica' y verifica que en el mínimo de material (r = 2 cm) se cumple h = 2r = 4 cm.", done: false }
+        ]
+      },
+      econopt: {
+        conclusion: "¡Misión 3 completada! Comprobaste que la utilidad máxima ocurre exactamente donde I'(q) = C'(q) y las tangentes son paralelas.",
+        steps: [
+          { text: "Paso 1: Activa la casilla 'Mostrar Rectas Tangentes Paralelas' para visualizar las pendientes de I(q) y C(q).", done: false },
+          { text: "Paso 2: Desliza q hasta encontrar el punto óptimo q = 6 donde I'(q) = C'(q) = 12 y las tangentes son paralelas.", done: false },
+          { text: "Paso 3: Prueba una zona de sobreproducción (q > 9) y observa cómo C'(q) supera a I'(q) reduciendo la utilidad.", done: false }
+        ]
+      }
+    };
+
+    function getTotalMissionsCompleted() {
+      return ["curves", "geomopt", "econopt"].reduce((acc, k) => acc + MISSIONS[k].steps.filter(s => s.done).length, 0);
+    }
+
+    function completeMission(tabKey, idx) {
+      const st = MISSIONS[tabKey].steps[idx];
+      if (!st || st.done) return;
+      st.done = true;
+      renderMissionPanel(tabKey);
+    }
+
+    function renderMissionPanel(tabKey) {
+      const mapId = { curves: "missionPanelCurves", geomopt: "missionPanelGeom", econopt: "missionPanelEcon" };
+      const container = document.getElementById(mapId[tabKey]);
+      const data = MISSIONS[tabKey];
+      const doneCount = data.steps.filter(x => x.done).length;
+      const pct = Math.round((doneCount / data.steps.length) * 100);
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Misión de Exploración Guiada</span>
+            <span class="text-xs font-bold text-slate-600">Progreso: <strong class="text-blue-900">${doneCount}/${data.steps.length}</strong></span>
+          </div>
+          <div class="w-full sm:w-44 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${data.steps.map(s => `
+            <div class="p-2.5 rounded-xl border text-xs transition-all ${s.done ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <div class="flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ${s.done ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-800'}">
+                  ${s.done ? "✓" : "•"}
+                </span>
+                <p class="font-semibold leading-snug">${escapeHtml(s.text)}</p>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        ${doneCount === data.steps.length ? `
+          <div class="bg-emerald-100 border border-emerald-300 rounded-xl px-3.5 py-2 text-xs font-extrabold text-emerald-950">
+            🎓 ${escapeHtml(data.conclusion)}
+          </div>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // BANCO DE 9 RETOS TIPO SABER 11 (2A, 3B, 2C, 2D · 3 IR, 3 FE, 3 AR)
+    // =========================================================================
+    const COMP_STYLES = {
+      "Interpretación y Representación": { code: "IR", cls: "bg-blue-100 text-blue-900 border-blue-300" },
+      "Formulación y Ejecución": { code: "FE", cls: "bg-indigo-100 text-indigo-900 border-indigo-300" },
+      "Argumentación": { code: "AR", cls: "bg-purple-100 text-purple-900 border-purple-300" }
+    };
+
+    const SABER_CHALLENGES = [
+      // --- PESTAÑA 1: CRITERIOS 1.ª Y 2.ª DERIVADA (3 preguntas) ---
+      {
+        id: "P1",
+        tab: "curves",
+        topicTag: "Lectura de f(x) desde la Gráfica de f'(x)",
+        competency: "Interpretación y Representación",
+        statement: `Observando la gráfica intermedia de la primera derivada ${renderLatex("f'(x) = 3x^2 - 3")} para ${renderLatex("f(x) = x^3 - 3x")}, se nota que ${renderLatex("f'(x)")} cruza el eje X en ${renderLatex("x = -1")} pasando de valores positivos (+) a negativos (−). ¿Qué punto notable presenta ${renderLatex("f(x)")} en ${renderLatex("x = -1")}?`,
+        setup: () => { state.curveFn = "f1"; state.curveX0 = -1.0; },
+        options: [
+          "Un Máximo Local (la curva deja de crecer y empieza a decrecer).",
+          "Un Mínimo Local (la curva deja de decrecer y empieza a crecer).",
+          "Un Punto de Inflexión únicamente.",
+          "Una asíntota vertical."
+        ],
+        correctIndex: 0, // A
+        strategy: "Criterio de la 1.ª Derivada: si f'(x) cambia de (+) a (−), las tangentes pasan de subir a bajar → Máximo Local.",
+        distractorNotes: [
+          "¡Correcto! El cambio de signo + → − en f'(x) garantiza un Máximo Local en x = −1.",
+          "Un Mínimo Local ocurre cuando f'(x) cambia de (−) a (+), como en x = 1.",
+          "El punto de inflexión ocurre donde f''(x) = 0 (en x = 0), no donde f'(x) = 0.",
+          "Los polinomios son continuos y no tienen asíntotas verticales."
+        ]
+      },
+      {
+        id: "P2",
+        tab: "curves",
+        topicTag: "Criterio de la Segunda Derivada",
+        competency: "Formulación y Ejecución",
+        statement: `Para la función ${renderLatex("f(x) = -x^3 + 3x^2")}, su primera derivada es ${renderLatex("f'(x) = -3x^2 + 6x")} y su segunda derivada es ${renderLatex("f''(x) = -6x + 6")}. Evaluando en el punto crítico ${renderLatex("x = 2")}, ¿cuánto vale ${renderLatex("f''(2)")} y qué clasifica?`,
+        setup: () => { state.curveFn = "f2"; state.curveX0 = 2.0; },
+        options: [
+          renderLatex("f''(2) = +6 > 0 \\implies \\text{Mínimo Local}"),
+          renderLatex("f''(2) = -6 < 0 \\implies \\text{Máximo Local (cóncava hacia abajo)}"),
+          renderLatex("f''(2) = 0 \\implies \\text{Punto de Inflexión}"),
+          renderLatex("f''(2) = -12 < 0 \\implies \\text{Mínimo Local}")
+        ],
+        correctIndex: 1, // B
+        strategy: "Sustituye x = 2 en f''(x) = −6(2) + 6 = −6 < 0. Como es negativa, la curva es cóncava hacia abajo (∩) → Máximo Local.",
+        distractorNotes: [
+          "Error de signo: −6(2) + 6 = −12 + 6 = −6, no +6.",
+          "¡Correcto! f''(2) = −6 < 0 confirma concavidad hacia abajo y un Máximo Local en (2, 4).",
+          "f''(x) = 0 ocurre en x = 1 (punto de inflexión), no en x = 2.",
+          "Error doble: −12 + 6 = −6, y además f'' < 0 indica máximo, no mínimo."
+        ]
+      },
+      {
+        id: "P3",
+        tab: "curves",
+        topicTag: "Condición de Punto de Inflexión",
+        competency: "Argumentación",
+        statement: `Un estudiante observa ${renderLatex("f(x) = -x^3 + 3x^2")} en ${renderLatex("x = 1")} (donde ${renderLatex("f''(1) = 0")}) y afirma que allí debe haber un máximo o un mínimo porque "una derivada dio cero". ¿Por qué es incorrecta su conclusión?`,
+        setup: () => { state.curveFn = "f2"; state.curveX0 = 1.0; },
+        options: [
+          "Porque f''(1) no es cero, vale 3.",
+          "Porque los máximos y mínimos nunca tienen derivada cero.",
+          `Porque ${renderLatex("f''(1) = 0")} con cambio de signo indica un Punto de Inflexión (cambio de concavidad), mientras ${renderLatex("f'(1) = 3 \\neq 0")} sigue creciendo.`,
+          "Su conclusión es correcta: siempre que f''(x) = 0 hay un extremo local."
+        ],
+        correctIndex: 2, // C
+        strategy: "No confundas f'(x) = 0 (tangente horizontal, candidato a extremo) con f''(x) = 0 (candidato a punto de inflexión).",
+        distractorNotes: [
+          "Falso: f''(1) = −6(1) + 6 = 0; es f'(1) quien vale 3.",
+          "Falso: en funciones suaves los extremos locales siempre cumplen f'(x) = 0.",
+          "¡Correcto! En x = 1 la curva cambia de cóncava hacia arriba a cóncava hacia abajo, pero sigue subiendo (f'(1) = 3).",
+          "Error conceptual clásico: f'' = 0 analiza curvatura, no extremos."
+        ]
+      },
+
+      // --- PESTAÑA 2: OPTIMIZACIÓN GEOMÉTRICA (3 preguntas) ---
+      {
+        id: "P4",
+        tab: "geomopt",
+        topicTag: "Volumen Máximo de Caja sin Tapa",
+        competency: "Formulación y Ejecución",
+        statement: `De una lámina cuadrada de ${renderLatex("12\\text{ cm} \\times 12\\text{ cm}")} se cortan cuadrados de lado ${renderLatex("x")} en las 4 esquinas para armar una caja sin tapa de volumen ${renderLatex("V(x) = 4x^3 - 48x^2 + 144x")}. Al resolver ${renderLatex("V'(x) = 12x^2 - 96x + 144 = 0")} dentro del dominio físico ${renderLatex("(0, 6)")}, ¿qué corte ${renderLatex("x")} maximiza el volumen y cuál es ${renderLatex("V_{\\max}")}?`,
+        setup: () => { state.geomSc = "box"; state.boxX = 1.2; state.boxView = "3d"; },
+        options: [
+          renderLatex("x = 6\\text{ cm},\\; V_{\\max} = 0\\text{ cm}^3"),
+          renderLatex("x = 3\\text{ cm},\\; V_{\\max} = 108\\text{ cm}^3"),
+          renderLatex("x = 1\\text{ cm},\\; V_{\\max} = 100\\text{ cm}^3"),
+          renderLatex("x = 2\\text{ cm},\\; V_{\\max} = 128\\text{ cm}^3")
+        ],
+        correctIndex: 3, // D
+        strategy: "Factoriza 12(x² − 8x + 12) = 12(x − 2)(x − 6) = 0. Descarta x = 6 (anula la base) y evalúa V(2) = 2(12 − 4)² = 2(64) = 128 cm³.",
+        distractorNotes: [
+          "x = 6 cm elimina por completo la lámina (volumen cero, mínimo absoluto).",
+          "En x = 3 cm la derivada es negativa; el volumen ya empezó a bajar (108 < 128).",
+          "En x = 1 cm el volumen es 100 cm³, aún por debajo del óptimo.",
+          "¡Correcto! x = 2 cm produce una base de 8×8 cm y altura 2 cm → V_max = 128 cm³."
+        ]
+      },
+      {
+        id: "P5",
+        tab: "geomopt",
+        topicTag: "Proporción Óptima en Lata Cilíndrica",
+        competency: "Interpretación y Representación",
+        statement: `Para fabricar una lata cilíndrica de volumen fijo ${renderLatex("V = 16\\pi\\text{ cm}^3")} usando la mínima cantidad de hojalata ${renderLatex("A(r) = 2\\pi r^2 + \\frac{32\\pi}{r}")}, se halla el mínimo exacto en ${renderLatex("r = 2\\text{ cm}")}. ¿Cuál es la altura óptima ${renderLatex("h = 16/r^2")} y qué proporción geométrica cumple la lata?`,
+        setup: () => { state.geomSc = "can"; state.canR = 2.0; },
+        options: [
+          renderLatex("h = 4\\text{ cm} \\text{ (la altura es igual al diámetro: } h = 2r\\text{)}"),
+          renderLatex("h = 2\\text{ cm} \\text{ (la altura es igual al radio: } h = r\\text{)}"),
+          renderLatex("h = 8\\text{ cm} \\text{ (la altura es 4 veces el radio)}"),
+          renderLatex("h = 16\\text{ cm}")
+        ],
+        correctIndex: 0, // A
+        strategy: "Sustituye r = 2 en la restricción h = 16 / 2² = 4 cm. Como el diámetro es 2r = 4 cm, el cilindro óptimo tiene perfil cuadrado (h = 2r).",
+        distractorNotes: [
+          "¡Correcto! h = 16/4 = 4 cm = 2r, lo que minimiza el área superficial a 24π cm².",
+          "Error: dividiste 16 entre 8 en lugar de dividir entre r² = 4.",
+          "Error: dividiste 16 entre r = 2 en lugar de r² = 4.",
+          "Olvidaste dividir entre r²."
+        ]
+      },
+      {
+        id: "P6",
+        tab: "geomopt",
+        topicTag: "Restricción del Dominio Físico",
+        competency: "Argumentación",
+        statement: `Al resolver ${renderLatex("V'(x) = 12(x - 2)(x - 6) = 0")} para la caja de lámina ${renderLatex("12 \\times 12\\text{ cm}")}, se obtienen dos soluciones algebraicas: ${renderLatex("x = 2")} y ${renderLatex("x = 6")}. ¿Por qué debe descartarse ${renderLatex("x = 6")} como solución de volumen máximo?`,
+        setup: () => { state.geomSc = "box"; state.boxX = 5.5; state.boxView = "net"; },
+        options: [
+          "Porque x = 6 es un número par.",
+          `Porque el ancho de la base es ${renderLatex("12 - 2x")}: si ${renderLatex("x = 6")}, la base mide 0 cm (volumen nulo, mínimo en el extremo del dominio).`,
+          "Porque V'(6) no es igual a 0.",
+          "No debe descartarse: x = 6 da el mismo volumen que x = 2."
+        ],
+        correctIndex: 1, // B
+        strategy: "En todo problema de optimización Saber 11, verifica siempre el dominio físico (longitudes estrictamente positivas: 12 − 2x > 0 → x < 6).",
+        distractorNotes: [
+          "Argumento irrelevante: x = 2 también es par.",
+          "¡Correcto! Con x = 6 se corta toda la lámina en 4 cuadrados y no queda base para plegar la caja.",
+          "Falso: algebraicamente V'(6) sí es 0, pero corresponde a un mínimo local (V = 0).",
+          "Falso: V(6) = 0 cm³ mientras V(2) = 128 cm³."
+        ]
+      },
+
+      // --- PESTAÑA 3: OPTIMIZACIÓN ECONÓMICA (3 preguntas) ---
+      {
+        id: "P7",
+        tab: "econopt",
+        topicTag: "Utilidad Máxima (Ingreso Marginal = Costo Marginal)",
+        competency: "Formulación y Ejecución",
+        statement: `Una empresa modela su ingreso y costo (en miles de COP) como ${renderLatex("I(q) = 24q - q^2")} y ${renderLatex("C(q) = 0.5q^2 + 6q + 20")}. Igualando el ingreso marginal ${renderLatex("I'(q) = 24 - 2q")} con el costo marginal ${renderLatex("C'(q) = q + 6")}, ¿qué nivel de producción ${renderLatex("q")} maximiza la utilidad y de cuánto es?`,
+        setup: () => { state.econQ = 3.0; state.showParallelTan = true; },
+        options: [
+          "q = 12 cientos de u., utilidad máxima de 0 miles de COP",
+          "q = 4 cientos de u., utilidad máxima de 28 miles de COP",
+          "q = 6 cientos de u., utilidad máxima de 34 miles de COP",
+          "q = 6 cientos de u., utilidad máxima de 108 miles de COP"
+        ],
+        correctIndex: 2, // C
+        strategy: "Resuelve 24 − 2q = q + 6 → 18 = 3q → q = 6. Luego evalúa U(6) = I(6) − C(6) = 108 − 74 = 34 miles de COP.",
+        distractorNotes: [
+          "En q = 12 se maximiza el ingreso I(q), pero los costos ya superan a los ingresos (hay pérdida).",
+          "En q = 4 todavía I'(4) = 16 > C'(4) = 10, por lo que conviene producir más.",
+          "¡Correcto! En q = 6 se igualan los marginales en 12 y U(6) = 34 miles de COP.",
+          "108 miles de COP es el Ingreso total I(6), olvidaste restar el Costo C(6) = 74."
+        ]
+      },
+      {
+        id: "P8",
+        tab: "econopt",
+        topicTag: "Interpretación Geométrica de I'(q) = C'(q)",
+        competency: "Interpretación y Representación",
+        statement: `Al observar las gráficas de Ingreso ${renderLatex("I(q)")} y Costo ${renderLatex("C(q)")} con las rectas tangentes activadas, ¿qué propiedad geométrica se observa exactamente en el nivel de producción ${renderLatex("q = 6")} donde la utilidad es máxima?`,
+        setup: () => { state.econQ = 6.0; state.showParallelTan = true; },
+        options: [
+          "Las curvas I(q) y C(q) se cortan entre sí en q = 6.",
+          "La recta tangente a I(q) es vertical.",
+          "La curva de Costo C(q) está por encima de I(q).",
+          "Las rectas tangentes a I(q) y C(q) son exactamente PARALELAS (ambas con pendiente 12), logrando la brecha vertical máxima."
+        ],
+        correctIndex: 3, // D
+        strategy: "Igualar pendientes (I'(q) = C'(q)) significa geométricamente que las dos rectas tangentes son paralelas.",
+        distractorNotes: [
+          "Cuando I(q) y C(q) se cortan, la utilidad es 0 (puntos de equilibrio), no máxima.",
+          "Falso: la pendiente es 12, finita y positiva.",
+          "Si C(q) estuviera por encima de I(q), la empresa tendría pérdidas.",
+          "¡Correcto! Tangentes paralelas (m = 12) señalan la máxima separación vertical entre Ingreso y Costo."
+        ]
+      },
+      {
+        id: "P9",
+        tab: "econopt",
+        topicTag: "Decisión Gerencial en Zona de Sobreproducción",
+        competency: "Argumentación",
+        statement: `En el nivel de producción ${renderLatex("q = 10")} cientos de unidades, el ingreso marginal es ${renderLatex("I'(10) = 4")} miles de COP y el costo marginal es ${renderLatex("C'(10) = 16")} miles de COP. Un gerente propone aumentar aún más la producción para ganar más dinero. ¿Por qué es errónea su decisión?`,
+        setup: () => { state.econQ = 10.0; state.showParallelTan = true; },
+        options: [
+          "Es correcta: producir más siempre genera mayores utilidades.",
+          `Es errónea porque ${renderLatex("C'(10) > I'(10)")} (cada unidad extra cuesta 16 pero solo ingresa 4), lo que da ${renderLatex("U'(10) = -12 < 0")} y reduce la utilidad.`,
+          "Es errónea porque el ingreso I(10) ya es negativo.",
+          "Es errónea porque en q = 10 las tangentes son paralelas."
+        ],
+        correctIndex: 1, // B
+        strategy: "Regla de oro del análisis marginal: si C'(q) > I'(q), cada unidad adicional genera pérdida neta y conviene REDUCIR la producción hacia q = 6.",
+        distractorNotes: [
+          "Falso: por encima de q = 6 los costos marginales superan a los ingresos marginales.",
+          "¡Correcto! U'(10) = I'(10) − C'(10) = 4 − 16 = −12 < 0: producir más destruye utilidad.",
+          "Falso: I(10) = 140 miles de COP sigue siendo positivo, pero crece más lento que el costo.",
+          "Falso: las tangentes solo son paralelas en q = 6."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const state = {
+      activeTab: "curves", // 'curves' | 'geomopt' | 'econopt'
+
+      // Tab 1: Criterios 1.ª y 2.ª Derivada
+      curveFn: "f1", // 'f1' | 'f2' | 'f3'
+      curveX0: 0.0,
+      draggingCurveX: false,
+
+      // Tab 2: Optimización Geométrica
+      geomSc: "box", // 'box' | 'can'
+      boxX: 1.0,
+      boxView: "3d", // 'net' | '3d'
+      canR: 1.4,
+
+      // Tab 3: Optimización Económica
+      econQ: 3.0,
+      showParallelTan: false,
+
+      // Modo Reto Saber 11
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberSelectedOpt: null,
+      saberVerified: false,
+      saberScore: 0,
+      saberTotal: 0,
+      compScores: { IR: 0, FE: 0, AR: 0 },
+      completedRetos: {},
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN DE PESTAÑAS Y MODOS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelCurves").classList.toggle("hidden", tabName !== "curves");
+      document.getElementById("panelGeomOpt").classList.toggle("hidden", tabName !== "geomopt");
+      document.getElementById("panelEconOpt").classList.toggle("hidden", tabName !== "econopt");
+
+      updateAll();
+    }
+
+    function setAppMode(isSaber) {
+      if (isSaber) {
+        loadSaberChallenge(state.saberIdx);
+      } else {
+        state.saberActive = false;
+        state.resultLocked = false;
+        document.getElementById("saberChallengeCard").classList.add("hidden");
+        document.getElementById("btnModeExplore").className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-950 shadow-xs transition cursor-pointer";
+        document.getElementById("btnModeSaber").className = "px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-300 hover:bg-white/10 transition cursor-pointer";
+        updateAll();
+      }
+    }
+
+    // =========================================================================
+    // PESTAÑA 1: CRITERIOS DE 1.ª Y 2.ª DERIVADA (TRIPLE GRÁFICA)
+    // =========================================================================
+    const CURVE_FUNCS = {
+      f1: {
+        btnTex: "1)\\; f(x) = x^3 - 3x",
+        fTex: "f(x) = x^3 - 3x",
+        dfTex: "f'(x) = 3x^2 - 3",
+        d2fTex: "f''(x) = 6x",
+        f: (x) => x * x * x - 3 * x,
+        df: (x) => 3 * x * x - 3,
+        d2f: (x) => 6 * x,
+        maxX: -1, minX: 1, infX: 0,
+        yScaleF: 5, yScaleDF: 8, yScaleD2F: 18
+      },
+      f2: {
+        btnTex: "2)\\; f(x) = -x^3 + 3x^2",
+        fTex: "f(x) = -x^3 + 3x^2",
+        dfTex: "f'(x) = -3x^2 + 6x",
+        d2fTex: "f''(x) = -6x + 6",
+        f: (x) => -x * x * x + 3 * x * x,
+        df: (x) => -3 * x * x + 6 * x,
+        d2f: (x) => -6 * x + 6,
+        maxX: 2, minX: 0, infX: 1,
+        yScaleF: 6, yScaleDF: 8, yScaleD2F: 18
+      },
+      f3: {
+        btnTex: "3)\\; f(x) = \\tfrac{1}{4}x^4 - 2x^2 + 1",
+        fTex: "f(x) = \\frac{1}{4}x^4 - 2x^2 + 1",
+        dfTex: "f'(x) = x^3 - 4x",
+        d2fTex: "f''(x) = 3x^2 - 4",
+        f: (x) => 0.25 * x * x * x * x - 2 * x * x + 1,
+        df: (x) => x * x * x - 4 * x,
+        d2f: (x) => 3 * x * x - 4,
+        maxX: 0, minX: 2, infX: 1.15,
+        yScaleF: 5, yScaleDF: 8, yScaleD2F: 16
+      }
+    };
+
+    function renderCurvesTab() {
+      const fnObj = CURVE_FUNCS[state.curveFn];
+      const x0 = state.curveX0;
+      const y0 = fnObj.f(x0), dy = fnObj.df(x0), d2y = fnObj.d2f(x0);
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".curve-fn-btn").forEach(btn => {
+        const key = btn.getAttribute("data-cfn");
+        btn.innerHTML = renderLatex(CURVE_FUNCS[key].btnTex, false);
+        btn.className = key === state.curveFn
+          ? "curve-fn-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "curve-fn-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("valCurveX0").textContent = `x₀ = ${x0.toFixed(2)}`;
+      document.getElementById("valCurveF").textContent = locked ? "?" : fmtNum(y0, 2);
+      document.getElementById("valCurveDF").textContent = locked ? "?" : fmtNum(dy, 2);
+      document.getElementById("valCurveD2F").textContent = locked ? "?" : fmtNum(d2y, 2);
+
+      // Verificación automática Misión 1
+      if (Math.abs(dy) < 0.12) completeMission("curves", 0);
+      if (Math.abs(d2y) < 0.25) completeMission("curves", 1);
+      if ((state.curveFn === "f2" || state.curveFn === "f3") && Math.abs(dy) < 0.12 && d2y < -0.2) completeMission("curves", 2);
+
+      // Clasificación del punto
+      let ptType = "Punto Regular";
+      let pillCls = "bg-slate-100 text-slate-800 border-slate-300";
+      if (locked) {
+        ptType = "🔒 Clasificación: ?";
+        pillCls = "bg-amber-100 text-amber-900 border-amber-300";
+      } else if (Math.abs(dy) < 0.12 && d2y < -0.1) {
+        ptType = "★ Máximo Local (f'=0, f''<0)";
+        pillCls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+      } else if (Math.abs(dy) < 0.12 && d2y > 0.1) {
+        ptType = "★ Mínimo Local (f'=0, f''>0)";
+        pillCls = "bg-rose-100 text-rose-900 border-rose-300";
+      } else if (Math.abs(d2y) < 0.25) {
+        ptType = "◆ Punto de Inflexión (f''=0)";
+        pillCls = "bg-amber-100 text-amber-900 border-amber-300";
+      }
+
+      const pill = document.getElementById("curvePointPill");
+      pill.textContent = ptType;
+      pill.className = `text-xs font-extrabold px-3 py-1 rounded-xl border shrink-0 ${pillCls}`;
+
+      const monoTxt = Math.abs(dy) < 0.12 ? "Tangente horizontal (f' ≈ 0)" : (dy > 0 ? "Estrictamente Creciente (f' > 0)" : "Estrictamente Decreciente (f' < 0)");
+      const concTxt = Math.abs(d2y) < 0.25 ? "Cambio de concavidad (f'' ≈ 0)" : (d2y > 0 ? "Cóncava hacia arriba ∪ (f'' > 0)" : "Cóncava hacia abajo ∩ (f'' < 0)");
+
+      const classBox = document.getElementById("curveClassBox");
+      classBox.className = "rounded-xl p-3.5 border text-xs space-y-1 leading-relaxed bg-slate-50 border-slate-200 text-slate-800";
+      classBox.innerHTML = locked
+        ? "🔒 Responde el Reto Saber 11 para ver el diagnóstico completo de monotonía y concavidad."
+        : `<div><strong>Monotonía:</strong> ${monoTxt}</div><div><strong>Concavidad:</strong> ${concTxt}</div><div><strong>Clasificación:</strong> <span class="font-extrabold text-blue-900">${ptType}</span></div>`;
+
+      document.getElementById("curveEq1Katex").innerHTML = renderLatex(fnObj.fTex, false);
+      document.getElementById("curveEq2Katex").innerHTML = renderLatex(fnObj.dfTex, false);
+      document.getElementById("curveEq3Katex").innerHTML = renderLatex(fnObj.d2fTex, false);
+
+      drawTripleCurvesSvg(fnObj, x0, y0, dy, d2y, locked);
+    }
+
+    function drawTripleCurvesSvg(fnObj, x0, y0, dy, d2y, locked) {
+      const svg = document.getElementById("tripleCurvesSvg");
+      const W = 640, padX = 48;
+      const xMin = -3, xMax = 3.5;
+      const mapX = (x) => padX + ((x - xMin) / (xMax - xMin)) * (W - 2 * padX);
+      const ox = mapX(0);
+
+      const panels = [
+        { title: "1. Función Original f(x)", top: 18, h: 150, fn: fnObj.f, yScale: fnObj.yScaleF, col: "#1e3a8a", val: y0 },
+        { title: "2. Primera Derivada f'(x) (Pendiente)", top: 184, h: 150, fn: fnObj.df, yScale: fnObj.yScaleDF, col: "#4338ca", val: dy },
+        { title: "3. Segunda Derivada f''(x) (Concavidad)", top: 350, h: 150, fn: fnObj.d2f, yScale: fnObj.yScaleD2F, col: "#7c3aed", val: d2y }
+      ];
+
+      let out = "";
+      panels.forEach((p, idx) => {
+        const midY = p.top + p.h / 2;
+        const mapY = (y) => midY - (Math.max(-p.yScale, Math.min(p.yScale, y)) / p.yScale) * (p.h * 0.44);
+
+        out += `
+          <rect x="${padX}" y="${p.top}" width="${W - 2 * padX}" height="${p.h}" fill="#f8fafc" stroke="#cbd5e1" rx="8" />
+          <text x="${padX + 10}" y="${p.top + 16}" fill="${p.col}" font-size="11" font-weight="800">${p.title}</text>
+          <line x1="${padX}" y1="${midY}" x2="${W - padX}" y2="${midY}" stroke="#64748b" stroke-width="1.3" />
+          <line x1="${ox}" y1="${p.top}" x2="${ox}" y2="${p.top + p.h}" stroke="#64748b" stroke-width="1.3" />
+        `;
+
+        // Curva
+        let d = "";
+        for (let i = 0; i <= 160; i++) {
+          const xv = xMin + (i / 160) * (xMax - xMin);
+          const yv = p.fn(xv);
+          d += (i === 0 ? "M" : "L") + ` ${mapX(xv).toFixed(1)} ${mapY(yv).toFixed(1)} `;
+        }
+        out += `<path d="${d}" fill="none" stroke="${p.col}" stroke-width="2.5" />`;
+
+        // En panel 1 (f(x)): segmento tangente coloreado + indicador de concavidad
+        if (idx === 0 && !locked) {
+          const tanCol = Math.abs(dy) < 0.12 ? "#d97706" : (dy > 0 ? "#059669" : "#e11d48");
+          const dxT = 0.55;
+          out += `<line x1="${mapX(x0 - dxT)}" y1="${mapY(y0 - dy * dxT)}" x2="${mapX(x0 + dxT)}" y2="${mapY(y0 + dy * dxT)}" stroke="${tanCol}" stroke-width="3" stroke-linecap="round" />`;
+          // Pequeño arco de concavidad sobre el punto
+          const cx = mapX(x0), cy = mapY(y0);
+          if (Math.abs(d2y) >= 0.25) {
+            const arcD = d2y > 0
+              ? `M ${cx - 12} ${cy - 14} Q ${cx} ${cy - 4} ${cx + 12} ${cy - 14}`
+              : `M ${cx - 12} ${cy - 8} Q ${cx} ${cy - 18} ${cx + 12} ${cy - 8}`;
+            out += `<path d="${arcD}" fill="none" stroke="#7c3aed" stroke-width="2" />`;
+          }
+        }
+
+        // Punto sobre la curva
+        out += `<circle cx="${mapX(x0)}" cy="${mapY(p.val)}" r="5.5" fill="${p.col}" stroke="#ffffff" stroke-width="1.8" />`;
+      });
+
+      // Línea cursor vertical sincronizada en los 3 planos
+      const cx0 = mapX(x0);
+      out += `
+        <line x1="${cx0}" y1="14" x2="${cx0}" y2="504" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3" />
+        <rect x="${Math.min(W - padX - 58, Math.max(padX, cx0 - 28))}" y="2" width="56" height="16" rx="5" fill="#d97706" />
+        <text x="${Math.min(W - padX - 30, Math.max(padX + 28, cx0))}" y="13" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">x₀=${x0.toFixed(2)}</text>
+      `;
+
+      svg.innerHTML = out;
+    }
+
+    function initTripleCurveDrag() {
+      const svg = document.getElementById("tripleCurvesSvg");
+      const updateFromPointer = (evt) => {
+        const rect = svg.getBoundingClientRect();
+        const sx = ((evt.clientX - rect.left) / rect.width) * 640;
+        const rawX = -3 + ((sx - 48) / (640 - 96)) * 6.5;
+        state.curveX0 = Math.max(-3, Math.min(3.5, Math.round(rawX * 20) / 20));
+        document.getElementById("sliderCurveX0").value = state.curveX0;
+        renderCurvesTab();
+      };
+      svg.addEventListener("pointerdown", (e) => {
+        state.draggingCurveX = true;
+        svg.setPointerCapture(e.pointerId);
+        updateFromPointer(e);
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (state.draggingCurveX) updateFromPointer(e);
+      });
+      svg.addEventListener("pointerup", () => { state.draggingCurveX = false; });
+      svg.addEventListener("pointercancel", () => { state.draggingCurveX = false; });
+    }
+
+    // =========================================================================
+    // PESTAÑA 2: TALLER DE OPTIMIZACIÓN GEOMÉTRICA (CAJA Y LATA)
+    // =========================================================================
+    function renderGeomOptTab() {
+      const isBox = state.geomSc === "box";
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".geom-sc-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-gsc") === state.geomSc;
+        btn.className = isCurr
+          ? "geom-sc-btn text-left px-3 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "geom-sc-btn text-left px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("boxViewToggleWrap").classList.toggle("hidden", !isBox);
+      document.getElementById("geomGoalPill").textContent = isBox ? "Maximizar Volumen" : "Minimizar Área";
+
+      const slider = document.getElementById("sliderGeomVar");
+      if (isBox) {
+        slider.min = 0.2; slider.max = 5.8; slider.step = 0.1; slider.value = state.boxX;
+        const x = state.boxX;
+        const base = 12 - 2 * x;
+        const V = x * base * base;
+        const dV = 12 * x * x - 96 * x + 144;
+
+        if (Math.abs(x - 2.0) < 0.06) completeMission("geomopt", 1);
+
+        document.getElementById("lblGeomVar").textContent = "Corte de esquina x (0.2 a 5.8 cm):";
+        document.getElementById("valGeomVar").textContent = `x = ${x.toFixed(1)} cm`;
+        document.getElementById("geomSceneTitle").textContent = state.boxView === "3d" ? "Vista 3D de la Caja Plegada" : "Red Plana (Lámina 12×12 cm)";
+        document.getElementById("geomGraphTitle").textContent = "Curva de Volumen V(x) en (0, 6)";
+
+        document.querySelectorAll(".box-view-btn").forEach(btn => {
+          const isCurr = btn.getAttribute("data-bview") === state.boxView;
+          btn.className = isCurr
+            ? "box-view-btn py-1.5 rounded-lg bg-indigo-700 text-white font-bold shadow-2xs cursor-pointer"
+            : "box-view-btn py-1.5 rounded-lg bg-white text-slate-700 border border-slate-300 font-bold cursor-pointer";
+        });
+
+        document.getElementById("geomReadoutBox").innerHTML = `
+          <div class="flex justify-between"><span>Base de la caja (12 − 2x):</span><strong class="text-blue-900">${fmtNum(base, 1)} × ${fmtNum(base, 1)} cm</strong></div>
+          <div class="flex justify-between"><span>Volumen actual V(x):</span><strong class="text-emerald-700">${locked ? "?" : fmtNum(V, 2) + " cm³"}</strong></div>
+          <div class="flex justify-between"><span>Derivada V'(x):</span><strong class="text-indigo-800">${locked ? "?" : fmtNum(dV, 2)}</strong></div>
+        `;
+
+        document.getElementById("geomStep1Katex").innerHTML = renderLatex("V(x) = x(12 - 2x)^2 = 4x^3 - 48x^2 + 144x, \\quad x \\in (0, 6)", false);
+        document.getElementById("geomStep2Katex").innerHTML = renderLatex(locked
+          ? "V'(x) = 12x^2 - 96x + 144 = 0 \\implies x_{\\text{ópt}} = ?"
+          : "V'(x) = 12(x - 2)(x - 6) = 0 \\implies x_{\\text{ópt}} = 2\\text{ cm} \\; (x=6 \\text{ descartado})", false);
+        document.getElementById("geomStep3Katex").innerHTML = renderLatex(locked
+          ? "V''(2) = ? \\implies V_{\\max} = ?"
+          : "V''(2) = 24(2) - 96 = -48 < 0 \\; (\\text{Máximo}) \\implies V_{\\max} = 128\\text{ cm}^3", false);
+
+        drawBoxSceneSvg(x, base, V, locked);
+        drawGeomCurveSvg(0, 6, 0, 145, (t) => t * (12 - 2 * t) * (12 - 2 * t), (t) => 12 * t * t - 96 * t + 144, x, 2, 128, "x (cm)", "V (cm³)", locked);
+      } else {
+        slider.min = 0.8; slider.max = 4.5; slider.step = 0.1; slider.value = state.canR;
+        const r = state.canR;
+        const h = 16 / (r * r);
+        const A = 2 * Math.PI * r * r + (32 * Math.PI) / r;
+        const dA = 4 * Math.PI * r - (32 * Math.PI) / (r * r);
+
+        if (Math.abs(r - 2.0) < 0.06) {
+          completeMission("geomopt", 1);
+          completeMission("geomopt", 2);
+        }
+
+        document.getElementById("lblGeomVar").textContent = "Radio de la lata r (0.8 a 4.5 cm):";
+        document.getElementById("valGeomVar").textContent = `r = ${r.toFixed(1)} cm`;
+        document.getElementById("geomSceneTitle").textContent = "Lata Cilíndrica (Volumen Fijo V = 16π cm³)";
+        document.getElementById("geomGraphTitle").textContent = "Curva de Área Superficial A(r)";
+
+        document.getElementById("geomReadoutBox").innerHTML = `
+          <div class="flex justify-between"><span>Altura h = 16 / r²:</span><strong class="text-blue-900">${fmtNum(h, 2)} cm</strong></div>
+          <div class="flex justify-between"><span>Relación h / r:</span><strong class="text-indigo-800">${fmtNum(h / r, 2)} (óptimo: 2.0)</strong></div>
+          <div class="flex justify-between"><span>Área actual A(r):</span><strong class="text-emerald-700">${locked ? "?" : fmtNum(A, 2) + " cm²"}</strong></div>
+        `;
+
+        document.getElementById("geomStep1Katex").innerHTML = renderLatex("V = \\pi r^2 h = 16\\pi \\implies h = \\frac{16}{r^2},\\quad A(r) = 2\\pi r^2 + \\frac{32\\pi}{r}", false);
+        document.getElementById("geomStep2Katex").innerHTML = renderLatex(locked
+          ? "A'(r) = 4\\pi r - \\frac{32\\pi}{r^2} = 0 \\implies r_{\\text{ópt}} = ?"
+          : "A'(r) = 4\\pi r - \\frac{32\\pi}{r^2} = 0 \\implies r^3 = 8 \\implies r_{\\text{ópt}} = 2\\text{ cm},\\; h = 4\\text{ cm}", false);
+        document.getElementById("geomStep3Katex").innerHTML = renderLatex(locked
+          ? "A''(2) > 0 \\implies A_{\\min} = ?"
+          : "A''(2) = 4\\pi + \\frac{64\\pi}{8} = 12\\pi > 0 \\; (\\text{Mínimo}) \\implies A_{\\min} = 24\\pi \\approx 75.40\\text{ cm}^2", false);
+
+        drawCanSceneSvg(r, h, A, locked);
+        drawGeomCurveSvg(0.6, 4.6, 50, 210, (rv) => 2 * Math.PI * rv * rv + (32 * Math.PI) / rv, (rv) => 4 * Math.PI * rv - (32 * Math.PI) / (rv * rv), r, 2, 24 * Math.PI, "r (cm)", "A (cm²)", locked);
+      }
+    }
+
+    function drawBoxSceneSvg(x, base, V, locked) {
+      const svg = document.getElementById("geomSceneSvg");
+      if (state.boxView === "net") {
+        const size = 204, x0 = 68, y0 = 38;
+        const cPx = (x / 12) * size;
+        svg.innerHTML = `
+          <rect x="${x0}" y="${y0}" width="${size}" height="${size}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2" />
+          <rect x="${x0}" y="${y0}" width="${cPx}" height="${cPx}" fill="#fecdd3" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="3 2" />
+          <rect x="${x0 + size - cPx}" y="${y0}" width="${cPx}" height="${cPx}" fill="#fecdd3" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="3 2" />
+          <rect x="${x0}" y="${y0 + size - cPx}" width="${cPx}" height="${cPx}" fill="#fecdd3" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="3 2" />
+          <rect x="${x0 + size - cPx}" y="${y0 + size - cPx}" width="${cPx}" height="${cPx}" fill="#fecdd3" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="3 2" />
+          <rect x="${x0 + cPx}" y="${y0 + cPx}" width="${size - 2 * cPx}" height="${size - 2 * cPx}" fill="#93c5fd" fill-opacity="0.5" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="4 3" />
+          <text x="170" y="268" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="800">Base: ${fmtNum(base, 1)} cm · Corte x = ${x.toFixed(1)} cm</text>
+        `;
+      } else {
+        // Vista isométrica 3D de la caja sin tapa
+        const sc = 13;
+        const bPx = base * sc, hPx = x * sc;
+        const dx = bPx * 0.45, dy = bPx * 0.25;
+        const ox = 170 - bPx / 2 - dx / 2;
+        const oy = 228;
+        svg.innerHTML = `
+          <!-- Cara trasera interior -->
+          <polygon points="${ox + dx},${oy - dy} ${ox + bPx + dx},${oy - dy} ${ox + bPx + dx},${oy - dy - hPx} ${ox + dx},${oy - dy - hPx}" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.5" />
+          <!-- Cara lateral derecha -->
+          <polygon points="${ox + bPx},${oy} ${ox + bPx + dx},${oy - dy} ${ox + bPx + dx},${oy - dy - hPx} ${ox + bPx},${oy - hPx}" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.8" />
+          <!-- Cara frontal -->
+          <rect x="${ox}" y="${oy - hPx}" width="${bPx}" height="${hPx}" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.8" />
+          <text x="170" y="266" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">${locked ? "V = ? cm³" : `V = ${fmtNum(V, 1)} cm³ (x = ${x.toFixed(1)} cm)`}</text>
+        `;
+      }
+    }
+
+    function drawCanSceneSvg(r, h, A, locked) {
+      const svg = document.getElementById("geomSceneSvg");
+      const rx = Math.min(95, r * 24), ry = rx * 0.3;
+      const hPx = Math.min(185, Math.max(22, h * 18));
+      const cx = 170, botY = 232, topY = botY - hPx;
+      svg.innerHTML = `
+        <path d="M ${cx - rx} ${topY} L ${cx - rx} ${botY} A ${rx} ${ry} 0 0 0 ${cx + rx} ${botY} L ${cx + rx} ${topY} Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" />
+        <ellipse cx="${cx}" cy="${topY}" rx="${rx}" ry="${ry}" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2" />
+        <line x1="${cx}" y1="${topY}" x2="${cx + rx}" y2="${topY}" stroke="#1e3a8a" stroke-width="1.8" />
+        <text x="${cx + rx / 2}" y="${topY - 7}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">r=${r.toFixed(1)}</text>
+        <text x="${cx + rx + 8}" y="${(topY + botY) / 2}" fill="#065f46" font-size="11" font-weight="800">h=${fmtNum(h, 1)}</text>
+        <text x="170" y="272" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="800">${locked ? "A(r) = ? cm²" : `Área = ${fmtNum(A, 1)} cm² (V = 16π fijo)`}</text>
+      `;
+    }
+
+    function drawGeomCurveSvg(xMin, xMax, yMin, yMax, fn, dfn, curX, optX, optY, lblX, lblY, locked) {
+      const svg = document.getElementById("geomGraphSvg");
+      const W = 360, H = 290, pad = 38;
+      const mapX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * (H - 2 * pad);
+
+      let out = `
+        <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#475569" stroke-width="1.6" />
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#475569" stroke-width="1.6" />
+        <text x="${W - pad}" y="${H - 12}" text-anchor="end" fill="#475569" font-size="10" font-weight="700">${lblX}</text>
+        <text x="${pad + 6}" y="${pad - 6}" fill="#475569" font-size="10" font-weight="700">${lblY}</text>
+      `;
+
+      let d = "";
+      for (let i = 0; i <= 100; i++) {
+        const xv = xMin + (i / 100) * (xMax - xMin);
+        if (xv <= 0.1) continue;
+        const yv = fn(xv);
+        d += (d === "" ? "M" : "L") + ` ${mapX(xv).toFixed(1)} ${mapY(yv).toFixed(1)} `;
+      }
+      out += `<path d="${d}" fill="none" stroke="#2563eb" stroke-width="2.6" />`;
+
+      // Punto óptimo (oculto si bloqueado)
+      if (!locked) {
+        out += `
+          <line x1="${mapX(optX)}" y1="${H - pad}" x2="${mapX(optX)}" y2="${mapY(optY)}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="${mapX(optX)}" cy="${mapY(optY)}" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+        `;
+      }
+
+      // Punto actual y tangente coloreada
+      const curY = fn(curX), slope = dfn(curX);
+      const tCol = Math.abs(slope) < 3 ? "#d97706" : (slope > 0 ? "#059669" : "#e11d48");
+      const dxT = (xMax - xMin) * 0.12;
+      out += `<line x1="${mapX(curX - dxT)}" y1="${mapY(curY - slope * dxT)}" x2="${mapX(curX + dxT)}" y2="${mapY(curY + slope * dxT)}" stroke="${tCol}" stroke-width="2.8" stroke-linecap="round" />`;
+      out += `<circle cx="${mapX(curX)}" cy="${mapY(curY)}" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />`;
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // PESTAÑA 3: OPTIMIZACIÓN ECONÓMICA (ANÁLISIS MARGINAL EN MILES DE COP)
+    // =========================================================================
+    function renderEconOptTab() {
+      const q = state.econQ;
+      const locked = state.resultLocked;
+
+      const I = 24 * q - q * q;
+      const C = 0.5 * q * q + 6 * q + 20;
+      const U = I - C;
+      const dI = 24 - 2 * q;
+      const dC = q + 6;
+      const dU = 18 - 3 * q;
+
+      // Verificación automática Misión 3
+      if (state.showParallelTan) completeMission("econopt", 0);
+      if (Math.abs(q - 6.0) < 0.08) completeMission("econopt", 1);
+      if (q > 9.0) completeMission("econopt", 2);
+
+      document.getElementById("valEconQ").textContent = `q = ${q.toFixed(1)}`;
+
+      // Semáforo gerencial
+      const sem = document.getElementById("econSemaphoreCard");
+      if (locked) {
+        sem.className = "rounded-xl p-3.5 border-2 text-xs space-y-1 bg-amber-50 border-amber-300 text-amber-950";
+        sem.innerHTML = "<strong>🔒 Diagnóstico oculto:</strong> Responde el Reto Saber 11 para ver la decisión gerencial.";
+      } else if (Math.abs(dU) < 0.2) {
+        sem.className = "rounded-xl p-3.5 border-2 text-xs space-y-1 bg-emerald-50 border-emerald-400 text-emerald-950";
+        sem.innerHTML = "<strong>🟢 ÓPTIMO DE PRODUCCIÓN (q = 6):</strong> I'(6) = C'(6) = 12 miles de COP. Las tangentes son paralelas y la utilidad es máxima (34 miles de COP).";
+      } else if (dI > dC) {
+        sem.className = "rounded-xl p-3.5 border-2 text-xs space-y-1 bg-blue-50 border-blue-300 text-blue-950";
+        sem.innerHTML = `<strong>🔵 CONVIENE PRODUCIR MÁS:</strong> I'(${q.toFixed(1)}) = ${fmtNum(dI, 1)} &gt; C'(${q.toFixed(1)}) = ${fmtNum(dC, 1)}. Cada unidad extra suma utilidad.`;
+      } else {
+        sem.className = "rounded-xl p-3.5 border-2 text-xs space-y-1 bg-rose-50 border-rose-300 text-rose-950";
+        sem.innerHTML = `<strong>🔴 EXCESO DE PRODUCCIÓN:</strong> C'(${q.toFixed(1)}) = ${fmtNum(dC, 1)} &gt; I'(${q.toFixed(1)}) = ${fmtNum(dI, 1)}. Cada unidad extra reduce la utilidad.`;
+      }
+
+      document.getElementById("econReadoutBox").innerHTML = `
+        <div class="flex justify-between"><span>Ingreso I(q):</span><strong class="text-blue-800">${locked ? "?" : fmtNum(I, 1) + " miles COP"}</strong></div>
+        <div class="flex justify-between"><span>Costo C(q):</span><strong class="text-rose-700">${locked ? "?" : fmtNum(C, 1) + " miles COP"}</strong></div>
+        <div class="flex justify-between border-t border-slate-200 pt-1"><span>Utilidad U(q):</span><strong class="${U >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${locked ? "?" : fmtNum(U, 1) + " miles COP"}</strong></div>
+        <div class="flex justify-between"><span>Ingreso Marginal I'(q):</span><strong class="text-blue-700">${locked ? "?" : fmtNum(dI, 1)}</strong></div>
+        <div class="flex justify-between"><span>Costo Marginal C'(q):</span><strong class="text-rose-700">${locked ? "?" : fmtNum(dC, 1)}</strong></div>
+      `;
+
+      document.getElementById("econFuncsKatex").innerHTML = renderLatex(
+        "I(q) = 24q - q^2,\\quad C(q) = 0.5q^2 + 6q + 20,\\quad U(q) = -1.5q^2 + 18q - 20",
+        false
+      );
+      document.getElementById("econMargKatex").innerHTML = renderLatex(
+        locked
+          ? "I'(q) = C'(q) \\implies 24 - 2q = q + 6 \\implies q_{\\text{ópt}} = ?"
+          : "I'(q) = 24 - 2q = q + 6 = C'(q) \\implies 3q = 18 \\implies q_{\\text{ópt}} = 6,\\; U_{\\max} = 34\\text{ miles de COP}",
+        false
+      );
+
+      drawEconICGraphSvg(q, I, C, U, dI, dC, locked);
+      drawEconUMargSvg(q, U, dI, dC, locked);
+    }
+
+    function drawEconICGraphSvg(q, I, C, U, dI, dC, locked) {
+      const svg = document.getElementById("econICGraphSvg");
+      const W = 360, H = 295, pad = 38;
+      const mapX = (qv) => pad + (qv / 12) * (W - 2 * pad);
+      const mapY = (yv) => H - pad - (Math.max(0, Math.min(170, yv)) / 170) * (H - 2 * pad);
+
+      let out = `
+        <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#475569" stroke-width="1.6" />
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#475569" stroke-width="1.6" />
+      `;
+
+      let dIPath = "", dCPath = "";
+      for (let i = 0; i <= 80; i++) {
+        const qv = (i / 80) * 12;
+        dIPath += (i === 0 ? "M" : "L") + ` ${mapX(qv).toFixed(1)} ${mapY(24 * qv - qv * qv).toFixed(1)} `;
+        dCPath += (i === 0 ? "M" : "L") + ` ${mapX(qv).toFixed(1)} ${mapY(0.5 * qv * qv + 6 * qv + 20).toFixed(1)} `;
+      }
+      out += `<path d="${dIPath}" fill="none" stroke="#2563eb" stroke-width="2.6" />`;
+      out += `<path d="${dCPath}" fill="none" stroke="#e11d48" stroke-width="2.6" />`;
+
+      // Brecha vertical U(q)
+      const qx = mapX(q), yI = mapY(I), yC = mapY(C);
+      out += `<line x1="${qx}" y1="${yI}" x2="${qx}" y2="${yC}" stroke="${U >= 0 ? '#059669' : '#e11d48'}" stroke-width="4" />`;
+
+      // Rectas tangentes paralelas opcionales
+      if (state.showParallelTan && !locked) {
+        const dq = 2.2;
+        out += `<line x1="${mapX(q - dq)}" y1="${mapY(I - dI * dq)}" x2="${mapX(q + dq)}" y2="${mapY(I + dI * dq)}" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3" />`;
+        out += `<line x1="${mapX(q - dq)}" y1="${mapY(C - dC * dq)}" x2="${mapX(q + dq)}" y2="${mapY(C + dC * dq)}" stroke="#be123c" stroke-width="2" stroke-dasharray="4 3" />`;
+      }
+
+      out += `<circle cx="${qx}" cy="${yI}" r="5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />`;
+      out += `<circle cx="${qx}" cy="${yC}" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5" />`;
+
+      svg.innerHTML = out;
+    }
+
+    function drawEconUMargSvg(q, U, dI, dC, locked) {
+      const svg = document.getElementById("econUMargSvg");
+      const W = 360, H = 295, pad = 38;
+      const mapX = (qv) => pad + (qv / 12) * (W - 2 * pad);
+      const mapY = (yv) => H - pad - ((Math.max(-25, Math.min(40, yv)) + 25) / 65) * (H - 2 * pad);
+      const y0 = mapY(0);
+
+      let out = `
+        <line x1="${pad}" y1="${y0}" x2="${W - pad}" y2="${y0}" stroke="#475569" stroke-width="1.6" />
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#475569" stroke-width="1.6" />
+      `;
+
+      let dUPath = "";
+      for (let i = 0; i <= 80; i++) {
+        const qv = (i / 80) * 12;
+        dUPath += (i === 0 ? "M" : "L") + ` ${mapX(qv).toFixed(1)} ${mapY(-1.5 * qv * qv + 18 * qv - 20).toFixed(1)} `;
+      }
+      out += `<path d="${dUPath}" fill="none" stroke="#059669" stroke-width="2.6" />`;
+
+      // Rectas marginales I'(q) = 24 - 2q y C'(q) = q + 6
+      out += `<line x1="${mapX(0)}" y1="${mapY(24)}" x2="${mapX(12)}" y2="${mapY(0)}" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 3" />`;
+      out += `<line x1="${mapX(0)}" y1="${mapY(6)}" x2="${mapX(12)}" y2="${mapY(18)}" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="5 3" />`;
+
+      // Cruce óptimo en q = 6 (si no está bloqueado)
+      if (!locked) {
+        out += `<circle cx="${mapX(6)}" cy="${mapY(12)}" r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.6" />`;
+        out += `<circle cx="${mapX(6)}" cy="${mapY(34)}" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />`;
+      }
+
+      // Cursor actual q
+      out += `<line x1="${mapX(q)}" y1="${pad}" x2="${mapX(q)}" y2="${H - pad}" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" />`;
+      out += `<circle cx="${mapX(q)}" cy="${mapY(U)}" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />`;
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER 11 (9 PREGUNTAS + VERIFICAR RESPUESTA + BLOQUEO)
+    // =========================================================================
+    function renderSaberSelector() {
+      const row = document.getElementById("saberSelectorRow");
+      row.innerHTML = SABER_CHALLENGES.map((item, idx) => {
+        const isCurr = idx === state.saberIdx;
+        const st = state.completedRetos[item.id];
+        let cls = "bg-white text-slate-700 border-blue-200 hover:bg-blue-100";
+        if (isCurr) cls = "bg-blue-800 text-white border-blue-900 shadow-xs";
+        else if (st === "Correcto") cls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+        else if (st === "Incorrecto") cls = "bg-rose-100 text-rose-900 border-rose-300";
+        return `<button type="button" data-sidx="${idx}" class="saber-sel-btn ${cls} px-2.5 py-1 rounded-lg border text-xs font-bold transition cursor-pointer">${idx + 1}</button>`;
+      }).join("");
+
+      row.querySelectorAll(".saber-sel-btn").forEach(btn => {
+        btn.addEventListener("click", () => loadSaberChallenge(Number(btn.getAttribute("data-sidx"))));
+      });
+    }
+
+    function loadSaberChallenge(idx) {
+      const n = SABER_CHALLENGES.length;
+      const safeIdx = ((idx % n) + n) % n;
+      const q = SABER_CHALLENGES[safeIdx];
+
+      state.saberIdx = safeIdx;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberSelectedOpt = null;
+      state.saberVerified = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnModeExplore").className = "px-2.5 py-1.5 rounded-lg text-xs font-bold text-blue-200 hover:bg-white/10 transition cursor-pointer";
+      document.getElementById("btnModeSaber").className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow-xs transition cursor-pointer";
+
+      document.getElementById("saberNumLabel").textContent = String(safeIdx + 1);
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+
+      const compStyle = COMP_STYLES[q.competency];
+      const compBadge = document.getElementById("saberCompetencyBadge");
+      compBadge.textContent = `Competencia ICFES: ${q.competency}`;
+      compBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg border ${compStyle.cls}`;
+
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultados bloqueados con ? hasta verificar";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").innerHTML = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+      document.getElementById("btnVerifySaber").disabled = true;
+      document.getElementById("saberSelectedHint").textContent = "Selecciona una opción (A, B, C o D) y presiona Verificar Respuesta.";
+
+      renderSaberSelector();
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberVerified) return;
+          const idxChosen = Number(btn.getAttribute("data-idx"));
+          state.saberSelectedOpt = idxChosen;
+          document.getElementById("btnVerifySaber").disabled = false;
+          document.getElementById("saberSelectedHint").textContent = `Opción ${letters[idxChosen]} seleccionada. Presiona Verificar Respuesta.`;
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            b.className = i === idxChosen
+              ? "saber-opt text-left p-3 rounded-xl bg-blue-100 border-2 border-blue-700 text-xs sm:text-sm font-bold text-blue-950 transition flex items-center gap-2.5 cursor-pointer"
+              : "saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer";
+          });
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function verifyCurrentSaber() {
+      if (state.saberVerified || state.saberSelectedOpt === null) return;
+      state.saberVerified = true;
+
+      const q = SABER_CHALLENGES[state.saberIdx];
+      const chosen = state.saberSelectedOpt;
+      const isCorrect = chosen === q.correctIndex;
+      const compStyle = COMP_STYLES[q.competency];
+      const letters = ["A", "B", "C", "D"];
+
+      state.saberTotal += 1;
+      if (isCorrect) {
+        state.saberScore += 1;
+        state.compScores[compStyle.code] += 1;
+      }
+      state.completedRetos[q.id] = isCorrect ? "Correcto" : "Incorrecto";
+
+      document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore}/9`;
+      document.getElementById("headerCompMini").textContent = `IR: ${state.compScores.IR} · FE: ${state.compScores.FE} · AR: ${state.compScores.AR}`;
+
+      // Desbloquear resultados en el simulador
+      state.resultLocked = false;
+      document.getElementById("btnVerifySaber").disabled = true;
+      document.getElementById("saberLockBadge").textContent = "🔓 Resultados desbloqueados en el simulador";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+        if (i === q.correctIndex) {
+          b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+        } else if (i === chosen && !isCorrect) {
+          b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+        } else {
+          b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+        }
+      });
+
+      const fb = document.getElementById("saberFeedbackBox");
+      fb.className = isCorrect
+        ? "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-emerald-50 border-emerald-300 text-emerald-950"
+        : "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-rose-50 border-rose-300 text-rose-950";
+      fb.innerHTML = `
+        <div><strong>${isCorrect ? "¡Excelente!" : "Analicemos tu respuesta:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}</div>
+        <div class="bg-white/85 rounded-lg p-2.5 border border-slate-200 text-slate-800">
+          <strong class="text-blue-900">🎯 Estrategia Saber 11:</strong> ${escapeHtml(q.strategy)}
+        </div>
+        <div class="text-[11.5px] text-slate-700 bg-white/60 rounded-lg p-2.5 border border-slate-200 space-y-1">
+          <strong class="block text-slate-900">Análisis de Distractores:</strong>
+          ${q.distractorNotes.map((note, i) => `<div><strong>${letters[i]}:</strong> ${escapeHtml(note)}</div>`).join("")}
+        </div>
+      `;
+
+      addLogEntry(q.id, q.competency, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto");
+      renderSaberSelector();
+      updateAll();
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(retoId, competency, userAns, correctAns, result) {
+      const dateStr = new Date().toLocaleString("es-CO", { hour12: false });
+      state.logEntries.push({ dateStr, retoId, competency, userAns, correctAns, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Activa <strong>Reto Tipo Saber 11 (9 preguntas)</strong> para registrar tu evidencia por competencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.retoId)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.competency)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.userAns)} (Clave: ${escapeHtml(r.correctAns)})</td>
+          <td class="py-2 px-4 font-bold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const student = document.getElementById("inputStudentName").value.trim() || "Sin especificar";
+      const course = document.getElementById("inputStudentCourse").value.trim() || "Sin especificar";
+      const missionsStr = `${getTotalMissionsCompleted()}/9`;
+      const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+
+      const lines = ["Estudiante,Curso,Fecha,Reto,Competencia_ICFES,Respuesta_Elegida,Respuesta_Correcta,Resultado,Misiones_Completadas"];
+      state.logEntries.forEach(r => {
+        lines.push([esc(student), esc(course), esc(r.dateStr), esc(r.retoId), esc(r.competency), esc(r.userAns), esc(r.correctAns), esc(r.result), esc(missionsStr)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_calculo_modulo3.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_calculo_modulo3.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderCurveX0").value = state.curveX0;
+      document.getElementById("sliderEconQ").value = state.econQ;
+      document.getElementById("chkParallelTangents").checked = state.showParallelTan;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "curves") renderCurvesTab();
+      if (state.activeTab === "geomopt") renderGeomOptTab();
+      if (state.activeTab === "econopt") renderEconOptTab();
+    }
+
+    // Pestañas y Modos
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+    document.getElementById("btnModeExplore").addEventListener("click", () => setAppMode(false));
+    document.getElementById("btnModeSaber").addEventListener("click", () => setAppMode(true));
+
+    // Tab 1 Listeners
+    document.querySelectorAll(".curve-fn-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.curveFn = btn.getAttribute("data-cfn"); renderCurvesTab(); });
+    });
+    document.getElementById("sliderCurveX0").addEventListener("input", (e) => {
+      state.curveX0 = Number(e.target.value);
+      renderCurvesTab();
+    });
+    document.getElementById("btnJumpMax").addEventListener("click", () => {
+      state.curveX0 = CURVE_FUNCS[state.curveFn].maxX;
+      document.getElementById("sliderCurveX0").value = state.curveX0;
+      renderCurvesTab();
+    });
+    document.getElementById("btnJumpMin").addEventListener("click", () => {
+      state.curveX0 = CURVE_FUNCS[state.curveFn].minX;
+      document.getElementById("sliderCurveX0").value = state.curveX0;
+      renderCurvesTab();
+    });
+    document.getElementById("btnJumpInf").addEventListener("click", () => {
+      state.curveX0 = CURVE_FUNCS[state.curveFn].infX;
+      document.getElementById("sliderCurveX0").value = state.curveX0;
+      renderCurvesTab();
+    });
+
+    // Tab 2 Listeners
+    document.querySelectorAll(".geom-sc-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.geomSc = btn.getAttribute("data-gsc"); renderGeomOptTab(); });
+    });
+    document.getElementById("sliderGeomVar").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      if (state.geomSc === "box") { state.boxX = v; completeMission("geomopt", 0); }
+      else { state.canR = v; }
+      renderGeomOptTab();
+    });
+    document.querySelectorAll(".box-view-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.boxView = btn.getAttribute("data-bview"); renderGeomOptTab(); });
+    });
+    document.getElementById("btnGeomJumpOpt").addEventListener("click", () => {
+      if (state.resultLocked) { showToast("Verifica primero tu respuesta en el Reto Saber 11."); return; }
+      if (state.geomSc === "box") state.boxX = 2.0;
+      else state.canR = 2.0;
+      renderGeomOptTab();
+      showToast("Ubicado en el valor óptimo (f' = 0).");
+    });
+
+    // Tab 3 Listeners
+    document.getElementById("sliderEconQ").addEventListener("input", (e) => { state.econQ = Number(e.target.value); renderEconOptTab(); });
+    document.getElementById("chkParallelTangents").addEventListener("change", (e) => { state.showParallelTan = e.target.checked; renderEconOptTab(); });
+    document.getElementById("btnEconJumpOpt").addEventListener("click", () => {
+      if (state.resultLocked) { showToast("Verifica primero tu respuesta en el Reto Saber 11."); return; }
+      state.econQ = 6.0;
+      document.getElementById("sliderEconQ").value = 6.0;
+      renderEconOptTab();
+      showToast("Ubicado en q = 6 (Utilidad Máxima: I' = C').");
+    });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnVerifySaber").addEventListener("click", verifyCurrentSaber);
+    document.getElementById("btnPrevSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx - 1));
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      renderMissionPanel("curves");
+      renderMissionPanel("geomopt");
+      renderMissionPanel("econopt");
+      initTripleCurveDrag();
+      syncAllSliders();
+      switchTab("curves");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 15 · Laboratorio de Óptica Física u Ondulatoria</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta limpia de laboratorio)
+       ========================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --chamber: #0b1120;
+
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #1d4ed8);
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Selector de 4 Estaciones */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.38);
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .station-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.5rem 0.65rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .station-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .station-btn.active {
+      background: var(--primary-bright);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* =========================================================
+       CONTENEDOR Y LAYOUT 2 COLUMNAS (~330px izq + derecha fluida)
+       ========================================================= */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 335px minmax(0, 1fr);
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       COLUMNA IZQUIERDA: RETO Y CONTROLES
+       ========================================================= */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .controls-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.82rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding-bottom: 0.48rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.78rem;
+    }
+
+    .station-controls.visible { display: flex; }
+
+    .mini-title {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.28rem;
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.36rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.32rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.4rem 0.35rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover:not(:disabled) { border-color: var(--primary-bright); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary-bright); color: #ffffff; border-color: var(--primary-bright); }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text);
+      gap: 0.4rem;
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 0.1rem 0.44rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .color-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      display: inline-block;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary-bright);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    select.ctrl-select,
+    input.ctrl-input {
+      width: 100%;
+      padding: 0.44rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    select.ctrl-select:focus,
+    input.ctrl-input:focus {
+      border-color: var(--primary-bright);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary-bright);
+      cursor: pointer;
+    }
+
+    .sub-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    /* Botones generales */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      background: var(--primary-bright);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary-bright); }
+
+    /* Panel Modo Reto */
+    .challenge-card {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary-bright);
+      padding: 0.9rem;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .challenge-card.visible { display: flex; }
+
+    .ch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .ch-prompt { font-size: 0.82rem; color: var(--text); font-weight: 500; }
+
+    .ch-feedback {
+      font-size: 0.79rem;
+      padding: 0.5rem 0.68rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+
+    .ch-feedback.hit { background: var(--success-bg); color: #166534; border-color: #bbf7d0; }
+    .ch-feedback.miss { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       COLUMNA DERECHA: LIENZO PRINCIPAL + TELEMETRÍA
+       ========================================================= */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    .canvas-card { overflow: hidden; }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.62rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary-bright);
+      border: 1px solid var(--primary-border);
+      padding: 0.15rem 0.52rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 455px;
+      background: var(--chamber);
+      touch-action: none;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .kpi-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-unit {
+      font-size: 0.69rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 0 0.5rem;
+      gap: 0.25rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.76rem 1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .bottom-tab:hover { color: var(--primary); }
+    .bottom-tab.active {
+      color: var(--primary-bright);
+      border-bottom-color: var(--primary-bright);
+      background: #ffffff;
+    }
+
+    .tab-pane { display: none; padding: 1rem; }
+    .tab-pane.visible { display: block; }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 245px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* Padres de la Óptica Física */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .scientist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .scientist-era {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .scientist-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 0.12rem;
+    }
+
+    .scientist-desc { font-size: 0.8rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    .scientist-quote {
+      font-style: italic;
+      font-size: 0.77rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary-bright);
+      padding: 0.35rem 0.55rem;
+      border-radius: 0 5px 5px 0;
+      margin-top: 0.4rem;
+    }
+
+    /* Ecuaciones */
+    .equations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.76rem;
+      color: var(--primary-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.35rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.01rem;
+      color: var(--primary);
+      margin: 0.2rem 0;
+    }
+
+    .eq-note { font-size: 0.75rem; color: var(--muted); margin-top: 0.28rem; }
+
+    /* Registro */
+    .log-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.54rem 0.72rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.52rem 0.72rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.2rem; }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .station-nav { grid-template-columns: repeat(2, 1fr); }
+      .canvas-wrapper { height: 360px; }
+    }
+
+    @media (max-width: 480px) {
+      .station-nav { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 3 3 19 21 19" fill="rgba(147,197,253,0.22)" />
+              <line x1="2" y1="13" x2="8.5" y2="13" stroke="#ffffff" />
+              <line x1="15.5" y1="12" x2="22" y2="9" stroke="#ef4444" />
+              <line x1="15.5" y1="13" x2="22" y2="13" stroke="#22c55e" />
+              <line x1="15.5" y1="14" x2="22" y2="17" stroke="#8b5cf6" />
+            </svg>
+          </div>
+          <div>
+            <h1>Módulo 15 · Óptica Física y Fenómenos Ondulatorios</h1>
+            <p>Interferencia · Difracción · Dispersión y Color · Polarización</p>
+          </div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo de simulación">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto (<span id="hdr-score">0/0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Selector de 4 Estaciones -->
+      <nav class="station-nav" role="tablist" aria-label="Estaciones experimentales">
+        <button class="station-btn active" data-station="young" role="tab" aria-selected="true">1. Interferencia (Young)</button>
+        <button class="station-btn" data-station="diff" role="tab" aria-selected="false">2. Difracción</button>
+        <button class="station-btn" data-station="disp" role="tab" aria-selected="false">3. Dispersión y Color</button>
+        <button class="station-btn" data-station="polar" role="tab" aria-selected="false">4. Polarización</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- WORKSPACE DE 2 COLUMNAS -->
+    <main class="workspace">
+      <!-- COLUMNA IZQUIERDA: MODO RETO Y CONTROLES -->
+      <aside class="left-column">
+        <!-- Panel de Modo Reto -->
+        <section id="challenge-card" class="card challenge-card" aria-live="polite">
+          <div class="ch-header">
+            <span class="status-pill" id="ch-badge">Reto</span>
+            <span class="status-pill">Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-attempts">0</strong></span>
+          </div>
+          <div class="btn-grid-3">
+            <button class="seg-btn active" data-chtype="1">1. Young λ</button>
+            <button class="seg-btn" data-chtype="2">2. 3 Filtros</button>
+            <button class="seg-btn" data-chtype="3">3. Rayleigh</button>
+          </div>
+          <p id="ch-prompt" class="ch-prompt"></p>
+          <div id="ch-input-wrap"></div>
+          <div class="btn-grid-2">
+            <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+            <button id="btn-ch-new" class="btn btn-outline">Nuevo reto</button>
+          </div>
+          <div id="ch-feedback" class="ch-feedback">Ajusta los parámetros y pulsa "Verificar".</div>
+        </section>
+
+        <!-- Tarjeta de Controles -->
+        <section class="card controls-card" aria-label="Controles de la estación activa">
+          <h2 id="controls-heading">Controles · Interferencia (Young)</h2>
+
+          <!-- ESTACIÓN 1: INTERFERENCIA (YOUNG) -->
+          <div id="ctrl-young" class="station-controls visible">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="y-lam">Longitud de onda (λ)</label>
+                <span class="control-value"><span id="y-swatch" class="color-swatch"></span><span id="y-lam-val">532 nm</span></span>
+              </div>
+              <input id="y-lam" type="range" min="380" max="750" step="1" value="532" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="y-d">Separación rendijas (d)</label><span id="y-d-val" class="control-value">0.30 mm</span></div>
+              <input id="y-d" type="range" min="0.10" max="1.00" step="0.02" value="0.30" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="y-L">Distancia pantalla (L)</label><span id="y-L-val" class="control-value">1.50 m</span></div>
+              <input id="y-L" type="range" min="0.5" max="3.0" step="0.1" value="1.5" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="y-a">Ancho de rendija (a)</label><span id="y-a-val" class="control-value">0.06 mm</span></div>
+              <input id="y-a" type="range" min="0.02" max="0.20" step="0.01" value="0.06" />
+            </div>
+
+            <label class="chk-label">
+              <input id="y-env" type="checkbox" checked />
+              <span>Incluir envolvente de difracción (sinc²)</span>
+            </label>
+          </div>
+
+          <!-- ESTACIÓN 2: DIFRACCIÓN -->
+          <div id="ctrl-diff" class="station-controls">
+            <div>
+              <div class="mini-title">Modo de Difracción</div>
+              <div class="btn-grid-3">
+                <button class="seg-btn active" data-dsub="single">Rendija Simple</button>
+                <button class="seg-btn" data-dsub="grating">Red (N)</button>
+                <button class="seg-btn" data-dsub="airy">Disco Airy</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="d-lam">Longitud de onda (λ)</label>
+                <span class="control-value"><span id="d-swatch" class="color-swatch"></span><span id="d-lam-val">550 nm</span></span>
+              </div>
+              <input id="d-lam" type="range" min="380" max="750" step="1" value="550" />
+            </div>
+
+            <!-- Rendija simple -->
+            <div id="d-single-wrap" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="d-a">Ancho de rendija (a)</label><span id="d-a-val" class="control-value">0.15 mm</span></div>
+                <input id="d-a" type="range" min="0.05" max="0.60" step="0.01" value="0.15" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="d-L">Distancia pantalla (L)</label><span id="d-L-val" class="control-value">1.50 m</span></div>
+                <input id="d-L" type="range" min="0.5" max="3.0" step="0.1" value="1.5" />
+              </div>
+            </div>
+
+            <!-- Red de difracción -->
+            <div id="d-grating-wrap" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="d-N">Número de rendijas (N)</label><span id="d-N-val" class="control-value">5</span></div>
+                <input id="d-N" type="range" min="2" max="12" step="1" value="5" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="d-step">Paso entre rendijas (d)</label><span id="d-step-val" class="control-value">0.25 mm</span></div>
+                <input id="d-step" type="range" min="0.10" max="0.60" step="0.01" value="0.25" />
+              </div>
+            </div>
+
+            <!-- Abertura circular (Airy) -->
+            <div id="d-airy-wrap" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="d-D">Diámetro abertura (D)</label><span id="d-D-val" class="control-value">0.80 mm</span></div>
+                <input id="d-D" type="range" min="0.20" max="2.00" step="0.02" value="0.80" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="d-sep">Separación estelar (θ_sep)</label><span id="d-sep-val" class="control-value">1.00 mrad</span></div>
+                <input id="d-sep" type="range" min="0.00" max="3.50" step="0.05" value="1.00" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 3: DISPERSIÓN Y COLOR -->
+          <div id="ctrl-disp" class="station-controls">
+            <div>
+              <div class="mini-title">Sublaboratorio</div>
+              <div class="btn-grid-3">
+                <button class="seg-btn active" data-psub="prism">Prisma</button>
+                <button class="seg-btn" data-psub="rainbow">Arcoíris</button>
+                <button class="seg-btn" data-psub="rayleigh">Atmósfera</button>
+              </div>
+            </div>
+
+            <!-- 3A: Prisma -->
+            <div id="p-prism-wrap" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <label for="p-mat" class="control-label-row">Material del prisma (Cauchy)</label>
+                <select id="p-mat" class="ctrl-select">
+                  <option value="crown">Vidrio Crown (n_D ≈ 1.52)</option>
+                  <option value="flint" selected>Vidrio Flint (n_D ≈ 1.62)</option>
+                  <option value="quartz">Cuarzo Fundido (n_D ≈ 1.46)</option>
+                  <option value="diamond">Diamante (n_D ≈ 2.42)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="p-thi">Ángulo de incidencia (θ_i)</label><span id="p-thi-val" class="control-value">50°</span></div>
+                <input id="p-thi" type="range" min="20" max="80" step="1" value="50" />
+              </div>
+              <div>
+                <div class="mini-title">Tipo de Luz</div>
+                <div class="btn-grid-2">
+                  <button class="seg-btn active" data-plight="white">Luz Blanca</button>
+                  <button class="seg-btn" data-plight="mono">Monocromática</button>
+                </div>
+              </div>
+              <div id="p-mono-wrap" class="control-group" style="display:none;">
+                <div class="control-label-row"><label for="p-lam">Longitud de onda (λ)</label><span id="p-lam-val" class="control-value">550 nm</span></div>
+                <input id="p-lam" type="range" min="400" max="700" step="5" value="550" />
+              </div>
+            </div>
+
+            <!-- 3B: Arcoíris -->
+            <div id="p-rainbow-wrap" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="r-b">Parámetro de impacto (b / R)</label><span id="r-b-val" class="control-value">0.86 R</span></div>
+                <input id="r-b" type="range" min="0.00" max="0.98" step="0.01" value="0.86" />
+              </div>
+              <button id="btn-r-opt" class="btn btn-outline">Ir al ángulo del Arcoíris (b ≈ 0.86 R)</button>
+            </div>
+
+            <!-- 3C: Rayleigh -->
+            <div id="p-rayleigh-wrap" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="a-sun">Altura solar</label><span id="a-sun-val" class="control-value">55° (Día)</span></div>
+                <input id="a-sun" type="range" min="0" max="90" step="1" value="55" />
+              </div>
+              <div class="btn-grid-3">
+                <button class="seg-btn" data-sun="85">Mediodía</button>
+                <button class="seg-btn" data-sun="25">Tarde</button>
+                <button class="seg-btn" data-sun="4">Atardecer</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 4: POLARIZACIÓN -->
+          <div id="ctrl-polar" class="station-controls">
+            <div>
+              <div class="mini-title">Sublaboratorio</div>
+              <div class="btn-grid-2">
+                <button class="seg-btn active" data-qsub="malus">Filtros (Malus)</button>
+                <button class="seg-btn" data-qsub="states">Lineal / Circ. / Elíp.</button>
+              </div>
+            </div>
+
+            <!-- 4A: Malus -->
+            <div id="q-malus-wrap" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="q-th1">Polarizador 1 (θ₁)</label><span id="q-th1-val" class="control-value">0°</span></div>
+                <input id="q-th1" type="range" min="0" max="180" step="1" value="0" />
+              </div>
+              <label class="chk-label">
+                <input id="q-use2" type="checkbox" />
+                <span>Activar 3.er filtro central (Polarizador 2)</span>
+              </label>
+              <div id="q-th2-wrap" class="control-group" style="display:none;">
+                <div class="control-label-row"><label for="q-th2">Polarizador 2 central (θ₂)</label><span id="q-th2-val" class="control-value">45°</span></div>
+                <input id="q-th2" type="range" min="0" max="180" step="1" value="45" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="q-th3">Analizador 3 (θ₃)</label><span id="q-th3-val" class="control-value">90°</span></div>
+                <input id="q-th3" type="range" min="0" max="180" step="1" value="90" />
+              </div>
+              <button id="btn-paradox" class="btn btn-outline">Demostrar Paradoja (0° / 45° / 90°)</button>
+            </div>
+
+            <!-- 4B: Estados de Polarización -->
+            <div id="q-states-wrap" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="btn-grid-2">
+                <button class="seg-btn" data-pstate="lin0">Lineal 0°</button>
+                <button class="seg-btn" data-pstate="lin45">Lineal 45°</button>
+                <button class="seg-btn" data-pstate="circR">Circular Der (90°)</button>
+                <button class="seg-btn" data-pstate="circL">Circular Izq (270°)</button>
+                <button class="seg-btn" data-pstate="ellip" style="grid-column:1 / -1;">Elíptica (δ = 45°)</button>
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="q-ex">Amplitud E_x (azul)</label><span id="q-ex-val" class="control-value">1.00</span></div>
+                <input id="q-ex" type="range" min="0" max="1" step="0.05" value="1.0" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="q-ey">Amplitud E_y (rojo)</label><span id="q-ey-val" class="control-value">1.00</span></div>
+                <input id="q-ey" type="range" min="0" max="1" step="0.05" value="1.0" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="q-delta">Diferencia de fase (δ)</label><span id="q-delta-val" class="control-value">90°</span></div>
+                <input id="q-delta" type="range" min="0" max="360" step="5" value="90" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles globales -->
+          <div style="border-top:1px solid var(--border);padding-top:0.7rem;display:grid;grid-template-columns:1fr 1fr;gap:0.45rem;">
+            <button id="btn-play" class="btn btn-primary">Pausar</button>
+            <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- COLUMNA DERECHA: LIENZO PRINCIPAL + TELEMETRÍA -->
+      <section class="right-column">
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span id="stage-title">Estación 1 · Experimento de la Doble Rendija de Young</span>
+              <span id="stage-hint" class="hint-badge">Arrastra la sonda blanca verticalmente sobre la pantalla</span>
+            </div>
+            <button id="btn-quick-log" class="btn btn-outline" style="padding:0.28rem 0.62rem;font-size:0.76rem;">+ Registrar ensayo actual</button>
+          </div>
+
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Lienzo principal del laboratorio de óptica física"></canvas>
+          </div>
+        </div>
+
+        <!-- Telemetría en Vivo -->
+        <div id="kpi-grid" class="kpi-grid" aria-label="Telemetría en vivo"></div>
+      </section>
+    </main>
+
+    <!-- PANEL INFERIOR CON 4 PESTAÑAS -->
+    <section class="card bottom-card">
+      <div class="bottom-tabs" role="tablist">
+        <button class="bottom-tab active" data-btab="graph" role="tab" aria-selected="true">Gráfica y Análisis</button>
+        <button class="bottom-tab" data-btab="history" role="tab" aria-selected="false">Padres de la Óptica Física</button>
+        <button class="bottom-tab" data-btab="equations" role="tab" aria-selected="false">Ecuaciones y Modelos</button>
+        <button class="bottom-tab" data-btab="log" role="tab" aria-selected="false">Registro de Ensayos</button>
+      </div>
+
+      <!-- Pestaña 1: Gráfica y Análisis -->
+      <div id="pane-graph" class="tab-pane visible">
+        <div class="chart-toolbar">
+          <span id="chart-title" style="font-size:0.84rem;font-weight:700;color:var(--primary);">Intensidad Relativa I / I₀ vs. Posición y (mm)</span>
+          <span class="hint-badge">Sincronizado en vivo</span>
+        </div>
+        <div id="chart-canvas-wrapper" class="chart-wrapper">
+          <canvas id="chart-canvas" aria-label="Gráfica analítica de óptica física"></canvas>
+        </div>
+      </div>
+
+      <!-- Pestaña 2: Padres de la Óptica Física -->
+      <div id="pane-history" class="tab-pane">
+        <div class="history-grid">
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1801 · Experimento de la Doble Rendija</div>
+              <h4 class="scientist-name">Thomas Young</h4>
+              <p class="scientist-desc">Demostró de manera concluyente la naturaleza ondulatoria de la luz al observar franjas brillantes y oscuras producidas por la superposición de dos haces coherentes.</p>
+              <div class="scientist-quote">«Dos porciones de luz de la misma fuente pueden sumarse para producir oscuridad.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="young">Recrear experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1818 · Teoría Matemática de la Difracción</div>
+              <h4 class="scientist-name">Augustin-Jean Fresnel</h4>
+              <p class="scientist-desc">Formuló las leyes matemáticas de la difracción y demostró que la luz es una onda estrictamente transversal, explicando con precisión los patrones de rendijas y aberturas.</p>
+              <div class="scientist-quote">«La naturaleza no se detiene ante las dificultades del análisis matemático.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="fresnel">Recrear experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1666 · Experimentum Crucis (Prisma)</div>
+              <h4 class="scientist-name">Isaac Newton</h4>
+              <p class="scientist-desc">Demostró con un prisma de vidrio que la luz blanca no es pura, sino una superposición de todos los colores del espectro, cada uno refractado con un ángulo distinto.</p>
+              <div class="scientist-quote">«La luz blanca es una mezcla heterogénea de rayos diferentemente refrangibles.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="newton">Recrear experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1871 · Dispersión Atmosférica y Resolución</div>
+              <h4 class="scientist-name">Lord Rayleigh</h4>
+              <p class="scientist-desc">Explicó por qué el cielo es azul y los atardeceres rojos (dispersión ∝ 1/λ⁴) y estableció el criterio de resolución angular mínima de telescopios y microscopios.</p>
+              <div class="scientist-quote">«La luz de menor longitud de onda se dispersa con mucha mayor intensidad en el aire.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="rayleigh">Recrear experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1808 · Ley de la Polarización</div>
+              <h4 class="scientist-name">Étienne-Louis Malus</h4>
+              <p class="scientist-desc">Descubrió la polarización de la luz por reflexión y formuló la ley cuantitativa que relaciona la intensidad transmitida con el coseno al cuadrado del ángulo entre filtros.</p>
+              <div class="scientist-quote">«La intensidad transmitida por un analizador varía como cos²θ.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="malus">Recrear experimento</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- Pestaña 3: Ecuaciones y Modelos -->
+      <div id="pane-equations" class="tab-pane">
+        <div class="equations-grid">
+          <div class="eq-box">
+            <h4>Interferencia de Young</h4>
+            <p class="eq-formula">Δr = d · sen(θ) = m · λ (máximos)</p>
+            <p class="eq-formula">Δy = (λ · L) / d</p>
+            <p class="eq-formula">I = I₀ · cos²(πd senθ / λ) · sinc²(πa senθ / λ)</p>
+            <p class="eq-note">Δr: diferencia de camino óptico; Δφ = 2π·Δr/λ: diferencia de fase.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Difracción y Criterio de Rayleigh</h4>
+            <p class="eq-formula">a · sen(θ) = m · λ (mínimos rendija)</p>
+            <p class="eq-formula">I = I₀ · [sen(Nβ) / (N senβ)]² · sinc²(α)</p>
+            <p class="eq-formula">θ_R = 1.22 · λ / D (Disco de Airy)</p>
+            <p class="eq-note">A mayor diámetro D o menor λ, mayor es el poder de resolución angular.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Dispersión (Cauchy y Rayleigh)</h4>
+            <p class="eq-formula">n(λ) = A + B / λ² (Cauchy)</p>
+            <p class="eq-formula">I_dispersada ∝ 1 / λ⁴ (Rayleigh)</p>
+            <p class="eq-note">El violeta (400 nm) se dispersa ~9.4 veces más que el rojo (700 nm) en la atmósfera.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Polarización y Ley de Malus</h4>
+            <p class="eq-formula">I₁ = ½ · I₀ (luz no polarizada)</p>
+            <p class="eq-formula">I = I₁ · cos²(θ)</p>
+            <p class="eq-formula">E_x = E₀x cos(ωt), &nbsp;E_y = E₀y cos(ωt + δ)</p>
+            <p class="eq-note">Si E₀x = E₀y y δ = 90° o 270°, la polarización es circular.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña 4: Registro de Ensayos -->
+      <div id="pane-log" class="tab-pane">
+        <div class="log-toolbar">
+          <span style="font-size:0.84rem;font-weight:700;color:var(--primary);">Historial comparativo de ensayos</span>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button id="btn-log-add" class="btn btn-primary" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Registrar ensayo actual</button>
+            <button id="btn-log-csv" class="btn btn-outline" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Exportar CSV</button>
+            <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Limpiar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Estación</th>
+                <th>Parámetros Clave</th>
+                <th>Medición Principal</th>
+                <th>Resultado / Estado</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody">
+              <tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar ensayo actual" para capturar mediciones.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         UTILIDADES MATEMÁTICAS Y ESPECTRALES (380 - 750 nm -> RGB)
+         ========================================================= */
+      function wavelengthToRGB(nm) {
+        let r = 0, g = 0, b = 0;
+        if (nm >= 380 && nm < 440) { r = -(nm - 440) / 60; g = 0; b = 1; }
+        else if (nm >= 440 && nm < 490) { r = 0; g = (nm - 440) / 50; b = 1; }
+        else if (nm >= 490 && nm < 510) { r = 0; g = 1; b = -(nm - 510) / 20; }
+        else if (nm >= 510 && nm < 580) { r = (nm - 510) / 70; g = 1; b = 0; }
+        else if (nm >= 580 && nm < 645) { r = 1; g = -(nm - 645) / 65; b = 0; }
+        else if (nm >= 645 && nm <= 750) { r = 1; g = 0; b = 0; }
+
+        let factor = 1.0;
+        if (nm >= 380 && nm < 420) factor = 0.35 + 0.65 * (nm - 380) / 40;
+        else if (nm > 700 && nm <= 750) factor = 0.35 + 0.65 * (750 - nm) / 50;
+
+        const R = Math.round(255 * Math.pow(r * factor, 0.8));
+        const G = Math.round(255 * Math.pow(g * factor, 0.8));
+        const B = Math.round(255 * Math.pow(b * factor, 0.8));
+        return { r: R, g: G, b: B, css: `rgb(${R}, ${G}, ${B})` };
+      }
+
+      function sinc(x) {
+        if (Math.abs(x) < 1e-6) return 1.0;
+        return Math.sin(x) / x;
+      }
+
+      // Aproximación precisa de la función de Bessel J1(x) para el Disco de Airy
+      function besselJ1(x) {
+        const ax = Math.abs(x);
+        if (ax < 8.0) {
+          const y = x * x;
+          const ans1 = x * (72362614232.0 + y * (-7895059235.0 + y * (242396853.1 + y * (-2972611.439 + y * (15704.48260 + y * (-30.16036606))))));
+          const ans2 = 144725228442.0 + y * (2300535178.0 + y * (18583304.74 + y * (99447.43394 + y * (376.9991397 + y * 1.0))));
+          return ans1 / ans2;
+        } else {
+          const z = 8.0 / ax;
+          const y = z * z;
+          const xx = ax - 2.356194491;
+          const ans1 = 1.0 + y * (0.00183105 + y * (-0.00003516396496 + y * (0.000002457520174 + y * (-0.000000240337019))));
+          const ans2 = 0.04687499995 + y * (-0.0002002690873 + y * (0.000008449199096 + y * (-0.00000088228987 + y * 0.000000105787412)));
+          const ans = Math.sqrt(0.636619772 / ax) * (Math.cos(xx) * ans1 - z * Math.sin(xx) * ans2);
+          return x < 0 ? -ans : ans;
+        }
+      }
+
+      function airyIntensity(x) {
+        if (Math.abs(x) < 1e-5) return 1.0;
+        const val = (2 * besselJ1(x)) / x;
+        return val * val;
+      }
+
+      /* Coeficientes de Cauchy n(λ) = A + B / λ² (λ en µm) */
+      const PRISM_MATERIALS = {
+        crown:   { name: "Vidrio Crown",   A: 1.5046, B: 0.00420 },
+        flint:   { name: "Vidrio Flint",   A: 1.5940, B: 0.01340 },
+        quartz:  { name: "Cuarzo Fundido", A: 1.4480, B: 0.00354 },
+        diamond: { name: "Diamante",       A: 2.3780, B: 0.01450 }
+      };
+
+      function cauchyN(matKey, lamNm) {
+        const m = PRISM_MATERIALS[matKey];
+        const lamUm = lamNm / 1000;
+        return m.A + m.B / (lamUm * lamUm);
+      }
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      const state = {
+        mode: "free",       // "free" | "challenge"
+        station: "young",   // "young" | "diff" | "disp" | "polar"
+        paused: false,
+        time: 0,
+
+        // Estación 1: Young
+        y1: {
+          lam: 532,         // nm
+          d: 0.30,          // mm
+          L: 1.50,          // m
+          a: 0.06,          // mm
+          useEnv: true,
+          probeYmm: 2.66,   // posición sonda en pantalla (-18..18 mm)
+          draggingProbe: false,
+          hideLam: false
+        },
+
+        // Estación 2: Difracción
+        d2: {
+          sub: "single",    // "single" | "grating" | "airy"
+          lam: 550,         // nm
+          a: 0.15,          // mm
+          L: 1.50,          // m
+          N: 5,             // rendijas
+          step: 0.25,       // mm
+          D: 0.80,          // mm (Airy)
+          sepMrad: 1.00     // mrad (separación 2 estrellas)
+        },
+
+        // Estación 3: Dispersión y Color
+        p3: {
+          sub: "prism",     // "prism" | "rainbow" | "rayleigh"
+          mat: "flint",
+          thi: 50,          // grados
+          light: "white",   // "white" | "mono"
+          lam: 550,         // nm
+          bFrac: 0.86,      // arcoíris b/R
+          sunAlt: 55,       // grados (0..90)
+          draggingSun: false
+        },
+
+        // Estación 4: Polarización
+        q4: {
+          sub: "malus",     // "malus" | "states"
+          th1: 0,
+          use2: false,
+          th2: 45,
+          th3: 90,
+          ex: 1.0,
+          ey: 1.0,
+          delta: 90,        // grados
+          lockP1P3: false
+        },
+
+        // Registro de ensayos
+        logs: [],
+
+        // Modo Reto
+        chType: 1,
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const hdrScore = document.getElementById("hdr-score");
+      const stationBtns = document.querySelectorAll(".station-btn");
+
+      const controlsHeading = document.getElementById("controls-heading");
+      const stageTitle = document.getElementById("stage-title");
+      const stageHint = document.getElementById("stage-hint");
+      const kpiGrid = document.getElementById("kpi-grid");
+      const chartTitle = document.getElementById("chart-title");
+
+      const ctrlYoung = document.getElementById("ctrl-young");
+      const ctrlDiff = document.getElementById("ctrl-diff");
+      const ctrlDisp = document.getElementById("ctrl-disp");
+      const ctrlPolar = document.getElementById("ctrl-polar");
+
+      // Reto
+      const challengeCard = document.getElementById("challenge-card");
+      const chBadge = document.getElementById("ch-badge");
+      const chHits = document.getElementById("ch-hits");
+      const chAttempts = document.getElementById("ch-attempts");
+      const chTypeBtns = document.querySelectorAll("[data-chtype]");
+      const chPrompt = document.getElementById("ch-prompt");
+      const chInputWrap = document.getElementById("ch-input-wrap");
+      const chFeedback = document.getElementById("ch-feedback");
+      const btnChVerify = document.getElementById("btn-ch-verify");
+      const btnChNew = document.getElementById("btn-ch-new");
+
+      // Estación 1
+      const yLam = document.getElementById("y-lam");
+      const yLamVal = document.getElementById("y-lam-val");
+      const ySwatch = document.getElementById("y-swatch");
+      const yD = document.getElementById("y-d");
+      const yDVal = document.getElementById("y-d-val");
+      const yL = document.getElementById("y-L");
+      const yLVal = document.getElementById("y-L-val");
+      const yA = document.getElementById("y-a");
+      const yAVal = document.getElementById("y-a-val");
+      const yEnv = document.getElementById("y-env");
+
+      // Estación 2
+      const dSubBtns = document.querySelectorAll("[data-dsub]");
+      const dLam = document.getElementById("d-lam");
+      const dLamVal = document.getElementById("d-lam-val");
+      const dSwatch = document.getElementById("d-swatch");
+      const dSingleWrap = document.getElementById("d-single-wrap");
+      const dGratingWrap = document.getElementById("d-grating-wrap");
+      const dAiryWrap = document.getElementById("d-airy-wrap");
+      const dA = document.getElementById("d-a");
+      const dAVal = document.getElementById("d-a-val");
+      const dL = document.getElementById("d-L");
+      const dLVal = document.getElementById("d-L-val");
+      const dN = document.getElementById("d-N");
+      const dNVal = document.getElementById("d-N-val");
+      const dStep = document.getElementById("d-step");
+      const dStepVal = document.getElementById("d-step-val");
+      const dD = document.getElementById("d-D");
+      const dDVal = document.getElementById("d-D-val");
+      const dSep = document.getElementById("d-sep");
+      const dSepVal = document.getElementById("d-sep-val");
+
+      // Estación 3
+      const pSubBtns = document.querySelectorAll("[data-psub]");
+      const pPrismWrap = document.getElementById("p-prism-wrap");
+      const pRainbowWrap = document.getElementById("p-rainbow-wrap");
+      const pRayleighWrap = document.getElementById("p-rayleigh-wrap");
+      const pMat = document.getElementById("p-mat");
+      const pThi = document.getElementById("p-thi");
+      const pThiVal = document.getElementById("p-thi-val");
+      const pLightBtns = document.querySelectorAll("[data-plight]");
+      const pMonoWrap = document.getElementById("p-mono-wrap");
+      const pLam = document.getElementById("p-lam");
+      const pLamVal = document.getElementById("p-lam-val");
+      const rB = document.getElementById("r-b");
+      const rBVal = document.getElementById("r-b-val");
+      const btnROpt = document.getElementById("btn-r-opt");
+      const aSun = document.getElementById("a-sun");
+      const aSunVal = document.getElementById("a-sun-val");
+
+      // Estación 4
+      const qSubBtns = document.querySelectorAll("[data-qsub]");
+      const qMalusWrap = document.getElementById("q-malus-wrap");
+      const qStatesWrap = document.getElementById("q-states-wrap");
+      const qTh1 = document.getElementById("q-th1");
+      const qTh1Val = document.getElementById("q-th1-val");
+      const qUse2 = document.getElementById("q-use2");
+      const qTh2Wrap = document.getElementById("q-th2-wrap");
+      const qTh2 = document.getElementById("q-th2");
+      const qTh2Val = document.getElementById("q-th2-val");
+      const qTh3 = document.getElementById("q-th3");
+      const qTh3Val = document.getElementById("q-th3-val");
+      const btnParadox = document.getElementById("btn-paradox");
+      const qEx = document.getElementById("q-ex");
+      const qExVal = document.getElementById("q-ex-val");
+      const qEy = document.getElementById("q-ey");
+      const qEyVal = document.getElementById("q-ey-val");
+      const qDelta = document.getElementById("q-delta");
+      const qDeltaVal = document.getElementById("q-delta-val");
+
+      // Globales y Registro
+      const btnPlay = document.getElementById("btn-play");
+      const btnReset = document.getElementById("btn-reset");
+      const btnQuickLog = document.getElementById("btn-quick-log");
+      const bottomTabs = document.querySelectorAll(".bottom-tab");
+      const btnLogAdd = document.getElementById("btn-log-add");
+      const btnLogCsv = document.getElementById("btn-log-csv");
+      const btnLogClear = document.getElementById("btn-log-clear");
+      const logTbody = document.getElementById("log-tbody");
+
+      /* =========================================================
+         CÁLCULOS FÍSICOS EXACTOS POR ESTACIÓN
+         ========================================================= */
+      function getYoungIntensityAt(yMm) {
+        const s = state.y1;
+        const lamM = s.lam * 1e-9;
+        const dM = s.d * 1e-3;
+        const aM = s.a * 1e-3;
+        const yM = yMm * 1e-3;
+        const sinTh = yM / Math.hypot(s.L, yM);
+        const beta = (Math.PI * dM * sinTh) / lamM;
+        const alpha = (Math.PI * aM * sinTh) / lamM;
+        const env = s.useEnv ? Math.pow(sinc(alpha), 2) : 1.0;
+        const interf = Math.pow(Math.cos(beta), 2);
+        return { I: interf * env, env, sinTh };
+      }
+
+      function getYoungProbeMetrics() {
+        const s = state.y1;
+        const lamM = s.lam * 1e-9;
+        const dM = s.d * 1e-3;
+        const res = getYoungIntensityAt(s.probeYmm);
+        const thetaDeg = (Math.asin(res.sinTh) * 180) / Math.PI;
+        const drNm = dM * res.sinTh * 1e9;
+        const orderM = drNm / s.lam;
+        const dPhi = 2 * Math.PI * orderM;
+        const dyMm = ((lamM * s.L) / dM) * 1000;
+        const frac = Math.abs(orderM - Math.round(orderM));
+        const type = frac < 0.12 ? "Constructiva" : Math.abs(frac - 0.5) < 0.12 ? "Destructiva" : "Intermedia";
+        return { thetaDeg, drNm, orderM, dPhi, dyMm, I: res.I, type };
+      }
+
+      function getAiryMetrics() {
+        const s = state.d2;
+        const thetaR = (1.22 * (s.lam * 1e-9)) / (s.D * 1e-3) * 1000; // mrad
+        let status = "Sin resolver";
+        if (s.sepMrad > thetaR * 1.06) status = "Resueltas";
+        else if (s.sepMrad >= thetaR * 0.94) status = "En el límite de Rayleigh";
+        return { thetaR, status };
+      }
+
+      function tracePrismRay(thiDeg, n) {
+        const A = Math.PI / 3; // Prisma equilátero 60°
+        const th1 = (thiDeg * Math.PI) / 180;
+        const sinr1 = Math.sin(th1) / n;
+        if (sinr1 >= 1) return null;
+        const r1 = Math.asin(sinr1);
+        const r2 = A - r1;
+        const sinTh2 = n * Math.sin(r2);
+        if (sinTh2 >= 1) return { tir: true, r1, r2 };
+        const th2 = Math.asin(sinTh2);
+        const devDeg = ((th1 + th2 - A) * 180) / Math.PI;
+        return { tir: false, r1, r2, th2, devDeg };
+      }
+
+      function getRainbowAngles(bFrac) {
+        const calc = (n) => {
+          const i = Math.asin(Math.min(0.999, bFrac));
+          const r = Math.asin(Math.sin(i) / n);
+          const exitDeg = ((4 * r - 2 * i) * 180) / Math.PI;
+          return { i, r, exitDeg };
+        };
+        return { red: calc(1.331), violet: calc(1.344) };
+      }
+
+      function getMalusPhysics() {
+        const q = state.q4;
+        const I1 = 0.5;
+        let I2 = I1, I3 = 0;
+        if (q.use2) {
+          const d12 = ((q.th2 - q.th1) * Math.PI) / 180;
+          const d23 = ((q.th3 - q.th2) * Math.PI) / 180;
+          I2 = I1 * Math.pow(Math.cos(d12), 2);
+          I3 = I2 * Math.pow(Math.cos(d23), 2);
+        } else {
+          const d13 = ((q.th3 - q.th1) * Math.PI) / 180;
+          I3 = I1 * Math.pow(Math.cos(d13), 2);
+        }
+        return { I1, I2, I3 };
+      }
+
+      /* =========================================================
+         CANVAS HiDPI Y RENDERIZADO DE LAS 4 ESTACIONES
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        if (r2.width > 0 && r2.height > 0) {
+          chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+          chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+          chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 1: INTERFERENCIA (YOUNG) --- */
+      function drawYoungStation(w, h) {
+        const s = state.y1;
+        const rgb = wavelengthToRGB(s.lam);
+        const pm = getYoungProbeMetrics();
+
+        simCtx.fillStyle = "#0b1120";
+        simCtx.fillRect(0, 0, w, h);
+
+        const slitX = w * 0.16;
+        const screenX = w * 0.80;
+        const midY = h / 2;
+        const slitGap = 18 + (s.d / 1.0) * 44;
+        const s1Y = midY - slitGap;
+        const s2Y = midY + slitGap;
+
+        // 1. Frentes de onda 2D monocromáticos saliendo de S1 y S2
+        const maxR = screenX - slitX + 40;
+        const ringStep = 12 + ((s.lam - 380) / 370) * 14;
+        const phase = (state.time * 55) % ringStep;
+
+        simCtx.save();
+        simCtx.strokeStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.36)`;
+        simCtx.lineWidth = 1.6;
+        for (let r = phase; r < maxR; r += ringStep) {
+          simCtx.beginPath(); simCtx.arc(slitX, s1Y, r, -Math.PI / 2, Math.PI / 2); simCtx.stroke();
+          simCtx.beginPath(); simCtx.arc(slitX, s2Y, r, -Math.PI / 2, Math.PI / 2); simCtx.stroke();
+        }
+
+        // Haz incidente a la izquierda de las rendijas
+        simCtx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.22)`;
+        simCtx.fillRect(0, midY - slitGap - 18, slitX, (slitGap + 18) * 2);
+
+        // Barrera con rendijas S1 y S2
+        simCtx.fillStyle = "#334155";
+        simCtx.fillRect(slitX - 4, 0, 8, s1Y - 6);
+        simCtx.fillRect(slitX - 4, s1Y + 6, 8, (s2Y - s1Y) - 12);
+        simCtx.fillRect(slitX - 4, s2Y + 6, 8, h - (s2Y + 6));
+
+        simCtx.fillStyle = "#e2e8f0";
+        simCtx.font = "bold 10.5px sans-serif";
+        simCtx.fillText("S₁", slitX - 20, s1Y + 4);
+        simCtx.fillText("S₂", slitX - 20, s2Y + 4);
+
+        // 2. Pantalla vertical realista con franjas brillantes/oscuras (-18 a +18 mm)
+        const scrTop = 18, scrH = h - 36;
+        simCtx.fillStyle = "#020617";
+        simCtx.fillRect(screenX, scrTop, 42, scrH);
+
+        for (let py = 0; py < scrH; py += 2) {
+          const yMm = ((0.5 - py / scrH) * 36);
+          const { I } = getYoungIntensityAt(yMm);
+          const bright = Math.pow(I, 0.72);
+          simCtx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${bright.toFixed(3)})`;
+          simCtx.fillRect(screenX + 2, scrTop + py, 38, 2);
+        }
+        simCtx.strokeStyle = "#475569";
+        simCtx.lineWidth = 1.5;
+        simCtx.strokeRect(screenX, scrTop, 42, scrH);
+
+        // 3. Sonda arrastrable sobre la pantalla + líneas láser a S1 y S2
+        const probePy = scrTop + (0.5 - s.probeYmm / 36) * scrH;
+        simCtx.setLineDash([4, 4]);
+        simCtx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+        simCtx.lineWidth = 1.4;
+        simCtx.beginPath();
+        simCtx.moveTo(slitX, s1Y); simCtx.lineTo(screenX, probePy);
+        simCtx.moveTo(slitX, s2Y); simCtx.lineTo(screenX, probePy);
+        simCtx.stroke();
+        simCtx.setLineDash([]);
+
+        // Marcador de sonda
+        simCtx.fillStyle = "#ffffff";
+        simCtx.strokeStyle = "#2563eb";
+        simCtx.lineWidth = 2.5;
+        simCtx.beginPath();
+        simCtx.arc(screenX + 21, probePy, 8, 0, Math.PI * 2);
+        simCtx.fill();
+        simCtx.stroke();
+
+        // Etiqueta flotante junto a la sonda
+        const lblX = Math.min(w - 135, screenX + 48);
+        simCtx.fillStyle = "rgba(15, 23, 42, 0.9)";
+        simCtx.strokeStyle = "#3b82f6";
+        simCtx.lineWidth = 1.2;
+        simCtx.beginPath();
+        simCtx.roundRect(lblX, Math.max(12, Math.min(h - 62, probePy - 24)), 124, 48, 6);
+        simCtx.fill();
+        simCtx.stroke();
+        const ly = Math.max(12, Math.min(h - 62, probePy - 24));
+        simCtx.fillStyle = "#ffffff";
+        simCtx.font = "bold 10.5px sans-serif";
+        simCtx.fillText(`y = ${s.probeYmm.toFixed(2)} mm`, lblX + 8, ly + 17);
+        simCtx.fillStyle = "#93c5fd";
+        simCtx.fillText(`I/I₀ = ${(pm.I * 100).toFixed(0)}% (m=${pm.orderM.toFixed(2)})`, lblX + 8, ly + 35);
+        simCtx.restore();
+      }
+
+      /* --- RENDER ESTACIÓN 2: DIFRACCIÓN --- */
+      function drawDiffStation(w, h) {
+        const s = state.d2;
+        const rgb = wavelengthToRGB(s.lam);
+
+        simCtx.fillStyle = "#0b1120";
+        simCtx.fillRect(0, 0, w, h);
+
+        if (s.sub === "airy") {
+          // Patrón 2D del Disco de Airy para dos estrellas
+          const am = getAiryMetrics();
+          const cx = w / 2, cy = h / 2;
+          const maxR = Math.min(w, h) * 0.42;
+          const mradPerPx = 4.0 / maxR; // 4 mrad de radio visible
+          const sepPx = (s.sepMrad / 2) / mradPerPx;
+
+          // Renderizado rápido por bloques de 3x3 px para 60fps fluidos
+          const step = 3;
+          const kAiry = (Math.PI * (s.D * 1e-3)) / (s.lam * 1e-9) * 1e-3; // rad^-1 -> mrad^-1
+          for (let py = cy - maxR; py <= cy + maxR; py += step) {
+            for (let px = cx - maxR; px <= cx + maxR; px += step) {
+              const r1 = Math.hypot(px - (cx - sepPx), py - cy) * mradPerPx;
+              const r2 = Math.hypot(px - (cx + sepPx), py - cy) * mradPerPx;
+              const I1 = airyIntensity(kAiry * r1);
+              const I2 = s.sepMrad > 0.01 ? airyIntensity(kAiry * r2) : 0;
+              const Itot = Math.min(1, Math.pow(I1 + I2, 0.55));
+              if (Itot > 0.02) {
+                simCtx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${Itot.toFixed(2)})`;
+                simCtx.fillRect(px, py, step, step);
+              }
+            }
+          }
+
+          // Etiqueta de estado Rayleigh
+          const badgeCol = am.status === "Resueltas" ? "#16a34a" : am.status === "Sin resolver" ? "#dc2626" : "#d97706";
+          simCtx.fillStyle = "rgba(15, 23, 42, 0.88)";
+          simCtx.strokeStyle = badgeCol;
+          simCtx.lineWidth = 2;
+          simCtx.beginPath(); simCtx.roundRect(w / 2 - 140, 16, 280, 34, 8); simCtx.fill(); simCtx.stroke();
+          simCtx.fillStyle = "#ffffff";
+          simCtx.font = "bold 12px sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(`Estado: ${am.status} (θ_R = ${am.thetaR.toFixed(2)} mrad)`, w / 2, 37);
+        } else {
+          // Rendija simple o Red de Difracción
+          const slitX = w * 0.22;
+          const screenX = w * 0.78;
+          const midY = h / 2;
+
+          // Frentes de onda bordeando la abertura
+          const phase = (state.time * 50) % 18;
+          simCtx.strokeStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.32)`;
+          simCtx.lineWidth = 1.5;
+          for (let r = phase; r < screenX - slitX; r += 18) {
+            simCtx.beginPath(); simCtx.arc(slitX, midY, r, -Math.PI / 2, Math.PI / 2); simCtx.stroke();
+          }
+
+          // Barrera
+          simCtx.fillStyle = "#334155";
+          if (s.sub === "single") {
+            const gap = 8 + (s.a / 0.6) * 34;
+            simCtx.fillRect(slitX - 4, 0, 8, midY - gap / 2);
+            simCtx.fillRect(slitX - 4, midY + gap / 2, 8, h - (midY + gap / 2));
+          } else {
+            simCtx.fillRect(slitX - 4, 0, 8, h);
+            const totalH = Math.min(180, s.N * 14);
+            for (let k = 0; k < s.N; k++) {
+              const sy = midY - totalH / 2 + (k * totalH) / Math.max(1, s.N - 1);
+              simCtx.clearRect(slitX - 5, sy - 2, 10, 4);
+              simCtx.fillStyle = "#0b1120";
+              simCtx.fillRect(slitX - 5, sy - 2, 10, 4);
+            }
+          }
+
+          // Pantalla con franjas
+          const scrTop = 18, scrH = h - 36;
+          simCtx.fillStyle = "#020617";
+          simCtx.fillRect(screenX, scrTop, 56, scrH);
+
+          const lamM = s.lam * 1e-9;
+          for (let py = 0; py < scrH; py += 2) {
+            const yMm = (0.5 - py / scrH) * 40;
+            const sinTh = (yMm * 1e-3) / Math.hypot(s.L, yMm * 1e-3);
+            let I = 0;
+            if (s.sub === "single") {
+              const alpha = (Math.PI * (s.a * 1e-3) * sinTh) / lamM;
+              I = Math.pow(sinc(alpha), 2);
+            } else {
+              const beta = (Math.PI * (s.step * 1e-3) * sinTh) / lamM;
+              const alpha = (Math.PI * (0.04 * 1e-3) * sinTh) / lamM;
+              const num = Math.sin(s.N * beta);
+              const den = s.N * Math.sin(beta);
+              const multi = Math.abs(Math.sin(beta)) < 1e-6 ? 1.0 : Math.pow(num / den, 2);
+              I = multi * Math.pow(sinc(alpha), 2);
+            }
+            const bright = Math.pow(I, 0.58);
+            simCtx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${bright.toFixed(3)})`;
+            simCtx.fillRect(screenX + 2, scrTop + py, 52, 2);
+          }
+          simCtx.strokeStyle = "#475569";
+          simCtx.strokeRect(screenX, scrTop, 56, scrH);
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 3: DISPERSIÓN Y COLOR --- */
+      function drawDispStation(w, h) {
+        const s = state.p3;
+
+        if (s.sub === "prism") {
+          simCtx.fillStyle = "#0b1120";
+          simCtx.fillRect(0, 0, w, h);
+
+          // Prisma equilátero centrado
+          const cx = w * 0.48, cy = h * 0.54;
+          const size = Math.min(220, h * 0.56);
+          const pTop = { x: cx, y: cy - size * 0.58 };
+          const pLeft = { x: cx - size * 0.5, y: cy + size * 0.29 };
+          const pRight = { x: cx + size * 0.5, y: cy + size * 0.29 };
+
+          simCtx.save();
+          simCtx.fillStyle = "rgba(148, 163, 184, 0.16)";
+          simCtx.strokeStyle = "#94a3b8";
+          simCtx.lineWidth = 2.5;
+          simCtx.beginPath();
+          simCtx.moveTo(pTop.x, pTop.y);
+          simCtx.lineTo(pRight.x, pRight.y);
+          simCtx.lineTo(pLeft.x, pLeft.y);
+          simCtx.closePath();
+          simCtx.fill();
+          simCtx.stroke();
+
+          // Punto de incidencia en la cara izquierda (a mitad de la arista)
+          const hit1 = { x: (pTop.x + pLeft.x) / 2, y: (pTop.y + pLeft.y) / 2 };
+          // Normal exterior de cara izquierda apunta a (-cos 30°, -sin 30°) => ángulo -150°
+          const norm1Ang = (-150 * Math.PI) / 180;
+          const incAng = norm1Ang - (s.thi * Math.PI) / 180;
+          const srcX = hit1.x + Math.cos(incAng) * 180;
+          const srcY = hit1.y + Math.sin(incAng) * 180;
+
+          // Rayo incidente
+          const incCol = s.light === "white" ? "#ffffff" : wavelengthToRGB(s.lam).css;
+          simCtx.strokeStyle = incCol;
+          simCtx.lineWidth = 4;
+          simCtx.beginPath();
+          simCtx.moveTo(srcX, srcY);
+          simCtx.lineTo(hit1.x, hit1.y);
+          simCtx.stroke();
+
+          // Trazar 7 bandas espectrales (400..700 nm) o 1 monocromática
+          const bands = s.light === "white" ? [700, 620, 580, 535, 485, 445, 405] : [s.lam];
+          bands.forEach((lam) => {
+            const n = cauchyN(s.mat, lam);
+            const tr = tracePrismRay(s.thi, n);
+            if (!tr) return;
+            const col = wavelengthToRGB(lam).css;
+
+            // Dirección interna respecto a normal interior (+30°)
+            const innerDir = (30 * Math.PI) / 180 - tr.r1;
+            // Intersección aproximada con la cara derecha
+            const dx = Math.cos(innerDir), dy = Math.sin(innerDir);
+            // Cara derecha pasa por pTop con vector (pRight - pTop)
+            const ex = pRight.x - pTop.x, ey = pRight.y - pTop.y;
+            const denom = dx * ey - dy * ex;
+            const tHit = ((pTop.x - hit1.x) * ey - (pTop.y - hit1.y) * ex) / denom;
+            const hit2 = { x: hit1.x + dx * tHit, y: hit1.y + dy * tHit };
+
+            simCtx.strokeStyle = col;
+            simCtx.lineWidth = s.light === "white" ? 2.4 : 3.5;
+            simCtx.beginPath();
+            simCtx.moveTo(hit1.x, hit1.y);
+            simCtx.lineTo(hit2.x, hit2.y);
+
+            if (!tr.tir) {
+              // Normal exterior de cara derecha apunta a -30°
+              const outAng = (-30 * Math.PI) / 180 + tr.th2;
+              simCtx.lineTo(hit2.x + Math.cos(outAng) * 260, hit2.y + Math.sin(outAng) * 260);
+            }
+            simCtx.stroke();
+          });
+          simCtx.restore();
+        } else if (s.sub === "rainbow") {
+          simCtx.fillStyle = "#0b1120";
+          simCtx.fillRect(0, 0, w, h);
+
+          const cx = w * 0.56, cy = h * 0.50;
+          const R = Math.min(130, h * 0.34);
+          const rb = getRainbowAngles(s.bFrac);
+
+          // Gota de agua esférica
+          simCtx.save();
+          const gr = simCtx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, 8, cx, cy, R);
+          gr.addColorStop(0, "rgba(186, 230, 253, 0.35)");
+          gr.addColorStop(1, "rgba(37, 99, 235, 0.25)");
+          simCtx.fillStyle = gr;
+          simCtx.strokeStyle = "#38bdf8";
+          simCtx.lineWidth = 2.5;
+          simCtx.beginPath(); simCtx.arc(cx, cy, R, 0, Math.PI * 2); simCtx.fill(); simCtx.stroke();
+
+          // Rayo solar incidente horizontal a altura y = cy - b*R
+          const yIn = cy - s.bFrac * R;
+          const xIn = cx - Math.sqrt(Math.max(0, 1 - s.bFrac * s.bFrac)) * R;
+          simCtx.strokeStyle = "#ffffff";
+          simCtx.lineWidth = 3.5;
+          simCtx.beginPath(); simCtx.moveTo(24, yIn); simCtx.lineTo(xIn, yIn); simCtx.stroke();
+
+          // Trazar Rojo (n=1.331) y Violeta (n=1.344) dentro y fuera de la gota
+          const drawDropRay = (angData, color, label) => {
+            const { i, r, exitDeg } = angData;
+            const a1 = Math.PI - i; // ángulo polar punto entrada
+            const a2 = a1 - (Math.PI - 2 * r); // punto reflexión interna
+            const a3 = a2 - (Math.PI - 2 * r); // punto salida
+
+            const p2 = { x: cx + R * Math.cos(a2), y: cy - R * Math.sin(a2) };
+            const p3 = { x: cx + R * Math.cos(a3), y: cy - R * Math.sin(a3) };
+
+            simCtx.strokeStyle = color;
+            simCtx.lineWidth = 2.6;
+            simCtx.beginPath();
+            simCtx.moveTo(xIn, yIn);
+            simCtx.lineTo(p2.x, p2.y);
+            simCtx.lineTo(p3.x, p3.y);
+
+            const exitRad = Math.PI + (exitDeg * Math.PI) / 180;
+            simCtx.lineTo(p3.x + Math.cos(exitRad) * 240, p3.y - Math.sin(exitRad) * 240);
+            simCtx.stroke();
+
+            simCtx.fillStyle = color;
+            simCtx.font = "bold 11.5px sans-serif";
+            simCtx.fillText(`${label}: ${exitDeg.toFixed(1)}°`, 24, label === "Rojo" ? h - 42 : h - 22);
+          };
+
+          drawDropRay(rb.red, "#ef4444", "Rojo");
+          drawDropRay(rb.violet, "#a855f7", "Violeta");
+          simCtx.restore();
+        } else {
+          // 3C: Dispersión Atmosférica (Rayleigh) con cielo dinámico realista
+          const alt = s.sunAlt; // 0..90°
+          const norm = alt / 90;
+
+          // Gradiente de cielo que transiciona de atardecer rojo-naranja a cielo azul brillante
+          const sky = simCtx.createLinearGradient(0, 0, 0, h * 0.78);
+          if (norm > 0.35) {
+            sky.addColorStop(0, "#1d4ed8");
+            sky.addColorStop(1, "#93c5fd");
+          } else {
+            const f = norm / 0.35;
+            sky.addColorStop(0, `rgb(${Math.round(30 + 20 * f)}, ${Math.round(41 + 50 * f)}, ${Math.round(90 + 110 * f)})`);
+            sky.addColorStop(0.6, `rgb(${Math.round(234 - 110 * f)}, ${Math.round(88 + 80 * f)}, ${Math.round(12 + 180 * f)})`);
+            sky.addColorStop(1, "#fde68a");
+          }
+          simCtx.fillStyle = sky;
+          simCtx.fillRect(0, 0, w, h);
+
+          // Sol arrastrable en arco
+          const sunRad = (alt * Math.PI) / 180;
+          const arcCx = w * 0.50, arcCy = h * 0.78, arcR = Math.min(w * 0.42, h * 0.65);
+          const sunX = arcCx - Math.cos(sunRad) * arcR;
+          const sunY = arcCy - Math.sin(sunRad) * arcR;
+
+          const sunCol = norm < 0.22 ? "#f97316" : "#fef08a";
+          const sg = simCtx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 42);
+          sg.addColorStop(0, "#ffffff");
+          sg.addColorStop(0.45, sunCol);
+          sg.addColorStop(1, "rgba(254,240,138,0)");
+          simCtx.fillStyle = sg;
+          simCtx.beginPath(); simCtx.arc(sunX, sunY, 42, 0, Math.PI * 2); simCtx.fill();
+
+          // Rayo directo hacia el observador + dispersión Rayleigh azul en el camino
+          const obsX = w * 0.52, obsY = h * 0.77;
+          simCtx.strokeStyle = norm < 0.25 ? "rgba(249,115,22,0.85)" : "rgba(255,255,255,0.75)";
+          simCtx.lineWidth = 3;
+          simCtx.beginPath(); simCtx.moveTo(sunX, sunY); simCtx.lineTo(obsX, obsY); simCtx.stroke();
+
+          // Moléculas dispersando azul en el trayecto
+          for (let i = 1; i <= 5; i++) {
+            const t = i / 6;
+            const mx = sunX + (obsX - sunX) * t;
+            const my = sunY + (obsY - sunY) * t;
+            simCtx.strokeStyle = "rgba(96, 165, 250, 0.75)";
+            simCtx.lineWidth = 1.4;
+            for (let a = 0; a < 6; a++) {
+              const ang = a * (Math.PI / 3) + state.time;
+              simCtx.beginPath();
+              simCtx.moveTo(mx, my);
+              simCtx.lineTo(mx + Math.cos(ang) * 14, my + Math.sin(ang) * 14);
+              simCtx.stroke();
+            }
+          }
+
+          // Tierra curva inferior y observador
+          simCtx.fillStyle = "#14532d";
+          simCtx.beginPath();
+          simCtx.ellipse(w / 2, h + 60, w * 0.75, 160, 0, Math.PI, 0);
+          simCtx.fill();
+
+          simCtx.fillStyle = "#ffffff";
+          simCtx.beginPath(); simCtx.arc(obsX, obsY - 12, 6, 0, Math.PI * 2); simCtx.fill();
+          simCtx.fillRect(obsX - 3, obsY - 6, 6, 12);
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 4: POLARIZACIÓN --- */
+      function drawPolarStation(w, h) {
+        const q = state.q4;
+        simCtx.fillStyle = "#0b1120";
+        simCtx.fillRect(0, 0, w, h);
+
+        if (q.sub === "malus") {
+          const mp = getMalusPhysics();
+          const midY = h * 0.52;
+          const x0 = 42;
+          const xP1 = w * 0.26;
+          const xP2 = w * 0.48;
+          const xP3 = w * 0.70;
+          const xVis = w * 0.88;
+
+          // Eje óptico
+          simCtx.strokeStyle = "#334155";
+          simCtx.lineWidth = 1.5;
+          simCtx.beginPath(); simCtx.moveTo(x0, midY); simCtx.lineTo(xVis - 34, midY); simCtx.stroke();
+
+          // Onda no polarizada (múltiples planos) antes de P1
+          const drawWaveSeg = (xa, xb, amp, angleDeg, unpol) => {
+            const steps = 40;
+            const angRad = (angleDeg * Math.PI) / 180;
+            const planes = unpol ? [0, 45, 90, 135] : [angleDeg];
+            planes.forEach((pDeg, idx) => {
+              const pRad = (pDeg * Math.PI) / 180;
+              simCtx.strokeStyle = unpol ? `rgba(148, 163, 184, ${0.45 + idx * 0.1})` : "#f59e0b";
+              simCtx.lineWidth = unpol ? 1.5 : 2.5;
+              simCtx.beginPath();
+              for (let i = 0; i <= steps; i++) {
+                const px = xa + ((xb - xa) * i) / steps;
+                const val = Math.sin((px * 0.08) - state.time * 5) * amp;
+                const dy = -val * Math.cos(pRad);
+                const dx = val * Math.sin(pRad) * 0.35;
+                if (i === 0) simCtx.moveTo(px + dx, midY + dy);
+                else simCtx.lineTo(px + dx, midY + dy);
+              }
+              simCtx.stroke();
+            });
+          };
+
+          const drawFilter = (fx, deg, label) => {
+            simCtx.save();
+            simCtx.fillStyle = "rgba(59, 130, 246, 0.22)";
+            simCtx.strokeStyle = "#60a5fa";
+            simCtx.lineWidth = 2.2;
+            simCtx.beginPath(); simCtx.ellipse(fx, midY, 22, 68, 0, 0, Math.PI * 2); simCtx.fill(); simCtx.stroke();
+
+            // Eje de transmisión del filtro
+            const rad = (deg * Math.PI) / 180;
+            simCtx.strokeStyle = "#fde047";
+            simCtx.lineWidth = 2;
+            simCtx.beginPath();
+            simCtx.moveTo(fx - Math.sin(rad) * 18, midY + Math.cos(rad) * 56);
+            simCtx.lineTo(fx + Math.sin(rad) * 18, midY - Math.cos(rad) * 56);
+            simCtx.stroke();
+
+            simCtx.fillStyle = "#e2e8f0";
+            simCtx.font = "bold 11px sans-serif";
+            simCtx.textAlign = "center";
+            simCtx.fillText(`${label} (${deg}°)`, fx, midY - 80);
+            simCtx.restore();
+          };
+
+          drawWaveSeg(x0, xP1, 46, 0, true);
+          drawFilter(xP1, q.th1, "P₁");
+
+          if (q.use2) {
+            drawWaveSeg(xP1, xP2, 46 * Math.sqrt(mp.I1), q.th1, false);
+            drawFilter(xP2, q.th2, "P₂");
+            drawWaveSeg(xP2, xP3, 46 * Math.sqrt(mp.I2), q.th2, false);
+          } else {
+            drawWaveSeg(xP1, xP3, 46 * Math.sqrt(mp.I1), q.th1, false);
+          }
+
+          drawFilter(xP3, q.th3, "P₃");
+          if (mp.I3 > 0.001) {
+            drawWaveSeg(xP3, xVis - 36, 46 * Math.sqrt(mp.I3), q.th3, false);
+          }
+
+          // Visor circular de intensidad final
+          simCtx.save();
+          simCtx.beginPath(); simCtx.arc(xVis, midY, 32, 0, Math.PI * 2);
+          simCtx.fillStyle = `rgba(254, 240, 138, ${Math.min(1, mp.I3 * 2).toFixed(2)})`;
+          simCtx.fill();
+          simCtx.strokeStyle = "#94a3b8";
+          simCtx.lineWidth = 2.5;
+          simCtx.stroke();
+          simCtx.fillStyle = "#ffffff";
+          simCtx.font = "bold 11.5px sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(`I = ${(mp.I3 * 100).toFixed(1)}% I₀`, xVis, midY + 50);
+          simCtx.restore();
+        } else {
+          // 4B: Polarización Lineal, Circular y Elíptica
+          const splitX = w * 0.56;
+          const midY = h * 0.52;
+          const deltaRad = (q.delta * Math.PI) / 180;
+          const amp = 74;
+
+          // Izquierda: Onda 3D propagándose en Z
+          simCtx.strokeStyle = "#334155";
+          simCtx.beginPath(); simCtx.moveTo(28, midY); simCtx.lineTo(splitX - 24, midY); simCtx.stroke();
+
+          const draw3D = (col, fn) => {
+            simCtx.strokeStyle = col;
+            simCtx.lineWidth = 2.4;
+            simCtx.beginPath();
+            for (let i = 0; i <= 100; i++) {
+              const px = 28 + ((splitX - 52) * i) / 100;
+              const ph = i * 0.14 - state.time * 4.2;
+              const pt = fn(px, ph);
+              if (i === 0) simCtx.moveTo(pt.x, pt.y);
+              else simCtx.lineTo(pt.x, pt.y);
+            }
+            simCtx.stroke();
+          };
+
+          // Ex (azul, horizontal en perspectiva)
+          draw3D("#3b82f6", (px, ph) => {
+            const ex = q.ex * Math.cos(ph) * amp;
+            return { x: px - ex * 0.35, y: midY + ex * 0.25 };
+          });
+          // Ey (rojo, vertical)
+          draw3D("#ef4444", (px, ph) => {
+            const ey = q.ey * Math.cos(ph + deltaRad) * amp;
+            return { x: px, y: midY - ey };
+          });
+          // Resultante E (dorado)
+          draw3D("#f59e0b", (px, ph) => {
+            const ex = q.ex * Math.cos(ph) * amp;
+            const ey = q.ey * Math.cos(ph + deltaRad) * amp;
+            return { x: px - ex * 0.35, y: midY - ey + ex * 0.25 };
+          });
+
+          // Derecha: Plano frontal XY (Lissajous)
+          const cx = splitX + (w - splitX) / 2;
+          const rL = Math.min(95, (w - splitX) * 0.38);
+          simCtx.strokeStyle = "#334155";
+          simCtx.beginPath();
+          simCtx.moveTo(cx - rL - 12, midY); simCtx.lineTo(cx + rL + 12, midY);
+          simCtx.moveTo(cx, midY - rL - 12); simCtx.lineTo(cx, midY + rL + 12);
+          simCtx.stroke();
+
+          // Figura de Lissajous
+          simCtx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+          simCtx.lineWidth = 2.4;
+          simCtx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const a = (i * Math.PI * 2) / 120;
+            const lx = cx + q.ex * Math.cos(a) * rL;
+            const ly = midY - q.ey * Math.cos(a + deltaRad) * rL;
+            if (i === 0) simCtx.moveTo(lx, ly); else simCtx.lineTo(lx, ly);
+          }
+          simCtx.stroke();
+
+          // Vector E rotando en vivo
+          const curA = -state.time * 4.2;
+          const vx = cx + q.ex * Math.cos(curA) * rL;
+          const vy = midY - q.ey * Math.cos(curA + deltaRad) * rL;
+          simCtx.strokeStyle = "#fde047";
+          simCtx.lineWidth = 3;
+          simCtx.beginPath(); simCtx.moveTo(cx, midY); simCtx.lineTo(vx, vy); simCtx.stroke();
+          simCtx.beginPath(); simCtx.arc(vx, vy, 5.5, 0, Math.PI * 2);
+          simCtx.fillStyle = "#f59e0b"; simCtx.fill();
+
+          simCtx.fillStyle = "#e2e8f0";
+          simCtx.font = "bold 11.5px sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText("Plano Frontal XY (Lissajous)", cx, 26);
+        }
+      }
+
+      /* =========================================================
+         GRÁFICA ANALÍTICA INFERIOR (PESTAÑA 1)
+         ========================================================= */
+      function drawAnalysisChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const pad = { left: 50, right: 20, top: 20, bottom: 28 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        if (state.station === "young") {
+          chartTitle.textContent = "Intensidad Relativa I / I₀ vs. Posición y (−18 a +18 mm)";
+          const rgb = wavelengthToRGB(state.y1.lam);
+          const mapX = (yMm) => pad.left + ((yMm + 18) / 36) * plotW;
+          const mapY = (I) => pad.top + plotH - I * (plotH - 10);
+
+          // Envolvente punteada
+          if (state.y1.useEnv) {
+            chartCtx.save();
+            chartCtx.setLineDash([4, 4]);
+            chartCtx.strokeStyle = "#94a3b8";
+            chartCtx.lineWidth = 1.6;
+            chartCtx.beginPath();
+            for (let i = 0; i <= 180; i++) {
+              const yMm = -18 + (36 * i) / 180;
+              const { env } = getYoungIntensityAt(yMm);
+              if (i === 0) chartCtx.moveTo(mapX(yMm), mapY(env));
+              else chartCtx.lineTo(mapX(yMm), mapY(env));
+            }
+            chartCtx.stroke();
+            chartCtx.restore();
+          }
+
+          chartCtx.strokeStyle = rgb.css;
+          chartCtx.lineWidth = 2.2;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 220; i++) {
+            const yMm = -18 + (36 * i) / 220;
+            const { I } = getYoungIntensityAt(yMm);
+            if (i === 0) chartCtx.moveTo(mapX(yMm), mapY(I));
+            else chartCtx.lineTo(mapX(yMm), mapY(I));
+          }
+          chartCtx.stroke();
+
+          // Marcador sincronizado con la sonda
+          const pm = getYoungProbeMetrics();
+          chartCtx.beginPath();
+          chartCtx.arc(mapX(state.y1.probeYmm), mapY(pm.I), 6, 0, Math.PI * 2);
+          chartCtx.fillStyle = "#dc2626";
+          chartCtx.fill();
+        } else if (state.station === "diff") {
+          chartTitle.textContent = state.d2.sub === "airy" ? "Perfil de Intensidad de dos Discos de Airy (Criterio de Rayleigh)" : "Perfil de Intensidad de Difracción I / I₀";
+          const rgb = wavelengthToRGB(state.d2.lam);
+          const mapY = (I) => pad.top + plotH - Math.min(1, I) * (plotH - 10);
+          chartCtx.strokeStyle = rgb.css;
+          chartCtx.lineWidth = 2.2;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 220; i++) {
+            const frac = i / 220;
+            let I = 0;
+            if (state.d2.sub === "airy") {
+              const th = -3.5 + 7.0 * frac;
+              const kAiry = (Math.PI * (state.d2.D * 1e-3)) / (state.d2.lam * 1e-9) * 1e-3;
+              I = airyIntensity(kAiry * (th + state.d2.sepMrad / 2)) + (state.d2.sepMrad > 0.01 ? airyIntensity(kAiry * (th - state.d2.sepMrad / 2)) : 0);
+            } else {
+              const yMm = -20 + 40 * frac;
+              const sinTh = (yMm * 1e-3) / Math.hypot(state.d2.L, yMm * 1e-3);
+              const lamM = state.d2.lam * 1e-9;
+              if (state.d2.sub === "single") {
+                I = Math.pow(sinc((Math.PI * (state.d2.a * 1e-3) * sinTh) / lamM), 2);
+              } else {
+                const beta = (Math.PI * (state.d2.step * 1e-3) * sinTh) / lamM;
+                const alpha = (Math.PI * (0.04 * 1e-3) * sinTh) / lamM;
+                const multi = Math.abs(Math.sin(beta)) < 1e-6 ? 1 : Math.pow(Math.sin(state.d2.N * beta) / (state.d2.N * Math.sin(beta)), 2);
+                I = multi * Math.pow(sinc(alpha), 2);
+              }
+            }
+            const px = pad.left + frac * plotW;
+            if (i === 0) chartCtx.moveTo(px, mapY(I)); else chartCtx.lineTo(px, mapY(I));
+          }
+          chartCtx.stroke();
+        } else if (state.station === "disp") {
+          if (state.p3.sub === "rayleigh") {
+            chartTitle.textContent = "Intensidad de Dispersión de Rayleigh (∝ 1 / λ⁴) entre 400 y 700 nm";
+            chartCtx.strokeStyle = "#2563eb";
+            chartCtx.lineWidth = 2.4;
+            chartCtx.beginPath();
+            const maxR = Math.pow(1 / 400, 4);
+            for (let i = 0; i <= 100; i++) {
+              const lam = 400 + i * 3;
+              const val = Math.pow(1 / lam, 4) / maxR;
+              const px = pad.left + (i / 100) * plotW;
+              const py = pad.top + plotH - val * (plotH - 12);
+              if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
+            }
+            chartCtx.stroke();
+          } else {
+            const mat = PRISM_MATERIALS[state.p3.mat];
+            chartTitle.textContent = `Curva de Dispersión de Cauchy n(λ) · ${mat.name}`;
+            const nMin = cauchyN(state.p3.mat, 700) - 0.01;
+            const nMax = cauchyN(state.p3.mat, 400) + 0.01;
+            chartCtx.strokeStyle = "#1d4ed8";
+            chartCtx.lineWidth = 2.4;
+            chartCtx.beginPath();
+            for (let i = 0; i <= 100; i++) {
+              const lam = 400 + i * 3;
+              const n = cauchyN(state.p3.mat, lam);
+              const px = pad.left + (i / 100) * plotW;
+              const py = pad.top + plotH - ((n - nMin) / (nMax - nMin)) * (plotH - 12);
+              if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
+            }
+            chartCtx.stroke();
+          }
+        } else {
+          if (state.q4.sub === "malus") {
+            chartTitle.textContent = "Ley de Malus: Intensidad Transmitida I / I₁ = cos²(θ)";
+            const mapX = (deg) => pad.left + (deg / 180) * plotW;
+            const mapY = (val) => pad.top + plotH - val * (plotH - 10);
+            chartCtx.strokeStyle = "#2563eb";
+            chartCtx.lineWidth = 2.4;
+            chartCtx.beginPath();
+            for (let d = 0; d <= 180; d += 2) {
+              const val = Math.pow(Math.cos((d * Math.PI) / 180), 2);
+              if (d === 0) chartCtx.moveTo(mapX(d), mapY(val)); else chartCtx.lineTo(mapX(d), mapY(val));
+            }
+            chartCtx.stroke();
+            const dAng = Math.abs(state.q4.th3 - (state.q4.use2 ? state.q4.th2 : state.q4.th1)) % 180;
+            chartCtx.beginPath();
+            chartCtx.arc(mapX(dAng), mapY(Math.pow(Math.cos((dAng * Math.PI) / 180), 2)), 6, 0, Math.PI * 2);
+            chartCtx.fillStyle = "#dc2626";
+            chartCtx.fill();
+          } else {
+            chartTitle.textContent = "Componentes Temporales E_x(t) (azul) y E_y(t) (rojo)";
+            const midY = pad.top + plotH / 2;
+            const dRad = (state.q4.delta * Math.PI) / 180;
+            const plotC = (col, amp, phaseOff) => {
+              chartCtx.strokeStyle = col;
+              chartCtx.lineWidth = 2.1;
+              chartCtx.beginPath();
+              for (let i = 0; i <= 140; i++) {
+                const a = (i / 140) * Math.PI * 4;
+                const px = pad.left + (i / 140) * plotW;
+                const py = midY - amp * Math.cos(a + phaseOff) * (plotH / 2 - 10);
+                if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
+              }
+              chartCtx.stroke();
+            };
+            plotC("#2563eb", state.q4.ex, 0);
+            plotC("#dc2626", state.q4.ey, dRad);
+          }
+        }
+      }
+
+      /* =========================================================
+         TELEMETRÍA KPI
+         ========================================================= */
+      function renderKPIs() {
+        if (state.station === "young") {
+          const pm = getYoungProbeMetrics();
+          kpiGrid.innerHTML = `
+            <div class="kpi-card"><span class="kpi-label">Sep. Franjas Δy</span><span class="kpi-value" style="color:var(--primary);">${pm.dyMm.toFixed(2)}<span class="kpi-unit">mm</span></span></div>
+            <div class="kpi-card"><span class="kpi-label">Sonda y / θ</span><span class="kpi-value">${state.y1.probeYmm.toFixed(2)} mm / ${pm.thetaDeg.toFixed(2)}°</span></div>
+            <div class="kpi-card"><span class="kpi-label">Camino Δr</span><span class="kpi-value">${pm.drNm.toFixed(0)} nm (${pm.orderM.toFixed(2)}λ)</span></div>
+            <div class="kpi-card"><span class="kpi-label">Fase Δφ</span><span class="kpi-value">${pm.dPhi.toFixed(2)}<span class="kpi-unit">rad</span></span></div>
+            <div class="kpi-card"><span class="kpi-label">Tipo en Sonda</span><span class="kpi-value" style="color:${pm.type === "Constructiva" ? "var(--success)" : pm.type === "Destructiva" ? "var(--danger)" : "var(--warn)"};">${pm.type}</span></div>
+          `;
+        } else if (state.station === "diff") {
+          if (state.d2.sub === "airy") {
+            const am = getAiryMetrics();
+            kpiGrid.innerHTML = `
+              <div class="kpi-card"><span class="kpi-label">Límite Rayleigh θ_R</span><span class="kpi-value" style="color:var(--primary);">${am.thetaR.toFixed(2)}<span class="kpi-unit">mrad</span></span></div>
+              <div class="kpi-card"><span class="kpi-label">Sep. Estelar</span><span class="kpi-value">${state.d2.sepMrad.toFixed(2)}<span class="kpi-unit">mrad</span></span></div>
+              <div class="kpi-card"><span class="kpi-label">Diámetro D</span><span class="kpi-value">${state.d2.D.toFixed(2)}<span class="kpi-unit">mm</span></span></div>
+              <div class="kpi-card"><span class="kpi-label">Resolución</span><span class="kpi-value" style="color:${am.status === "Resueltas" ? "var(--success)" : "var(--danger)"};">${am.status}</span></div>
+            `;
+          } else {
+            const wCentralMm = state.d2.sub === "single" ? (2 * (state.d2.lam * 1e-9) * state.d2.L) / (state.d2.a * 1e-3) * 1000 : ((state.d2.lam * 1e-9) * state.d2.L) / (state.d2.step * 1e-3) * 1000;
+            kpiGrid.innerHTML = `
+              <div class="kpi-card"><span class="kpi-label">Longitud λ</span><span class="kpi-value">${state.d2.lam}<span class="kpi-unit">nm</span></span></div>
+              <div class="kpi-card"><span class="kpi-label">${state.d2.sub === "single" ? "Ancho Máx. Central" : "Sep. Máx. Principal"}</span><span class="kpi-value" style="color:var(--primary);">${wCentralMm.toFixed(2)}<span class="kpi-unit">mm</span></span></div>
+              <div class="kpi-card"><span class="kpi-label">${state.d2.sub === "single" ? "Ancho a" : "Rendijas N"}</span><span class="kpi-value">${state.d2.sub === "single" ? state.d2.a.toFixed(2) + " mm" : state.d2.N}</span></div>
+            `;
+          }
+        } else if (state.station === "disp") {
+          if (state.p3.sub === "prism") {
+            const nR = cauchyN(state.p3.mat, 700), nV = cauchyN(state.p3.mat, 400);
+            const tR = tracePrismRay(state.p3.thi, nR), tV = tracePrismRay(state.p3.thi, nV);
+            const dispAng = tR && tV && !tR.tir && !tV.tir ? Math.abs(tV.devDeg - tR.devDeg) : 0;
+            kpiGrid.innerHTML = `
+              <div class="kpi-card"><span class="kpi-label">n(Rojo 700nm)</span><span class="kpi-value">${nR.toFixed(4)}</span></div>
+              <div class="kpi-card"><span class="kpi-label">n(Violeta 400nm)</span><span class="kpi-value">${nV.toFixed(4)}</span></div>
+              <div class="kpi-card"><span class="kpi-label">Dispersión Δδ</span><span class="kpi-value" style="color:var(--primary);">${dispAng.toFixed(2)}<span class="kpi-unit">°</span></span></div>
+            `;
+          } else if (state.p3.sub === "rainbow") {
+            const rb = getRainbowAngles(state.p3.bFrac);
+            kpiGrid.innerHTML = `
+              <div class="kpi-card"><span class="kpi-label">Impacto b/R</span><span class="kpi-value">${state.p3.bFrac.toFixed(2)}</span></div>
+              <div class="kpi-card"><span class="kpi-label">Salida Rojo</span><span class="kpi-value" style="color:#dc2626;">${rb.red.exitDeg.toFixed(1)}<span class="kpi-unit">°</span></span></div>
+              <div class="kpi-card"><span class="kpi-label">Salida Violeta</span><span class="kpi-value" style="color:#7c3aed;">${rb.violet.exitDeg.toFixed(1)}<span class="kpi-unit">°</span></span></div>
+            `;
+          } else {
+            const airMass = 1 / Math.max(0.08, Math.sin((state.p3.sunAlt * Math.PI) / 180));
+            kpiGrid.innerHTML = `
+              <div class="kpi-card"><span class="kpi-label">Altura Solar</span><span class="kpi-value">${state.p3.sunAlt}<span class="kpi-unit">°</span></span></div>
+              <div class="kpi-card"><span class="kpi-label">Masa de Aire</span><span class="kpi-value">${airMass.toFixed(2)}<span class="kpi-unit">×</span></span></div>
+              <div class="kpi-card"><span class="kpi-label">Razón Azul/Rojo</span><span class="kpi-value" style="color:var(--primary);">9.4× (1/λ⁴)</span></div>
+            `;
+          }
+        } else {
+          if (state.q4.sub === "malus") {
+            const mp = getMalusPhysics();
+            kpiGrid.innerHTML = `
+              <div class="kpi-card"><span class="kpi-label">Tras P₁ (I₁)</span><span class="kpi-value">50.0<span class="kpi-unit">% I₀</span></span></div>
+              <div class="kpi-card"><span class="kpi-label">Tras P₂ (I₂)</span><span class="kpi-value">${state.q4.use2 ? (mp.I2 * 100).toFixed(1) + "% I₀" : "Inactivo"}</span></div>
+              <div class="kpi-card"><span class="kpi-label">Final I₃</span><span class="kpi-value" style="color:var(--primary);">${(mp.I3 * 100).toFixed(2)}<span class="kpi-unit">% I₀</span></span></div>
+            `;
+          } else {
+            const q = state.q4;
+            let st = "Elíptica";
+            if (q.ex === 0 || q.ey === 0 || q.delta % 180 === 0) st = "Lineal";
+            else if (Math.abs(q.ex - q.ey) < 0.05 && (q.delta === 90 || q.delta === 270)) st = q.delta === 90 ? "Circular Derecha" : "Circular Izquierda";
+            kpiGrid.innerHTML = `
+              <div class="kpi-card"><span class="kpi-label">Estado Actual</span><span class="kpi-value" style="color:var(--primary);">${st}</span></div>
+              <div class="kpi-card"><span class="kpi-label">E_x / E_y</span><span class="kpi-value">${q.ex.toFixed(2)} / ${q.ey.toFixed(2)}</span></div>
+              <div class="kpi-card"><span class="kpi-label">Desfase δ</span><span class="kpi-value">${q.delta}<span class="kpi-unit">°</span></span></div>
+            `;
+          }
+        }
+      }
+
+      /* =========================================================
+         BUCLE PRINCIPAL DE ANIMACIÓN
+         ========================================================= */
+      let lastTs = null;
+      function mainLoop(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (!state.paused) state.time += dt;
+
+        const w = simWrapper.clientWidth, h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        if (state.station === "young") drawYoungStation(w, h);
+        else if (state.station === "diff") drawDiffStation(w, h);
+        else if (state.station === "disp") drawDispStation(w, h);
+        else drawPolarStation(w, h);
+
+        renderKPIs();
+        drawAnalysisChart();
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* =========================================================
+         INTERACCIÓN CON POINTER EVENTS (SONDA YOUNG Y SOL RAYLEIGH)
+         ========================================================= */
+      simCanvas.addEventListener("pointerdown", (e) => {
+        simCanvas.setPointerCapture(e.pointerId);
+        const rect = simCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const w = simWrapper.clientWidth, h = simWrapper.clientHeight;
+
+        if (state.station === "young") {
+          if (Math.abs(x - (w * 0.80 + 21)) < 48) {
+            state.y1.draggingProbe = true;
+            updateYoungProbe(y, h);
+          }
+        } else if (state.station === "disp" && state.p3.sub === "rayleigh") {
+          state.p3.draggingSun = true;
+          updateSunFromPtr(x, y, w, h);
+        }
+      });
+
+      simCanvas.addEventListener("pointermove", (e) => {
+        const rect = simCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const w = simWrapper.clientWidth, h = simWrapper.clientHeight;
+
+        if (state.y1.draggingProbe) updateYoungProbe(y, h);
+        else if (state.p3.draggingSun) updateSunFromPtr(x, y, w, h);
+      });
+
+      simCanvas.addEventListener("pointerup", () => {
+        state.y1.draggingProbe = false;
+        state.p3.draggingSun = false;
+      });
+
+      function updateYoungProbe(py, h) {
+        const scrTop = 18, scrH = h - 36;
+        const yMm = (0.5 - (py - scrTop) / scrH) * 36;
+        state.y1.probeYmm = Math.max(-17.5, Math.min(17.5, +yMm.toFixed(2)));
+      }
+
+      function updateSunFromPtr(px, py, w, h) {
+        const arcCx = w * 0.50, arcCy = h * 0.78;
+        const ang = (Math.atan2(arcCy - py, arcCx - px) * 180) / Math.PI;
+        state.p3.sunAlt = Math.max(0, Math.min(90, Math.round(ang)));
+        syncDispUI();
+      }
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS EVALUABLES)
+         ========================================================= */
+      function updateScoreUI() {
+        chHits.textContent = state.hits;
+        chAttempts.textContent = state.attempts;
+        hdrScore.textContent = `${state.hits}/${state.attempts}`;
+      }
+
+      function exitChallengeLocks() {
+        state.y1.hideLam = false;
+        yLam.disabled = false;
+        state.q4.lockP1P3 = false;
+        qTh1.disabled = false;
+        qTh3.disabled = false;
+      }
+
+      function generateChallenge(type = state.chType) {
+        exitChallengeLocks();
+        state.chType = type;
+        chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+        chFeedback.className = "ch-feedback";
+        chInputWrap.innerHTML = "";
+
+        if (type === 1) {
+          setStation("young");
+          const secretLam = [430, 480, 525, 580, 640, 685][Math.floor(Math.random() * 6)];
+          state.y1.lam = secretLam;
+          state.y1.d = 0.30;
+          state.y1.L = 1.50;
+          state.y1.hideLam = true;
+          yLam.disabled = true;
+          syncYoungUI();
+
+          state.challenge = { type: 1, secretLam, resolved: false };
+          chBadge.textContent = "Espectrómetro de Young";
+          chPrompt.textContent = "Hemos ocultado λ. Arrastra la sonda blanca al primer máximo (m = 1) para medir Δy y calcula λ = (Δy · d) / L en nm (±15 nm).";
+          chInputWrap.innerHTML = `<input id="ch-lam-in" class="ctrl-input" type="number" step="1" placeholder="λ en nm (380-750)" />`;
+          chFeedback.textContent = "Con d = 0.30 mm y L = 1.50 m, λ(nm) = Δy(mm) × 200.";
+        } else if (type === 2) {
+          setStation("polar");
+          state.q4.sub = "malus";
+          state.q4.th1 = 0;
+          state.q4.th3 = 90;
+          state.q4.use2 = false;
+          state.q4.th2 = 10;
+          state.q4.lockP1P3 = true;
+          qTh1.disabled = true;
+          qTh3.disabled = true;
+          syncPolarUI();
+
+          const targetPct = [12.5, 9.4, 6.2][Math.floor(Math.random() * 3)];
+          state.challenge = { type: 2, targetPct, resolved: false };
+          chBadge.textContent = "Paradoja de los 3 Polarizadores";
+          chPrompt.textContent = `P₁ está fijo en 0° y P₃ en 90°. Activa el 3.er filtro central (P₂) y ajusta θ₂ para lograr I₃ = ${targetPct.toFixed(1)}% I₀ (±0.8%).`;
+          chFeedback.textContent = "Recuerda: I₃ = 0.5 · cos²(θ₂) · sen²(θ₂).";
+        } else {
+          setStation("diff");
+          state.d2.sub = "airy";
+          state.d2.lam = 550;
+          state.d2.sepMrad = [0.65, 0.85, 1.10][Math.floor(Math.random() * 3)];
+          state.d2.D = 0.30;
+          syncDiffUI();
+
+          state.challenge = { type: 3, resolved: false };
+          chBadge.textContent = "Resolución de Rayleigh";
+          chPrompt.textContent = `Dos estrellas están separadas θ_sep = ${state.d2.sepMrad.toFixed(2)} mrad (λ = 550 nm). Aumenta el diámetro D del telescopio hasta resolverlas (θ_sep ≥ 1.22 λ/D).`;
+          chFeedback.textContent = "Ajusta el slider D hasta que el estado cambie a 'Resueltas' o 'En el límite de Rayleigh'.";
+        }
+      }
+
+      function verifyChallenge() {
+        if (!state.challenge || state.challenge.resolved) return;
+        state.attempts++;
+
+        if (state.challenge.type === 1) {
+          const guess = parseFloat(document.getElementById("ch-lam-in")?.value);
+          if (isNaN(guess)) { chFeedback.className = "ch-feedback miss"; chFeedback.textContent = "Ingresa un valor en nm."; state.attempts--; return; }
+          if (Math.abs(guess - state.challenge.secretLam) <= 15) {
+            state.hits++; state.challenge.resolved = true; exitChallengeLocks(); syncYoungUI();
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Correcto! La longitud de onda era λ = ${state.challenge.secretLam} nm.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Tu cálculo (${guess} nm) difiere. Mide Δy en el primer máximo y aplica λ = Δy·d/L.`;
+          }
+        } else if (state.challenge.type === 2) {
+          const curPct = getMalusPhysics().I3 * 100;
+          if (state.q4.use2 && Math.abs(curPct - state.challenge.targetPct) <= 0.8) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Paradoja resuelta! Con θ₂ = ${state.q4.th2}° transmites ${curPct.toFixed(2)}% de la luz.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Transmitido actual: ${curPct.toFixed(1)}% (objetivo: ${state.challenge.targetPct.toFixed(1)}%). Activa P₂ y ajusta θ₂.`;
+          }
+        } else {
+          const am = getAiryMetrics();
+          if (am.status !== "Sin resolver") {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Estrellas resueltas! Con D = ${state.d2.D.toFixed(2)} mm el límite de Rayleigh es ${am.thetaR.toFixed(2)} mrad.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Aún sin resolver (θ_R = ${am.thetaR.toFixed(2)} mrad > ${state.d2.sepMrad.toFixed(2)} mrad). Aumenta D.`;
+          }
+        }
+        updateScoreUI();
+      }
+
+      /* =========================================================
+         REGISTRO DE ENSAYOS Y EXPORTACIÓN CSV (BOM UTF-8)
+         ========================================================= */
+      function addLogRow() {
+        let row = null;
+        if (state.station === "young") {
+          const pm = getYoungProbeMetrics();
+          row = { st: "Young", par: `λ=${state.y1.hideLam ? "?" : state.y1.lam}nm, d=${state.y1.d}mm, L=${state.y1.L}m`, med: `Δy=${pm.dyMm.toFixed(2)}mm, y=${state.y1.probeYmm}mm`, res: `${pm.type} (I/I₀=${(pm.I * 100).toFixed(0)}%)` };
+        } else if (state.station === "diff") {
+          const am = getAiryMetrics();
+          row = { st: `Difracción (${state.d2.sub})`, par: `λ=${state.d2.lam}nm`, med: state.d2.sub === "airy" ? `D=${state.d2.D}mm, θ_R=${am.thetaR.toFixed(2)}mrad` : `a=${state.d2.a}mm, N=${state.d2.N}`, res: state.d2.sub === "airy" ? am.status : "Patrón registrado" };
+        } else if (state.station === "disp") {
+          row = { st: `Dispersión (${state.p3.sub})`, par: state.p3.sub === "prism" ? `${PRISM_MATERIALS[state.p3.mat].name}, θ_i=${state.p3.thi}°` : state.p3.sub === "rainbow" ? `b=${state.p3.bFrac}R` : `Sol=${state.p3.sunAlt}°`, med: "Análisis espectral", res: "Registrado" };
+        } else {
+          const mp = getMalusPhysics();
+          row = { st: `Polarización (${state.q4.sub})`, par: state.q4.sub === "malus" ? `θ₁=${state.q4.th1}°, θ₂=${state.q4.use2 ? state.q4.th2 + "°" : "-"}, θ₃=${state.q4.th3}°` : `Ex=${state.q4.ex}, Ey=${state.q4.ey}, δ=${state.q4.delta}°`, med: state.q4.sub === "malus" ? `I₃=${(mp.I3 * 100).toFixed(1)}% I₀` : "Lissajous", res: "Registrado" };
+        }
+        state.logs.push(row);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML = '<tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar ensayo actual" para capturar mediciones.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.st}</strong></td><td>${r.par}</td><td>${r.med}</td><td>${r.res}</td></tr>`)
+          .join("");
+      }
+
+      function exportCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Estacion,Parametros Clave,Medicion Principal,Resultado\n";
+        const body = state.logs.map((r, i) => `${i + 1},"${r.st}","${r.par}","${r.med}","${r.res}"`).join("\n");
+        const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "registro_optica_fisica.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE UI Y CAMBIO DE ESTACIONES
+         ========================================================= */
+      function setStation(st) {
+        state.station = st;
+        stationBtns.forEach((b) => {
+          const active = b.dataset.station === st;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        ctrlYoung.classList.toggle("visible", st === "young");
+        ctrlDiff.classList.toggle("visible", st === "diff");
+        ctrlDisp.classList.toggle("visible", st === "disp");
+        ctrlPolar.classList.toggle("visible", st === "polar");
+
+        if (st === "young") {
+          controlsHeading.textContent = "Controles · Interferencia (Young)";
+          stageTitle.textContent = "Estación 1 · Experimento de la Doble Rendija de Young";
+          stageHint.textContent = "Arrastra la sonda blanca verticalmente sobre la pantalla";
+        } else if (st === "diff") {
+          controlsHeading.textContent = "Controles · Difracción";
+          stageTitle.textContent = "Estación 2 · Difracción y Resolución Óptica";
+          stageHint.textContent = "Alterna entre Rendija Simple, Red (N) y Disco de Airy";
+        } else if (st === "disp") {
+          controlsHeading.textContent = "Controles · Dispersión y Color";
+          stageTitle.textContent = state.p3.sub === "prism" ? "Estación 3A · Prisma Óptico (Cauchy)" : state.p3.sub === "rainbow" ? "Estación 3B · Arcoíris en Gota de Agua" : "Estación 3C · Dispersión Atmosférica (Rayleigh)";
+          stageHint.textContent = state.p3.sub === "rayleigh" ? "Arrastra el Sol en el cielo para ver el atardecer" : "Observa la separación de colores según λ";
+        } else {
+          controlsHeading.textContent = "Controles · Polarización";
+          stageTitle.textContent = state.q4.sub === "malus" ? "Estación 4A · Filtros Polarizadores y Ley de Malus" : "Estación 4B · Polarización Lineal, Circular y Elíptica";
+          stageHint.textContent = state.q4.sub === "malus" ? "Prueba activar el 3.er filtro central a 45°" : "Observa la onda 3D y la figura de Lissajous en vivo";
+        }
+      }
+
+      function syncYoungUI() {
+        const s = state.y1;
+        yLam.value = s.lam;
+        yLamVal.textContent = s.hideLam ? "??? nm" : `${s.lam} nm`;
+        ySwatch.style.background = wavelengthToRGB(s.lam).css;
+        yD.value = s.d; yDVal.textContent = `${s.d.toFixed(2)} mm`;
+        yL.value = s.L; yLVal.textContent = `${s.L.toFixed(2)} m`;
+        yA.value = s.a; yAVal.textContent = `${s.a.toFixed(2)} mm`;
+        yEnv.checked = s.useEnv;
+      }
+
+      function syncDiffUI() {
+        const s = state.d2;
+        dSubBtns.forEach((b) => b.classList.toggle("active", b.dataset.dsub === s.sub));
+        dSingleWrap.style.display = s.sub === "single" ? "flex" : "none";
+        dGratingWrap.style.display = s.sub === "grating" ? "flex" : "none";
+        dAiryWrap.style.display = s.sub === "airy" ? "flex" : "none";
+        dLam.value = s.lam; dLamVal.textContent = `${s.lam} nm`; dSwatch.style.background = wavelengthToRGB(s.lam).css;
+        dA.value = s.a; dAVal.textContent = `${s.a.toFixed(2)} mm`;
+        dL.value = s.L; dLVal.textContent = `${s.L.toFixed(2)} m`;
+        dN.value = s.N; dNVal.textContent = `${s.N}`;
+        dStep.value = s.step; dStepVal.textContent = `${s.step.toFixed(2)} mm`;
+        dD.value = s.D; dDVal.textContent = `${s.D.toFixed(2)} mm`;
+        dSep.value = s.sepMrad; dSepVal.textContent = `${s.sepMrad.toFixed(2)} mrad`;
+      }
+
+      function syncDispUI() {
+        const s = state.p3;
+        pSubBtns.forEach((b) => b.classList.toggle("active", b.dataset.psub === s.sub));
+        pPrismWrap.style.display = s.sub === "prism" ? "flex" : "none";
+        pRainbowWrap.style.display = s.sub === "rainbow" ? "flex" : "none";
+        pRayleighWrap.style.display = s.sub === "rayleigh" ? "flex" : "none";
+        pMat.value = s.mat;
+        pThi.value = s.thi; pThiVal.textContent = `${s.thi}°`;
+        pLightBtns.forEach((b) => b.classList.toggle("active", b.dataset.plight === s.light));
+        pMonoWrap.style.display = s.light === "mono" ? "flex" : "none";
+        pLam.value = s.lam; pLamVal.textContent = `${s.lam} nm`;
+        rB.value = s.bFrac; rBVal.textContent = `${s.bFrac.toFixed(2)} R`;
+        aSun.value = s.sunAlt;
+        aSunVal.textContent = `${s.sunAlt}° (${s.sunAlt < 15 ? "Atardecer" : s.sunAlt < 40 ? "Tarde" : "Día"})`;
+        if (state.station === "disp") setStation("disp");
+      }
+
+      function syncPolarUI() {
+        const q = state.q4;
+        qSubBtns.forEach((b) => b.classList.toggle("active", b.dataset.qsub === q.sub));
+        qMalusWrap.style.display = q.sub === "malus" ? "flex" : "none";
+        qStatesWrap.style.display = q.sub === "states" ? "flex" : "none";
+        qTh1.value = q.th1; qTh1Val.textContent = `${q.th1}°`;
+        qUse2.checked = q.use2;
+        qTh2Wrap.style.display = q.use2 ? "flex" : "none";
+        qTh2.value = q.th2; qTh2Val.textContent = `${q.th2}°`;
+        qTh3.value = q.th3; qTh3Val.textContent = `${q.th3}°`;
+        qEx.value = q.ex; qExVal.textContent = q.ex.toFixed(2);
+        qEy.value = q.ey; qEyVal.textContent = q.ey.toFixed(2);
+        qDelta.value = q.delta; qDeltaVal.textContent = `${q.delta}°`;
+        if (state.station === "polar") setStation("polar");
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => {
+        exitChallengeLocks();
+        state.mode = "free";
+        tabFree.classList.add("active");
+        tabChallenge.classList.remove("active");
+        challengeCard.classList.remove("visible");
+        syncYoungUI(); syncPolarUI();
+      });
+
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengeCard.classList.add("visible");
+        generateChallenge(state.chType);
+      });
+
+      chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+      btnChVerify.addEventListener("click", verifyChallenge);
+      btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+      stationBtns.forEach((b) => b.addEventListener("click", () => setStation(b.dataset.station)));
+
+      // Estación 1
+      yLam.addEventListener("input", () => { state.y1.lam = parseInt(yLam.value, 10); syncYoungUI(); });
+      yD.addEventListener("input", () => { state.y1.d = parseFloat(yD.value); syncYoungUI(); });
+      yL.addEventListener("input", () => { state.y1.L = parseFloat(yL.value); syncYoungUI(); });
+      yA.addEventListener("input", () => { state.y1.a = parseFloat(yA.value); syncYoungUI(); });
+      yEnv.addEventListener("change", () => { state.y1.useEnv = yEnv.checked; });
+
+      // Estación 2
+      dSubBtns.forEach((b) => b.addEventListener("click", () => { state.d2.sub = b.dataset.dsub; syncDiffUI(); }));
+      dLam.addEventListener("input", () => { state.d2.lam = parseInt(dLam.value, 10); syncDiffUI(); });
+      dA.addEventListener("input", () => { state.d2.a = parseFloat(dA.value); syncDiffUI(); });
+      dL.addEventListener("input", () => { state.d2.L = parseFloat(dL.value); syncDiffUI(); });
+      dN.addEventListener("input", () => { state.d2.N = parseInt(dN.value, 10); syncDiffUI(); });
+      dStep.addEventListener("input", () => { state.d2.step = parseFloat(dStep.value); syncDiffUI(); });
+      dD.addEventListener("input", () => { state.d2.D = parseFloat(dD.value); syncDiffUI(); });
+      dSep.addEventListener("input", () => { state.d2.sepMrad = parseFloat(dSep.value); syncDiffUI(); });
+
+      // Estación 3
+      pSubBtns.forEach((b) => b.addEventListener("click", () => { state.p3.sub = b.dataset.psub; syncDispUI(); }));
+      pMat.addEventListener("change", () => { state.p3.mat = pMat.value; });
+      pThi.addEventListener("input", () => { state.p3.thi = parseInt(pThi.value, 10); syncDispUI(); });
+      pLightBtns.forEach((b) => b.addEventListener("click", () => { state.p3.light = b.dataset.plight; syncDispUI(); }));
+      pLam.addEventListener("input", () => { state.p3.lam = parseInt(pLam.value, 10); syncDispUI(); });
+      rB.addEventListener("input", () => { state.p3.bFrac = parseFloat(rB.value); syncDispUI(); });
+      btnROpt.addEventListener("click", () => { state.p3.bFrac = 0.86; syncDispUI(); });
+      aSun.addEventListener("input", () => { state.p3.sunAlt = parseInt(aSun.value, 10); syncDispUI(); });
+      document.querySelectorAll("[data-sun]").forEach((b) => b.addEventListener("click", () => { state.p3.sunAlt = parseInt(b.dataset.sun, 10); syncDispUI(); }));
+
+      // Estación 4
+      qSubBtns.forEach((b) => b.addEventListener("click", () => { state.q4.sub = b.dataset.qsub; syncPolarUI(); }));
+      qTh1.addEventListener("input", () => { state.q4.th1 = parseInt(qTh1.value, 10); syncPolarUI(); });
+      qUse2.addEventListener("change", () => { state.q4.use2 = qUse2.checked; syncPolarUI(); });
+      qTh2.addEventListener("input", () => { state.q4.th2 = parseInt(qTh2.value, 10); syncPolarUI(); });
+      qTh3.addEventListener("input", () => { state.q4.th3 = parseInt(qTh3.value, 10); syncPolarUI(); });
+      btnParadox.addEventListener("click", () => {
+        state.q4.th1 = 0; state.q4.use2 = true; state.q4.th2 = 45; state.q4.th3 = 90;
+        syncPolarUI();
+      });
+      qEx.addEventListener("input", () => { state.q4.ex = parseFloat(qEx.value); syncPolarUI(); });
+      qEy.addEventListener("input", () => { state.q4.ey = parseFloat(qEy.value); syncPolarUI(); });
+      qDelta.addEventListener("input", () => { state.q4.delta = parseInt(qDelta.value, 10); syncPolarUI(); });
+      document.querySelectorAll("[data-pstate]").forEach((b) => b.addEventListener("click", () => {
+        const k = b.dataset.pstate;
+        if (k === "lin0") { state.q4.ex = 1; state.q4.ey = 0; state.q4.delta = 0; }
+        else if (k === "lin45") { state.q4.ex = 1; state.q4.ey = 1; state.q4.delta = 0; }
+        else if (k === "circR") { state.q4.ex = 1; state.q4.ey = 1; state.q4.delta = 90; }
+        else if (k === "circL") { state.q4.ex = 1; state.q4.ey = 1; state.q4.delta = 270; }
+        else { state.q4.ex = 1; state.q4.ey = 0.7; state.q4.delta = 45; }
+        syncPolarUI();
+      }));
+
+      // Globales
+      btnPlay.addEventListener("click", () => { state.paused = !state.paused; btnPlay.textContent = state.paused ? "Reanudar" : "Pausar"; });
+      btnReset.addEventListener("click", () => {
+        state.y1.probeYmm = 2.66; state.p3.thi = 50; state.p3.bFrac = 0.86; state.p3.sunAlt = 55;
+        syncYoungUI(); syncDiffUI(); syncDispUI(); syncPolarUI();
+      });
+
+      // Panel inferior (4 pestañas)
+      bottomTabs.forEach((t) => t.addEventListener("click", () => {
+        const key = t.dataset.btab;
+        bottomTabs.forEach((x) => {
+          const active = x === t;
+          x.classList.toggle("active", active);
+          x.setAttribute("aria-selected", String(active));
+        });
+        ["graph", "history", "equations", "log"].forEach((p) => {
+          document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+        });
+        if (key === "graph") resizeCanvases();
+      }));
+
+      // Padres de la Óptica Física
+      document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+        const h = btn.dataset.hist;
+        exitChallengeLocks();
+        if (h === "young") { setStation("young"); state.y1.lam = 532; state.y1.d = 0.30; state.y1.L = 1.50; syncYoungUI(); }
+        else if (h === "fresnel") { setStation("diff"); state.d2.sub = "single"; state.d2.a = 0.14; state.d2.lam = 580; syncDiffUI(); }
+        else if (h === "newton") { setStation("disp"); state.p3.sub = "prism"; state.p3.mat = "flint"; state.p3.light = "white"; state.p3.thi = 52; syncDispUI(); }
+        else if (h === "rayleigh") { setStation("disp"); state.p3.sub = "rayleigh"; state.p3.sunAlt = 8; syncDispUI(); }
+        else if (h === "malus") { setStation("polar"); state.q4.sub = "malus"; state.q4.th1 = 0; state.q4.use2 = true; state.q4.th2 = 45; state.q4.th3 = 90; syncPolarUI(); }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      // Registro
+      btnQuickLog.addEventListener("click", addLogRow);
+      btnLogAdd.addEventListener("click", addLogRow);
+      btnLogCsv.addEventListener("click", exportCSV);
+      btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        syncYoungUI();
+        syncDiffUI();
+        syncDispUI();
+        syncPolarUI();
+        setStation("young");
+        resizeCanvases();
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Geometría y Trigonometría — Módulo 5: Geometría Analítica y Secciones Cónicas (10°–11°)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (100% katex.renderToString, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes rayFlow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .ray-animated {
+      stroke-dasharray: 6 6;
+      animation: rayFlow 0.9s linear infinite;
+    }
+    @keyframes softPulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+    }
+    .pulse-inv { animation: softPulseGreen 0.75s ease-out 1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Secciones Cónicas (Elipse y Focos) -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <ellipse cx="12" cy="12" rx="9" ry="5.5" />
+              <circle cx="7.5" cy="12" r="1.3" fill="#fcd34d" stroke="none" />
+              <circle cx="16.5" cy="12" r="1.3" fill="#fcd34d" stroke="none" />
+              <path d="M7.5 12L12 6.5L16.5 12" stroke="#34d399" stroke-width="1.5" stroke-dasharray="2 1.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Geometría Analítica y Cónicas • Grados 10°–11°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Geometría y Trigonometría — Módulo 5: Geometría Analítica y Secciones Cónicas (10°–11°)
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Circunferencia (Radar), Parábola (Propiedad Reflectiva), Elipse (Cuerda Tensa) e Hipérbola (Diferencia Constante)
+            </p>
+          </div>
+        </div>
+
+        <!-- Campos Estudiante/Curso + Marcador Saber + Conmutador + Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-1.5 bg-slate-950/40 p-1.5 rounded-xl border border-white/15">
+            <input id="inputStudentName" type="text" placeholder="Nombre del estudiante" class="w-36 sm:w-40 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <input id="inputStudentCourse" type="text" placeholder="Curso/Grado" class="w-24 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          </div>
+
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3 py-1.5 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber 11</span>
+              <span id="headerScoreDisplay" class="text-xs sm:text-sm font-extrabold text-emerald-400">0 / 0 aciertos</span>
+              <span id="headerCompMini" class="block text-[10px] text-blue-200/90">IR: 0 · FE: 0 · AR: 0</span>
+            </div>
+            <button id="btnToggleSaber" type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Modo Reto Tipo Saber 11 (9 Preguntas)
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="circle" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Distancia, Punto Medio y Circunferencia (Radar)
+        </button>
+        <button type="button" data-tab="parabola" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Parábola (Lugar Geométrico y Antena)
+        </button>
+        <button type="button" data-tab="conics" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Elipse (Cuerda Tensa) e Hipérbola
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER 11 (SELECTOR 1-9 + BLOQUEO PEDAGÓGICO) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto <span id="saberNumLabel">1</span>/9 — <span id="saberTopicTag">Cónicas</span>
+          </span>
+          <span id="saberCompetencyBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border">
+            Interpretación y Representación
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Lectura bloqueada con ? hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnPrevSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            ← Anterior
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente →
+          </button>
+          <button id="btnExitSaber" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración Guiada
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector numérico directo 1 al 9 -->
+      <div id="saberSelectorRow" class="flex flex-wrap items-center gap-1.5"></div>
+
+      <div id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: DISTANCIA, PUNTO MEDIO Y CIRCUNFERENCIA (RADAR)            -->
+    <!-- ===================================================================== -->
+    <div id="panelCircle" class="space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelCircle" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              Antena Radar C(h, k) y Dron Q
+            </h2>
+            <button id="btnResetCircle" type="button" class="text-xs font-bold text-blue-700 hover:underline cursor-pointer">Reiniciar</button>
+          </div>
+
+          <!-- Sliders h, k, r -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderCircH">Centro h (−6 a 6):</label>
+                <span id="valCircH" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">2</span>
+              </div>
+              <input id="sliderCircH" type="range" min="-6" max="6" step="1" value="2" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderCircK">Centro k (−6 a 6):</label>
+                <span id="valCircK" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">1</span>
+              </div>
+              <input id="sliderCircK" type="range" min="-6" max="6" step="1" value="1" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-emerald-950 mb-1">
+                <label for="sliderCircR">Radio de cobertura r (1 a 7):</label>
+                <span id="valCircR" class="bg-white px-2 py-0.5 rounded border border-emerald-300 font-extrabold">4.0</span>
+              </div>
+              <input id="sliderCircR" type="range" min="1" max="7" step="0.5" value="4" class="w-full accent-emerald-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Interruptores Visuales -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5 text-xs">
+            <label class="flex items-center gap-2.5 cursor-pointer font-bold text-slate-800">
+              <input id="chkShowPythTri" type="checkbox" checked class="w-4 h-4 accent-blue-700 rounded" />
+              <span>Mostrar Triángulo Pitagórico (Δx, Δy)</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer font-bold text-slate-800">
+              <input id="chkShowMidpoint" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+              <span>Mostrar Punto Medio M</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer font-bold text-slate-800">
+              <input id="chkShowGenEq" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+              <span>Mostrar Ecuación General (x²+y²+Dx+Ey+F=0)</span>
+            </label>
+          </div>
+
+          <!-- Diagnóstico de Cobertura en Vivo -->
+          <div id="circCoverageCard" class="rounded-xl p-3.5 text-xs font-semibold border leading-relaxed space-y-1"></div>
+
+          <!-- Alerta Didáctica Saber 11 -->
+          <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-3 text-[11.5px] text-amber-950 leading-relaxed">
+            <strong class="block text-amber-900 mb-0.5">⚠ Atención en Pruebas Saber 11</strong>
+            En la ecuación canónica los signos de h y k se ven <strong>invertidos</strong>, y el número a la derecha es <strong>r²</strong> (no r).
+          </div>
+        </aside>
+
+        <!-- Plano Cartesiano SVG + Fórmulas KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Plano de Cobertura Radar — Arrastra el Centro C (azul) o el Dron Q (ámbar)
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  Compara la distancia d(C, Q) con el radio r para determinar si el dron tiene señal
+                </p>
+              </div>
+              <span id="circStatusPill" class="text-xs font-extrabold px-3 py-1 rounded-xl border shrink-0">Interior (Con señal)</span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="circleSvg" viewBox="0 0 640 420" class="w-full h-auto max-h-[420px] select-none touch-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Plano cartesiano interactivo de circunferencia, distancia y punto medio"></svg>
+            </div>
+          </div>
+
+          <!-- Panel de Fórmulas KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950">
+              <span class="block text-[10px] font-extrabold uppercase text-blue-800 mb-1">Ecuación Canónica de la Circunferencia</span>
+              <div id="circCanonKatex"></div>
+            </div>
+            <div id="circGenWrap" class="hidden bg-amber-50/70 rounded-xl border border-amber-200 p-3 text-center overflow-x-auto text-amber-950">
+              <span class="block text-[10px] font-extrabold uppercase text-amber-800 mb-1">Ecuación General Expandida</span>
+              <div id="circGenKatex"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">Distancia d(C, Q)</span>
+                <div id="circDistKatex" class="text-slate-900 overflow-x-auto"></div>
+              </div>
+              <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-indigo-900">Punto Medio M</span>
+                <div id="circMidKatex" class="text-indigo-950 overflow-x-auto"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: PARÁBOLA (LUGAR GEOMÉTRICO Y PROPIEDAD REFLECTIVA)         -->
+    <!-- ===================================================================== -->
+    <div id="panelParabola" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelParabola" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              Parámetros de la Parábola
+            </h2>
+            <button id="btnResetParab" type="button" class="text-xs font-bold text-blue-700 hover:underline cursor-pointer">Reiniciar</button>
+          </div>
+
+          <!-- Orientación Vertical vs Horizontal -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button type="button" data-porient="vertical" class="parab-orient-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer">Vertical</button>
+            <button type="button" data-porient="horizontal" class="parab-orient-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">Horizontal</button>
+          </div>
+
+          <!-- Sliders h, k, p, t -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderParH">Vértice h (−4 a 4):</label>
+                <span id="valParH" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">0</span>
+              </div>
+              <input id="sliderParH" type="range" min="-4" max="4" step="1" value="0" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderParK">Vértice k (−4 a 4):</label>
+                <span id="valParK" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">0</span>
+              </div>
+              <input id="sliderParK" type="range" min="-4" max="4" step="1" value="0" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-amber-950 mb-1">
+                <label for="sliderParP">Parámetro focal p (−3 a 3, p ≠ 0):</label>
+                <span id="valParP" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300 font-extrabold">2.0</span>
+              </div>
+              <input id="sliderParP" type="range" min="-3" max="3" step="0.5" value="2" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+            <div class="pt-2 border-t border-blue-200/70">
+              <div class="flex justify-between font-bold text-emerald-950 mb-1">
+                <label for="sliderParT">Posición del punto P sobre la curva:</label>
+                <span id="valParT" class="bg-white px-2 py-0.5 rounded border border-emerald-300 font-extrabold">t = 4.0</span>
+              </div>
+              <input id="sliderParT" type="range" min="-6" max="6" step="0.5" value="4" class="w-full accent-emerald-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Toggle Rayos Reflectivos -->
+          <div class="bg-amber-50/80 rounded-xl border border-amber-300 p-3.5 text-xs">
+            <label class="flex items-center gap-2.5 cursor-pointer font-extrabold text-amber-950">
+              <input id="chkReflectRays" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+              <span>📡 Simular Rayos Reflectivos (Antena Parabólica)</span>
+            </label>
+          </div>
+
+          <!-- Tarjeta Verde INVARIANTE GEOMÉTRICO -->
+          <div id="parabInvBox" class="rounded-xl border-2 border-emerald-400 bg-emerald-50/90 p-3.5 text-center space-y-1 text-xs">
+            <span class="block text-[10px] font-extrabold uppercase text-emerald-800">🔒 INVARIANTE GEOMÉTRICO (LUGAR GEOMÉTRICO)</span>
+            <div id="parabInvKatex" class="text-emerald-950 overflow-x-auto"></div>
+          </div>
+        </aside>
+
+        <!-- Plano Cartesiano SVG + Elementos Clave KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Parábola: Foco F, Directriz L y Punto Arrastrable P
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  Arrastra el punto verde P a lo largo de la parábola y verifica que d(P, F) = d(P, L)
+                </p>
+              </div>
+              <span id="parabOpenBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-200 shrink-0">Abre hacia arriba</span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="parabolaSvg" viewBox="0 0 640 420" class="w-full h-auto max-h-[420px] select-none touch-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Plano cartesiano interactivo de la parábola, foco, directriz y rayos reflectivos"></svg>
+            </div>
+          </div>
+
+          <!-- Fórmulas y Elementos KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950">
+              <div id="parabEqKatex"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">Foco F</span>
+                <div id="parabFocusKatex" class="text-amber-900"></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">Directriz L</span>
+                <div id="parabDirKatex" class="text-rose-900"></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">Lado Recto |4p|</span>
+                <div id="parabLrKatex" class="text-emerald-900"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: ELIPSE (CUERDA TENSA) E HIPÉRBOLA (DIFERENCIA CONSTANTE)   -->
+    <!-- ===================================================================== -->
+    <div id="panelConics" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelConics" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Selector de Cónica
+            </h2>
+            <button id="btnResetConic" type="button" class="text-xs font-bold text-blue-700 hover:underline cursor-pointer">Reiniciar</button>
+          </div>
+
+          <!-- Selector Elipse vs Hipérbola -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button type="button" data-ctype="ellipse" class="conic-type-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer">Elipse (Cuerda)</button>
+            <button type="button" data-ctype="hyperbola" class="conic-type-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">Hipérbola</button>
+          </div>
+
+          <!-- Sliders a, b, h, k, theta -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between font-bold text-blue-950 mb-1"><span>Semieje a:</span><span id="valConA">5</span></div>
+                <input id="sliderConA" type="range" min="2" max="7" step="1" value="5" class="w-full accent-blue-700 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-indigo-950 mb-1"><span>Semieje b:</span><span id="valConB">3</span></div>
+                <input id="sliderConB" type="range" min="1" max="6" step="1" value="3" class="w-full accent-indigo-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Centro h:</span><span id="valConH">0</span></div>
+                <input id="sliderConH" type="range" min="-3" max="3" step="1" value="0" class="w-full accent-slate-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Centro k:</span><span id="valConK">0</span></div>
+                <input id="sliderConK" type="range" min="-3" max="3" step="1" value="0" class="w-full accent-slate-600 cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-blue-200/70">
+              <div class="flex justify-between font-bold text-emerald-950 mb-1">
+                <label for="sliderConTheta">Posición del punto P (θ):</label>
+                <span id="valConTheta" class="bg-white px-2 py-0.5 rounded border border-emerald-300 font-extrabold">45°</span>
+              </div>
+              <input id="sliderConTheta" type="range" min="0" max="355" step="5" value="45" class="w-full accent-emerald-600 cursor-pointer" />
+            </div>
+
+            <!-- Toggle Asíntotas (solo en Hipérbola) -->
+            <div id="conicAsymWrap" class="hidden pt-1">
+              <label class="flex items-center gap-2 cursor-pointer font-bold text-rose-900 bg-white p-2 rounded-lg border border-rose-200">
+                <input id="chkShowAsym" type="checkbox" checked class="w-4 h-4 accent-rose-600 rounded" />
+                <span>Mostrar Caja Central y Asíntotas</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tarjeta Verde INVARIANTE (Cuerda Tensa o Diferencia Constante) -->
+          <div id="conicInvBox" class="rounded-xl border-2 border-emerald-400 bg-emerald-50/90 p-3.5 text-center space-y-1 text-xs">
+            <span id="conicInvTitle" class="block text-[10px] font-extrabold uppercase text-emerald-800">🔒 INVARIANTE: CUERDA TENSA</span>
+            <div id="conicInvKatex" class="text-emerald-950 overflow-x-auto"></div>
+          </div>
+        </aside>
+
+        <!-- Plano Cartesiano SVG + Relación Pitagórica y Focos KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="conicVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Elipse: Cuerda Tensa (d₁ + d₂ = 2a) — Arrastra el punto P
+                </h2>
+                <p id="conicVizSub" class="text-[11px] text-slate-500">
+                  Arrastra el punto verde P sobre la curva para comprobar la propiedad focal
+                </p>
+              </div>
+              <span id="conicTypeBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-200 shrink-0">Eje Mayor Horizontal</span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="conicSvg" viewBox="0 0 640 420" class="w-full h-auto max-h-[420px] select-none touch-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Plano cartesiano interactivo de elipse e hipérbola"></svg>
+            </div>
+          </div>
+
+          <!-- Panel de Fórmulas y Relación Pitagórica en KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950">
+              <div id="conicEqKatex"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">Relación Focal</span>
+                <div id="conicRelKatex" class="text-blue-950"></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">Excentricidad (e)</span>
+                <div id="conicEccKatex" class="text-indigo-950"></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">Focos / Asíntotas</span>
+                <div id="conicFociKatex" class="text-emerald-950 overflow-x-auto"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE RETOS SABER 11 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Desempeño por Competencias ICFES
+          </h2>
+          <p class="text-xs text-slate-500">Resumen automático de intentos listo para exportar en bitacora_geometria_modulo5.csv</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <span id="logSummaryBadge" class="font-bold text-blue-900 bg-blue-50 px-3 py-1 rounded-lg border border-blue-200">IR: 0 · FE: 0 · AR: 0</span>
+          <button id="btnClearLog" type="button" class="font-semibold text-rose-600 hover:underline cursor-pointer">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Fecha/Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Pregunta</th>
+              <th class="py-2.5 px-4 font-semibold">Pestaña</th>
+              <th class="py-2.5 px-4 font-semibold">Competencia ICFES</th>
+              <th class="py-2.5 px-4 font-semibold">Elegida / Clave</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="6" class="py-6 text-center text-slate-400">
+                Activa el <strong>Modo Reto Tipo Saber 11 (9 Preguntas)</strong> para registrar tu evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 10° y 11° — Módulo 5: Geometría Analítica y Secciones Cónicas
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HELPER KATEX PURO (100% katex.renderToString, CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    function renderLatex(latex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(latex, { throwOnError: false, displayMode });
+        } catch (err) {
+          return escapeHtml(latex);
+        }
+      }
+      return escapeHtml(latex);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    function fmtShift(varName, val) {
+      if (Math.abs(val) < 1e-9) return varName;
+      return val > 0 ? `(${varName} - ${fmtNum(val, 1)})` : `(${varName} + ${fmtNum(Math.abs(val), 1)})`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function triggerPulse(elId) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove("pulse-inv");
+      void el.offsetWidth;
+      el.classList.add("pulse-inv");
+    }
+
+    // =========================================================================
+    // PLANO CARTESIANO SVG COMPARTIDO ([-10, 10] x [-10, 10])
+    // =========================================================================
+    const SVG_W = 640, SVG_H = 420, PAD_X = 48, PAD_Y = 24;
+    function mapX(x) { return PAD_X + ((x + 10) / 20) * (SVG_W - 2 * PAD_X); }
+    function mapY(y) { return SVG_H - PAD_Y - ((y + 10) / 20) * (SVG_H - 2 * PAD_Y); }
+    function unmapX(px) { return -10 + ((px - PAD_X) / (SVG_W - 2 * PAD_X)) * 20; }
+    function unmapY(py) { return 10 - ((py - PAD_Y) / (SVG_H - 2 * PAD_Y)) * 20; }
+
+    function buildGridSvg(clipId) {
+      const ox = mapX(0), oy = mapY(0);
+      let out = `<defs><clipPath id="${clipId}"><rect x="${PAD_X}" y="${PAD_Y}" width="${SVG_W - 2 * PAD_X}" height="${SVG_H - 2 * PAD_Y}" /></clipPath></defs>`;
+      for (let g = -10; g <= 10; g += 2) {
+        out += `<line x1="${mapX(g)}" y1="${PAD_Y}" x2="${mapX(g)}" y2="${SVG_H - PAD_Y}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<line x1="${PAD_X}" y1="${mapY(g)}" x2="${SVG_W - PAD_X}" y2="${mapY(g)}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      out += `
+        <line x1="${PAD_X}" y1="${oy}" x2="${SVG_W - PAD_X}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${PAD_Y}" x2="${ox}" y2="${SVG_H - PAD_Y}" stroke="#475569" stroke-width="1.8" />
+        <text x="${SVG_W - PAD_X + 10}" y="${oy + 4}" fill="#334155" font-size="11" font-weight="800">x</text>
+        <text x="${ox + 8}" y="${PAD_Y + 6}" fill="#334155" font-size="11" font-weight="800">y</text>
+      `;
+      for (let g = -8; g <= 8; g += 2) {
+        if (g === 0) continue;
+        out += `<text x="${mapX(g)}" y="${oy + 13}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+        out += `<text x="${ox - 8}" y="${mapY(g) + 3}" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // MISIONES GUIADAS PASO A PASO (ANTI-FRUSTRACIÓN, 3 PASOS POR PESTAÑA)
+    // =========================================================================
+    const MISSIONS = {
+      circle: {
+        conclusion: "¡Misión completada! Dominas la lectura de centros con signo invertido, radio r vs. r² y el criterio de cobertura d(C, Q).",
+        steps: [
+          {
+            text: "Paso 1: Arrastra o mueve el centro C(h, k) al Cuadrante II (h < 0 y k > 0) y observa cómo cambian los signos en la ecuación canónica.",
+            done: false
+          },
+          {
+            text: "Paso 2: Ajusta el radio a r = 5.0 y verifica que el lado derecho de la ecuación es r² = 25.",
+            done: false
+          },
+          {
+            text: "Paso 3: Activa 'Mostrar Ecuación General' y arrastra el dron Q fuera del círculo (d > r) para comprobar la alerta de cobertura.",
+            done: false
+          }
+        ]
+      },
+      parabola: {
+        conclusion: "¡Misión completada! Comprobaste el lugar geométrico d(P, F) = d(P, L), el efecto del signo de p y la propiedad reflectiva.",
+        steps: [
+          {
+            text: "Paso 1: Arrastra el punto verde P a lo largo de la parábola (o mueve su deslizador) y comprueba que d(P, F) = d(P, L) siempre es igual.",
+            done: false
+          },
+          {
+            text: "Paso 2: Cambia el parámetro focal p a un valor negativo (p < 0) para ver cómo se invierte la apertura y el foco pasa al otro lado.",
+            done: false
+          },
+          {
+            text: "Paso 3: Activa 'Simular Rayos Reflectivos (Antena Parabólica)' para observar cómo los rayos paralelos convergen en el Foco F.",
+            done: false
+          }
+        ]
+      },
+      conics: {
+        conclusion: "¡Misión completada! Contrastaste la cuerda tensa en la elipse, la circunferencia (e = 0) y la diferencia constante con asíntotas en la hipérbola.",
+        steps: [
+          {
+            text: "Paso 1: En modo Elipse, arrastra el punto verde P (o mueve θ) y verifica que la suma de la cuerda d₁ + d₂ permanece constante.",
+            done: false
+          },
+          {
+            text: "Paso 2: Iguala los semiejes (a = b) para observar que los focos coinciden en el centro y la excentricidad se vuelve e = 0 (circunferencia).",
+            done: false
+          },
+          {
+            text: "Paso 3: Cambia a modo Hipérbola, asegúrate de tener las asíntotas activas y mueve P para comprobar que |d₁ − d₂| = 2a es invariante.",
+            done: false
+          }
+        ]
+      }
+    };
+
+    function completeMission(tabKey, idx) {
+      const m = MISSIONS[tabKey].steps[idx];
+      if (!m || m.done) return;
+      m.done = true;
+      renderMissionPanel(tabKey);
+    }
+
+    function renderMissionPanel(tabKey) {
+      const mapId = { circle: "missionPanelCircle", parabola: "missionPanelParabola", conics: "missionPanelConics" };
+      const container = document.getElementById(mapId[tabKey]);
+      const data = MISSIONS[tabKey];
+      const doneCount = data.steps.filter(x => x.done).length;
+      const pct = Math.round((doneCount / data.steps.length) * 100);
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Misión de Exploración Guiada</span>
+            <span class="text-xs font-bold text-slate-600">Progreso: <strong class="text-blue-900">${doneCount}/${data.steps.length}</strong></span>
+          </div>
+          <div class="w-full sm:w-44 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${data.steps.map(s => `
+            <div class="p-2.5 rounded-xl border text-xs transition-all ${s.done ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <div class="flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ${s.done ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-800'}">
+                  ${s.done ? "✓" : "•"}
+                </span>
+                <p class="font-semibold leading-snug">${escapeHtml(s.text)}</p>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        ${doneCount === data.steps.length ? `
+          <div class="bg-emerald-100 border border-emerald-300 rounded-xl px-3.5 py-2 text-xs font-extrabold text-emerald-950">
+            🎓 ${escapeHtml(data.conclusion)}
+          </div>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // BANCO DE 9 RETOS TIPO SABER 11 (2A, 2B, 3C, 2D · 3 IR, 3 FE, 3 AR)
+    // =========================================================================
+    const COMP_STYLES = {
+      "Interpretación y Representación": { code: "IR", cls: "bg-blue-100 text-blue-900 border-blue-300" },
+      "Formulación y Ejecución": { code: "FE", cls: "bg-indigo-100 text-indigo-900 border-indigo-300" },
+      "Argumentación": { code: "AR", cls: "bg-purple-100 text-purple-900 border-purple-300" }
+    };
+
+    const SABER_CHALLENGES = [
+      // --- PESTAÑA 1: CIRCUNFERENCIA / RADAR (3 preguntas) ---
+      {
+        id: "P1",
+        tab: "circle",
+        tabName: "Circunferencia",
+        topicTag: "Lectura de Centro y Radio en Radar",
+        competency: "Interpretación y Representación",
+        statement: `La zona de cobertura circular de una antena de radar está modelada por la ecuación ${renderLatex("(x + 3)^2 + (y - 2)^2 = 25")}. ¿Cuáles son las coordenadas exactas del centro ${renderLatex("C(h, k)")} y el radio ${renderLatex("r")} de cobertura?`,
+        setup: () => { state.cH = -3; state.cK = 2; state.cR = 5; state.qX = 1; state.qY = 5; state.showGenEq = false; },
+        options: [
+          `Centro ${renderLatex("C(-3, 2)")} y radio ${renderLatex("r = 5")}`,
+          `Centro ${renderLatex("C(3, -2)")} y radio ${renderLatex("r = 5")}`,
+          `Centro ${renderLatex("C(-3, 2)")} y radio ${renderLatex("r = 25")}`,
+          `Centro ${renderLatex("C(3, 2)")} y radio ${renderLatex("r = 25")}`
+        ],
+        correctIndex: 0, // A
+        strategy: "Compara con (x − h)² + (y − k)² = r²: cambia el signo de los números dentro de los paréntesis y saca raíz cuadrada a 25.",
+        distractorNotes: [
+          "¡Correcto! x + 3 = x − (−3) da h = −3, y − 2 da k = +2, y r = √25 = 5.",
+          "Error de signos: olvidaste invertir los signos al leer h y k desde la ecuación canónica.",
+          "Trampa clásica Saber 11: confundiste r² = 25 con el radio r = 5.",
+          "Doble error: signo incorrecto en h y confusión entre r y r²."
+        ]
+      },
+      {
+        id: "P2",
+        tab: "circle",
+        tabName: "Circunferencia",
+        topicTag: "Cobertura de Dron (Distancia y Punto Medio)",
+        competency: "Formulación y Ejecución",
+        statement: `Una antena ubicada en ${renderLatex("C(1, 2)")} tiene un radio de cobertura ${renderLatex("r = 5\\text{ km}")}. Un dron vuela en el punto ${renderLatex("Q(4, 6)")}. Al calcular la distancia ${renderLatex("d(C, Q)")}, ¿en qué posición se encuentra el dron respecto a la cobertura?`,
+        setup: () => { state.cH = 1; state.cK = 2; state.cR = 5; state.qX = 4; state.qY = 6; state.showPythTri = true; },
+        options: [
+          `Interior, porque ${renderLatex("d = 4 < 5")}`,
+          `Exactamente sobre el borde de la circunferencia, porque ${renderLatex("d = \\sqrt{3^2 + 4^2} = 5 = r")}`,
+          `Exterior, porque ${renderLatex("d = 7 > 5")}`,
+          `Exterior, porque ${renderLatex("d = 25 > 5")}`
+        ],
+        correctIndex: 1, // B
+        strategy: "Calcula Δx = 4 − 1 = 3 y Δy = 6 − 2 = 4. Reconoce la terna pitagórica (3, 4, 5): d = 5 = r.",
+        distractorNotes: [
+          "Error de cálculo: √(3² + 4²) es 5, no 4.",
+          "¡Correcto! d(C, Q) = √((4−1)² + (6−2)²) = √(9 + 16) = 5 = r, por lo que está justo sobre el borde.",
+          "Error clásico: sumaste Δx + Δy = 3 + 4 = 7 en lugar de aplicar Pitágoras.",
+          "Olvidaste extraer la raíz cuadrada a 25."
+        ]
+      },
+      {
+        id: "P3",
+        tab: "circle",
+        tabName: "Circunferencia",
+        topicTag: "Validación de Radio al Duplicar Cobertura",
+        competency: "Argumentación",
+        statement: `Un técnico afirma que si duplica el radio de una antena (de ${renderLatex("r = 3")} a ${renderLatex("r = 6")}) manteniendo el centro en ${renderLatex("(0, 0)")}, el término derecho de la ecuación ${renderLatex("x^2 + y^2 = r^2")} también se duplica (pasa de 9 a 18). ¿Es correcta su afirmación?`,
+        setup: () => { state.cH = 0; state.cK = 0; state.cR = 6; state.qX = 3; state.qY = 4; },
+        options: [
+          "Sí, porque el término derecho es proporcional al radio r.",
+          "Sí, porque 2 × 9 = 18.",
+          `No, porque el término derecho es ${renderLatex("r^2")}: al duplicar r, ${renderLatex("r^2")} se cuadruplica pasando de 9 a 36.`,
+          "No, porque al duplicar el radio la ecuación cambia de circunferencia a elipse."
+        ],
+        correctIndex: 2, // C
+        strategy: "El lado derecho de la ecuación canónica es r². Al multiplicar r por 2, r² se multiplica por 2² = 4.",
+        distractorNotes: [
+          "Falso: el lado derecho depende cuadráticamente de r (r²).",
+          "Error: 18 corresponde a un radio √18 ≈ 4.24, no a r = 6.",
+          "¡Correcto! (2r)² = 4r² = 4(9) = 36.",
+          "Falso: sigue siendo una circunferencia."
+        ]
+      },
+
+      // --- PESTAÑA 2: PARÁBOLA (3 preguntas) ---
+      {
+        id: "P4",
+        tab: "parabola",
+        tabName: "Parábola",
+        topicTag: "Arco Parabólico (Foco y Directriz)",
+        competency: "Interpretación y Representación",
+        statement: `Un arco parabólico vertical con vértice en el origen ${renderLatex("V(0, 0)")} tiene ecuación ${renderLatex("x^2 = 8y")}. Sabiendo que la forma canónica es ${renderLatex("x^2 = 4py")}, ¿cuáles son las coordenadas del Foco ${renderLatex("F")} y la ecuación de la Directriz ${renderLatex("L")}?`,
+        setup: () => { state.parOrient = "vertical"; state.parH = 0; state.parK = 0; state.parP = 2; state.parT = 4; state.showReflect = false; },
+        options: [
+          `Foco ${renderLatex("F(0, 8)")} y directriz ${renderLatex("y = -8")}`,
+          `Foco ${renderLatex("F(2, 0)")} y directriz ${renderLatex("x = -2")}`,
+          `Foco ${renderLatex("F(0, 2)")} y directriz ${renderLatex("y = -2")}`,
+          `Foco ${renderLatex("F(0, -2)")} y directriz ${renderLatex("y = 2")}`
+        ],
+        correctIndex: 2, // C
+        strategy: "Iguala 4p = 8 → p = 2. Como x está al cuadrado y p > 0, abre hacia arriba: F(0, 2) y directriz y = −2.",
+        distractorNotes: [
+          "Error frecuente: olvidaste dividir 8 entre 4 para hallar p = 2.",
+          "Confundiste orientación vertical con horizontal (F(2,0) sería y² = 8x).",
+          "¡Correcto! 4p = 8 → p = 2, Foco F(0, 2) y Directriz y = −2.",
+          "Error de signo: p = +2 > 0 abre hacia arriba, no hacia abajo."
+        ]
+      },
+      {
+        id: "P5",
+        tab: "parabola",
+        tabName: "Parábola",
+        topicTag: "Antena Parabólica (Propiedad Focal)",
+        competency: "Formulación y Ejecución",
+        statement: `Una antena parabólica horizontal con vértice en ${renderLatex("V(0, 0)")} se modela con ${renderLatex("y^2 = 12x")}. Para maximizar la recepción de señal, el receptor debe colocarse exactamente en el Foco ${renderLatex("F")}. ¿A qué distancia del vértice debe instalarse el receptor y cuánto mide el Lado Recto?`,
+        setup: () => { state.parOrient = "horizontal"; state.parH = 0; state.parK = 0; state.parP = 3; state.parT = 4; state.showReflect = true; },
+        options: [
+          "A 12 unidades del vértice; Lado Recto = 48",
+          "A 6 unidades del vértice; Lado Recto = 12",
+          "A 4 unidades del vértice; Lado Recto = 16",
+          "A 3 unidades del vértice (p = 3); Lado Recto = |4p| = 12"
+        ],
+        correctIndex: 3, // D
+        strategy: "En y² = 4px, el coeficiente 12 es directamente el Lado Recto |4p|, y la distancia focal p es 12/4 = 3.",
+        distractorNotes: [
+          "Confundiste 4p con p.",
+          "Dividiste 12 entre 2 en lugar de dividir entre 4.",
+          "Error aritmético: 12 / 4 = 3, no 4.",
+          "¡Correcto! 4p = 12 → p = 3 unidades del vértice y Lado Recto = 12."
+        ]
+      },
+      {
+        id: "P6",
+        tab: "parabola",
+        tabName: "Parábola",
+        topicTag: "Invarianza del Lugar Geométrico",
+        competency: "Argumentación",
+        statement: `Un estudiante mueve un punto ${renderLatex("P")} muy lejos del vértice sobre la parábola ${renderLatex("x^2 = 8y")} y afirma que, al alejarse, la distancia al foco ${renderLatex("d(P, F)")} se vuelve mayor que la distancia a la directriz ${renderLatex("d(P, L)")}. ¿Por qué es falsa esta afirmación?`,
+        setup: () => { state.parOrient = "vertical"; state.parH = 0; state.parK = 0; state.parP = 2; state.parT = 5.5; state.showReflect = false; },
+        options: [
+          "Porque por definición de parábola, todo punto P sobre ella cumple siempre d(P, F) = d(P, L), sin importar qué tan lejos esté del vértice.",
+          "Porque la distancia al foco es siempre exactamente la mitad de la distancia a la directriz.",
+          "Es verdadera: la igualdad solo se cumple en el vértice V.",
+          "Porque d(P, F) permanece constante igual a 2 para cualquier punto P."
+        ],
+        correctIndex: 0, // A
+        strategy: "La parábola es precisamente el lugar geométrico de los puntos que equidistan de F y de L (excentricidad e = 1).",
+        distractorNotes: [
+          "¡Correcto! Aunque ambas distancias crecen al alejarse del vértice, siempre permanecen iguales entre sí: d(P, F) = d(P, L).",
+          "Falso: si la razón fuera 1/2 sería una elipse, no una parábola.",
+          "Falso: se cumple en todos y cada uno de los puntos de la curva.",
+          "Error: d(P, F) sí crece al alejarse del vértice, pero igualada con d(P, L)."
+        ]
+      },
+
+      // --- PESTAÑA 3: ELIPSE E HIPÉRBOLA (3 preguntas) ---
+      {
+        id: "P7",
+        tab: "conics",
+        tabName: "Elipse/Hipérbola",
+        topicTag: "Cuerda Tensa y Focos de la Elipse",
+        competency: "Formulación y Ejecución",
+        statement: `Una plaza elíptica tiene ecuación ${renderLatex("\\frac{x^2}{25} + \\frac{y^2}{9} = 1")} (semiejes ${renderLatex("a = 5")} y ${renderLatex("b = 3")}). ¿Cuál es la distancia focal ${renderLatex("c")} desde el centro a cada foco y cuánto mide la suma constante ${renderLatex("d_1 + d_2")} de la cuerda tensa?`,
+        setup: () => { state.conicType = "ellipse"; state.conA = 5; state.conB = 3; state.conH = 0; state.conK = 0; state.conTheta = 45; },
+        options: [
+          `${renderLatex("c = \\sqrt{34} \\approx 5.83")} y ${renderLatex("d_1 + d_2 = 10")}`,
+          `${renderLatex("c = 4")} (de ${renderLatex("c^2 = 25 - 9")}) y ${renderLatex("d_1 + d_2 = 2a = 10")}`,
+          `${renderLatex("c = 4")} y ${renderLatex("d_1 + d_2 = 5")}`,
+          `${renderLatex("c = 16")} y ${renderLatex("d_1 + d_2 = 25")}`
+        ],
+        correctIndex: 1, // B
+        strategy: "En la Elipse los focos están ADENTRO, por eso se resta: c² = a² − b² = 25 − 9 = 16 → c = 4. La cuerda tensa mide 2a = 10.",
+        distractorNotes: [
+          "Error clásico: sumaste a² + b² = 34 (eso es para la hipérbola, no para la elipse).",
+          "¡Correcto! c = √(25 − 9) = 4 y la suma constante de distancias a los focos es 2a = 10.",
+          "Error: 5 es el semieje a; la cuerda completa mide el eje mayor 2a = 10.",
+          "Olvidaste extraer raíz cuadrada a c² = 16 y a² = 25."
+        ]
+      },
+      {
+        id: "P8",
+        tab: "conics",
+        tabName: "Elipse/Hipérbola",
+        topicTag: "Asíntotas y Focos de la Hipérbola",
+        competency: "Interpretación y Representación",
+        statement: `Considera la hipérbola horizontal ${renderLatex("\\frac{x^2}{16} - \\frac{y^2}{9} = 1")} (${renderLatex("a = 4, b = 3")}). ¿Cuáles son las ecuaciones de sus asíntotas y el valor de ${renderLatex("c")}?`,
+        setup: () => { state.conicType = "hyperbola"; state.conA = 4; state.conB = 3; state.conH = 0; state.conK = 0; state.conTheta = 40; state.showAsym = true; },
+        options: [
+          `Asíntotas ${renderLatex("y = \\pm \\frac{4}{3}x")} y ${renderLatex("c = 5")}`,
+          `Asíntotas ${renderLatex("y = \\pm \\frac{3}{4}x")} y ${renderLatex("c = \\sqrt{7}")}`,
+          `Asíntotas ${renderLatex("y = \\pm \\frac{3}{4}x")} y ${renderLatex("c = 5")} (de ${renderLatex("c^2 = 16 + 9")})`,
+          `Asíntotas ${renderLatex("y = \\pm \\frac{9}{16}x")} y ${renderLatex("c = 25")}`
+        ],
+        correctIndex: 2, // C
+        strategy: "En una hipérbola horizontal, las asíntotas son y = ±(b/a)x = ±(3/4)x, y los focos cumplen c² = a² + b² = 16 + 9 = 25 → c = 5.",
+        distractorNotes: [
+          "Invertiste la pendiente: b/a = 3/4, no 4/3.",
+          "Restaste 16 − 9 en lugar de sumar 16 + 9 (en la hipérbola c > a).",
+          "¡Correcto! Asíntotas y = ±(3/4)x y c = √(16 + 9) = 5.",
+          "Usaste b²/a² en lugar de b/a."
+        ]
+      },
+      {
+        id: "P9",
+        tab: "conics",
+        tabName: "Elipse/Hipérbola",
+        topicTag: "Excentricidad y Circunferencia como Caso Límite",
+        competency: "Argumentación",
+        statement: `Al analizar la ecuación de la elipse ${renderLatex("\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1")}, un estudiante afirma: "Si hago ${renderLatex("a = b")}, la figura se convierte en una circunferencia y su excentricidad es ${renderLatex("e = 1")}". ¿Qué parte de su afirmación es errónea?`,
+        setup: () => { state.conicType = "ellipse"; state.conA = 4; state.conB = 4; state.conH = 0; state.conK = 0; state.conTheta = 45; },
+        options: [
+          "Es erróneo que se convierta en circunferencia; en realidad se convierte en parábola.",
+          "Toda su afirmación es correcta porque la circunferencia tiene excentricidad e = 1.",
+          "Al hacer a = b la excentricidad tiende a infinito.",
+          `Es correcto que es una circunferencia, pero su excentricidad es ${renderLatex("e = 0")} (pues ${renderLatex("c = \\sqrt{a^2 - a^2} = 0")}).`
+        ],
+        correctIndex: 3, // D
+        strategy: "Recuerda la escala de excentricidad: Circunferencia (e = 0), Elipse (0 < e < 1), Parábola (e = 1) e Hipérbola (e > 1).",
+        distractorNotes: [
+          "Falso: cuando a = b, x² + y² = a² es exactamente una circunferencia.",
+          "Error conceptual: e = 1 corresponde a la parábola, no a la circunferencia.",
+          "Falso: c se hace 0, no infinito.",
+          "¡Correcto! Al coincidir los dos focos en el centro, c = 0 y e = c/a = 0."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const state = {
+      activeTab: "circle", // 'circle' | 'parabola' | 'conics'
+
+      // Tab 1: Circunferencia
+      cH: 2, cK: 1, cR: 4.0,
+      qX: 4, qY: 3,
+      showPythTri: true,
+      showMidpoint: true,
+      showGenEq: false,
+      dragCircTarget: null, // 'C' | 'Q'
+
+      // Tab 2: Parábola
+      parOrient: "vertical", // 'vertical' | 'horizontal'
+      parH: 0, parK: 0, parP: 2.0, parT: 4.0,
+      showReflect: false,
+      draggingParP: false,
+
+      // Tab 3: Elipse e Hipérbola
+      conicType: "ellipse", // 'ellipse' | 'hyperbola'
+      conA: 5, conB: 3, conH: 0, conK: 0, conTheta: 45,
+      showAsym: true,
+      draggingConP: false,
+
+      // Reto Saber 11
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+      compScores: { IR: 0, FE: 0, AR: 0 },
+      completedRetos: {},
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelCircle").classList.toggle("hidden", tabName !== "circle");
+      document.getElementById("panelParabola").classList.toggle("hidden", tabName !== "parabola");
+      document.getElementById("panelConics").classList.toggle("hidden", tabName !== "conics");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: DISTANCIA, PUNTO MEDIO Y CIRCUNFERENCIA (RADAR)
+    // =========================================================================
+    function renderCircleTab() {
+      const { cH: h, cK: k, cR: r, qX, qY } = state;
+      const locked = state.resultLocked;
+
+      document.getElementById("valCircH").textContent = h;
+      document.getElementById("valCircK").textContent = k;
+      document.getElementById("valCircR").textContent = r.toFixed(1);
+      document.getElementById("circGenWrap").classList.toggle("hidden", !state.showGenEq);
+
+      const dx = qX - h, dy = qY - k;
+      const dist = Math.hypot(dx, dy);
+      const eps = 0.08;
+      const posStatus = Math.abs(dist - r) <= eps ? "on" : (dist < r ? "in" : "out");
+
+      // Verificar misiones Tab 1
+      if (h < 0 && k > 0) completeMission("circle", 0);
+      if (Math.abs(r - 5.0) < 1e-6) completeMission("circle", 1);
+      if (state.showGenEq && posStatus === "out") completeMission("circle", 2);
+
+      // Diagnóstico cobertura
+      const pill = document.getElementById("circStatusPill");
+      const covCard = document.getElementById("circCoverageCard");
+      if (locked) {
+        pill.textContent = "🔒 Cobertura: ?";
+        pill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-amber-100 text-amber-900 border-amber-300 shrink-0";
+        covCard.className = "rounded-xl p-3.5 text-xs font-semibold border bg-amber-50 border-amber-300 text-amber-950";
+        covCard.textContent = "Responde el Reto Saber 11 para desbloquear el diagnóstico de distancia y cobertura.";
+      } else if (posStatus === "in") {
+        pill.textContent = "✓ Interior (d < r — Con señal)";
+        pill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-emerald-100 text-emerald-900 border-emerald-300 shrink-0";
+        covCard.className = "rounded-xl p-3.5 text-xs font-semibold border bg-emerald-50 border-emerald-300 text-emerald-950";
+        covCard.innerHTML = `<strong>Dron Q(${fmtNum(qX, 1)}, ${fmtNum(qY, 1)}) DENTRO de cobertura:</strong> d = ${fmtNum(dist, 2)} &lt; r = ${r.toFixed(1)}.`;
+      } else if (posStatus === "on") {
+        pill.textContent = "● Sobre la Circunferencia (d = r)";
+        pill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-blue-100 text-blue-900 border-blue-300 shrink-0";
+        covCard.className = "rounded-xl p-3.5 text-xs font-semibold border bg-blue-50 border-blue-300 text-blue-950";
+        covCard.innerHTML = `<strong>Dron Q(${fmtNum(qX, 1)}, ${fmtNum(qY, 1)}) JUSTO EN EL BORDE:</strong> d = ${fmtNum(dist, 2)} = r = ${r.toFixed(1)}.`;
+      } else {
+        pill.textContent = "✕ Exterior (d > r — Sin señal)";
+        pill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-rose-100 text-rose-900 border-rose-300 shrink-0";
+        covCard.className = "rounded-xl p-3.5 text-xs font-semibold border bg-rose-50 border-rose-300 text-rose-950";
+        covCard.innerHTML = `<strong>Dron Q(${fmtNum(qX, 1)}, ${fmtNum(qY, 1)}) FUERA de cobertura:</strong> d = ${fmtNum(dist, 2)} &gt; r = ${r.toFixed(1)}.`;
+      }
+
+      // Fórmulas KaTeX
+      const r2 = r * r;
+      const canonTex = `${fmtShift("x", h)}^2 + ${fmtShift("y", k)}^2 = ${locked ? "?" : fmtNum(r2, 2)}`;
+      document.getElementById("circCanonKatex").innerHTML = renderLatex(canonTex, true);
+
+      if (state.showGenEq) {
+        const D = -2 * h, E = -2 * k, F = h * h + k * k - r2;
+        const dStr = D === 0 ? "" : (D > 0 ? ` + ${fmtNum(D, 1)}x` : ` - ${fmtNum(Math.abs(D), 1)}x`);
+        const eStr = E === 0 ? "" : (E > 0 ? ` + ${fmtNum(E, 1)}y` : ` - ${fmtNum(Math.abs(E), 1)}y`);
+        const fStr = F === 0 ? "" : (F > 0 ? ` + ${fmtNum(F, 2)}` : ` - ${fmtNum(Math.abs(F), 2)}`);
+        document.getElementById("circGenKatex").innerHTML = renderLatex(
+          locked ? "x^2 + y^2 + Dx + Ey + F = 0" : `x^2 + y^2${dStr}${eStr}${fStr} = 0`,
+          false
+        );
+      }
+
+      document.getElementById("circDistKatex").innerHTML = renderLatex(
+        locked
+          ? `d = \\sqrt{(${fmtNum(qX, 1)} - ${h})^2 + (${fmtNum(qY, 1)} - ${k})^2} = ?`
+          : `d = \\sqrt{(${fmtNum(dx, 1)})^2 + (${fmtNum(dy, 1)})^2} = \\sqrt{${fmtNum(dx * dx + dy * dy, 2)}} = ${fmtNum(dist, 2)}`,
+        false
+      );
+
+      const mx = (h + qX) / 2, my = (k + qY) / 2;
+      document.getElementById("circMidKatex").innerHTML = renderLatex(
+        locked ? "M = (?, ?)" : `M = \\left(${fmtNum(mx, 2)},\\; ${fmtNum(my, 2)}\\right)`,
+        false
+      );
+
+      drawCircleSvg(h, k, r, qX, qY, mx, my, posStatus, locked);
+    }
+
+    function drawCircleSvg(h, k, r, qX, qY, mx, my, posStatus, locked) {
+      const svg = document.getElementById("circleSvg");
+      let out = buildGridSvg("circClip");
+      const rxPx = (r / 20) * (SVG_W - 2 * PAD_X);
+      const ryPx = (r / 20) * (SVG_H - 2 * PAD_Y);
+
+      out += `<g clip-path="url(#circClip)">`;
+
+      // Área de cobertura circular
+      out += `<ellipse cx="${mapX(h)}" cy="${mapY(k)}" rx="${rxPx}" ry="${ryPx}" fill="#2563eb" fill-opacity="0.14" stroke="#1d4ed8" stroke-width="2.6" />`;
+
+      // Triángulo Pitagórico (Δx, Δy)
+      if (state.showPythTri) {
+        out += `
+          <line x1="${mapX(h)}" y1="${mapY(k)}" x2="${mapX(qX)}" y2="${mapY(k)}" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" />
+          <line x1="${mapX(qX)}" y1="${mapY(k)}" x2="${mapX(qX)}" y2="${mapY(qY)}" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" />
+        `;
+      }
+
+      // Segmento C -> Q
+      const segCol = posStatus === "out" ? "#e11d48" : "#059669";
+      out += `<line x1="${mapX(h)}" y1="${mapY(k)}" x2="${mapX(qX)}" y2="${mapY(qY)}" stroke="${segCol}" stroke-width="2.4" />`;
+
+      // Punto Medio M
+      if (state.showMidpoint && !locked) {
+        out += `
+          <circle cx="${mapX(mx)}" cy="${mapY(my)}" r="4.5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${mapX(mx) + 8}" y="${mapY(my) - 6}" fill="#312e81" font-size="10.5" font-weight="800">M</text>
+        `;
+      }
+
+      // Centro C arrastrable
+      out += `
+        <circle id="handleCircC" cx="${mapX(h)}" cy="${mapY(k)}" r="8.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.2" class="cursor-grab active:cursor-grabbing" />
+        <text x="${mapX(h) - 10}" y="${mapY(k) - 11}" text-anchor="end" fill="#1e3a8a" font-size="11" font-weight="800" pointer-events="none">C(${h},${k})</text>
+      `;
+
+      // Dron Q arrastrable
+      out += `
+        <circle id="handleCircQ" cx="${mapX(qX)}" cy="${mapY(qY)}" r="8.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2.2" class="cursor-grab active:cursor-grabbing" />
+        <text x="${mapX(qX) + 11}" y="${mapY(qY) - 8}" fill="#92400e" font-size="11" font-weight="800" pointer-events="none">Q(${fmtNum(qX, 1)},${fmtNum(qY, 1)})</text>
+      `;
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    function initCircleDragging() {
+      const svg = document.getElementById("circleSvg");
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.id === "handleCircC") { state.dragCircTarget = "C"; svg.setPointerCapture(e.pointerId); }
+        else if (e.target && e.target.id === "handleCircQ") { state.dragCircTarget = "Q"; svg.setPointerCapture(e.pointerId); }
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.dragCircTarget) return;
+        const rect = svg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * SVG_W;
+        const sy = ((e.clientY - rect.top) / rect.height) * SVG_H;
+        if (state.dragCircTarget === "C") {
+          state.cH = Math.max(-6, Math.min(6, Math.round(unmapX(sx))));
+          state.cK = Math.max(-6, Math.min(6, Math.round(unmapY(sy))));
+          document.getElementById("sliderCircH").value = state.cH;
+          document.getElementById("sliderCircK").value = state.cK;
+        } else {
+          state.qX = Math.max(-9, Math.min(9, Math.round(unmapX(sx) * 2) / 2));
+          state.qY = Math.max(-9, Math.min(9, Math.round(unmapY(sy) * 2) / 2));
+        }
+        renderCircleTab();
+      });
+      svg.addEventListener("pointerup", () => { state.dragCircTarget = null; });
+      svg.addEventListener("pointercancel", () => { state.dragCircTarget = null; });
+    }
+
+    // =========================================================================
+    // TAB 2: PARÁBOLA (LUGAR GEOMÉTRICO Y PROPIEDAD REFLECTIVA)
+    // =========================================================================
+    function renderParabolaTab() {
+      const isVert = state.parOrient === "vertical";
+      const h = state.parH, k = state.parK, p = state.parP, t = state.parT;
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".parab-orient-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-porient") === state.parOrient;
+        btn.className = isCurr
+          ? "parab-orient-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "parab-orient-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      document.getElementById("valParH").textContent = h;
+      document.getElementById("valParK").textContent = k;
+      document.getElementById("valParP").textContent = p.toFixed(1);
+      document.getElementById("valParT").textContent = `t = ${t.toFixed(1)}`;
+
+      const openText = isVert ? (p > 0 ? "Abre hacia arriba" : "Abre hacia abajo") : (p > 0 ? "Abre hacia la derecha" : "Abre hacia la izquierda");
+      document.getElementById("parabOpenBadge").textContent = openText;
+
+      // Coordenadas de Foco, Directriz y Punto P sobre la parábola
+      let fx, fy, px, py, lx, ly;
+      if (isVert) {
+        fx = h; fy = k + p;
+        px = h + t;
+        py = k + (t * t) / (4 * p);
+        lx = px; ly = k - p;
+      } else {
+        fx = h + p; fy = k;
+        py = k + t;
+        px = h + (t * t) / (4 * p);
+        lx = h - p; ly = py;
+      }
+
+      const dPF = Math.hypot(px - fx, py - fy);
+      const dPL = isVert ? Math.abs(py - (k - p)) : Math.abs(px - (h - p));
+
+      // Fórmulas KaTeX
+      const fourP = fmtNum(4 * p, 1);
+      const eqTex = isVert
+        ? `${fmtShift("x", h)}^2 = ${fourP}${fmtShift("y", k)}`
+        : `${fmtShift("y", k)}^2 = ${fourP}${fmtShift("x", h)}`;
+      document.getElementById("parabEqKatex").innerHTML = renderLatex(eqTex, true);
+
+      document.getElementById("parabFocusKatex").innerHTML = renderLatex(
+        locked ? "F(?, ?)" : `F(${fmtNum(fx, 1)},\\; ${fmtNum(fy, 1)})`,
+        false
+      );
+      document.getElementById("parabDirKatex").innerHTML = renderLatex(
+        locked ? "L: ?" : (isVert ? `y = ${fmtNum(k - p, 1)}` : `x = ${fmtNum(h - p, 1)}`),
+        false
+      );
+      document.getElementById("parabLrKatex").innerHTML = renderLatex(
+        locked ? "|4p| = ?" : `|4p| = ${fmtNum(Math.abs(4 * p), 1)}`,
+        false
+      );
+      document.getElementById("parabInvKatex").innerHTML = renderLatex(
+        `d(P, F) = ${fmtNum(dPF, 2)} \\;=\\; ${fmtNum(dPL, 2)} = d(P, L)`,
+        false
+      );
+
+      drawParabolaSvg(isVert, h, k, p, fx, fy, px, py, lx, ly, dPF, locked);
+    }
+
+    function drawParabolaSvg(isVert, h, k, p, fx, fy, px, py, lx, ly, dPF, locked) {
+      const svg = document.getElementById("parabolaSvg");
+      let out = buildGridSvg("parabClip");
+      out += `<g clip-path="url(#parabClip)">`;
+
+      // Recta Directriz L punteada (roja)
+      if (!locked) {
+        if (isVert) {
+          out += `<line x1="${PAD_X}" y1="${mapY(k - p)}" x2="${SVG_W - PAD_X}" y2="${mapY(k - p)}" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4" />`;
+        } else {
+          out += `<line x1="${mapX(h - p)}" y1="${PAD_Y}" x2="${mapX(h - p)}" y2="${SVG_H - PAD_Y}" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4" />`;
+        }
+      }
+
+      // Curva Parabólica
+      let dStr = "", drawing = false;
+      for (let i = 0; i <= 200; i++) {
+        const tv = -12 + (i / 200) * 24;
+        const cx = isVert ? h + tv : h + (tv * tv) / (4 * p);
+        const cy = isVert ? k + (tv * tv) / (4 * p) : k + tv;
+        if (Math.abs(cx) <= 12 && Math.abs(cy) <= 12) {
+          dStr += drawing ? ` L ${mapX(cx).toFixed(1)} ${mapY(cy).toFixed(1)}` : `M ${mapX(cx).toFixed(1)} ${mapY(cy).toFixed(1)}`;
+          drawing = true;
+        } else { drawing = false; }
+      }
+      out += `<path d="${dStr}" fill="none" stroke="#2563eb" stroke-width="2.8" />`;
+
+      // Simulación de Rayos Reflectivos (Antena Parabólica)
+      if (state.showReflect && !locked) {
+        [-4.5, -2.5, 2.5, 4.5].forEach(rt => {
+          const rx = isVert ? h + rt : h + (rt * rt) / (4 * p);
+          const ry = isVert ? k + (rt * rt) / (4 * p) : k + rt;
+          if (Math.abs(rx) <= 9.5 && Math.abs(ry) <= 9.5) {
+            const sx = isVert ? rx : (p > 0 ? 10 : -10);
+            const sy = isVert ? (p > 0 ? 10 : -10) : ry;
+            out += `<line x1="${mapX(sx)}" y1="${mapY(sy)}" x2="${mapX(rx)}" y2="${mapY(ry)}" stroke="#f59e0b" stroke-width="2" class="ray-animated" />`;
+            out += `<line x1="${mapX(rx)}" y1="${mapY(ry)}" x2="${mapX(fx)}" y2="${mapY(fy)}" stroke="#10b981" stroke-width="2" class="ray-animated" />`;
+          }
+        });
+      }
+
+      // Segmentos d(P, F) y d(P, L)
+      if (!locked && Math.abs(px) <= 10 && Math.abs(py) <= 10) {
+        out += `
+          <line x1="${mapX(px)}" y1="${mapY(py)}" x2="${mapX(fx)}" y2="${mapY(fy)}" stroke="#059669" stroke-width="2.2" />
+          <line x1="${mapX(px)}" y1="${mapY(py)}" x2="${mapX(lx)}" y2="${mapY(ly)}" stroke="#e11d48" stroke-width="2.2" />
+          <circle id="handleParP" cx="${mapX(px)}" cy="${mapY(py)}" r="8" fill="#10b981" stroke="#ffffff" stroke-width="2.2" class="cursor-grab active:cursor-grabbing" />
+          <text x="${mapX(px) + 10}" y="${mapY(py) - 8}" fill="#065f46" font-size="11" font-weight="800" pointer-events="none">P</text>
+        `;
+      }
+
+      // Vértice V y Foco F
+      out += `<circle cx="${mapX(h)}" cy="${mapY(k)}" r="5" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.6" />`;
+      out += `<text x="${mapX(h) - 10}" y="${mapY(k) + 14}" text-anchor="end" fill="#1e3a8a" font-size="10.5" font-weight="800">V</text>`;
+      if (!locked) {
+        out += `<circle cx="${mapX(fx)}" cy="${mapY(fy)}" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="1.8" />`;
+        out += `<text x="${mapX(fx) + 9}" y="${mapY(fy) + 4}" fill="#92400e" font-size="11" font-weight="800">F</text>`;
+      }
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    function initParabDragging() {
+      const svg = document.getElementById("parabolaSvg");
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.id === "handleParP") { state.draggingParP = true; svg.setPointerCapture(e.pointerId); }
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.draggingParP) return;
+        const rect = svg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * SVG_W;
+        const sy = ((e.clientY - rect.top) / rect.height) * SVG_H;
+        const val = state.parOrient === "vertical" ? (unmapX(sx) - state.parH) : (unmapY(sy) - state.parK);
+        state.parT = Math.max(-6, Math.min(6, Math.round(val * 2) / 2));
+        document.getElementById("sliderParT").value = state.parT;
+        completeMission("parabola", 0);
+        triggerPulse("parabInvBox");
+        renderParabolaTab();
+      });
+      svg.addEventListener("pointerup", () => { state.draggingParP = false; });
+      svg.addEventListener("pointercancel", () => { state.draggingParP = false; });
+    }
+
+    // =========================================================================
+    // TAB 3: ELIPSE (CUERDA TENSA) E HIPÉRBOLA (DIFERENCIA CONSTANTE)
+    // =========================================================================
+    function renderConicsTab() {
+      const isEll = state.conicType === "ellipse";
+      const a = state.conA, b = state.conB, h = state.conH, k = state.conK, th = state.conTheta;
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".conic-type-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-ctype") === state.conicType;
+        btn.className = isCurr
+          ? "conic-type-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "conic-type-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      document.getElementById("valConA").textContent = a;
+      document.getElementById("valConB").textContent = b;
+      document.getElementById("valConH").textContent = h;
+      document.getElementById("valConK").textContent = k;
+      document.getElementById("valConTheta").textContent = `${th}°`;
+      document.getElementById("conicAsymWrap").classList.toggle("hidden", isEll);
+
+      const svg = document.getElementById("conicSvg");
+
+      if (isEll) {
+        const aMax = Math.max(a, b), bMin = Math.min(a, b);
+        const isHoriz = a > b, isCirc = a === b;
+        const c = Math.sqrt(Math.max(0, aMax * aMax - bMin * bMin));
+        const ecc = c / aMax;
+
+        if (isCirc) completeMission("conics", 1);
+
+        document.getElementById("conicVizTitle").textContent = isCirc ? "Circunferencia (Caso Límite: a = b, e = 0)" : "Elipse: Cuerda Tensa (d₁ + d₂ = 2a) — Arrastra P";
+        document.getElementById("conicTypeBadge").textContent = isCirc ? "Circunferencia (e = 0)" : (isHoriz ? "Eje Mayor Horizontal" : "Eje Mayor Vertical");
+        document.getElementById("conicInvTitle").textContent = "🔒 INVARIANTE: CUERDA TENSA (d₁ + d₂)";
+
+        const f1 = isHoriz ? { x: h - c, y: k } : { x: h, y: k - c };
+        const f2 = isHoriz ? { x: h + c, y: k } : { x: h, y: k + c };
+        const rad = (th * Math.PI) / 180;
+        const px = h + a * Math.cos(rad), py = k + b * Math.sin(rad);
+        const d1 = Math.hypot(px - f1.x, py - f1.y);
+        const d2 = Math.hypot(px - f2.x, py - f2.y);
+
+        document.getElementById("conicEqKatex").innerHTML = renderLatex(
+          `\\frac{${fmtShift("x", h)}^2}{${a * a}} + \\frac{${fmtShift("y", k)}^2}{${b * b}} = 1`,
+          true
+        );
+        document.getElementById("conicRelKatex").innerHTML = renderLatex(
+          locked ? "c^2 = a^2 - b^2 = ?" : `c = \\sqrt{${aMax * aMax} - ${bMin * bMin}} = ${fmtNum(c, 2)}`,
+          false
+        );
+        document.getElementById("conicEccKatex").innerHTML = renderLatex(
+          locked ? "e = ?" : `e = \\frac{${fmtNum(c, 2)}}{${aMax}} = ${fmtNum(ecc, 2)}`,
+          false
+        );
+        document.getElementById("conicFociKatex").innerHTML = renderLatex(
+          locked ? "F_1, F_2 = ?" : `F_1(${fmtNum(f1.x, 1)},${fmtNum(f1.y, 1)}),\\; F_2(${fmtNum(f2.x, 1)},${fmtNum(f2.y, 1)})`,
+          false
+        );
+        document.getElementById("conicInvKatex").innerHTML = renderLatex(
+          locked ? "d_1 + d_2 = ?" : `d_1 + d_2 = ${fmtNum(d1, 2)} + ${fmtNum(d2, 2)} = ${fmtNum(2 * aMax, 1)} = 2a_{\\max}`,
+          false
+        );
+
+        // Dibujar Elipse en SVG
+        let out = buildGridSvg("conicClip");
+        const rxPx = (a / 20) * (SVG_W - 2 * PAD_X);
+        const ryPx = (b / 20) * (SVG_H - 2 * PAD_Y);
+        out += `<g clip-path="url(#conicClip)">`;
+        out += `<ellipse cx="${mapX(h)}" cy="${mapY(k)}" rx="${rxPx}" ry="${ryPx}" fill="#3b82f6" fill-opacity="0.12" stroke="#1d4ed8" stroke-width="2.6" />`;
+
+        if (!locked) {
+          out += `
+            <line x1="${mapX(f1.x)}" y1="${mapY(f1.y)}" x2="${mapX(px)}" y2="${mapY(py)}" stroke="#059669" stroke-width="2.2" />
+            <line x1="${mapX(f2.x)}" y1="${mapY(f2.y)}" x2="${mapX(px)}" y2="${mapY(py)}" stroke="#d97706" stroke-width="2.2" />
+            <circle cx="${mapX(f1.x)}" cy="${mapY(f1.y)}" r="5.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6" />
+            <circle cx="${mapX(f2.x)}" cy="${mapY(f2.y)}" r="5.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6" />
+            <circle id="handleConP" cx="${mapX(px)}" cy="${mapY(py)}" r="8" fill="#10b981" stroke="#ffffff" stroke-width="2.2" class="cursor-grab active:cursor-grabbing" />
+            <text x="${mapX(px) + 10}" y="${mapY(py) - 8}" fill="#065f46" font-size="11" font-weight="800" pointer-events="none">P</text>
+          `;
+        }
+        out += `</g>`;
+        svg.innerHTML = out;
+      } else {
+        // Hipérbola Horizontal
+        const c = Math.sqrt(a * a + b * b);
+        const ecc = c / a;
+        const f1 = { x: h - c, y: k }, f2 = { x: h + c, y: k };
+
+        // Mapear theta [0..355] a parámetro hiperbólico u en [-1.3, 1.3] en la rama derecha
+        const u = ((th / 355) * 2 - 1) * 1.35;
+        const px = h + a * Math.cosh(u);
+        const py = k + b * Math.sinh(u);
+        const d1 = Math.hypot(px - f1.x, py - f1.y);
+        const d2 = Math.hypot(px - f2.x, py - f2.y);
+
+        document.getElementById("conicVizTitle").textContent = "Hipérbola Horizontal: Diferencia Constante |d₁ − d₂| = 2a";
+        document.getElementById("conicTypeBadge").textContent = "Hipérbola (e > 1)";
+        document.getElementById("conicInvTitle").textContent = "🔒 INVARIANTE: DIFERENCIA CONSTANTE |d₁ − d₂|";
+
+        document.getElementById("conicEqKatex").innerHTML = renderLatex(
+          `\\frac{${fmtShift("x", h)}^2}{${a * a}} - \\frac{${fmtShift("y", k)}^2}{${b * b}} = 1`,
+          true
+        );
+        document.getElementById("conicRelKatex").innerHTML = renderLatex(
+          locked ? "c^2 = a^2 + b^2 = ?" : `c = \\sqrt{${a * a} + ${b * b}} = ${fmtNum(c, 2)}`,
+          false
+        );
+        document.getElementById("conicEccKatex").innerHTML = renderLatex(
+          locked ? "e = ?" : `e = \\frac{${fmtNum(c, 2)}}{${a}} = ${fmtNum(ecc, 2)}`,
+          false
+        );
+        document.getElementById("conicFociKatex").innerHTML = renderLatex(
+          locked ? "\\text{Asíntotas: } ?" : `${fmtShift("y", k)} = \\pm\\frac{${b}}{${a}}${fmtShift("x", h)}`,
+          false
+        );
+        document.getElementById("conicInvKatex").innerHTML = renderLatex(
+          locked ? "|d_1 - d_2| = ?" : `|${fmtNum(d1, 2)} - ${fmtNum(d2, 2)}| = ${fmtNum(Math.abs(d1 - d2), 2)} = 2a = ${2 * a}`,
+          false
+        );
+
+        // Dibujar Hipérbola en SVG
+        let out = buildGridSvg("conicClip");
+        out += `<g clip-path="url(#conicClip)">`;
+
+        // Caja central y asíntotas
+        if (state.showAsym && !locked) {
+          const xL = mapX(h - a), xR = mapX(h + a), yT = mapY(k + b), yB = mapY(k - b);
+          out += `<rect x="${xL}" y="${yT}" width="${xR - xL}" height="${yB - yT}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />`;
+          const m = b / a;
+          out += `<line x1="${mapX(-10)}" y1="${mapY(k + m * (-10 - h))}" x2="${mapX(10)}" y2="${mapY(k + m * (10 - h))}" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="6 4" />`;
+          out += `<line x1="${mapX(-10)}" y1="${mapY(k - m * (-10 - h))}" x2="${mapX(10)}" y2="${mapY(k - m * (10 - h))}" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="6 4" />`;
+        }
+
+        // Dos ramas de la hipérbola
+        [-1, 1].forEach(sign => {
+          let dStr = "";
+          for (let i = 0; i <= 80; i++) {
+            const uv = -2.1 + (i / 80) * 4.2;
+            const cx = h + sign * a * Math.cosh(uv);
+            const cy = k + b * Math.sinh(uv);
+            dStr += (i === 0 ? "M" : "L") + ` ${mapX(cx).toFixed(1)} ${mapY(cy).toFixed(1)} `;
+          }
+          out += `<path d="${dStr}" fill="none" stroke="#2563eb" stroke-width="2.8" />`;
+        });
+
+        if (!locked) {
+          out += `
+            <line x1="${mapX(f1.x)}" y1="${mapY(f1.y)}" x2="${mapX(px)}" y2="${mapY(py)}" stroke="#059669" stroke-width="2.2" />
+            <line x1="${mapX(f2.x)}" y1="${mapY(f2.y)}" x2="${mapX(px)}" y2="${mapY(py)}" stroke="#d97706" stroke-width="2.2" />
+            <circle cx="${mapX(f1.x)}" cy="${mapY(f1.y)}" r="5.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6" />
+            <circle cx="${mapX(f2.x)}" cy="${mapY(f2.y)}" r="5.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6" />
+            <circle id="handleConP" cx="${mapX(px)}" cy="${mapY(py)}" r="8" fill="#10b981" stroke="#ffffff" stroke-width="2.2" class="cursor-grab active:cursor-grabbing" />
+            <text x="${mapX(px) + 10}" y="${mapY(py) - 8}" fill="#065f46" font-size="11" font-weight="800" pointer-events="none">P</text>
+          `;
+        }
+        out += `</g>`;
+        svg.innerHTML = out;
+      }
+    }
+
+    function initConicDragging() {
+      const svg = document.getElementById("conicSvg");
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.id === "handleConP") { state.draggingConP = true; svg.setPointerCapture(e.pointerId); }
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.draggingConP) return;
+        const rect = svg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * SVG_W;
+        const sy = ((e.clientY - rect.top) / rect.height) * SVG_H;
+        const wx = unmapX(sx) - state.conH;
+        const wy = unmapY(sy) - state.conK;
+
+        if (state.conicType === "ellipse") {
+          let deg = Math.round((Math.atan2(wy / state.conB, wx / state.conA) * 180) / Math.PI);
+          if (deg < 0) deg += 360;
+          state.conTheta = Math.min(355, Math.round(deg / 5) * 5);
+          completeMission("conics", 0);
+        } else {
+          const u = Math.max(-1.35, Math.min(1.35, Math.asinh(wy / state.conB)));
+          state.conTheta = Math.round((((u / 1.35) + 1) / 2) * 355 / 5) * 5;
+          if (state.showAsym) completeMission("conics", 2);
+        }
+        document.getElementById("sliderConTheta").value = state.conTheta;
+        triggerPulse("conicInvBox");
+        renderConicsTab();
+      });
+      svg.addEventListener("pointerup", () => { state.draggingConP = false; });
+      svg.addEventListener("pointercancel", () => { state.draggingConP = false; });
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER 11 (9 PREGUNTAS + BLOQUEO + COMPETENCIAS ICFES)
+    // =========================================================================
+    function renderSaberSelector() {
+      const row = document.getElementById("saberSelectorRow");
+      row.innerHTML = SABER_CHALLENGES.map((item, idx) => {
+        const isCurr = idx === state.saberIdx;
+        const st = state.completedRetos[item.id];
+        let cls = "bg-white text-slate-700 border-blue-200 hover:bg-blue-100";
+        if (isCurr) cls = "bg-blue-800 text-white border-blue-900 shadow-xs";
+        else if (st === "Correcto") cls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+        else if (st === "Incorrecto") cls = "bg-rose-100 text-rose-900 border-rose-300";
+        return `<button type="button" data-sidx="${idx}" class="saber-sel-btn ${cls} px-2.5 py-1 rounded-lg border text-xs font-bold transition cursor-pointer">${idx + 1}</button>`;
+      }).join("");
+
+      row.querySelectorAll(".saber-sel-btn").forEach(btn => {
+        btn.addEventListener("click", () => loadSaberChallenge(Number(btn.getAttribute("data-sidx"))));
+      });
+    }
+
+    function loadSaberChallenge(idx) {
+      const n = SABER_CHALLENGES.length;
+      const safeIdx = ((idx % n) + n) % n;
+      const q = SABER_CHALLENGES[safeIdx];
+
+      state.saberIdx = safeIdx;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Exploración Guiada";
+      document.getElementById("saberNumLabel").textContent = String(safeIdx + 1);
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+
+      const compStyle = COMP_STYLES[q.competency];
+      const compBadge = document.getElementById("saberCompetencyBadge");
+      compBadge.textContent = `Competencia ICFES: ${q.competency}`;
+      compBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg border ${compStyle.cls}`;
+
+      document.getElementById("saberLockBadge").textContent = "🔒 Lectura bloqueada con ? hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").innerHTML = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      renderSaberSelector();
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) {
+            state.saberScore += 1;
+            state.compScores[compStyle.code] += 1;
+          }
+          state.completedRetos[q.id] = isCorrect ? "Correcto" : "Incorrecto";
+
+          const compStr = `IR: ${state.compScores.IR} · FE: ${state.compScores.FE} · AR: ${state.compScores.AR}`;
+          document.getElementById("headerScoreDisplay").textContent = `${state.saberScore} / ${state.saberTotal} aciertos`;
+          document.getElementById("headerCompMini").textContent = compStr;
+          document.getElementById("logSummaryBadge").textContent = compStr;
+
+          state.resultLocked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Lectura exacta desbloqueada";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `
+            <div><strong>${isCorrect ? "¡Excelente!" : "Analicemos tu respuesta:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}</div>
+            <div class="bg-white/85 rounded-lg p-2.5 border border-slate-200 text-slate-800">
+              <strong class="text-blue-900">🎯 Estrategia Saber 11:</strong> ${escapeHtml(q.strategy)}
+            </div>
+            <div class="text-[11.5px] text-slate-700 bg-white/60 rounded-lg p-2.5 border border-slate-200 space-y-1">
+              <strong class="block text-slate-900">Análisis de distractores:</strong>
+              ${q.distractorNotes.map((note, i) => `<div><strong>${letters[i]}:</strong> ${escapeHtml(note)}</div>`).join("")}
+            </div>
+          `;
+
+          addLogEntry(q.id, q.tabName, q.competency, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto");
+          renderSaberSelector();
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function exitSaberMode() {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Reto Tipo Saber 11 (9 Preguntas)";
+      updateAll();
+      showToast("Modo de exploración guiada activado.");
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(retoId, tabName, competency, userAns, correctAns, result) {
+      const dateStr = new Date().toLocaleString("es-CO", { hour12: false });
+      state.logEntries.push({ dateStr, retoId, tabName, competency, userAns, correctAns, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 text-center text-slate-400">
+              Activa el <strong>Modo Reto Tipo Saber 11 (9 Preguntas)</strong> para registrar tu evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.retoId)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.tabName)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.competency)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.userAns)} (Clave: ${escapeHtml(r.correctAns)})</td>
+          <td class="py-2 px-4 font-bold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const student = document.getElementById("inputStudentName").value.trim() || "Sin especificar";
+      const course = document.getElementById("inputStudentCourse").value.trim() || "Sin especificar";
+      const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+
+      const lines = ["Estudiante,Curso,Pregunta,Pestaña,Competencia_ICFES,Respuesta_Elegida,Respuesta_Correcta,Resultado,Fecha_Hora"];
+      state.logEntries.forEach(r => {
+        lines.push([esc(student), esc(course), esc(r.retoId), esc(r.tabName), esc(r.competency), esc(r.userAns), esc(r.correctAns), esc(r.result), esc(r.dateStr)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_geometria_modulo5.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_geometria_modulo5.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderCircH").value = state.cH;
+      document.getElementById("sliderCircK").value = state.cK;
+      document.getElementById("sliderCircR").value = state.cR;
+      document.getElementById("chkShowPythTri").checked = state.showPythTri;
+      document.getElementById("chkShowMidpoint").checked = state.showMidpoint;
+      document.getElementById("chkShowGenEq").checked = state.showGenEq;
+
+      document.getElementById("sliderParH").value = state.parH;
+      document.getElementById("sliderParK").value = state.parK;
+      document.getElementById("sliderParP").value = state.parP;
+      document.getElementById("sliderParT").value = state.parT;
+      document.getElementById("chkReflectRays").checked = state.showReflect;
+
+      document.getElementById("sliderConA").value = state.conA;
+      document.getElementById("sliderConB").value = state.conB;
+      document.getElementById("sliderConH").value = state.conH;
+      document.getElementById("sliderConK").value = state.conK;
+      document.getElementById("sliderConTheta").value = state.conTheta;
+      document.getElementById("chkShowAsym").checked = state.showAsym;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "circle") renderCircleTab();
+      if (state.activeTab === "parabola") renderParabolaTab();
+      if (state.activeTab === "conics") renderConicsTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.getElementById("sliderCircH").addEventListener("input", (e) => { state.cH = Number(e.target.value); renderCircleTab(); });
+    document.getElementById("sliderCircK").addEventListener("input", (e) => { state.cK = Number(e.target.value); renderCircleTab(); });
+    document.getElementById("sliderCircR").addEventListener("input", (e) => { state.cR = Number(e.target.value); renderCircleTab(); });
+    document.getElementById("chkShowPythTri").addEventListener("change", (e) => { state.showPythTri = e.target.checked; renderCircleTab(); });
+    document.getElementById("chkShowMidpoint").addEventListener("change", (e) => { state.showMidpoint = e.target.checked; renderCircleTab(); });
+    document.getElementById("chkShowGenEq").addEventListener("change", (e) => { state.showGenEq = e.target.checked; renderCircleTab(); });
+    document.getElementById("btnResetCircle").addEventListener("click", () => {
+      state.cH = 2; state.cK = 1; state.cR = 4.0; state.qX = 4; state.qY = 3;
+      syncAllSliders(); renderCircleTab();
+    });
+
+    // Tab 2 Listeners
+    document.querySelectorAll(".parab-orient-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.parOrient = btn.getAttribute("data-porient"); renderParabolaTab(); });
+    });
+    document.getElementById("sliderParH").addEventListener("input", (e) => { state.parH = Number(e.target.value); renderParabolaTab(); });
+    document.getElementById("sliderParK").addEventListener("input", (e) => { state.parK = Number(e.target.value); renderParabolaTab(); });
+    document.getElementById("sliderParP").addEventListener("input", (e) => {
+      let v = Number(e.target.value);
+      if (Math.abs(v) < 1e-6) v = state.parP > 0 ? -0.5 : 0.5;
+      state.parP = v;
+      e.target.value = v;
+      if (v < 0) completeMission("parabola", 1);
+      renderParabolaTab();
+    });
+    document.getElementById("sliderParT").addEventListener("input", (e) => {
+      state.parT = Number(e.target.value);
+      completeMission("parabola", 0);
+      triggerPulse("parabInvBox");
+      renderParabolaTab();
+    });
+    document.getElementById("chkReflectRays").addEventListener("change", (e) => {
+      state.showReflect = e.target.checked;
+      if (state.showReflect) completeMission("parabola", 2);
+      renderParabolaTab();
+    });
+    document.getElementById("btnResetParab").addEventListener("click", () => {
+      state.parOrient = "vertical"; state.parH = 0; state.parK = 0; state.parP = 2.0; state.parT = 4.0; state.showReflect = false;
+      syncAllSliders(); renderParabolaTab();
+    });
+
+    // Tab 3 Listeners
+    document.querySelectorAll(".conic-type-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.conicType = btn.getAttribute("data-ctype"); renderConicsTab(); });
+    });
+    ["sliderConA", "sliderConB", "sliderConH", "sliderConK"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderConA") state.conA = v;
+        if (id === "sliderConB") state.conB = v;
+        if (id === "sliderConH") state.conH = v;
+        if (id === "sliderConK") state.conK = v;
+        renderConicsTab();
+      });
+    });
+    document.getElementById("sliderConTheta").addEventListener("input", (e) => {
+      state.conTheta = Number(e.target.value);
+      if (state.conicType === "ellipse") completeMission("conics", 0);
+      else if (state.showAsym) completeMission("conics", 2);
+      triggerPulse("conicInvBox");
+      renderConicsTab();
+    });
+    document.getElementById("chkShowAsym").addEventListener("change", (e) => { state.showAsym = e.target.checked; renderConicsTab(); });
+    document.getElementById("btnResetConic").addEventListener("click", () => {
+      state.conA = 5; state.conB = 3; state.conH = 0; state.conK = 0; state.conTheta = 45; state.showAsym = true;
+      syncAllSliders(); renderConicsTab();
+    });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnToggleSaber").addEventListener("click", () => {
+      if (state.saberActive) exitSaberMode();
+      else loadSaberChallenge(state.saberIdx);
+    });
+    document.getElementById("btnPrevSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx - 1));
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnExitSaber").addEventListener("click", exitSaberMode);
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      renderMissionPanel("circle");
+      renderMissionPanel("parabola");
+      renderMissionPanel("conics");
+      initCircleDragging();
+      initParabDragging();
+      initConicDragging();
+      syncAllSliders();
+      switchTab("circle");
+    });
+  </script>
+</body>
+</html>

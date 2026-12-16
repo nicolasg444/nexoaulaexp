@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 3D-06 · Laboratorio de Inducción Electromagnética y Generador CA en 3D</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS INSTITUCIONALES (Azul / Blanco / Gris)
+       ========================================================= */
+    :root {
+      --navy-dark: #0f2952;
+      --navy: #1e3a8a;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+
+      --pole-n: #ef4444;
+      --pole-s: #2563eb;
+      --vec-bind: #10b981;
+      --vec-norm: #f59e0b;
+      --vec-vel: #8b5cf6;
+
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warn: #f59e0b;
+      --warn-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR (Responsive con flex-wrap)
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy), var(--primary));
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1620px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-mod {
+      display: inline-block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      color: #dbeafe;
+      padding: 0.06rem 0.44rem;
+      border-radius: 999px;
+      margin-bottom: 0.1rem;
+    }
+
+    .brand h1 { font-size: 0.96rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
+
+    .station-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem;
+      background: rgba(15, 23, 42, 0.38);
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .station-btn {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.34rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .station-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .station-btn.active { background: #ffffff; color: var(--navy); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+
+    .hdr-right { display: flex; align-items: center; gap: 0.38rem; flex-shrink: 0; }
+
+    .hdr-btn {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.36rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .hdr-btn.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .hdr-btn.audio-on { background: var(--success); border-color: #a7f3d0; color: #ffffff; }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL 3 COLUMNAS EN DESKTOP
+       ========================================================= */
+    .workspace {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: 315px minmax(0, 1fr) 275px;
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-left, .sidebar-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: calc(100vh - 82px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .sidebar-left::-webkit-scrollbar, .sidebar-right::-webkit-scrollbar { width: 5px; }
+    .sidebar-left::-webkit-scrollbar-thumb, .sidebar-right::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    .ctrl-section {
+      padding: 0.82rem 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .ctrl-section h2 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: 0.36rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.38rem 0.3rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover { border-color: var(--primary-bright); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary-bright); color: #ffffff; border-color: var(--primary-bright); }
+
+    .control-group { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .val-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--primary-bright);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-row input { width: 15px; height: 15px; accent-color: var(--primary-bright); cursor: pointer; }
+
+    .station-ctrl-group { display: none; flex-direction: column; gap: 0.6rem; }
+    .station-ctrl-group.visible { display: flex; }
+
+    /* Telemetría en Panel Derecho */
+    .state-banner {
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-align: center;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px solid var(--primary-border);
+    }
+    .state-banner.active-em { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .state-banner.oppose { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    .tel-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+
+    .tel-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.4rem 0.48rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.05rem;
+    }
+
+    .tel-box.full { grid-column: 1 / -1; }
+    .tel-lbl { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .tel-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Panel Modo Reto */
+    .challenge-box {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary-bright);
+      padding: 0.8rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .challenge-box.visible { display: flex; }
+
+    .ch-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .ch-prompt { font-size: 0.77rem; color: var(--text); font-weight: 500; }
+
+    .ch-hint {
+      display: none;
+      font-size: 0.73rem;
+      padding: 0.4rem 0.52rem;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px dashed var(--primary-bright);
+    }
+    .ch-hint.visible { display: block; }
+
+    .ch-feedback {
+      font-size: 0.74rem;
+      padding: 0.44rem 0.56rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .ch-feedback.hit { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS
+       ========================================================= */
+    .center-stage { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+    .viewport-card { overflow: hidden; }
+
+    #viewport-3d {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      min-height: 460px;
+      background: #dbeafe;
+      touch-action: none;
+      overflow: hidden;
+      cursor: grab;
+    }
+    #viewport-3d:active { cursor: grabbing; }
+    #viewport-3d canvas { display: block; width: 100%; height: 100%; }
+
+    /* Etiquetas HTML proyectadas sobre vectores 3D */
+    .vec-label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #ffffff;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      z-index: 8;
+      display: none;
+    }
+
+    .hud-top-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .regime-pill {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      color: var(--navy);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+
+    .orbit-hint {
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Barra flotante de 5 cámaras rápidas */
+    .cam-floating-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 12;
+      max-width: 96%;
+    }
+
+    .cam-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 0.34rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .cam-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .cam-btn.active { background: var(--primary-bright); color: #ffffff; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.58rem 0.88rem;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary { background: var(--primary-bright); color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary-bright); }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 0 0.5rem;
+      gap: 0.2rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .bottom-tab:hover { color: var(--navy); }
+    .bottom-tab.active { color: var(--primary-bright); border-bottom-color: var(--primary-bright); background: #ffffff; }
+
+    .tab-pane { display: none; padding: 0.95rem; }
+    .tab-pane.visible { display: block; }
+
+    .charts-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .chart-box { border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; overflow: hidden; }
+    .chart-box-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 0.35rem 0.65rem;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-wrap { width: 100%; height: 225px; }
+    .chart-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .eq-grid, .hist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .eq-box, .hist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+    .eq-box h4 { font-size: 0.74rem; color: var(--primary-bright); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.35rem; }
+    .eq-formula { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 0.97rem; color: var(--navy); margin: 0.16rem 0; }
+    .eq-note { font-size: 0.74rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .hist-card { display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+    .hist-era { font-size: 0.69rem; font-weight: 700; color: var(--primary-bright); text-transform: uppercase; }
+    .hist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .hist-desc { font-size: 0.79rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    .chart-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; padding: 0.5rem 0.62rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 0.48rem 0.62rem; border-bottom: 1px solid #f1f5f9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.15rem; }
+
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 310px minmax(0, 1fr); }
+      .sidebar-right { grid-column: 1 / -1; max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar-left { max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(2, 1fr); }
+      #viewport-3d { height: 460px; }
+    }
+    @media (max-width: 680px) {
+      .charts-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="9" width="7" height="6" rx="1" fill="#ef4444" stroke="#ffffff" />
+            <path d="M12 6c2 0 3 3 3 6s-1 6-3 6" stroke="#f59e0b" />
+            <path d="M16 6c2 0 3 3 3 6s-1 6-3 6" stroke="#f59e0b" />
+            <path d="M20 6c2 0 3 3 3 6s-1 6-3 6" stroke="#f59e0b" />
+          </svg>
+        </div>
+        <div>
+          <span class="badge-mod">MÓDULO 3D-06</span>
+          <h1>Laboratorio de Inducción Electromagnética y Generador CA en 3D</h1>
+        </div>
+      </div>
+
+      <!-- Selector de 3 Estaciones Experimentales -->
+      <nav class="station-bar" aria-label="Estaciones de inducción">
+        <button class="station-btn active" data-station="faraday">1. Faraday y Lenz (Imán + Solenoide)</button>
+        <button class="station-btn" data-station="generator">2. Generador CA (Espira Rotatoria)</button>
+        <button class="station-btn" data-station="transformer">3. Transformador Ideal y Real</button>
+      </nav>
+
+      <div class="hdr-right">
+        <button id="btn-audio" class="hdr-btn" aria-pressed="false">🔇 Audio</button>
+        <button id="btn-mode-challenge" class="hdr-btn">🎯 Modo Reto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL LATERAL IZQUIERDO -->
+    <aside class="sidebar-left">
+      <!-- Modo Reto -->
+      <section id="challenge-box" class="card challenge-box" aria-live="polite">
+        <div class="ch-stats">
+          <span>🎯 MODO RETO</span>
+          <span>Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-att">0</strong></span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="seg-btn active" data-chtype="1">1. Pico FEM</button>
+          <button class="seg-btn" data-chtype="2">2. Ley Lenz</button>
+          <button class="seg-btn" data-chtype="3">3. Trafos 12V</button>
+        </div>
+        <p id="ch-prompt" class="ch-prompt"></p>
+        <div id="ch-hint" class="ch-hint"></div>
+        <div class="btn-grid-3">
+          <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+          <button id="btn-ch-hint" class="btn btn-outline">Pista</button>
+          <button id="btn-ch-new" class="btn btn-secondary">Nuevo</button>
+        </div>
+        <div id="ch-feedback" class="ch-feedback">Configura los parámetros y pulsa "Verificar".</div>
+      </section>
+
+      <!-- Presets Rápidos por Estación -->
+      <section class="card ctrl-section">
+        <h2>Presets Rápidos</h2>
+        <div id="presets-container" class="btn-grid-2"></div>
+      </section>
+
+      <!-- Parámetros Electromagnéticos -->
+      <section class="card ctrl-section">
+        <h2>Parámetros Electromagnéticos</h2>
+
+        <!-- ESTACIÓN 1: FARADAY Y LENZ -->
+        <div id="ctrl-faraday" class="station-ctrl-group visible">
+          <div class="control-group">
+            <label class="control-label-row">Modo de movimiento del imán</label>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-magmode="harmonic">Oscilación Armónica</button>
+              <button class="seg-btn" data-magmode="manual">Deslizador Manual</button>
+            </div>
+          </div>
+
+          <div id="grp-mag-pos" class="control-group" style="display:none;">
+            <div class="control-label-row"><label for="sl-mag-x">Posición del imán (x)</label><span id="val-mag-x" class="val-pill">-1.40 m</span></div>
+            <input id="sl-mag-x" type="range" min="-2.20" max="2.20" step="0.02" value="-1.40" />
+          </div>
+
+          <div id="grp-mag-freq" class="control-group">
+            <div class="control-label-row"><label for="sl-mag-f">Frecuencia oscilación (f)</label><span id="val-mag-f" class="val-pill">0.60 Hz</span></div>
+            <input id="sl-mag-f" type="range" min="0.15" max="1.80" step="0.05" value="0.60" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-mag-B">Intensidad polo imán (B₀)</label><span id="val-mag-B" class="val-pill">0.65 T</span></div>
+            <input id="sl-mag-B" type="range" min="0.10" max="1.50" step="0.05" value="0.65" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-sol-N">Espiras del solenoide (N)</label><span id="val-sol-N" class="val-pill">120 vueltas</span></div>
+            <input id="sl-sol-N" type="range" min="20" max="300" step="10" value="120" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-sol-R">Resistencia circuito (R)</label><span id="val-sol-R" class="val-pill">15.0 Ω</span></div>
+            <input id="sl-sol-R" type="range" min="2.0" max="100.0" step="1.0" value="15.0" />
+          </div>
+        </div>
+
+        <!-- ESTACIÓN 2: GENERADOR CA -->
+        <div id="ctrl-generator" class="station-ctrl-group">
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-gen-B">Campo magnético (B)</label><span id="val-gen-B" class="val-pill">0.50 T</span></div>
+            <input id="sl-gen-B" type="range" min="0.10" max="1.50" step="0.05" value="0.50" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-gen-N">Vueltas de la espira (N)</label><span id="val-gen-N" class="val-pill">80 vueltas</span></div>
+            <input id="sl-gen-N" type="range" min="10" max="250" step="5" value="80" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-gen-A">Área de la espira (A)</label><span id="val-gen-A" class="val-pill">0.050 m²</span></div>
+            <input id="sl-gen-A" type="range" min="0.010" max="0.150" step="0.005" value="0.050" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-gen-w">Velocidad angular (ω)</label><span id="val-gen-w" class="val-pill">4.0 rad/s</span></div>
+            <input id="sl-gen-w" type="range" min="0.5" max="15.0" step="0.5" value="4.0" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-gen-R">Carga resistiva (R)</label><span id="val-gen-R" class="val-pill">20.0 Ω</span></div>
+            <input id="sl-gen-R" type="range" min="5.0" max="100.0" step="1.0" value="20.0" />
+          </div>
+        </div>
+
+        <!-- ESTACIÓN 3: TRANSFORMADOR IDEAL Y REAL -->
+        <div id="ctrl-transformer" class="station-ctrl-group">
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-tr-Vp">Voltaje primario RMS (V_p)</label><span id="val-tr-Vp" class="val-pill">120.0 V</span></div>
+            <input id="sl-tr-Vp" type="range" min="12" max="240" step="2" value="120" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-tr-f">Frecuencia de red CA (f)</label><span id="val-tr-f" class="val-pill">60 Hz</span></div>
+            <input id="sl-tr-f" type="range" min="10" max="120" step="5" value="60" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-tr-Np">Espiras primario (N_p)</label><span id="val-tr-Np" class="val-pill">200 vueltas</span></div>
+            <input id="sl-tr-Np" type="range" min="20" max="500" step="10" value="200" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-tr-Ns">Espiras secundario (N_s)</label><span id="val-tr-Ns" class="val-pill">40 vueltas</span></div>
+            <input id="sl-tr-Ns" type="range" min="10" max="500" step="5" value="40" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-tr-k">Acoplamiento magnético (k)</label><span id="val-tr-k" class="val-pill">1.00</span></div>
+            <input id="sl-tr-k" type="range" min="0.70" max="1.00" step="0.01" value="1.00" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-tr-R">Carga secundario (R_s)</label><span id="val-tr-R" class="val-pill">24.0 Ω</span></div>
+            <input id="sl-tr-R" type="range" min="5.0" max="120.0" step="1.0" value="24.0" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Capas Visuales 3D -->
+      <section class="card ctrl-section">
+        <h2>Capas Visuales 3D</h2>
+        <label class="chk-row"><input id="chk-vec-B" type="checkbox" checked /><span>Vector Campo Externo (B)</span></label>
+        <label class="chk-row"><input id="chk-vec-Bind" type="checkbox" checked /><span>Campo Inducido Lenz (B_ind)</span></label>
+        <label class="chk-row"><input id="chk-vec-norm" type="checkbox" checked /><span>Normal de Área (n̂) y Velocidad (v)</span></label>
+        <label class="chk-row"><input id="chk-field-lines" type="checkbox" checked /><span>Líneas de campo y flujo magnético</span></label>
+        <label class="chk-row"><input id="chk-labels" type="checkbox" checked /><span>Etiquetas 3D flotantes</span></label>
+      </section>
+    </aside>
+
+    <!-- COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS -->
+    <section class="center-stage">
+      <div class="card viewport-card">
+        <div id="viewport-3d">
+          <!-- Etiquetas HTML proyectadas sobre vectores 3D -->
+          <div id="lbl-B"    class="vec-label-3d" style="background:#ef4444;">B</div>
+          <div id="lbl-Bind" class="vec-label-3d" style="background:#10b981;">B_ind (Lenz)</div>
+          <div id="lbl-N"    class="vec-label-3d" style="background:#d97706;">n̂</div>
+          <div id="lbl-V"    class="vec-label-3d" style="background:#7c3aed;">v</div>
+
+          <div class="hud-top-badge">
+            <span id="hud-regime" class="regime-pill">Estación 1 · Ley de Faraday y Oposición de Lenz</span>
+            <span class="orbit-hint">Arrastra: Rotar · Shift/Der: Pan · Rueda: Zoom</span>
+          </div>
+
+          <!-- Barra flotante de 5 cámaras rápidas -->
+          <div class="cam-floating-bar" role="toolbar" aria-label="Cámaras rápidas">
+            <button class="cam-btn active" data-cam="orbital">Orbital 3/4</button>
+            <button class="cam-btn" data-cam="frontal">Frontal XY</button>
+            <button class="cam-btn" data-cam="top">Superior XZ</button>
+            <button class="cam-btn" data-cam="coil">Vista Espira</button>
+            <button class="cam-btn" data-cam="follow">Seguir Imán / Rotor</button>
+          </div>
+        </div>
+
+        <!-- Barra de acciones -->
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="btn-play" class="btn btn-primary">Pausar</button>
+            <button id="btn-step" class="btn btn-outline">Paso a paso</button>
+            <button id="btn-reset" class="btn btn-secondary">Reiniciar Ensayo</button>
+            <button id="btn-flip-pole" class="btn btn-outline">⇄ Invertir Polaridad N/S</button>
+          </div>
+          <div class="action-group">
+            <span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Velocidad:</span>
+            <button class="seg-btn" data-spd="0.25">0.25x</button>
+            <button class="seg-btn" data-spd="0.5">0.5x</button>
+            <button class="seg-btn active" data-spd="1">1x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel inferior con 4 pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graphs">1. Gráficas en Vivo</button>
+          <button class="bottom-tab" data-btab="equations">2. Ecuaciones 3D</button>
+          <button class="bottom-tab" data-btab="history">3. Padres del Electromagnetismo</button>
+          <button class="bottom-tab" data-btab="log">4. Registro de Ensayos (CSV)</button>
+        </div>
+
+        <!-- Pestaña 1: Gráficas en Vivo -->
+        <div id="pane-graphs" class="tab-pane visible">
+          <div class="charts-split">
+            <div class="chart-box">
+              <div class="chart-box-title">Desfase de 90°: Flujo Magnético Φ_B(t) (azul) vs. FEM Inducida ε(t) (rojo)</div>
+              <div id="wrap-flux" class="chart-wrap"><canvas id="chart-flux"></canvas></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-box-title">Corriente Inducida I(t) (verde) y Potencia Instantánea P(t) (ámbar) vs. t</div>
+              <div id="wrap-curr" class="chart-wrap"><canvas id="chart-curr"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Ecuaciones 3D -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="eq-grid">
+            <div class="eq-box">
+              <h4>Flujo Magnético y Ley de Faraday-Lenz</h4>
+              <p class="eq-formula">Φ<sub>B</sub> = ∫ B · dA = B · A · cos(θ)</p>
+              <p class="eq-formula">ε = −N · (dΦ<sub>B</sub> / dt)</p>
+              <p class="eq-note">El signo negativo (Ley de Lenz) indica que la corriente inducida crea un campo B<sub>ind</sub> que se opone a la variación de Φ<sub>B</sub>.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Generador de Corriente Alterna (CA)</h4>
+              <p class="eq-formula">Φ<sub>B</sub>(t) = B · A · cos(ωt) &nbsp;⇒&nbsp; ε(t) = ε<sub>máx</sub> · sen(ωt)</p>
+              <p class="eq-formula">ε<sub>máx</sub> = N · B · A · ω &nbsp;|&nbsp; τ<sub>freno</sub> = N · I · A · B · sen(ωt)</p>
+              <p class="eq-note">La FEM alcanza su pico cuando θ = 90° (Φ<sub>B</sub> = 0, máxima rapidez de cambio).</p>
+            </div>
+            <div class="eq-box">
+              <h4>Corriente y Potencia Disipada</h4>
+              <p class="eq-formula">I(t) = ε(t) / R &nbsp;|&nbsp; P(t) = I(t)² · R = ε(t)² / R</p>
+              <p class="eq-formula">P<sub>med</sub> = ½ · I<sub>máx</sub>² · R = V<sub>rms</sub> · I<sub>rms</sub></p>
+              <p class="eq-note">La potencia eléctrica entregada a R proviene del trabajo mecánico contra el torque de Lenz.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Transformador Ideal y Real</h4>
+              <p class="eq-formula">V<sub>s</sub> / V<sub>p</sub> = k · (N<sub>s</sub> / N<sub>p</sub>) &nbsp;|&nbsp; I<sub>p</sub> · V<sub>p</sub> ≈ I<sub>s</sub> · V<sub>s</sub></p>
+              <p class="eq-formula">Φ<sub>núcleo</sub>(t) = [V<sub>p,máx</sub> / (N<sub>p</sub> · ω)] · sen(ωt − π/2)</p>
+              <p class="eq-note">Si N<sub>s</sub> &gt; N<sub>p</sub> es elevador; si N<sub>s</sub> &lt; N<sub>p</sub> es reductor.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Padres del Electromagnetismo -->
+        <div id="pane-history" class="tab-pane">
+          <div class="hist-grid">
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1831 · Royal Institution de Londres</div>
+                <h4 class="hist-name">Michael Faraday</h4>
+                <p class="hist-desc">Descubrió la inducción electromagnética al observar que el movimiento relativo entre un imán y una bobina genera una corriente eléctrica transitoria.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="faraday">Cargar Experimento de Faraday</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1834 · Ley de Oposición</div>
+                <h4 class="hist-name">Heinrich Friedrich Emil Lenz</h4>
+                <p class="hist-desc">Formuló la regla del sentido de la corriente inducida: su campo magnético siempre se opone a la causa que la produce, garantizando la conservación de la energía.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="lenz">Probar Oposición de Lenz</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1888 · Sistemas Polifásicos CA</div>
+                <h4 class="hist-name">Nikola Tesla</h4>
+                <p class="hist-desc">Desarrolló los generadores de corriente alterna, motores de inducción y sistemas de transmisión mediante transformadores de alta eficiencia.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="tesla">Cargar Generador CA de Tesla</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Registro de Ensayos (CSV) -->
+        <div id="pane-log" class="tab-pane">
+          <div class="chart-toolbar">
+            <span style="font-size:0.82rem;font-weight:700;color:var(--navy);">Historial de mediciones de inducción electromagnética</span>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button id="btn-log-add" class="btn btn-primary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">+ Registrar Ensayo</button>
+              <button id="btn-log-csv" class="btn btn-outline" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Estación</th>
+                  <th>Parámetros Clave</th>
+                  <th>Flujo Φ_B (mWb)</th>
+                  <th>FEM ε (V)</th>
+                  <th>Corriente I (mA)</th>
+                  <th>Potencia P (mW)</th>
+                  <th>Torque τ (mN·m)</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="8">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: TELEMETRÍA EN VIVO -->
+    <aside class="sidebar-right">
+      <section class="card ctrl-section">
+        <h2>Telemetría en Vivo</h2>
+        <div id="state-banner" class="state-banner">Flujo Variable · Inducción Activa</div>
+
+        <div class="tel-list">
+          <div class="tel-box"><span class="tel-lbl">Flujo Mag. Φ_B</span><span id="tel-phi" class="tel-val" style="color:var(--primary-bright);">0.00 mWb</span></div>
+          <div class="tel-box"><span class="tel-lbl">FEM Inducida ε</span><span id="tel-emf" class="tel-val" style="color:var(--pole-n);">0.00 V</span></div>
+          <div class="tel-box"><span class="tel-lbl">Corriente Ind. I</span><span id="tel-curr" class="tel-val" style="color:var(--vec-bind);">0.0 mA</span></div>
+          <div class="tel-box"><span class="tel-lbl">Potencia Disip. P</span><span id="tel-pow" class="tel-val" style="color:var(--vec-norm);">0.0 mW</span></div>
+          <div class="tel-box"><span class="tel-lbl">Torque Freno τ</span><span id="tel-tau" class="tel-val">0.00 mN·m</span></div>
+          <div class="tel-box"><span class="tel-lbl" id="tel-extra-lbl">Pico FEM ε_máx</span><span id="tel-extra" class="tel-val">0.00 V</span></div>
+          <div class="tel-box full"><span class="tel-lbl" id="tel-lenz-lbl">Estado Ley de Lenz</span><span id="tel-lenz" class="tel-val">Oposición al cambio de flujo</span></div>
+        </div>
+
+        <button id="btn-right-log" class="btn btn-primary" style="width:100%;">+ Registrar Ensayo en Tabla</button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Carga principal de Three.js r128 con fallback automático a unpkg -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      function bootWhenReady() {
+        if (typeof window.THREE !== "undefined") {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp, { once: true });
+          } else {
+            initApp();
+          }
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/three@0.128.0/build/three.min.js";
+        s.onload = function () {
+          if (typeof window.THREE !== "undefined") initApp();
+          else showFatalError("No se pudo cargar Three.js r128 desde CDN.");
+        };
+        s.onerror = function () {
+          showFatalError("No se pudo cargar Three.js r128. Verifica tu conexión a internet.");
+        };
+        document.head.appendChild(s);
+      }
+
+      function showFatalError(msg) {
+        const vp = document.getElementById("viewport-3d");
+        if (vp) {
+          vp.innerHTML =
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:2rem;color:#0f172a;background:#f8fafc;text-align:center;font-weight:700;">' +
+            msg + "</div>";
+        }
+      }
+
+      function initApp() {
+        const viewportEl = document.getElementById("viewport-3d");
+        const AXIS_Y = 1.25; // Altura del eje principal del experimento sobre la mesa
+
+        /* =========================================================
+           ESTADO GLOBAL DE LA SIMULACIÓN
+           ========================================================= */
+        const state = {
+          station: "faraday", // "faraday" | "generator" | "transformer"
+          polarity: 1,        // +1 (Norte a la derecha/izquierda) | -1 (invertido)
+          timeScale: 1.0,
+          paused: false,
+          audioOn: false,
+          t: 0,
+
+          // Estación 1: Faraday + Lenz
+          magMode: "harmonic", // "harmonic" | "manual"
+          magX: -1.40,
+          prevMagX: -1.40,
+          magVel: 0,
+          magFreq: 0.60,
+          magB0: 0.65,
+          solN: 120,
+          solR: 15.0,
+
+          // Estación 2: Generador CA
+          genB: 0.50,
+          genN: 80,
+          genA: 0.050,
+          genOmega: 4.0,
+          genR: 20.0,
+          rotorAngle: 0.0,
+
+          // Estación 3: Transformador
+          trVp: 120.0,
+          trFreq: 60.0,
+          trNp: 200,
+          trNs: 40,
+          trK: 1.00,
+          trR: 24.0,
+          trPhase: 0.0,
+
+          // Capas visuales
+          showVecB: true,
+          showVecBind: true,
+          showVecNorm: true,
+          showFieldLines: true,
+          showLabels: true,
+          camMode: "orbital",
+
+          // Telemetría actual y gráficas
+          metrics: {},
+          sampleAcc: 0,
+          graphSamples: [],
+          logs: [],
+
+          // Modo Reto
+          challengeMode: false,
+          chType: 1,
+          challenge: null,
+          hits: 0,
+          attempts: 0
+        };
+
+        /* =========================================================
+           REFERENCIAS AL DOM
+           ========================================================= */
+        const stationBtns = document.querySelectorAll(".station-btn");
+        const presetsContainer = document.getElementById("presets-container");
+        const btnAudio = document.getElementById("btn-audio");
+        const btnModeChallenge = document.getElementById("btn-mode-challenge");
+
+        const ctrlFaraday = document.getElementById("ctrl-faraday");
+        const ctrlGenerator = document.getElementById("ctrl-generator");
+        const ctrlTransformer = document.getElementById("ctrl-transformer");
+
+        const magModeBtns = document.querySelectorAll("[data-magmode]");
+        const grpMagPos = document.getElementById("grp-mag-pos");
+        const grpMagFreq = document.getElementById("grp-mag-freq");
+        const slMagX = document.getElementById("sl-mag-x"), valMagX = document.getElementById("val-mag-x");
+        const slMagF = document.getElementById("sl-mag-f"), valMagF = document.getElementById("val-mag-f");
+        const slMagB = document.getElementById("sl-mag-B"), valMagB = document.getElementById("val-mag-B");
+        const slSolN = document.getElementById("sl-sol-N"), valSolN = document.getElementById("val-sol-N");
+        const slSolR = document.getElementById("sl-sol-R"), valSolR = document.getElementById("val-sol-R");
+
+        const slGenB = document.getElementById("sl-gen-B"), valGenB = document.getElementById("val-gen-B");
+        const slGenN = document.getElementById("sl-gen-N"), valGenN = document.getElementById("val-gen-N");
+        const slGenA = document.getElementById("sl-gen-A"), valGenA = document.getElementById("val-gen-A");
+        const slGenW = document.getElementById("sl-gen-w"), valGenW = document.getElementById("val-gen-w");
+        const slGenR = document.getElementById("sl-gen-R"), valGenR = document.getElementById("val-gen-R");
+
+        const slTrVp = document.getElementById("sl-tr-Vp"), valTrVp = document.getElementById("val-tr-Vp");
+        const slTrF  = document.getElementById("sl-tr-f"),  valTrF  = document.getElementById("val-tr-f");
+        const slTrNp = document.getElementById("sl-tr-Np"), valTrNp = document.getElementById("val-tr-Np");
+        const slTrNs = document.getElementById("sl-tr-Ns"), valTrNs = document.getElementById("val-tr-Ns");
+        const slTrK  = document.getElementById("sl-tr-k"),  valTrK  = document.getElementById("val-tr-k");
+        const slTrR  = document.getElementById("sl-tr-R"),  valTrR  = document.getElementById("val-tr-R");
+
+        const chkVecB = document.getElementById("chk-vec-B");
+        const chkVecBind = document.getElementById("chk-vec-Bind");
+        const chkVecNorm = document.getElementById("chk-vec-norm");
+        const chkFieldLines = document.getElementById("chk-field-lines");
+        const chkLabels = document.getElementById("chk-labels");
+
+        const lblB = document.getElementById("lbl-B");
+        const lblBind = document.getElementById("lbl-Bind");
+        const lblN = document.getElementById("lbl-N");
+        const lblV = document.getElementById("lbl-V");
+        const hudRegime = document.getElementById("hud-regime");
+
+        const stateBanner = document.getElementById("state-banner");
+        const telPhi = document.getElementById("tel-phi");
+        const telEmf = document.getElementById("tel-emf");
+        const telCurr = document.getElementById("tel-curr");
+        const telPow = document.getElementById("tel-pow");
+        const telTau = document.getElementById("tel-tau");
+        const telExtraLbl = document.getElementById("tel-extra-lbl");
+        const telExtra = document.getElementById("tel-extra");
+        const telLenzLbl = document.getElementById("tel-lenz-lbl");
+        const telLenz = document.getElementById("tel-lenz");
+
+        const camBtns = document.querySelectorAll(".cam-btn");
+        const spdBtns = document.querySelectorAll("[data-spd]");
+        const btnPlay = document.getElementById("btn-play");
+        const btnStep = document.getElementById("btn-step");
+        const btnReset = document.getElementById("btn-reset");
+        const btnFlipPole = document.getElementById("btn-flip-pole");
+
+        const challengeBox = document.getElementById("challenge-box");
+        const chHits = document.getElementById("ch-hits");
+        const chAtt = document.getElementById("ch-att");
+        const chTypeBtns = document.querySelectorAll("[data-chtype]");
+        const chPrompt = document.getElementById("ch-prompt");
+        const chHint = document.getElementById("ch-hint");
+        const chFeedback = document.getElementById("ch-feedback");
+        const btnChVerify = document.getElementById("btn-ch-verify");
+        const btnChHint = document.getElementById("btn-ch-hint");
+        const btnChNew = document.getElementById("btn-ch-new");
+
+        const bottomTabs = document.querySelectorAll(".bottom-tab");
+        const logTbody = document.getElementById("log-tbody");
+        const btnLogAdd = document.getElementById("btn-log-add");
+        const btnRightLog = document.getElementById("btn-right-log");
+        const btnCsv = document.getElementById("btn-log-csv");
+        const btnLogClear = document.getElementById("btn-log-clear");
+
+        const cFlux = document.getElementById("chart-flux"), ctxFlux = cFlux.getContext("2d");
+        const wrapFlux = document.getElementById("wrap-flux");
+        const cCurr = document.getElementById("chart-curr"), ctxCurr = cCurr.getContext("2d");
+        const wrapCurr = document.getElementById("wrap-curr");
+
+        /* =========================================================
+           WEB AUDIO API (ZUMBIDO DE ALTERNADOR / TRANSFORMADOR CA)
+           ========================================================= */
+        let audioCtx = null;
+        let humOsc = null;
+        let humGain = null;
+
+        function ensureAudio() {
+          if (audioCtx) return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          humOsc = audioCtx.createOscillator();
+          humOsc.type = "sine";
+          humOsc.frequency.value = 120;
+
+          humGain = audioCtx.createGain();
+          humGain.gain.value = 0.0001;
+
+          humOsc.connect(humGain);
+          humGain.connect(audioCtx.destination);
+          humOsc.start();
+        }
+
+        function updateInductionAudio(powerWatts, freqHz) {
+          if (!state.audioOn || !audioCtx || !humGain) {
+            if (humGain && audioCtx) humGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+            return;
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const baseFreq = 90 + Math.min(260, freqHz * 2.2);
+          const amp = Math.min(0.055, 0.002 + Math.sqrt(Math.max(0, powerWatts)) * 0.012);
+          humOsc.frequency.setTargetAtTime(baseFreq, now, 0.06);
+          humGain.gain.setTargetAtTime(amp, now, 0.05);
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN THREE.JS r128 (A PRUEBA DE FALLOS)
+           ========================================================= */
+        let scene, camera, renderer, hemiLight, dirLight, rimLight, bulbLight;
+        try {
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0xdbeafe);
+          scene.fog = new THREE.FogExp2(0xdbeafe, 0.012);
+
+          const initW = Math.max(320, viewportEl.clientWidth || 800);
+          const initH = Math.max(460, viewportEl.clientHeight || 540);
+
+          camera = new THREE.PerspectiveCamera(44, initW / initH, 0.08, 180);
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(initW, initH);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          viewportEl.appendChild(renderer.domElement);
+
+          hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x475569, 1.05);
+          scene.add(hemiLight);
+
+          dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+          dirLight.position.set(5.5, 9.5, 6.0);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.width = 1024;
+          dirLight.shadow.mapSize.height = 1024;
+          dirLight.shadow.camera.near = 1;
+          dirLight.shadow.camera.far = 28;
+          const dS = 5.2;
+          dirLight.shadow.camera.left = -dS;
+          dirLight.shadow.camera.right = dS;
+          dirLight.shadow.camera.top = dS;
+          dirLight.shadow.camera.bottom = -dS;
+          scene.add(dirLight);
+
+          rimLight = new THREE.DirectionalLight(0x93c5fd, 0.52);
+          rimLight.position.set(-6, 5, -5);
+          scene.add(rimLight);
+
+          bulbLight = new THREE.PointLight(0xfef08a, 0, 5.5);
+          scene.add(bulbLight);
+        } catch (err) {
+          showFatalError("No se pudo inicializar WebGL 3D: " + err.message);
+          return;
+        }
+
+        /* =========================================================
+           CONTROLADOR ORBITAL NATIVO (AMORTIGUAMIENTO SUAVE)
+           ========================================================= */
+        const orbit = {
+          target: new THREE.Vector3(0, 1.15, 0),
+          targetGoal: new THREE.Vector3(0, 1.15, 0),
+          spherical: { radius: 6.2, theta: 0.36, phi: 1.15 },
+          goal: { radius: 6.2, theta: 0.36, phi: 1.15 },
+          dragging: false,
+          panning: false,
+          lastX: 0,
+          lastY: 0,
+          pinchDist: 0,
+
+          setFromVectors(camPos, lookVec) {
+            this.targetGoal.copy(lookVec);
+            const off = camPos.clone().sub(lookVec);
+            const r = Math.max(1.2, Math.min(20, off.length()));
+            const phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.03, Math.acos(Math.max(-1, Math.min(1, off.y / r)))));
+            const theta = Math.atan2(off.x, off.z);
+            this.goal.radius = r;
+            this.goal.phi = phi;
+            this.goal.theta = theta;
+          },
+
+          snapNow() {
+            this.target.copy(this.targetGoal);
+            this.spherical.radius = this.goal.radius;
+            this.spherical.theta = this.goal.theta;
+            this.spherical.phi = this.goal.phi;
+            this.apply();
+          },
+
+          update() {
+            const d = 0.16;
+            this.target.lerp(this.targetGoal, d);
+            this.spherical.radius += (this.goal.radius - this.spherical.radius) * d;
+            this.spherical.theta += (this.goal.theta - this.spherical.theta) * d;
+            this.spherical.phi += (this.goal.phi - this.spherical.phi) * d;
+            this.apply();
+          },
+
+          apply() {
+            const { radius, theta, phi } = this.spherical;
+            const sinP = Math.sin(phi);
+            camera.position.set(
+              this.target.x + radius * sinP * Math.sin(theta),
+              Math.max(0.18, this.target.y + radius * Math.cos(phi)),
+              this.target.z + radius * sinP * Math.cos(theta)
+            );
+            camera.lookAt(this.target);
+          }
+        };
+
+        const domEl = renderer.domElement;
+        domEl.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        domEl.addEventListener("pointerdown", (e) => {
+          domEl.setPointerCapture(e.pointerId);
+          orbit.dragging = true;
+          orbit.panning = (e.button === 2 || e.shiftKey);
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+        });
+
+        domEl.addEventListener("pointermove", (e) => {
+          if (!orbit.dragging) return;
+          const dx = e.clientX - orbit.lastX;
+          const dy = e.clientY - orbit.lastY;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+
+          if (orbit.panning) {
+            const sc = orbit.goal.radius * 0.0014;
+            const right = new THREE.Vector3();
+            camera.getWorldDirection(right);
+            right.cross(new THREE.Vector3(0, 1, 0)).normalize();
+            orbit.targetGoal.addScaledVector(right, -dx * sc);
+            orbit.targetGoal.y = Math.max(0.15, Math.min(3.8, orbit.targetGoal.y + dy * sc));
+          } else {
+            orbit.goal.theta -= dx * 0.007;
+            orbit.goal.phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.03, orbit.goal.phi - dy * 0.007));
+          }
+        });
+
+        domEl.addEventListener("pointerup", () => {
+          orbit.dragging = false;
+          orbit.panning = false;
+        });
+
+        domEl.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          orbit.goal.radius = Math.max(1.4, Math.min(18, orbit.goal.radius * (e.deltaY > 0 ? 1.09 : 0.91)));
+        }, { passive: false });
+
+        domEl.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 2) {
+            orbit.dragging = false;
+            orbit.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        domEl.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 2 && orbit.pinchDist > 0) {
+            const d = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            orbit.goal.radius = Math.max(1.4, Math.min(18, orbit.goal.radius * (orbit.pinchDist / Math.max(10, d))));
+            orbit.pinchDist = d;
+          }
+        }, { passive: true });
+
+        /* =========================================================
+           TEXTURAS PROCEDURALES EN CANVASTEXTURE
+           ========================================================= */
+        function createSkyTexture() {
+          const c = document.createElement("canvas");
+          c.width = 64; c.height = 256;
+          const ctx = c.getContext("2d");
+          const g = ctx.createLinearGradient(0, 0, 0, 256);
+          g.addColorStop(0.0, "#93c5fd");
+          g.addColorStop(0.5, "#dbeafe");
+          g.addColorStop(1.0, "#f8fafc");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 64, 256);
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createGraniteTableTexture() {
+          const size = 512;
+          const c = document.createElement("canvas");
+          c.width = c.height = size;
+          const ctx = c.getContext("2d");
+          const img = ctx.createImageData(size, size);
+          for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+              const idx = (y * size + x) * 4;
+              const vein = Math.sin(x * 0.04 + Math.cos(y * 0.03) * 2.2) * 0.5 + 0.5;
+              const speck = ((Math.sin(x * 127.1 + y * 311.7) * 43758.5453) % 1 + 1) % 1;
+              const sh = 0.78 + vein * 0.12 + (speck - 0.5) * 0.12;
+              img.data[idx] = Math.floor(212 * sh);
+              img.data[idx + 1] = Math.floor(222 * sh);
+              img.data[idx + 2] = Math.floor(234 * sh);
+              img.data[idx + 3] = 255;
+            }
+          }
+          ctx.putImageData(img, 0, 0);
+          ctx.strokeStyle = "rgba(30, 58, 138, 0.14)";
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i <= size; i += 64) {
+            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+          }
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(2, 1);
+          return tex;
+        }
+
+        function createSiliconSteelTexture() {
+          const c = document.createElement("canvas");
+          c.width = c.height = 256;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(0, 0, 256, 256);
+          for (let y = 0; y < 256; y += 6) {
+            ctx.fillStyle = y % 12 === 0 ? "#64748b" : "#334155";
+            ctx.fillRect(0, y, 256, 3);
+          }
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(3, 3);
+          return tex;
+        }
+
+        function createPoleLabelTexture(letter, bgHex) {
+          const c = document.createElement("canvas");
+          c.width = c.height = 128;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = bgHex;
+          ctx.fillRect(0, 0, 128, 128);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 76px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(letter, 64, 68);
+          return new THREE.CanvasTexture(c);
+        }
+
+        /* =========================================================
+           MESA DE LABORATORIO Y MATERIALES COMUNES
+           ========================================================= */
+        const skyDome = new THREE.Mesh(
+          new THREE.SphereGeometry(85, 36, 24),
+          new THREE.MeshBasicMaterial({ map: createSkyTexture(), side: THREE.BackSide, fog: false })
+        );
+        scene.add(skyDome);
+
+        const labFloor = new THREE.Mesh(
+          new THREE.CircleGeometry(45, 48),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 })
+        );
+        labFloor.rotation.x = -Math.PI / 2;
+        labFloor.position.y = -1.2;
+        scene.add(labFloor);
+
+        const tableTop = new THREE.Mesh(
+          new THREE.BoxGeometry(7.2, 0.22, 3.8),
+          new THREE.MeshStandardMaterial({ map: createGraniteTableTexture(), roughness: 0.42, metalness: 0.08 })
+        );
+        tableTop.position.y = -0.11;
+        tableTop.receiveShadow = true;
+        scene.add(tableTop);
+
+        const tableTrim = new THREE.Mesh(
+          new THREE.BoxGeometry(7.32, 0.08, 3.92),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.35 })
+        );
+        tableTrim.position.y = -0.25;
+        scene.add(tableTrim);
+
+        const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.84, roughness: 0.20 });
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.72, roughness: 0.28 });
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.38 });
+        const poleNMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.32, metalness: 0.25 });
+        const poleSMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.32, metalness: 0.25 });
+
+        /* =========================================================
+           ESTACIÓN 1: FARADAY Y LENZ (IMÁN + SOLENOIDE + GALVANÓMETRO)
+           ========================================================= */
+        const st1Group = new THREE.Group();
+        scene.add(st1Group);
+
+        // Riel guía de aluminio sobre la mesa
+        const rail1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.06, 0.26), steelMat);
+        rail1.position.set(0, 0.03, 0);
+        st1Group.add(rail1);
+
+        // Soporte del solenoide en x = +0.55
+        const SOL_X = 0.55;
+        const SOL_R = 0.52;
+        const SOL_LEN = 1.45;
+        const solStand = new THREE.Mesh(new THREE.BoxGeometry(0.95, AXIS_Y - SOL_R, 0.42), darkMat);
+        solStand.position.set(SOL_X, (AXIS_Y - SOL_R) / 2, 0);
+        st1Group.add(solStand);
+
+        // Carrete translúcido del solenoide
+        const bobbinTube = new THREE.Mesh(
+          new THREE.CylinderGeometry(SOL_R - 0.03, SOL_R - 0.03, SOL_LEN, 40, 1, true),
+          new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.32, side: THREE.DoubleSide })
+        );
+        bobbinTube.rotation.z = Math.PI / 2;
+        bobbinTube.position.set(SOL_X, AXIS_Y, 0);
+        st1Group.add(bobbinTube);
+
+        // 18 Espiras helicoidales de cobre (TubeGeometry) + anillos de corriente animados
+        const helixPts = [];
+        const turnsVis = 16;
+        for (let i = 0; i <= 240; i++) {
+          const u = i / 240;
+          const ang = u * turnsVis * Math.PI * 2;
+          const hx = SOL_X - SOL_LEN / 2 + u * SOL_LEN;
+          const hy = AXIS_Y + Math.cos(ang) * SOL_R;
+          const hz = Math.sin(ang) * SOL_R;
+          helixPts.push(new THREE.Vector3(hx, hy, hz));
+        }
+        const helixCurve = new THREE.CatmullRomCurve3(helixPts);
+        const helixMesh = new THREE.Mesh(new THREE.TubeGeometry(helixCurve, 220, 0.022, 12, false), copperMat);
+        helixMesh.castShadow = true;
+        st1Group.add(helixMesh);
+
+        // Marcadores luminosos de corriente circulando en las espiras
+        const currMarkers1 = [];
+        const currMarkerMat1 = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+        for (let i = 0; i < 12; i++) {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 14), currMarkerMat1);
+          st1Group.add(m);
+          currMarkers1.push({ mesh: m, u0: i / 12 });
+        }
+
+        // Galvanómetro analógico/digital en la mesa (z = -1.15, x = +0.55)
+        const galvoGroup = new THREE.Group();
+        galvoGroup.position.set(SOL_X, 0.42, -1.15);
+        st1Group.add(galvoGroup);
+
+        const galvoCase = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.72, 0.32), darkMat);
+        galvoCase.castShadow = true;
+        galvoGroup.add(galvoCase);
+
+        const galvoFace = new THREE.Mesh(
+          new THREE.CircleGeometry(0.28, 36, 0, Math.PI),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+        );
+        galvoFace.position.set(0, -0.05, 0.165);
+        galvoGroup.add(galvoFace);
+
+        const galvoNeedle = new THREE.Mesh(
+          new THREE.BoxGeometry(0.018, 0.24, 0.015),
+          new THREE.MeshBasicMaterial({ color: 0xef4444 })
+        );
+        galvoNeedle.position.set(0, 0.06, 0.175);
+        galvoGroup.add(galvoNeedle);
+
+        // Imán permanente dipolar móvil (N rojo + S azul)
+        const magnetGroup = new THREE.Group();
+        magnetGroup.position.set(-1.40, AXIS_Y, 0);
+        st1Group.add(magnetGroup);
+
+        const magCarriage = new THREE.Mesh(new THREE.BoxGeometry(0.95, AXIS_Y - 0.24, 0.24), steelMat);
+        magCarriage.position.y = -(AXIS_Y - 0.24) / 2 - 0.16;
+        magnetGroup.add(magCarriage);
+
+        const halfMagGeo = new THREE.BoxGeometry(0.55, 0.34, 0.34);
+        const magRightHalf = new THREE.Mesh(halfMagGeo, poleNMat);
+        magRightHalf.position.x = 0.275;
+        magRightHalf.castShadow = true;
+        const magLeftHalf = new THREE.Mesh(halfMagGeo, poleSMat);
+        magLeftHalf.position.x = -0.275;
+        magLeftHalf.castShadow = true;
+        magnetGroup.add(magRightHalf, magLeftHalf);
+
+        // Líneas de campo dipolar del imán (3 bucles cerrados en XZ y XY)
+        const magLinesGroup = new THREE.Group();
+        magnetGroup.add(magLinesGroup);
+        [-0.22, 0.22].forEach((offset) => {
+          const ptsXZ = [];
+          const ptsXY = [];
+          for (let i = 0; i <= 48; i++) {
+            const th = (i / 48) * Math.PI * 2;
+            const rx = Math.cos(th) * 1.15;
+            const rOut = Math.sin(th) * (0.48 + Math.abs(offset));
+            ptsXZ.push(new THREE.Vector3(rx, 0, rOut));
+            ptsXY.push(new THREE.Vector3(rx, rOut, 0));
+          }
+          const lMat = new THREE.LineBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.42 });
+          magLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsXZ), lMat));
+          magLinesGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsXY), lMat));
+        });
+
+        /* =========================================================
+           ESTACIÓN 2: GENERADOR DE CORRIENTE ALTERNA (ESPIRA ROTATORIA)
+           ========================================================= */
+        const st2Group = new THREE.Group();
+        st2Group.visible = false;
+        scene.add(st2Group);
+
+        // Dos polos magnéticos enfrentados en Z = -1.45 (Norte rojo) y Z = +1.45 (Sur azul)
+        const poleLeft = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.35, 0.42), poleNMat);
+        poleLeft.position.set(0, AXIS_Y, -1.45);
+        poleLeft.castShadow = true;
+        const poleRight = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.35, 0.42), poleSMat);
+        poleRight.position.set(0, AXIS_Y, 1.45);
+        poleRight.castShadow = true;
+        st2Group.add(poleLeft, poleRight);
+
+        // Yugo de hierro posterior conectando ambos polos
+        const yokeLeft = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.35, 0.55), darkMat);
+        yokeLeft.position.set(-0.68, AXIS_Y, -1.45);
+        const yokeRight = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.35, 0.55), darkMat);
+        yokeRight.position.set(-0.68, AXIS_Y, 1.45);
+        const yokeBack = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.35, 3.45), darkMat);
+        yokeBack.position.set(-0.68, AXIS_Y, 0);
+        st2Group.add(yokeLeft, yokeRight, yokeBack);
+
+        // Líneas de campo magnético uniforme B entre polos N y S
+        const genFieldGroup = new THREE.Group();
+        st2Group.add(genFieldGroup);
+        const genBArrows = [];
+        for (let ix = -0.35; ix <= 0.35; ix += 0.35) {
+          for (let iy = -0.35; iy <= 0.35; iy += 0.35) {
+            const arr = new THREE.ArrowHelper(
+              new THREE.Vector3(0, 0, 1),
+              new THREE.Vector3(ix, AXIS_Y + iy, -1.15),
+              2.3,
+              0x38bdf8,
+              0.18,
+              0.09
+            );
+            genFieldGroup.add(arr);
+            genBArrows.push(arr);
+          }
+        }
+
+        // Rotor: Espira rectangular de cobre + eje + anillos rozantes torneados (LatheGeometry)
+        const rotorGroup = new THREE.Group();
+        rotorGroup.position.set(0, AXIS_Y, 0);
+        st2Group.add(rotorGroup);
+
+        const shaftMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.2, 24), steelMat);
+        shaftMesh.rotation.z = Math.PI / 2;
+        rotorGroup.add(shaftMesh);
+
+        // Espira rectangular de cobre (ancho en X = 1.10, alto en Y = 0.84)
+        const loopW = 1.10, loopH = 0.84;
+        const loopPts = [
+          new THREE.Vector3(-loopW / 2, -loopH / 2, 0),
+          new THREE.Vector3( loopW / 2, -loopH / 2, 0),
+          new THREE.Vector3( loopW / 2,  loopH / 2, 0),
+          new THREE.Vector3(-loopW / 2,  loopH / 2, 0),
+          new THREE.Vector3(-loopW / 2, -loopH / 2, 0)
+        ];
+        const loopCurve = new THREE.CatmullRomCurve3(loopPts, false, "catmullrom", 0.05);
+        const coilLoopMesh = new THREE.Mesh(new THREE.TubeGeometry(loopCurve, 64, 0.032, 14, false), copperMat);
+        coilLoopMesh.castShadow = true;
+        rotorGroup.add(coilLoopMesh);
+
+        // Plano translúcido interno de área A para visualizar el flujo atravesándola
+        const loopAreaPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(loopW - 0.04, loopH - 0.04),
+          new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+        );
+        rotorGroup.add(loopAreaPlane);
+
+        // Anillos rozantes torneados (LatheGeometry) en x = +1.15 y +1.42
+        const ringProfile = [
+          new THREE.Vector2(0.045, -0.05),
+          new THREE.Vector2(0.14, -0.05),
+          new THREE.Vector2(0.14, 0.05),
+          new THREE.Vector2(0.045, 0.05)
+        ];
+        const slipRingGeo = new THREE.LatheGeometry(ringProfile, 32);
+        const slipRing1 = new THREE.Mesh(slipRingGeo, copperMat);
+        slipRing1.rotation.z = Math.PI / 2;
+        slipRing1.position.x = 1.15;
+        const slipRing2 = new THREE.Mesh(slipRingGeo, copperMat);
+        slipRing2.rotation.z = Math.PI / 2;
+        slipRing2.position.x = 1.42;
+        rotorGroup.add(slipRing1, slipRing2);
+
+        // Escobillas de grafito fijas y bombilla de carga en x = +2.25
+        [1.15, 1.42].forEach((bx) => {
+          const brush = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 0.12), darkMat);
+          brush.position.set(bx, AXIS_Y - 0.22, 0);
+          st2Group.add(brush);
+        });
+
+        const loadBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.22, 28), darkMat);
+        loadBase.position.set(2.25, 0.11, 0);
+        st2Group.add(loadBase);
+
+        const bulbGlassMat = new THREE.MeshStandardMaterial({
+          color: 0xfef08a,
+          emissive: 0xf59e0b,
+          emissiveIntensity: 0.1,
+          transparent: true,
+          opacity: 0.85,
+          roughness: 0.15
+        });
+        const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 28, 24), bulbGlassMat);
+        bulbMesh.position.set(2.25, 0.44, 0);
+        st2Group.add(bulbMesh);
+
+        /* =========================================================
+           ESTACIÓN 3: TRANSFORMADOR IDEAL Y REAL (NÚCLEO LAMINADO)
+           ========================================================= */
+        const st3Group = new THREE.Group();
+        st3Group.visible = false;
+        scene.add(st3Group);
+
+        const coreMat = new THREE.MeshStandardMaterial({
+          map: createSiliconSteelTexture(),
+          metalness: 0.76,
+          roughness: 0.28
+        });
+
+        // Núcleo ferromagnético rectangular cerrado (columnas en x = -0.95 y +0.95)
+        const coreBot = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.34, 0.44), coreMat);
+        coreBot.position.set(0, 0.17, 0);
+        const coreTop = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.34, 0.44), coreMat);
+        coreTop.position.set(0, 2.25, 0);
+        const coreColL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.74, 0.44), coreMat);
+        coreColL.position.set(-0.95, 1.21, 0);
+        const coreColR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.74, 0.44), coreMat);
+        coreColR.position.set(0.95, 1.21, 0);
+        st3Group.add(coreBot, coreTop, coreColL, coreColR);
+
+        // Devanados de cobre primario (izquierda) y secundario (derecha)
+        const primaryCoilGroup = new THREE.Group();
+        primaryCoilGroup.position.set(-0.95, 1.21, 0);
+        const secondaryCoilGroup = new THREE.Group();
+        secondaryCoilGroup.position.set(0.95, 1.21, 0);
+        st3Group.add(primaryCoilGroup, secondaryCoilGroup);
+
+        function rebuildTransformerWindings() {
+          while (primaryCoilGroup.children.length > 0) primaryCoilGroup.remove(primaryCoilGroup.children[0]);
+          while (secondaryCoilGroup.children.length > 0) secondaryCoilGroup.remove(secondaryCoilGroup.children[0]);
+
+          const pTurns = Math.max(6, Math.min(22, Math.round(state.trNp / 22)));
+          const sTurns = Math.max(4, Math.min(22, Math.round(state.trNs / 22)));
+
+          const buildWinding = (group, turns) => {
+            const hSpan = 1.32;
+            for (let i = 0; i < turns; i++) {
+              const y = -hSpan / 2 + (i / Math.max(1, turns - 1)) * hSpan;
+              const turn = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.042, 0.54), copperMat);
+              turn.position.y = y;
+              group.add(turn);
+            }
+          };
+          buildWinding(primaryCoilGroup, pTurns);
+          buildWinding(secondaryCoilGroup, sTurns);
+        }
+
+        // Bucle de flujo magnético oscilante dentro del núcleo
+        const coreFluxGroup = new THREE.Group();
+        st3Group.add(coreFluxGroup);
+        const coreFluxMarkers = [];
+        const fluxMat3 = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const coreLoopPts = [
+          new THREE.Vector3(-0.95, 0.17, 0),
+          new THREE.Vector3(-0.95, 2.25, 0),
+          new THREE.Vector3( 0.95, 2.25, 0),
+          new THREE.Vector3( 0.95, 0.17, 0)
+        ];
+        const coreLoopCurve = new THREE.CatmullRomCurve3(coreLoopPts, true, "catmullrom", 0.08);
+        const coreLoopLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(coreLoopCurve.getPoints(80)),
+          new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+        );
+        coreFluxGroup.add(coreLoopLine);
+
+        for (let i = 0; i < 10; i++) {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 14), fluxMat3);
+          coreFluxGroup.add(m);
+          coreFluxMarkers.push({ mesh: m, u: i / 10 });
+        }
+
+        // Bombilla de carga en el secundario (derecha en x = +2.25)
+        const trBulbBase = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.24, 0.20, 28), darkMat);
+        trBulbBase.position.set(2.25, 0.10, 0);
+        st3Group.add(trBulbBase);
+
+        const trBulbMat = new THREE.MeshStandardMaterial({
+          color: 0xfef08a,
+          emissive: 0xf59e0b,
+          emissiveIntensity: 0.2,
+          transparent: true,
+          opacity: 0.88
+        });
+        const trBulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 28, 24), trBulbMat);
+        trBulbMesh.position.set(2.25, 0.42, 0);
+        st3Group.add(trBulbMesh);
+
+        /* =========================================================
+           VECTORES 3D (ARROWHELPER) PROTEGIDOS
+           ========================================================= */
+        const arrowB    = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.8, 0xef4444, 0.16, 0.09);
+        const arrowBind = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(), 0.8, 0x10b981, 0.16, 0.09);
+        const arrowNorm = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 0.8, 0xf59e0b, 0.16, 0.09);
+        const arrowVel  = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.8, 0x8b5cf6, 0.16, 0.09);
+        scene.add(arrowB, arrowBind, arrowNorm, arrowVel);
+
+        function updateArrowSafe(arrow, origin, vec, scale, maxLen, allowed) {
+          const mag = vec.length();
+          if (!allowed || !Number.isFinite(mag) || mag < 1e-4) {
+            arrow.visible = false;
+            return null;
+          }
+          const len = Math.min(maxLen, Math.max(0.22, mag * scale));
+          if (!Number.isFinite(len) || len < 1e-4) {
+            arrow.visible = false;
+            return null;
+          }
+          const dir = vec.clone().divideScalar(mag);
+          arrow.visible = true;
+          arrow.position.copy(origin);
+          arrow.setDirection(dir);
+          arrow.setLength(len, Math.min(0.16, len * 0.35), Math.min(0.09, len * 0.22));
+          return origin.clone().addScaledVector(dir, len + 0.16);
+        }
+
+        function projectLabel(worldVec, el, text, visible) {
+          if (!visible || !worldVec) { el.style.display = "none"; return; }
+          const v = worldVec.clone().project(camera);
+          if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || v.z > 1) { el.style.display = "none"; return; }
+          const px = (v.x * 0.5 + 0.5) * viewportEl.clientWidth;
+          const py = (-v.y * 0.5 + 0.5) * viewportEl.clientHeight;
+          if (px < 12 || px > viewportEl.clientWidth - 12 || py < 12 || py > viewportEl.clientHeight - 12) {
+            el.style.display = "none";
+            return;
+          }
+          el.textContent = text;
+          el.style.display = "block";
+          el.style.left = `${px}px`;
+          el.style.top = `${py}px`;
+        }
+
+        /* =========================================================
+           FÍSICA ELECTROMAGNÉTICA POR ESTACIÓN Y ACTUALIZACIÓN 3D
+           ========================================================= */
+        function stepPhysics(dt) {
+          state.t += dt;
+
+          if (state.station === "faraday") {
+            if (state.magMode === "harmonic") {
+              const w = 2 * Math.PI * state.magFreq;
+              state.magX = -0.25 + 1.55 * Math.sin(w * state.t);
+              state.magVel = 1.55 * w * Math.cos(w * state.t);
+            } else {
+              state.magVel = (state.magX - state.prevMagX) / Math.max(1e-4, dt);
+              state.prevMagX = state.magX;
+            }
+          } else if (state.station === "generator") {
+            state.rotorAngle += state.genOmega * dt;
+          } else {
+            state.trPhase += 2 * Math.PI * (state.trFreq * 0.04) * dt;
+          }
+        }
+
+        function updateSimulationVisuals() {
+          st1Group.visible = state.station === "faraday";
+          st2Group.visible = state.station === "generator";
+          st3Group.visible = state.station === "transformer";
+
+          if (state.station === "faraday") {
+            // Polaridad del imán: +1 -> N a la derecha (rojo), S a la izquierda (azul)
+            magRightHalf.material = state.polarity > 0 ? poleNMat : poleSMat;
+            magLeftHalf.material = state.polarity > 0 ? poleSMat : poleNMat;
+            magnetGroup.position.x = state.magX;
+            magLinesGroup.visible = state.showFieldLines;
+
+            // Flujo magnético acoplado al solenoide: Φ_B = B0 * A_sol * exp(-((x - SOL_X)/0.95)^2)
+            const aSol = 0.035; // m²
+            const dx = state.magX - SOL_X;
+            const sigma = 0.95;
+            const gauss = Math.exp(-(dx * dx) / (sigma * sigma));
+            const phiWb = state.polarity * state.magB0 * aSol * gauss;
+            // dΦ/dt = (dΦ/dx) * vx
+            const dPhiDx = phiWb * (-2 * dx) / (sigma * sigma);
+            const dPhiDt = dPhiDx * state.magVel;
+            const emf = -state.solN * dPhiDt;
+            const currA = emf / state.solR;
+            const powerW = currA * currA * state.solR;
+            const forceLenzN = Math.abs(currA * state.solN * dPhiDx);
+
+            // Aguja del galvanómetro y marcadores de corriente en las espiras
+            galvoNeedle.rotation.z = Math.max(-1.25, Math.min(1.25, -currA * 1.4));
+            currMarkers1.forEach((cm) => {
+              cm.u0 = (cm.u0 + currA * 0.018) % 1;
+              if (cm.u0 < 0) cm.u0 += 1;
+              cm.mesh.position.copy(helixCurve.getPoint(cm.u0));
+              cm.mesh.visible = Math.abs(currA) > 0.008;
+            });
+
+            // Vectores 3D: B del imán en el centro del solenoide y B_ind (oposición de Lenz)
+            const bSol = state.polarity * state.magB0 * gauss;
+            const bInd = -Math.sign(dPhiDt || 0) * Math.min(0.8, Math.abs(currA) * 0.55);
+
+            const originSol = new THREE.Vector3(SOL_X, AXIS_Y + 0.62, 0);
+            const originBind = new THREE.Vector3(SOL_X, AXIS_Y - 0.62, 0);
+            const originVel = new THREE.Vector3(state.magX, AXIS_Y + 0.34, 0);
+
+            const tipB = updateArrowSafe(arrowB, originSol, new THREE.Vector3(bSol, 0, 0), 1.4, 1.35, state.showVecB);
+            const tipBi = updateArrowSafe(arrowBind, originBind, new THREE.Vector3(bInd, 0, 0), 1.6, 1.35, state.showVecBind && Math.abs(currA) > 0.008);
+            const tipV = updateArrowSafe(arrowVel, originVel, new THREE.Vector3(state.magVel, 0, 0), 0.32, 1.25, state.showVecNorm && Math.abs(state.magVel) > 0.05);
+            arrowNorm.visible = false;
+
+            projectLabel(tipB, lblB, `B = ${(bSol * 1000).toFixed(0)} mT`, state.showLabels && state.showVecB);
+            projectLabel(tipBi, lblBind, `B_ind (Lenz) · I=${(currA * 1000).toFixed(0)} mA`, state.showLabels && state.showVecBind && Math.abs(currA) > 0.008);
+            projectLabel(tipV, lblV, `v = ${state.magVel.toFixed(2)} m/s`, state.showLabels && state.showVecNorm && Math.abs(state.magVel) > 0.05);
+            lblN.style.display = "none";
+
+            const statusTxt = Math.abs(currA) < 0.005
+              ? "Sin movimiento relativo (ε = 0 V)"
+              : (dx * state.magVel < 0 ? "Imán acercándose → B_ind repele" : "Imán alejándose → B_ind atrae");
+
+            hudRegime.textContent = `Estación 1 · ${statusTxt}`;
+            stateBanner.textContent = statusTxt;
+            stateBanner.className = "state-banner " + (Math.abs(currA) >= 0.005 ? "oppose" : "");
+
+            telPhi.textContent = `${(phiWb * 1000).toFixed(2)} mWb`;
+            telEmf.textContent = `${emf.toFixed(2)} V`;
+            telCurr.textContent = `${(currA * 1000).toFixed(1)} mA`;
+            telPow.textContent = `${(powerW * 1000).toFixed(1)} mW`;
+            telTau.textContent = `${(forceLenzN * 1000).toFixed(2)} mN (F_Lenz)`;
+            telExtraLbl.textContent = "Vel. Imán v_x";
+            telExtra.textContent = `${state.magVel.toFixed(2)} m/s`;
+            telLenz.textContent = Math.abs(currA) < 0.005 ? "Flujo constante (sin FEM)" : "B_ind opuesto a dΦ_B/dt";
+
+            updateInductionAudio(powerW, state.magFreq * 60);
+            state.metrics = {
+              station: "Faraday / Lenz",
+              params: `B₀=${state.magB0.toFixed(2)}T, N=${state.solN}, R=${state.solR}Ω`,
+              phi: (phiWb * 1000).toFixed(2),
+              emf: emf.toFixed(2),
+              curr: (currA * 1000).toFixed(1),
+              pow: (powerW * 1000).toFixed(1),
+              tau: (forceLenzN * 1000).toFixed(2)
+            };
+
+            return { phiNorm: phiWb * 1000, emfVal: emf, currMa: currA * 1000, powMw: powerW * 1000 };
+          }
+
+          if (state.station === "generator") {
+            poleLeft.material = state.polarity > 0 ? poleNMat : poleSMat;
+            poleRight.material = state.polarity > 0 ? poleSMat : poleNMat;
+            genFieldGroup.visible = state.showFieldLines;
+            const bDirZ = state.polarity > 0 ? 1 : -1;
+            genBArrows.forEach((a) => a.setDirection(new THREE.Vector3(0, 0, bDirZ)));
+
+            // Rotación de la espira alrededor del eje X
+            rotorGroup.rotation.x = state.rotorAngle;
+            const th = state.rotorAngle;
+            const bVal = state.polarity * state.genB;
+            const phiWb = bVal * state.genA * Math.cos(th);
+            const emfMax = state.genN * state.genB * state.genA * state.genOmega;
+            const emf = state.genN * bVal * state.genA * state.genOmega * Math.sin(th);
+            const currA = emf / state.genR;
+            const powerW = currA * currA * state.genR;
+            const torqueNm = state.genN * currA * state.genA * bVal * Math.sin(th);
+
+            // Brillo proporcional de la bombilla de carga
+            const glow = Math.min(3.2, powerW * 0.45);
+            bulbGlassMat.emissiveIntensity = 0.1 + glow;
+            bulbLight.position.set(2.25, 0.55, 0);
+            bulbLight.intensity = glow * 0.9;
+
+            // Vectores 3D: B (azul/rojo), normal de área n̂ (ámbar) y velocidad tangencial v del lado superior (violeta)
+            const nHat = new THREE.Vector3(0, -Math.sin(th), Math.cos(th));
+            const topEdgePos = new THREE.Vector3(0, AXIS_Y + (loopH / 2) * Math.cos(th), (loopH / 2) * Math.sin(th));
+            const vTanVec = new THREE.Vector3(0, -(loopH / 2) * state.genOmega * Math.sin(th), (loopH / 2) * state.genOmega * Math.cos(th));
+
+            const tipB = updateArrowSafe(arrowB, new THREE.Vector3(-0.78, AXIS_Y + 0.52, 0), new THREE.Vector3(0, 0, bVal), 1.3, 1.3, state.showVecB);
+            const tipN = updateArrowSafe(arrowNorm, new THREE.Vector3(0, AXIS_Y, 0), nHat, 0.95, 0.95, state.showVecNorm);
+            const tipV = updateArrowSafe(arrowVel, topEdgePos, vTanVec, 0.28, 1.15, state.showVecNorm);
+            arrowBind.visible = false;
+
+            projectLabel(tipB, lblB, `B = ${state.genB.toFixed(2)} T`, state.showLabels && state.showVecB);
+            projectLabel(tipN, lblN, `n̂ (θ = ${(((th * 180) / Math.PI) % 360 + 360) % 360 | 0}°)`, state.showLabels && state.showVecNorm);
+            projectLabel(tipV, lblV, `v_tan = ${((loopH / 2) * state.genOmega).toFixed(2)} m/s`, state.showLabels && state.showVecNorm);
+            lblBind.style.display = "none";
+
+            hudRegime.textContent = `Estación 2 · Generador CA (ε_máx = ${emfMax.toFixed(2)} V · f = ${(state.genOmega / (2 * Math.PI)).toFixed(2)} Hz)`;
+            stateBanner.textContent = `Alternador Activo · P_pico = ${((emfMax * emfMax) / state.genR).toFixed(2)} W`;
+            stateBanner.className = "state-banner active-em";
+
+            telPhi.textContent = `${(phiWb * 1000).toFixed(2)} mWb`;
+            telEmf.textContent = `${emf.toFixed(2)} V`;
+            telCurr.textContent = `${(currA * 1000).toFixed(1)} mA`;
+            telPow.textContent = `${(powerW * 1000).toFixed(1)} mW`;
+            telTau.textContent = `${(torqueNm * 1000).toFixed(2)} mN·m`;
+            telExtraLbl.textContent = "Pico FEM ε_máx";
+            telExtra.textContent = `${emfMax.toFixed(2)} V`;
+            telLenz.textContent = "τ_freno opone rotación del rotor";
+
+            updateInductionAudio(powerW, (state.genOmega / (2 * Math.PI)) * 60);
+            state.metrics = {
+              station: "Generador CA",
+              params: `B=${state.genB}T, N=${state.genN}, A=${state.genA}m², ω=${state.genOmega}rad/s`,
+              phi: (phiWb * 1000).toFixed(2),
+              emf: emf.toFixed(2),
+              curr: (currA * 1000).toFixed(1),
+              pow: (powerW * 1000).toFixed(1),
+              tau: (torqueNm * 1000).toFixed(2),
+              emfMax
+            };
+
+            return { phiNorm: phiWb * 1000, emfVal: emf, currMa: currA * 1000, powMw: powerW * 1000 };
+          }
+
+          // Estación 3: Transformador Ideal y Real
+          const ratio = state.trNs / state.trNp;
+          const vsRms = state.trVp * ratio * state.trK;
+          const isRms = vsRms / state.trR;
+          const psWatts = vsRms * isRms;
+          const ipRms = (isRms * ratio) / Math.max(0.7, state.trK);
+
+          const sinW = Math.sin(state.trPhase);
+          const cosW = Math.cos(state.trPhase);
+          const wReal = 2 * Math.PI * state.trFreq;
+          const phiMaxWb = (state.trVp * Math.SQRT2) / (state.trNp * wReal);
+          const phiInstWb = phiMaxWb * sinW;
+          const vsInst = vsRms * Math.SQRT2 * cosW;
+          const isInst = vsInst / state.trR;
+          const pInst = vsInst * isInst;
+
+          coreFluxGroup.visible = state.showFieldLines;
+          const fluxDir = cosW >= 0 ? 1 : -1;
+          coreFluxMarkers.forEach((fm) => {
+            fm.u = (fm.u + fluxDir * 0.008 * Math.abs(cosW)) % 1;
+            if (fm.u < 0) fm.u += 1;
+            fm.mesh.position.copy(coreLoopCurve.getPoint(fm.u));
+          });
+
+          const trGlow = Math.min(3.0, psWatts * 0.04);
+          trBulbMat.emissiveIntensity = 0.15 + trGlow;
+          bulbLight.position.set(2.25, 0.52, 0);
+          bulbLight.intensity = trGlow * 0.85;
+
+          const tipB = updateArrowSafe(arrowB, new THREE.Vector3(-0.95, 2.55, 0), new THREE.Vector3(cosW, 0, 0), 0.9, 0.9, state.showVecB);
+          const tipBi = updateArrowSafe(arrowBind, new THREE.Vector3(0.95, 2.55, 0), new THREE.Vector3(-cosW * state.trK, 0, 0), 0.9, 0.9, state.showVecBind);
+          arrowNorm.visible = false;
+          arrowVel.visible = false;
+
+          projectLabel(tipB, lblB, `Φ_p(t) · N_p=${state.trNp}`, state.showLabels && state.showVecB);
+          projectLabel(tipBi, lblBind, `V_s = ${vsRms.toFixed(1)} V_rms · N_s=${state.trNs}`, state.showLabels && state.showVecBind);
+          lblN.style.display = "none";
+          lblV.style.display = "none";
+
+          const trTypeTxt = state.trNs > state.trNp ? "Transformador Elevador" : state.trNs < state.trNp ? "Transformador Reductor" : "Aislador 1:1";
+          hudRegime.textContent = `Estación 3 · ${trTypeTxt} (V_p = ${state.trVp.toFixed(0)} V → V_s = ${vsRms.toFixed(1)} V)`;
+          stateBanner.textContent = `${trTypeTxt} · Relación ${ratio.toFixed(2)}:1`;
+          stateBanner.className = "state-banner active-em";
+
+          telPhi.textContent = `${(phiInstWb * 1000).toFixed(2)} mWb`;
+          telEmf.textContent = `${vsRms.toFixed(2)} V_rms`;
+          telCurr.textContent = `${(isRms * 1000).toFixed(1)} mA`;
+          telPow.textContent = `${psWatts.toFixed(2)} W`;
+          telTau.textContent = `${(ipRms * 1000).toFixed(1)} mA (I_p)`;
+          telExtraLbl.textContent = "Eficiencia η";
+          telExtra.textContent = `${(state.trK * state.trK * 100).toFixed(1)} %`;
+          telLenz.textContent = `Acoplamiento k = ${state.trK.toFixed(2)}`;
+
+          updateInductionAudio(psWatts * 0.12, state.trFreq);
+          state.metrics = {
+            station: "Transformador",
+            params: `Vp=${state.trVp}V, Np=${state.trNp}, Ns=${state.trNs}, k=${state.trK}`,
+            phi: (phiMaxWb * 1000).toFixed(2),
+            emf: `${vsRms.toFixed(2)} V`,
+            curr: (isRms * 1000).toFixed(1),
+            pow: `${psWatts.toFixed(2)} W`,
+            tau: `Ip=${(ipRms * 1000).toFixed(1)}mA`,
+            vsRms
+          };
+
+          return { phiNorm: phiInstWb * 1000, emfVal: vsInst, currMa: isInst * 1000, powMw: pInst * 1000 };
+        }
+
+        /* =========================================================
+           GRÁFICAS 2D HiDPI (DESFASE 90° Φ_B vs ε Y CORRIENTE/POTENCIA)
+           ========================================================= */
+        function draw2DCharts() {
+          const dpr = window.devicePixelRatio || 1;
+          const prep = (canvas, ctx, wrap) => {
+            const w = wrap.clientWidth, h = wrap.clientHeight;
+            if (w <= 0 || h <= 0) return null;
+            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+              canvas.width = Math.floor(w * dpr);
+              canvas.height = Math.floor(h * dpr);
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            return { w, h };
+          };
+
+          const pts = state.graphSamples;
+
+          // Gráfica 1: Flujo Φ_B(t) (azul) vs FEM ε(t) (rojo)
+          const g1 = prep(cFlux, ctxFlux, wrapFlux);
+          if (g1 && pts.length > 1) {
+            const pad = { l: 42, r: 14, t: 14, b: 20 };
+            const pw = g1.w - pad.l - pad.r, ph = g1.h - pad.t - pad.b;
+            const midY = pad.t + ph / 2;
+
+            ctxFlux.strokeStyle = "#cbd5e1";
+            ctxFlux.beginPath();
+            ctxFlux.moveTo(pad.l, pad.t); ctxFlux.lineTo(pad.l, g1.h - pad.b);
+            ctxFlux.moveTo(pad.l, midY); ctxFlux.lineTo(g1.w - pad.r, midY);
+            ctxFlux.stroke();
+
+            const maxPhi = Math.max(1, ...pts.map((p) => Math.abs(p.phiNorm))) * 1.15;
+            const maxEmf = Math.max(0.5, ...pts.map((p) => Math.abs(p.emfVal))) * 1.15;
+
+            const plotNorm = (getter, maxV, col) => {
+              ctxFlux.strokeStyle = col;
+              ctxFlux.lineWidth = 2.1;
+              ctxFlux.beginPath();
+              pts.forEach((p, i) => {
+                const px = pad.l + (i / Math.max(1, pts.length - 1)) * pw;
+                const py = midY - (getter(p) / maxV) * (ph * 0.45);
+                if (i === 0) ctxFlux.moveTo(px, py); else ctxFlux.lineTo(px, py);
+              });
+              ctxFlux.stroke();
+            };
+            plotNorm((p) => p.phiNorm, maxPhi, "#2563eb");
+            plotNorm((p) => p.emfVal, maxEmf, "#ef4444");
+          }
+
+          // Gráfica 2: Corriente I(t) (verde) y Potencia P(t) (ámbar)
+          const g2 = prep(cCurr, ctxCurr, wrapCurr);
+          if (g2 && pts.length > 1) {
+            const pad = { l: 42, r: 14, t: 14, b: 20 };
+            const pw = g2.w - pad.l - pad.r, ph = g2.h - pad.t - pad.b;
+            const midY = pad.t + ph / 2;
+
+            ctxCurr.strokeStyle = "#cbd5e1";
+            ctxCurr.beginPath();
+            ctxCurr.moveTo(pad.l, pad.t); ctxCurr.lineTo(pad.l, g2.h - pad.b);
+            ctxCurr.moveTo(pad.l, midY); ctxCurr.lineTo(g2.w - pad.r, midY);
+            ctxCurr.stroke();
+
+            const maxI = Math.max(5, ...pts.map((p) => Math.abs(p.currMa))) * 1.15;
+            const maxP = Math.max(10, ...pts.map((p) => Math.abs(p.powMw))) * 1.15;
+
+            const plotNorm = (getter, maxV, col) => {
+              ctxCurr.strokeStyle = col;
+              ctxCurr.lineWidth = 2.1;
+              ctxCurr.beginPath();
+              pts.forEach((p, i) => {
+                const px = pad.l + (i / Math.max(1, pts.length - 1)) * pw;
+                const py = midY - (getter(p) / maxV) * (ph * 0.45);
+                if (i === 0) ctxCurr.moveTo(px, py); else ctxCurr.lineTo(px, py);
+              });
+              ctxCurr.stroke();
+            };
+            plotNorm((p) => p.currMa, maxI, "#10b981");
+            plotNorm((p) => p.powMw, maxP, "#f59e0b");
+          }
+        }
+
+        /* =========================================================
+           ESTACIONES, PRESETS, MODO RETO Y REGISTRO CSV
+           ========================================================= */
+        const PRESET_DEFS = {
+          faraday: [
+            { id: "f_harm", label: "Oscilación Estándar", fn: () => { state.magMode = "harmonic"; state.magFreq = 0.60; state.magB0 = 0.65; state.solN = 120; state.solR = 15; } },
+            { id: "f_fast", label: "Alta Frecuencia (Lenz)", fn: () => { state.magMode = "harmonic"; state.magFreq = 1.40; state.magB0 = 1.10; state.solN = 220; state.solR = 8; } },
+            { id: "f_man",  label: "Control Manual Imán",   fn: () => { state.magMode = "manual"; state.magX = -1.40; state.magB0 = 0.80; state.solN = 150; } },
+            { id: "f_flip", label: "Invertir Polos S–N",    fn: () => { state.polarity *= -1; } }
+          ],
+          generator: [
+            { id: "g_std",  label: "Alternador 4 rad/s",    fn: () => { state.genB = 0.50; state.genN = 80; state.genA = 0.050; state.genOmega = 4.0; state.genR = 20; } },
+            { id: "g_high", label: "Alta Potencia (12 V)",  fn: () => { state.genB = 1.00; state.genN = 150; state.genA = 0.080; state.genOmega = 10.0; state.genR = 15; } },
+            { id: "g_slow", label: "Cámara Lenta (1 rad/s)",fn: () => { state.genB = 0.60; state.genN = 100; state.genA = 0.060; state.genOmega = 1.0; state.genR = 20; } },
+            { id: "g_lowR", label: "Carga Alta (Torque ↑)", fn: () => { state.genB = 0.85; state.genN = 140; state.genA = 0.070; state.genOmega = 8.0; state.genR = 6; } }
+          ],
+          transformer: [
+            { id: "t_stepdown", label: "Reductor 120V → 12V", fn: () => { state.trVp = 120; state.trNp = 200; state.trNs = 20; state.trK = 1.00; state.trR = 12; } },
+            { id: "t_stepup",   label: "Elevador 120V → 240V",fn: () => { state.trVp = 120; state.trNp = 150; state.trNs = 300; state.trK = 1.00; state.trR = 60; } },
+            { id: "t_real",     label: "Núcleo Real (k=0.85)",fn: () => { state.trVp = 120; state.trNp = 200; state.trNs = 100; state.trK = 0.85; state.trR = 24; } },
+            { id: "t_iso",      label: "Aislador 1:1 (120V)", fn: () => { state.trVp = 120; state.trNp = 200; state.trNs = 200; state.trK = 1.00; state.trR = 30; } }
+          ]
+        };
+
+        function setStation(stKey) {
+          state.station = stKey;
+          state.graphSamples = [];
+          stationBtns.forEach((b) => b.classList.toggle("active", b.dataset.station === stKey));
+
+          ctrlFaraday.classList.toggle("visible", stKey === "faraday");
+          ctrlGenerator.classList.toggle("visible", stKey === "generator");
+          ctrlTransformer.classList.toggle("visible", stKey === "transformer");
+
+          presetsContainer.innerHTML = PRESET_DEFS[stKey]
+            .map((p) => `<button class="seg-btn" data-pid="${p.id}">${p.label}</button>`)
+            .join("");
+          presetsContainer.querySelectorAll("[data-pid]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const found = PRESET_DEFS[stKey].find((x) => x.id === btn.dataset.pid);
+              if (found) {
+                found.fn();
+                if (stKey === "transformer") rebuildTransformerWindings();
+                syncUI();
+              }
+            });
+          });
+
+          if (stKey === "transformer") rebuildTransformerWindings();
+          syncUI();
+        }
+
+        function setCameraView(mode) {
+          state.camMode = mode;
+          camBtns.forEach((b) => b.classList.toggle("active", b.dataset.cam === mode));
+          if (mode === "orbital") {
+            orbit.setFromVectors(new THREE.Vector3(2.3, 3.2, 5.4), new THREE.Vector3(0, 1.15, 0));
+          } else if (mode === "frontal") {
+            orbit.setFromVectors(new THREE.Vector3(0, 1.25, 6.6), new THREE.Vector3(0, 1.25, 0));
+          } else if (mode === "top") {
+            orbit.setFromVectors(new THREE.Vector3(0.05, 7.2, 0.05), new THREE.Vector3(0, 0.8, 0));
+          } else if (mode === "coil") {
+            const targetX = state.station === "faraday" ? SOL_X : 0;
+            orbit.setFromVectors(new THREE.Vector3(targetX + 1.8, 2.0, 2.2), new THREE.Vector3(targetX, AXIS_Y, 0));
+          }
+        }
+
+        function generateChallenge(type = state.chType) {
+          state.chType = type;
+          chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+          chFeedback.className = "ch-feedback";
+          chHint.classList.remove("visible");
+
+          if (type === 1) {
+            setStation("generator");
+            state.genB = 0.50; state.genN = 60; state.genA = 0.050; state.genOmega = 3.0;
+            syncUI();
+            state.challenge = { type: 1, resolved: false };
+            chPrompt.textContent = "1) Pico de FEM en Generador CA: Ajusta B, N, A y ω para obtener una FEM pico ε_máx = 12.0 ± 0.4 V.";
+            chHint.textContent = "Pista: ε_máx = N · B · A · ω (por ejemplo: N=120, B=1.0 T, A=0.050 m², ω=2.0 rad/s → 12.0 V).";
+          } else if (type === 2) {
+            setStation("faraday");
+            state.magMode = "harmonic"; state.magFreq = 0.50; state.magB0 = 0.50; state.solN = 100; state.solR = 40;
+            syncUI();
+            state.challenge = { type: 2, resolved: false };
+            chPrompt.textContent = "2) Oposición de Lenz y Corriente Alta: Configura el solenoide e imán oscilante para alcanzar corrientes instantáneas mayores a 250 mA.";
+            chHint.textContent = "Pista: Aumenta N (≥240), B₀ (≥1.2 T), frecuencia f (≥1.3 Hz) y reduce la resistencia R (≤6 Ω).";
+          } else {
+            setStation("transformer");
+            state.trVp = 120; state.trNp = 200; state.trNs = 100; state.trK = 1.00;
+            rebuildTransformerWindings();
+            syncUI();
+            state.challenge = { type: 3, resolved: false };
+            chPrompt.textContent = "3) Transformador Reductor 120V a 12V: Con V_p = 120 V y k = 1.00, ajusta N_p y N_s para obtener V_s = 12.0 ± 0.3 V_rms.";
+            chHint.textContent = "Pista: V_s / V_p = N_s / N_p = 12 / 120 = 1 / 10 (por ejemplo N_p = 200 y N_s = 20).";
+          }
+        }
+
+        function verifyChallenge() {
+          if (!state.challenge || state.challenge.resolved) return;
+          state.attempts++;
+          const m = state.metrics;
+          let ok = false;
+
+          if (state.challenge.type === 1) {
+            ok = state.station === "generator" && Math.abs((m.emfMax || 0) - 12.0) <= 0.4;
+          } else if (state.challenge.type === 2) {
+            const peakEst = (state.solN * state.magB0 * 0.035 * (2 * Math.PI * state.magFreq) * 1.3) / state.solR;
+            ok = state.station === "faraday" && (Math.abs(parseFloat(m.curr || 0)) >= 250 || peakEst * 1000 >= 260);
+          } else {
+            ok = state.station === "transformer" && Math.abs((m.vsRms || 0) - 12.0) <= 0.3;
+          }
+
+          if (ok) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = "¡Reto de inducción electromagnética superado!";
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = "Aún fuera de tolerancia. Revisa la telemetría derecha y vuelve a intentar.";
+          }
+          chHits.textContent = state.hits;
+          chAtt.textContent = state.attempts;
+        }
+
+        function addLogEntry() {
+          const m = state.metrics;
+          if (!m || !m.station) return;
+          state.logs.push({ ...m });
+          renderLogs();
+        }
+
+        function renderLogs() {
+          if (state.logs.length === 0) {
+            logTbody.innerHTML = '<tr class="empty-row"><td colspan="8">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>';
+            return;
+          }
+          logTbody.innerHTML = state.logs
+            .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.station}</strong></td><td>${r.params}</td><td>${r.phi}</td><td><strong>${r.emf}</strong></td><td>${r.curr}</td><td>${r.pow}</td><td>${r.tau}</td></tr>`)
+            .join("");
+        }
+
+        function exportCSV() {
+          if (state.logs.length === 0) return;
+          const header = "#,Estacion,Parametros,Flujo Phi_B (mWb),FEM (V),Corriente (mA),Potencia,Torque / Ip\n";
+          const body = state.logs.map((r, i) => `${i + 1},"${r.station}","${r.params}",${r.phi},"${r.emf}",${r.curr},"${r.pow}","${r.tau}"`).join("\n");
+          const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "registro_induccion_3d.csv";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        /* =========================================================
+           BUCLE PRINCIPAL DE ANIMACIÓN (60 FPS PROTEGIDO)
+           ========================================================= */
+        let lastTs = null;
+
+        function animate(ts) {
+          try {
+            if (lastTs === null) lastTs = ts;
+            const dtReal = Math.min(0.05, (ts - lastTs) / 1000);
+            lastTs = ts;
+
+            if (!state.paused) {
+              stepPhysics(dtReal * state.timeScale);
+            } else {
+              updateInductionAudio(0, 60);
+            }
+
+            const sample = updateSimulationVisuals();
+            if (!state.paused && sample) {
+              state.sampleAcc += dtReal;
+              if (state.sampleAcc >= 0.025) {
+                state.sampleAcc = 0;
+                state.graphSamples.push(sample);
+                if (state.graphSamples.length > 180) state.graphSamples.shift();
+              }
+            }
+
+            if (state.camMode === "follow") {
+              if (state.station === "faraday") orbit.targetGoal.set(state.magX, AXIS_Y, 0);
+              else orbit.targetGoal.set(0, AXIS_Y, 0);
+            }
+
+            orbit.update();
+            renderer.render(scene, camera);
+            draw2DCharts();
+            requestAnimationFrame(animate);
+          } catch (err) {
+            showFatalError("Error en el renderizado 3D: " + err.message);
+          }
+        }
+
+        /* =========================================================
+           SINCRONIZACIÓN DE UI Y EVENTOS
+           ========================================================= */
+        function syncUI() {
+          magModeBtns.forEach((b) => b.classList.toggle("active", b.dataset.magmode === state.magMode));
+          grpMagPos.style.display = state.magMode === "manual" ? "flex" : "none";
+          grpMagFreq.style.display = state.magMode === "harmonic" ? "flex" : "none";
+
+          slMagX.value = state.magX; valMagX.textContent = `${state.magX.toFixed(2)} m`;
+          slMagF.value = state.magFreq; valMagF.textContent = `${state.magFreq.toFixed(2)} Hz`;
+          slMagB.value = state.magB0; valMagB.textContent = `${state.magB0.toFixed(2)} T`;
+          slSolN.value = state.solN; valSolN.textContent = `${state.solN} vueltas`;
+          slSolR.value = state.solR; valSolR.textContent = `${state.solR.toFixed(1)} Ω`;
+
+          slGenB.value = state.genB; valGenB.textContent = `${state.genB.toFixed(2)} T`;
+          slGenN.value = state.genN; valGenN.textContent = `${state.genN} vueltas`;
+          slGenA.value = state.genA; valGenA.textContent = `${state.genA.toFixed(3)} m²`;
+          slGenW.value = state.genOmega; valGenW.textContent = `${state.genOmega.toFixed(1)} rad/s`;
+          slGenR.value = state.genR; valGenR.textContent = `${state.genR.toFixed(1)} Ω`;
+
+          slTrVp.value = state.trVp; valTrVp.textContent = `${state.trVp.toFixed(1)} V`;
+          slTrF.value = state.trFreq; valTrF.textContent = `${state.trFreq} Hz`;
+          slTrNp.value = state.trNp; valTrNp.textContent = `${state.trNp} vueltas`;
+          slTrNs.value = state.trNs; valTrNs.textContent = `${state.trNs} vueltas`;
+          slTrK.value = state.trK; valTrK.textContent = state.trK.toFixed(2);
+          slTrR.value = state.trR; valTrR.textContent = `${state.trR.toFixed(1)} Ω`;
+        }
+
+        stationBtns.forEach((b) => b.addEventListener("click", () => setStation(b.dataset.station)));
+
+        magModeBtns.forEach((b) => b.addEventListener("click", () => {
+          state.magMode = b.dataset.magmode;
+          state.prevMagX = state.magX;
+          syncUI();
+        }));
+        slMagX.addEventListener("input", () => { state.magX = parseFloat(slMagX.value); syncUI(); });
+        slMagF.addEventListener("input", () => { state.magFreq = parseFloat(slMagF.value); syncUI(); });
+        slMagB.addEventListener("input", () => { state.magB0 = parseFloat(slMagB.value); syncUI(); });
+        slSolN.addEventListener("input", () => { state.solN = parseInt(slSolN.value, 10); syncUI(); });
+        slSolR.addEventListener("input", () => { state.solR = parseFloat(slSolR.value); syncUI(); });
+
+        slGenB.addEventListener("input", () => { state.genB = parseFloat(slGenB.value); syncUI(); });
+        slGenN.addEventListener("input", () => { state.genN = parseInt(slGenN.value, 10); syncUI(); });
+        slGenA.addEventListener("input", () => { state.genA = parseFloat(slGenA.value); syncUI(); });
+        slGenW.addEventListener("input", () => { state.genOmega = parseFloat(slGenW.value); syncUI(); });
+        slGenR.addEventListener("input", () => { state.genR = parseFloat(slGenR.value); syncUI(); });
+
+        slTrVp.addEventListener("input", () => { state.trVp = parseFloat(slTrVp.value); syncUI(); });
+        slTrF.addEventListener("input", () => { state.trFreq = parseInt(slTrF.value, 10); syncUI(); });
+        slTrNp.addEventListener("input", () => { state.trNp = parseInt(slTrNp.value, 10); rebuildTransformerWindings(); syncUI(); });
+        slTrNs.addEventListener("input", () => { state.trNs = parseInt(slTrNs.value, 10); rebuildTransformerWindings(); syncUI(); });
+        slTrK.addEventListener("input", () => { state.trK = parseFloat(slTrK.value); syncUI(); });
+        slTrR.addEventListener("input", () => { state.trR = parseFloat(slTrR.value); syncUI(); });
+
+        chkVecB.addEventListener("change", () => { state.showVecB = chkVecB.checked; });
+        chkVecBind.addEventListener("change", () => { state.showVecBind = chkVecBind.checked; });
+        chkVecNorm.addEventListener("change", () => { state.showVecNorm = chkVecNorm.checked; });
+        chkFieldLines.addEventListener("change", () => { state.showFieldLines = chkFieldLines.checked; });
+        chkLabels.addEventListener("change", () => { state.showLabels = chkLabels.checked; });
+
+        camBtns.forEach((b) => b.addEventListener("click", () => setCameraView(b.dataset.cam)));
+        spdBtns.forEach((b) => b.addEventListener("click", () => {
+          state.timeScale = parseFloat(b.dataset.spd);
+          spdBtns.forEach((x) => x.classList.toggle("active", x === b));
+        }));
+
+        btnPlay.addEventListener("click", () => {
+          state.paused = !state.paused;
+          btnPlay.textContent = state.paused ? "Reanudar" : "Pausar";
+        });
+        btnStep.addEventListener("click", () => {
+          state.paused = true;
+          btnPlay.textContent = "Reanudar";
+          stepPhysics(0.03);
+        });
+        btnReset.addEventListener("click", () => {
+          state.t = 0;
+          state.rotorAngle = 0;
+          state.trPhase = 0;
+          state.graphSamples = [];
+          if (state.station === "faraday") state.magX = -1.40;
+          syncUI();
+        });
+        btnFlipPole.addEventListener("click", () => {
+          state.polarity *= -1;
+        });
+
+        btnLogAdd.addEventListener("click", addLogEntry);
+        btnRightLog.addEventListener("click", addLogEntry);
+        btnCsv.addEventListener("click", exportCSV);
+        btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+        btnAudio.addEventListener("click", () => {
+          state.audioOn = !state.audioOn;
+          if (state.audioOn) ensureAudio();
+          btnAudio.classList.toggle("audio-on", state.audioOn);
+          btnAudio.setAttribute("aria-pressed", String(state.audioOn));
+          btnAudio.textContent = state.audioOn ? "🔊 Audio ON" : "🔇 Audio";
+        });
+
+        btnModeChallenge.addEventListener("click", () => {
+          state.challengeMode = !state.challengeMode;
+          btnModeChallenge.classList.toggle("active", state.challengeMode);
+          challengeBox.classList.toggle("visible", state.challengeMode);
+          if (state.challengeMode) generateChallenge(state.chType);
+        });
+        chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+        btnChVerify.addEventListener("click", verifyChallenge);
+        btnChHint.addEventListener("click", () => chHint.classList.toggle("visible"));
+        btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+
+        bottomTabs.forEach((t) => t.addEventListener("click", () => {
+          const key = t.dataset.btab;
+          bottomTabs.forEach((x) => x.classList.toggle("active", x === t));
+          ["graphs", "equations", "history", "log"].forEach((p) => {
+            document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+          });
+        }));
+
+        document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          if (h === "faraday") {
+            setStation("faraday"); state.magMode = "harmonic"; state.magFreq = 0.60; state.magB0 = 0.65; state.solN = 120;
+          } else if (h === "lenz") {
+            setStation("faraday"); state.magMode = "harmonic"; state.magFreq = 1.35; state.magB0 = 1.15; state.solN = 240; state.solR = 8;
+          } else {
+            setStation("generator"); state.genB = 0.85; state.genN = 120; state.genA = 0.060; state.genOmega = 6.0;
+          }
+          syncUI();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }));
+
+        function onResize() {
+          const w = Math.max(320, viewportEl.clientWidth);
+          const h = Math.max(460, viewportEl.clientHeight);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(viewportEl);
+        window.addEventListener("resize", onResize);
+
+        // Arranque inmediato y verificado
+        rebuildTransformerWindings();
+        setStation("faraday");
+        setCameraView("orbital");
+        orbit.snapNow();
+        onResize();
+        requestAnimationFrame(animate);
+      }
+
+      bootWhenReady();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Geometría — Módulo 3: Transformaciones Rígidas y Homotecias en el Plano</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX 0.16.9 CSS & JS (Renderizado puro mediante katex.renderToString, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Transformaciones en el Plano -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="4 18 10 18 6 11" stroke-linejoin="round" />
+              <polygon points="14 14 20 14 16 7" stroke="#34d399" stroke-linejoin="round" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l4-2m0 0l-2-1m2 1l-1 2" stroke="#fcd34d" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Geometría y Trigonometría • Grados 8° a 10°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Geometría — Módulo 3: Transformaciones Rígidas y Homotecias en el Plano
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Traslación, Reflexión, Rotación, Composición de Transformaciones y Homotecias (Congruencia vs. Semejanza)
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Reto Saber 11, Marcador y Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber 11</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">Aciertos: 0 / 0</span>
+              <span id="headerCompMini" class="block text-[10px] text-blue-200/90">IR: 0 · FE: 0 · AR: 0</span>
+            </div>
+            <button id="btnToggleSaber" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Modo Reto Saber 11 (9 preguntas)
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="isometries" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Isometrías: Traslación y Reflexión
+        </button>
+        <button type="button" data-tab="rotations" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Rotaciones y Composición
+        </button>
+        <button type="button" data-tab="homothety" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Homotecias en el Plano (Factor k)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER 11 (BLOQUEO PEDAGÓGICO + COMPETENCIA ICFES) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Saber 11 — <span id="saberTopicTag">Transformaciones</span>
+          </span>
+          <span id="saberCompetencyBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border">
+            Interpretación y Representación
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Figura transformada oculta hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnExitSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <div id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: ISOMETRÍAS — TRASLACIÓN Y REFLEXIÓN (CONGRUENCIA)          -->
+    <!-- ===================================================================== -->
+    <div id="panelIsometries" class="space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelIso" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              Controles de Isometría
+            </h2>
+            <span id="isoModePill" class="text-[11px] font-bold bg-blue-50 text-blue-900 px-2.5 py-0.5 rounded-full border border-blue-200">Traslación</span>
+          </div>
+
+          <!-- Selector Figura Base -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Figura Base</span>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+              <button type="button" data-shape="tri" class="iso-shape-btn py-1.5 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer">Triángulo ABC</button>
+              <button type="button" data-shape="flag" class="iso-shape-btn py-1.5 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">Bandera en L</button>
+            </div>
+          </div>
+
+          <!-- Selector Modo: Traslación vs Reflexión -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Transformación Rígida</span>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+              <button type="button" data-imode="translation" class="iso-mode-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer">Traslación</button>
+              <button type="button" data-imode="reflection" class="iso-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">Reflexión</button>
+            </div>
+          </div>
+
+          <!-- Controles de Traslación -->
+          <div id="ctrlTranslation" class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderVecA">Componente horizontal a (−8 a 8):</label>
+                <span id="valVecA" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">-5</span>
+              </div>
+              <input id="sliderVecA" type="range" min="-8" max="8" step="1" value="-5" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-indigo-950 mb-1">
+                <label for="sliderVecB">Componente vertical b (−8 a 8):</label>
+                <span id="valVecB" class="bg-white px-2 py-0.5 rounded border border-indigo-200 font-extrabold">3</span>
+              </div>
+              <input id="sliderVecB" type="range" min="-8" max="8" step="1" value="3" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <div class="pt-2 border-t border-blue-200/70 space-y-2">
+              <div class="flex justify-between font-extrabold text-amber-950">
+                <label for="sliderTransPct">Desplazar figura (0% a 100%):</label>
+                <span id="valTransPct" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300">100%</span>
+              </div>
+              <input id="sliderTransPct" type="range" min="0" max="100" step="5" value="100" class="w-full accent-amber-600 cursor-pointer" />
+              <button id="btnAnimTrans" type="button" class="w-full py-1.5 px-3 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-xs transition cursor-pointer">
+                ▶ Animar Traslación
+              </button>
+            </div>
+          </div>
+
+          <!-- Controles de Reflexión -->
+          <div id="ctrlReflection" class="hidden bg-indigo-50/60 rounded-xl border border-indigo-200 p-3.5 space-y-3 text-xs">
+            <div class="space-y-1.5">
+              <label for="selectReflAxis" class="block font-bold text-indigo-950">Eje de Simetría:</label>
+              <select id="selectReflAxis" class="w-full bg-white border border-indigo-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="x">Eje X (y = 0)</option>
+                <option value="y" selected>Eje Y (x = 0)</option>
+                <option value="yx">Recta y = x</option>
+                <option value="ymx">Recta y = −x</option>
+                <option value="xc">Eje vertical móvil (x = c)</option>
+              </select>
+            </div>
+            <div id="reflCWrap" class="hidden">
+              <div class="flex justify-between font-bold text-indigo-950 mb-1">
+                <label for="sliderReflC">Posición del eje x = c (−4 a 4):</label>
+                <span id="valReflC" class="bg-white px-2 py-0.5 rounded border border-indigo-200 font-extrabold">0</span>
+              </div>
+              <input id="sliderReflC" type="range" min="-4" max="4" step="1" value="0" class="w-full accent-indigo-700 cursor-pointer" />
+            </div>
+            <label class="flex items-center gap-2.5 cursor-pointer font-bold text-rose-900 bg-white p-2.5 rounded-xl border border-rose-200">
+              <input id="chkShowOrient" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
+              <span>Mostrar Sentido de Orientación</span>
+            </label>
+          </div>
+
+          <!-- Fórmula Algebraica KaTeX -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+            <span class="block text-[10px] font-extrabold uppercase text-slate-500">Regla de Transformación</span>
+            <div id="isoRuleKatex" class="text-blue-950 overflow-x-auto"></div>
+          </div>
+        </aside>
+
+        <!-- Plano Cartesiano SVG + Panel de Invariantes + Tabla Coordenadas (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="isoVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Plano Cartesiano: Traslación por Vector v = (a, b)
+                </h2>
+                <p id="isoVizSub" class="text-[11px] text-slate-500">
+                  Cada vértice se desplaza exactamente el mismo vector paralelo sin rotar ni deformarse
+                </p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-bold">
+                <span class="text-blue-700">■ Original</span>
+                <span class="text-emerald-600">■ Imagen</span>
+              </div>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="isoSvg" viewBox="0 0 640 420" class="w-full h-auto max-h-[420px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Plano cartesiano interactivo de traslación y reflexión"></svg>
+            </div>
+          </div>
+
+          <!-- Panel de Invariantes y Variación en Tiempo Real -->
+          <div id="invariantsIso" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
+
+          <!-- Tabla Sincronizada de Coordenadas en KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase">
+              Tabla de Coordenadas: Original vs. Transformada
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600">
+                    <th class="py-2 px-4">Vértice</th>
+                    <th class="py-2 px-4">Coordenada Original</th>
+                    <th class="py-2 px-4">Coordenada Imagen</th>
+                  </tr>
+                </thead>
+                <tbody id="isoCoordTableBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: ROTACIONES Y COMPOSICIÓN DE TRANSFORMACIONES               -->
+    <!-- ===================================================================== -->
+    <div id="panelRotations" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelRot" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              Rotación y Composición
+            </h2>
+            <button id="btnCenterRotO" type="button" class="text-xs font-bold text-blue-700 hover:underline cursor-pointer">Centrar O en (0,0)</button>
+          </div>
+
+          <!-- Controles de Rotación Simple -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div class="flex justify-between font-bold text-blue-950">
+              <span>Centro O (Arrastrable):</span>
+              <span id="valRotCenter" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">O(0, 0)</span>
+            </div>
+
+            <!-- Botones rápidos de ángulos notables -->
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-ang="-90" class="rot-ang-btn py-1.5 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 font-bold cursor-pointer">−90°</button>
+              <button type="button" data-ang="90" class="rot-ang-btn py-1.5 rounded-lg bg-blue-700 text-white font-bold shadow-2xs cursor-pointer">+90°</button>
+              <button type="button" data-ang="180" class="rot-ang-btn py-1.5 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 font-bold cursor-pointer">+180°</button>
+              <button type="button" data-ang="270" class="rot-ang-btn py-1.5 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 font-bold cursor-pointer">+270°</button>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-1">
+                <label for="sliderRotAngle">Ángulo θ (−180° a 360°, paso 15°):</label>
+                <span id="valRotAngle" class="bg-white px-2 py-0.5 rounded border border-slate-300 font-extrabold text-blue-900">90°</span>
+              </div>
+              <input id="sliderRotAngle" type="range" min="-180" max="360" step="15" value="90" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Laboratorio de Composición (2 Pasos) -->
+          <div class="bg-amber-50/80 rounded-xl border-2 border-amber-300 p-3.5 space-y-3 text-xs">
+            <label class="flex items-center gap-2.5 cursor-pointer font-extrabold text-amber-950">
+              <input id="chkEnableComp" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+              <span>Activar Composición (2 pasos)</span>
+            </label>
+
+            <div id="compControlsWrap" class="hidden space-y-2.5 pt-2 border-t border-amber-200">
+              <div>
+                <label for="selectCompT1" class="block font-bold text-slate-700 mb-1">Transformación T₁:</label>
+                <select id="selectCompT1" class="w-full bg-white border border-amber-300 rounded-lg px-2 py-1.5 font-bold text-slate-800">
+                  <option value="trans">Traslación v = (3, 2)</option>
+                  <option value="refx">Reflexión sobre Eje X</option>
+                </select>
+              </div>
+              <div>
+                <label for="selectCompT2" class="block font-bold text-slate-700 mb-1">Transformación T₂:</label>
+                <select id="selectCompT2" class="w-full bg-white border border-amber-300 rounded-lg px-2 py-1.5 font-bold text-slate-800">
+                  <option value="rot90">Rotación +90° respecto a (0,0)</option>
+                  <option value="refy">Reflexión sobre Eje Y</option>
+                </select>
+              </div>
+              <button id="btnInvertCompOrder" type="button" class="w-full py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-xs transition cursor-pointer">
+                ⇄ Invertir Orden (¿Es Conmutativa?)
+              </button>
+              <div id="compCommutResult" class="rounded-lg p-2.5 bg-white border border-amber-200 text-[11px] font-semibold text-slate-800 leading-snug"></div>
+            </div>
+          </div>
+
+          <!-- Regla Exacta en KaTeX -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+            <span class="block text-[10px] font-extrabold uppercase text-slate-500">Regla de Coordenadas</span>
+            <div id="rotRuleKatex" class="text-blue-950 overflow-x-auto"></div>
+          </div>
+        </aside>
+
+        <!-- Plano Cartesiano SVG + Panel de Invariantes (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="rotVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Rotación alrededor del Centro O(h, k) — Arrastra el punto naranja O
+                </h2>
+                <p id="rotVizSub" class="text-[11px] text-slate-500">
+                  Los arcos punteados muestran la trayectoria circular de cada vértice alrededor de O
+                </p>
+              </div>
+              <div class="flex items-center gap-2.5 text-[11px] font-bold">
+                <span class="text-blue-700">■ Original</span>
+                <span id="rotLegendMid" class="hidden text-amber-600">┄ Intermedia</span>
+                <span class="text-emerald-600">■ Final</span>
+              </div>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="rotSvg" viewBox="0 0 640 420" class="w-full h-auto max-h-[420px] select-none touch-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Plano cartesiano interactivo de rotaciones y composición"></svg>
+            </div>
+          </div>
+
+          <!-- Panel de Invariantes y Variación -->
+          <div id="invariantsRot" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: HOMOTECIAS EN EL PLANO (SEMEJANZA Y FACTOR k)              -->
+    <!-- ===================================================================== -->
+    <div id="panelHomothety" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelHomo" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Centro y Factor k
+            </h2>
+            <button id="btnCenterHomoO" type="button" class="text-xs font-bold text-blue-700 hover:underline cursor-pointer">Centrar en (0,0)</button>
+          </div>
+
+          <!-- Controles de Homotecia -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div class="flex justify-between font-bold text-blue-950">
+              <span>Centro O (Arrastrable):</span>
+              <span id="valHomoCenter" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">O(0, 0)</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between font-bold text-indigo-950 mb-1">
+                <label for="sliderHomoK">Factor de Homotecia k (−3.0 a 3.0):</label>
+                <span id="valHomoK" class="bg-white px-2 py-0.5 rounded border border-indigo-300 font-extrabold">2.0</span>
+              </div>
+              <input id="sliderHomoK" type="range" min="-3.0" max="3.0" step="0.5" value="2.0" class="w-full accent-indigo-700 cursor-pointer" />
+            </div>
+
+            <!-- Botones rápidos de k -->
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-hk="2" class="homo-k-btn py-1.5 rounded-lg bg-indigo-700 text-white font-bold shadow-2xs cursor-pointer">k = 2</button>
+              <button type="button" data-hk="0.5" class="homo-k-btn py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold cursor-pointer">k = 0.5</button>
+              <button type="button" data-hk="-1" class="homo-k-btn py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-800 border border-rose-200 font-bold cursor-pointer">k = −1</button>
+              <button type="button" data-hk="-2" class="homo-k-btn py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-800 border border-rose-200 font-bold cursor-pointer">k = −2</button>
+            </div>
+
+            <label class="flex items-center gap-2.5 cursor-pointer font-bold text-slate-800 pt-1">
+              <input id="chkHomoRays" type="checkbox" checked class="w-4 h-4 accent-blue-700 rounded" />
+              <span>Mostrar Rayos de Proyección desde O</span>
+            </label>
+          </div>
+
+          <!-- Clasificador Dinámico Automático -->
+          <div id="homoClassCard" class="rounded-xl p-3.5 text-xs font-semibold border leading-relaxed"></div>
+
+          <!-- Fórmula de Coordenadas KaTeX -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+            <span class="block text-[10px] font-extrabold uppercase text-slate-500">Fórmula de Homotecia</span>
+            <div id="homoCoordKatex" class="text-blue-950 overflow-x-auto"></div>
+          </div>
+        </aside>
+
+        <!-- Plano Cartesiano SVG + Panel de Invariantes + Tarjetas P y A (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Homotecia desde el Centro O(h, k) — Arrastra el punto naranja O
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  Cada punto A y su imagen A′ son colineales con O cumpliendo OA′ / OA = |k|
+                </p>
+              </div>
+              <span id="homoRatioPill" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-indigo-100 text-indigo-900 border border-indigo-200 shrink-0">OA′ / OA = 2.0</span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="homoSvg" viewBox="0 0 640 420" class="w-full h-auto max-h-[420px] select-none touch-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Plano cartesiano interactivo de homotecias"></svg>
+            </div>
+          </div>
+
+          <!-- Panel de Invariantes y Variación -->
+          <div id="invariantsHomo" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
+
+          <!-- Tarjetas KaTeX: Perímetro y Área -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="bg-blue-50/80 rounded-2xl border border-blue-200 p-4 text-center space-y-1.5">
+              <span class="block font-extrabold uppercase text-blue-900">Perímetro Homotético (×|k|)</span>
+              <div id="homoPerimKatex" class="text-blue-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-emerald-50/80 rounded-2xl border border-emerald-300 p-4 text-center space-y-1.5">
+              <span class="block font-extrabold uppercase text-emerald-900">Área Homotética (×k²)</span>
+              <div id="homoAreaKatex" class="text-emerald-950 overflow-x-auto"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BITÁCORA DEL ESTUDIANTE Y EXPORTACIÓN CSV -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Retos Tipo Saber 11
+          </h2>
+          <p class="text-xs text-slate-500">Registra tu nombre, curso y desempeño por competencia ICFES para exportar en bitacora_geometria_modulo3.csv</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="inputStudentName" type="text" placeholder="Nombre completo" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="inputStudentCourse" type="text" placeholder="Curso (ej. 9-B)" class="w-28 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer px-2">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Fecha</th>
+              <th class="py-2.5 px-4 font-semibold">Reto</th>
+              <th class="py-2.5 px-4 font-semibold">Competencia ICFES</th>
+              <th class="py-2.5 px-4 font-semibold">Respuesta / Clave</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-400">
+                Activa el <strong>Modo Reto Saber 11 (9 preguntas)</strong> para registrar tu evidencia por competencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 8° a 10° — Módulo 3 de Geometría: Transformaciones Rígidas y Homotecias en el Plano
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HELPER KATEX PURO (CERO SIGNOS $ CRUDOS EN TODA LA APLICACIÓN)
+    // =========================================================================
+    function renderLatex(tex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(tex, { displayMode, throwOnError: false });
+        } catch (err) {
+          return escapeHtml(tex);
+        }
+      }
+      return escapeHtml(tex);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    // =========================================================================
+    // UTILIDADES GEOMÉTRICAS Y PLANO CARTESIANO SVG (-10 A 10)
+    // =========================================================================
+    const SVG_W = 640, SVG_H = 420, PAD_X = 48, PAD_Y = 24;
+    function mapX(x) { return PAD_X + ((x + 10) / 20) * (SVG_W - 2 * PAD_X); }
+    function mapY(y) { return SVG_H - PAD_Y - ((y + 10) / 20) * (SVG_H - 2 * PAD_Y); }
+    function unmapX(px) { return -10 + ((px - PAD_X) / (SVG_W - 2 * PAD_X)) * 20; }
+    function unmapY(py) { return 10 - ((py - PAD_Y) / (SVG_H - 2 * PAD_Y)) * 20; }
+
+    function buildCartesianBaseSvg(clipId) {
+      const ox = mapX(0), oy = mapY(0);
+      let out = `<defs><clipPath id="${clipId}"><rect x="${PAD_X}" y="${PAD_Y}" width="${SVG_W - 2 * PAD_X}" height="${SVG_H - 2 * PAD_Y}" /></clipPath></defs>`;
+      for (let g = -10; g <= 10; g += 2) {
+        out += `<line x1="${mapX(g)}" y1="${PAD_Y}" x2="${mapX(g)}" y2="${SVG_H - PAD_Y}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<line x1="${PAD_X}" y1="${mapY(g)}" x2="${SVG_W - PAD_X}" y2="${mapY(g)}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      out += `
+        <line x1="${PAD_X}" y1="${oy}" x2="${SVG_W - PAD_X}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${PAD_Y}" x2="${ox}" y2="${SVG_H - PAD_Y}" stroke="#475569" stroke-width="1.8" />
+        <text x="${SVG_W - PAD_X + 10}" y="${oy + 4}" fill="#334155" font-size="11" font-weight="800">x</text>
+        <text x="${ox + 8}" y="${PAD_Y + 6}" fill="#334155" font-size="11" font-weight="800">y</text>
+      `;
+      for (let g = -8; g <= 8; g += 2) {
+        if (g === 0) continue;
+        out += `<text x="${mapX(g)}" y="${oy + 13}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+        out += `<text x="${ox - 8}" y="${mapY(g) + 3}" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+      }
+      return out;
+    }
+
+    function polyPointsStr(pts) {
+      return pts.map(p => `${mapX(p.x).toFixed(1)},${mapY(p.y).toFixed(1)}`).join(" ");
+    }
+
+    function centroidOf(pts) {
+      const n = pts.length;
+      return {
+        x: pts.reduce((s, p) => s + p.x, 0) / n,
+        y: pts.reduce((s, p) => s + p.y, 0) / n
+      };
+    }
+
+    function polygonPerimeter(pts) {
+      let p = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        p += Math.hypot(b.x - a.x, b.y - a.y);
+      }
+      return p;
+    }
+
+    function polygonArea(pts) {
+      let sum = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        sum += a.x * b.y - b.x * a.y;
+      }
+      return Math.abs(sum) / 2;
+    }
+
+    // =========================================================================
+    // PANEL DE INVARIANTES Y VARIACIÓN EN TIEMPO REAL
+    // =========================================================================
+    function renderInvariantsCards(containerId, items) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(it => {
+        const cls = it.invariant
+          ? "bg-emerald-50 border-emerald-300 text-emerald-950"
+          : "bg-amber-50 border-amber-300 text-amber-950";
+        const tag = it.invariant
+          ? `<span class="text-[9.5px] font-extrabold uppercase text-emerald-700">🔒 Invariante</span>`
+          : `<span class="text-[9.5px] font-extrabold uppercase text-amber-700">🔄 Cambia</span>`;
+        return `
+          <div class="rounded-xl border p-2.5 text-center space-y-0.5 ${cls}">
+            ${tag}
+            <div class="font-extrabold text-[11px]">${escapeHtml(it.title)}</div>
+            <div class="text-[10.5px] opacity-90 font-semibold">${escapeHtml(it.desc)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // MISIONES GUIADAS PASO A PASO (VERIFICACIÓN AUTOMÁTICA)
+    // =========================================================================
+    const MISSIONS = {
+      isometries: [
+        {
+          text: "Paso 1: En modo Traslación, ajusta el vector a = −5, b = 3 y desplaza la figura al 100%.",
+          reward: "¡Excelente! Todos los vértices se desplazaron igual sin rotar ni deformarse.",
+          done: false
+        },
+        {
+          text: "Paso 2: Cambia al modo Reflexión y selecciona 'Eje Y (x = 0)' como eje de simetría.",
+          reward: "¡Bien! Cada punto quedó a la misma distancia d = d′ al otro lado del eje Y.",
+          done: false
+        },
+        {
+          text: "Paso 3: Activa la casilla 'Mostrar Sentido de Orientación' y observa el Panel de Invariantes.",
+          reward: "¡Comprobado! La reflexión conserva congruencia pero INVIERTE la orientación.",
+          done: false
+        }
+      ],
+      rotations: [
+        {
+          text: "Paso 1: Rota la figura +90° respecto al origen O(0,0) y verifica la regla (−y, x).",
+          reward: "¡Exacto! Rotar +90° antihorario transforma cada punto (x, y) en (−y, x).",
+          done: false
+        },
+        {
+          text: "Paso 2: Arrastra el centro de rotación naranja O fuera del origen (h ≠ 0 o k ≠ 0).",
+          reward: "¡Genial! Al mover el centro O, los arcos circulares giran alrededor del nuevo pivote.",
+          done: false
+        },
+        {
+          text: "Paso 3: Activa 'Activar Composición (2 pasos)' y pulsa 'Invertir Orden' para comprobar si es conmutativa.",
+          reward: "¡Clave Saber 11! En general, cambiar el orden de las transformaciones da un resultado diferente.",
+          done: false
+        }
+      ],
+      homothety: [
+        {
+          text: "Paso 1: Ajusta el factor de homotecia a k = 2 y observa en las tarjetas que el área se cuadruplica (k² = 4).",
+          reward: "¡Comprobado! Con k = 2 el perímetro se duplica (×2) y el área se cuadruplica (×4).",
+          done: false
+        },
+        {
+          text: "Paso 2: Ajusta un factor negativo (k < 0, ej. k = −1 o k = −2) para ver la inversión al otro lado de O.",
+          reward: "¡Perfecto! Una homotecia negativa invierte la figura (equivale a rotar 180° y escalar |k|).",
+          done: false
+        },
+        {
+          text: "Paso 3: Arrastra el centro de homotecia naranja O a otra coordenada y observa cómo se ajustan los rayos.",
+          reward: "¡Dominado! Los rayos desde O siempre mantienen colineales a O, A y A′.",
+          done: false
+        }
+      ]
+    };
+
+    function completeMission(tabKey, idx) {
+      const m = MISSIONS[tabKey][idx];
+      if (!m || m.done) return;
+      m.done = true;
+      renderMissionPanel(tabKey);
+    }
+
+    function renderMissionPanel(tabKey) {
+      const mapId = { isometries: "missionPanelIso", rotations: "missionPanelRot", homothety: "missionPanelHomo" };
+      const container = document.getElementById(mapId[tabKey]);
+      const list = MISSIONS[tabKey];
+      const doneCount = list.filter(x => x.done).length;
+      const pct = Math.round((doneCount / list.length) * 100);
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Misión Guiada Paso a Paso</span>
+            <span class="text-xs font-bold text-slate-600">Progreso: <strong class="text-blue-900">${doneCount}/${list.length}</strong></span>
+          </div>
+          <div class="w-full sm:w-44 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${list.map(m => `
+            <div class="p-2.5 rounded-xl border text-xs transition-all ${m.done ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <div class="flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ${m.done ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-800'}">
+                  ${m.done ? "✓" : "•"}
+                </span>
+                <div>
+                  <p class="font-semibold leading-snug">${escapeHtml(m.text)}</p>
+                  ${m.done ? `<p class="text-[11px] text-emerald-800 font-bold mt-1">${escapeHtml(m.reward)}</p>` : ""}
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // BANCO DE 9 RETOS TIPO SABER 11 (3 POR PESTAÑA, 3 POR COMPETENCIA ICFES)
+    // =========================================================================
+    const COMP_STYLES = {
+      "Interpretación y Representación": { code: "IR", cls: "bg-blue-100 text-blue-900 border-blue-300" },
+      "Formulación y Ejecución": { code: "FE", cls: "bg-indigo-100 text-indigo-900 border-indigo-300" },
+      "Argumentación": { code: "AR", cls: "bg-purple-100 text-purple-900 border-purple-300" }
+    };
+
+    const SABER_CHALLENGES = [
+      // --- PESTAÑA 1: ISOMETRÍAS (3 retos) ---
+      {
+        id: "R1",
+        tab: "isometries",
+        topicTag: "Traslación por Vector",
+        competency: "Formulación y Ejecución",
+        statement: `Al triángulo con vértices ${renderLatex("A(1,1),\\; B(4,1),\\; C(2,4)")} se le aplica la traslación definida por el vector ${renderLatex("\\vec{v} = (-5, 3)")}. ¿Cuáles son las coordenadas exactas del vértice imagen ${renderLatex("C'")}?`,
+        setup: () => { state.isoShape = "tri"; state.isoMode = "translation"; state.vecA = -5; state.vecB = 3; state.transPct = 100; },
+        options: [
+          renderLatex("C'(-3, 7)"),
+          renderLatex("C'(7, 1)"),
+          renderLatex("C'(-3, 1)"),
+          renderLatex("C'(-7, 7)")
+        ],
+        correctIndex: 0, // A
+        strategy: "En una traslación T_(a,b)(x, y) = (x + a, y + b), suma cada componente respetando los signos: x' = 2 + (−5) = −3, y' = 4 + 3 = 7.",
+        distractorNotes: [
+          "¡Correcto! C'(2 − 5, 4 + 3) = (−3, 7).",
+          "Error de signos: restaste −5 (sumando +5) y restaste 3.",
+          "Error en y: restaste 4 − 3 en lugar de sumar 4 + 3.",
+          "Error en x: sumaste −2 − 5 en lugar de 2 − 5."
+        ]
+      },
+      {
+        id: "R2",
+        tab: "isometries",
+        topicTag: "Reflexión sobre el Eje Y",
+        competency: "Interpretación y Representación",
+        statement: `Si reflejamos el triángulo ${renderLatex("A(1,1),\\; B(4,1),\\; C(2,4)")} respecto al Eje Y (${renderLatex("x = 0")}), ¿qué regla de coordenadas se cumple y dónde queda ubicado el vértice ${renderLatex("B'")}?`,
+        setup: () => { state.isoShape = "tri"; state.isoMode = "reflection"; state.reflAxis = "y"; state.showOrient = true; },
+        options: [
+          `${renderLatex("(x, -y)")}, ubicando a ${renderLatex("B'(4, -1)")}`,
+          `${renderLatex("(-x, y)")}, ubicando a ${renderLatex("B'(-4, 1)")}`,
+          `${renderLatex("(-x, -y)")}, ubicando a ${renderLatex("B'(-4, -1)")}`,
+          `${renderLatex("(y, x)")}, ubicando a ${renderLatex("B'(1, 4)")}`
+        ],
+        correctIndex: 1, // B
+        strategy: "Reflejar sobre el Eje Y (vertical) invierte izquierda ↔ derecha, por lo que cambia únicamente el signo de x: (−x, y).",
+        distractorNotes: [
+          "Confundiste el eje: (x, −y) es la reflexión sobre el Eje X.",
+          "¡Correcto! Sobre el Eje Y, y permanece intacta y x cambia de signo: B(4,1) → B'(−4,1).",
+          "(−x, −y) corresponde a una rotación de 180°, no a reflexión sobre el Eje Y.",
+          "(y, x) corresponde a la reflexión sobre la recta diagonal y = x."
+        ]
+      },
+      {
+        id: "R3",
+        tab: "isometries",
+        topicTag: "Congruencia y Orientación en Reflexiones",
+        competency: "Argumentación",
+        statement: "Un estudiante afirma: \"Al reflejar una figura asimétrica respecto al Eje Y, la imagen deja de ser congruente con la original porque cambia su sentido de orientación (de antihorario a horario)\". ¿Es correcta esta afirmación?",
+        setup: () => { state.isoShape = "flag"; state.isoMode = "reflection"; state.reflAxis = "y"; state.showOrient = true; },
+        options: [
+          "Sí, porque dos figuras congruentes deben tener siempre la misma orientación.",
+          "Sí, porque la reflexión cambia las longitudes de los lados.",
+          "No, porque la reflexión es una isometría: invierte la orientación, pero conserva intactos lados, ángulos y área (son congruentes).",
+          "No, porque la reflexión nunca cambia la orientación."
+        ],
+        correctIndex: 2, // C
+        strategy: "Recuerda la definición de congruencia: dos figuras son congruentes si tienen igual forma y tamaño (lados y ángulos iguales), incluso si están reflejadas.",
+        distractorNotes: [
+          "Falso: el cambio de orientación no destruye la congruencia.",
+          "Falso: una reflexión preserva todas las distancias (es una isometría).",
+          "¡Correcto! La reflexión es una isometría indirecta: invierte la orientación pero conserva la congruencia.",
+          "Falso: la reflexión siempre invierte el sentido horario/antihorario."
+        ]
+      },
+
+      // --- PESTAÑA 2: ROTACIONES Y COMPOSICIÓN (3 retos) ---
+      {
+        id: "R4",
+        tab: "rotations",
+        topicTag: "Rotación de +90° respecto al Origen",
+        competency: "Formulación y Ejecución",
+        statement: `El triángulo ${renderLatex("A(2,1),\\; B(5,1),\\; C(3,4)")} se rota ${renderLatex("+90^\\circ")} (en sentido antihorario) alrededor del origen ${renderLatex("O(0,0)")}. ¿Cuáles son las coordenadas del vértice imagen ${renderLatex("C'")}?`,
+        setup: () => { state.rotOx = 0; state.rotOy = 0; state.rotAngle = 90; state.compEnabled = false; },
+        options: [
+          renderLatex("C'(4, -3)"),
+          renderLatex("C'(-3, -4)"),
+          renderLatex("C'(4, 3)"),
+          renderLatex("C'(-4, 3)")
+        ],
+        correctIndex: 3, // D
+        strategy: "Memoriza la regla clave Saber 11: rotar +90° antihorario alrededor de (0,0) envía (x, y) a (−y, x).",
+        distractorNotes: [
+          "(4, −3) corresponde a una rotación de −90° (sentido horario).",
+          "(−3, −4) corresponde a una rotación de 180°.",
+          "(4, 3) corresponde a una reflexión sobre la recta y = x.",
+          "¡Correcto! Aplicando (−y, x) a C(3, 4) se obtiene C'(−4, 3)."
+        ]
+      },
+      {
+        id: "R5",
+        tab: "rotations",
+        topicTag: "Efecto del Centro de Rotación",
+        competency: "Interpretación y Representación",
+        statement: `Si rotamos el triángulo ${renderLatex("ABC")} un ángulo de ${renderLatex("180^\\circ")} alrededor del origen ${renderLatex("O(0,0)")}, ¿en qué cuadrante queda ubicada toda la figura imagen ${renderLatex("A'B'C'")}?`,
+        setup: () => { state.rotOx = 0; state.rotOy = 0; state.rotAngle = 180; state.compEnabled = false; },
+        options: [
+          "En el Tercer Cuadrante (III), pues todas sus coordenadas cambian de signo a (−x, −y).",
+          "En el Segundo Cuadrante (II).",
+          "En el Cuarto Cuadrante (IV).",
+          "Permanece en el Primer Cuadrante (I)."
+        ],
+        correctIndex: 0, // A
+        strategy: "Una rotación de 180° alrededor del origen equivale a (−x, −y), enviando el Cuadrante I (+,+) directamente al Cuadrante III (−,−).",
+        distractorNotes: [
+          "¡Correcto! A'(−2,−1), B'(−5,−1), C'(−3,−4) quedan en el Cuadrante III.",
+          "El Cuadrante II corresponde a una rotación de +90°.",
+          "El Cuadrante IV corresponde a una rotación de −90° (o +270°).",
+          "Solo una rotación de 360° (o 0°) deja la figura en el Cuadrante I."
+        ]
+      },
+      {
+        id: "R6",
+        tab: "rotations",
+        topicTag: "No Conmutatividad de Transformaciones",
+        competency: "Argumentación",
+        statement: `Se desea aplicar al triángulo ${renderLatex("ABC")} dos transformaciones: ${renderLatex("T_1")} (Traslación ${renderLatex("(3,2)")}) y ${renderLatex("T_2")} (Rotación ${renderLatex("+90^\\circ")} alrededor del origen). ¿Se obtiene la misma figura final si primero se aplica ${renderLatex("T_1")} y luego ${renderLatex("T_2")} que si se invierte el orden?`,
+        setup: () => { state.rotOx = 0; state.rotOy = 0; state.compEnabled = true; state.compT1 = "trans"; state.compT2 = "rot90"; state.compInverted = false; },
+        options: [
+          "Sí, porque ambas son isometrías y el orden nunca altera la posición final.",
+          "No, porque la composición de traslación y rotación NO es conmutativa: los vértices finales quedan en posiciones distintas.",
+          "Sí, porque al final las dos figuras tienen la misma área.",
+          "No, porque al invertir el orden cambia el tamaño del triángulo."
+        ],
+        correctIndex: 1, // B
+        strategy: "Prueba con un solo vértice, por ejemplo A(2,1): T₂(T₁(2,1)) = T₂(5,3) = (−3,5), mientras que T₁(T₂(2,1)) = T₁(−1,2) = (2,4).",
+        distractorNotes: [
+          "Error frecuente: aunque ambas son isometrías, su composición no conmuta.",
+          "¡Correcto! T₂(T₁(A)) = (−3, 5) ≠ T₁(T₂(A)) = (2, 4). El orden importa.",
+          "Que tengan la misma área no implica que ocupen la misma posición en el plano.",
+          "Falso: ninguna combinación de isometrías altera el tamaño de la figura."
+        ]
+      },
+
+      // --- PESTAÑA 3: HOMOTECIAS (3 retos) ---
+      {
+        id: "R7",
+        tab: "homothety",
+        topicTag: "Coordenadas y Área en Homotecia (k = 2)",
+        competency: "Formulación y Ejecución",
+        statement: `Al triángulo rectángulo ${renderLatex("A(1,1),\\; B(3,1),\\; C(1,3)")} (de área ${renderLatex("2\\text{ u}^2")}) se le aplica una homotecia con centro en el origen ${renderLatex("O(0,0)")} y factor ${renderLatex("k = 2")}. ¿Cuáles son las coordenadas de ${renderLatex("B'")} y el área de la nueva figura?`,
+        setup: () => { state.homoOx = 0; state.homoOy = 0; state.homoK = 2.0; state.showHomoRays = true; },
+        options: [
+          `${renderLatex("B'(5, 3)")} y área ${renderLatex("4\\text{ u}^2")}`,
+          `${renderLatex("B'(6, 2)")} y área ${renderLatex("4\\text{ u}^2")}`,
+          `${renderLatex("B'(6, 2)")} y área ${renderLatex("8\\text{ u}^2")}`,
+          `${renderLatex("B'(1.5, 0.5)")} y área ${renderLatex("1\\text{ u}^2")}`
+        ],
+        correctIndex: 2, // C
+        strategy: "Desde el origen, multiplica cada coordenada por k: B' = (2·3, 2·1) = (6, 2). Y recuerda: el área se multiplica por k² = 4 → 4 × 2 = 8 u².",
+        distractorNotes: [
+          "Error: sumaste +2 a las coordenadas como si fuera una traslación.",
+          "Error clásico Saber 11: duplicaste el área (×2) en lugar de cuadruplicarla (×k² = ×4).",
+          "¡Correcto! B'(6, 2) y A' = k² · A = 4 · 2 = 8 u².",
+          "Aplicaste k = 0.5 en lugar de k = 2."
+        ]
+      },
+      {
+        id: "R8",
+        tab: "homothety",
+        topicTag: "Homotecia Inversa (k = −2)",
+        competency: "Interpretación y Representación",
+        statement: `Si aplicamos al triángulo ${renderLatex("A(1,1),\\; B(3,1),\\; C(1,3)")} una homotecia con centro en el origen ${renderLatex("O(0,0)")} y factor negativo ${renderLatex("k = -2")}, ¿qué ocurre con la figura imagen?`,
+        setup: () => { state.homoOx = 0; state.homoOy = 0; state.homoK = -2.0; state.showHomoRays = true; },
+        options: [
+          "Se reduce a la mitad en el Primer Cuadrante.",
+          "Desaparece porque las longitudes no pueden ser negativas.",
+          "Se traslada 2 unidades hacia abajo sin cambiar de tamaño.",
+          "Se amplía al doble de tamaño (|k| = 2) y se invierte 180° al otro lado del origen (Tercer Cuadrante)."
+        ],
+        correctIndex: 3, // D
+        strategy: "En una homotecia, el valor absoluto |k| controla el tamaño y el signo negativo (−) invierte la figura 180° respecto al centro O.",
+        distractorNotes: [
+          "Confundiste k = −2 con k = 0.5.",
+          "Falso: el signo negativo indica dirección opuesta sobre los rayos desde O, no longitudes negativas.",
+          "Confundiste homotecia con traslación.",
+          "¡Correcto! A'(−2,−2), B'(−6,−2), C'(−2,−6): ampliación ×2 invertida en el Cuadrante III."
+        ]
+      },
+      {
+        id: "R9",
+        tab: "homothety",
+        topicTag: "Congruencia vs. Semejanza en Homotecias",
+        competency: "Argumentación",
+        statement: `Un estudiante afirma: "Como toda homotecia conserva exactamente los ángulos internos de un triángulo, entonces cualquier homotecia con ${renderLatex("k = 0.5")} produce una figura congruente con la original". ¿Por qué es falsa esta conclusión?`,
+        setup: () => { state.homoOx = 0; state.homoOy = 0; state.homoK = 0.5; state.showHomoRays = true; },
+        options: [
+          "Porque conservar ángulos garantiza SEMEJANZA, pero para ser congruente los lados deben conservar igual longitud (solo ocurre si |k| = 1).",
+          "Porque la homotecia con k = 0.5 también reduce a la mitad los ángulos internos.",
+          "Es verdadera: si los ángulos son iguales, los triángulos siempre son congruentes.",
+          "Porque con k = 0.5 el área aumenta 4 veces."
+        ],
+        correctIndex: 0, // A
+        strategy: "Diferencia claramente Congruencia (igual forma Y tamaño: |k| = 1) de Semejanza (igual forma, lados proporcionales: cualquier k ≠ 0).",
+        distractorNotes: [
+          "¡Correcto! Con k = 0.5 los lados se reducen a la mitad; la figura es semejante, no congruente.",
+          "Falso: las homotecias jamás alteran la medida de los ángulos internos.",
+          "Error conceptual grave: ángulos iguales (AAA) implican semejanza, no congruencia.",
+          "Falso: con k = 0.5 el área se reduce a un cuarto (0.25)."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const BASE_TRI_ISO = [
+      { lbl: "A", x: 1, y: 1 },
+      { lbl: "B", x: 4, y: 1 },
+      { lbl: "C", x: 2, y: 4 }
+    ];
+    const BASE_FLAG_ISO = [
+      { lbl: "A", x: 1, y: 1 },
+      { lbl: "B", x: 4, y: 1 },
+      { lbl: "C", x: 4, y: 2 },
+      { lbl: "D", x: 1, y: 4 }
+    ];
+    const BASE_TRI_ROT = [
+      { lbl: "A", x: 2, y: 1 },
+      { lbl: "B", x: 5, y: 1 },
+      { lbl: "C", x: 3, y: 4 }
+    ];
+    const BASE_TRI_HOMO = [
+      { lbl: "A", x: 1, y: 1 },
+      { lbl: "B", x: 3, y: 1 },
+      { lbl: "C", x: 1, y: 3 }
+    ];
+
+    const state = {
+      activeTab: "isometries", // 'isometries' | 'rotations' | 'homothety'
+
+      // Tab 1: Isometrías
+      isoShape: "tri",          // 'tri' | 'flag'
+      isoMode: "translation",   // 'translation' | 'reflection'
+      vecA: -5, vecB: 3, transPct: 100, transAnimTimer: null,
+      reflAxis: "y", reflC: 0, showOrient: false,
+
+      // Tab 2: Rotaciones y Composición
+      rotOx: 0, rotOy: 0, rotAngle: 90, draggingRotO: false,
+      compEnabled: false, compT1: "trans", compT2: "rot90", compInverted: false,
+
+      // Tab 3: Homotecias
+      homoOx: 0, homoOy: 0, homoK: 2.0, showHomoRays: true, draggingHomoO: false,
+
+      // Reto Tipo Saber 11
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+      compScores: { IR: 0, FE: 0, AR: 0 },
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      stopTransAnim();
+
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelIsometries").classList.toggle("hidden", tabName !== "isometries");
+      document.getElementById("panelRotations").classList.toggle("hidden", tabName !== "rotations");
+      document.getElementById("panelHomothety").classList.toggle("hidden", tabName !== "homothety");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: ISOMETRÍAS (TRASLACIÓN Y REFLEXIÓN)
+    // =========================================================================
+    function stopTransAnim() {
+      if (state.transAnimTimer) { clearInterval(state.transAnimTimer); state.transAnimTimer = null; }
+    }
+
+    function reflectPoint(p, axis, cVal) {
+      if (axis === "x") return { lbl: p.lbl + "′", x: p.x, y: -p.y };
+      if (axis === "y") return { lbl: p.lbl + "′", x: -p.x, y: p.y };
+      if (axis === "yx") return { lbl: p.lbl + "′", x: p.y, y: p.x };
+      if (axis === "ymx") return { lbl: p.lbl + "′", x: -p.y, y: -p.x };
+      return { lbl: p.lbl + "′", x: 2 * cVal - p.x, y: p.y }; // x = c
+    }
+
+    function renderIsometriesTab() {
+      const basePts = state.isoShape === "tri" ? BASE_TRI_ISO : BASE_FLAG_ISO;
+      const isTrans = state.isoMode === "translation";
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".iso-shape-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-shape") === state.isoShape;
+        btn.className = isCurr
+          ? "iso-shape-btn py-1.5 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "iso-shape-btn py-1.5 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+      document.querySelectorAll(".iso-mode-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-imode") === state.isoMode;
+        btn.className = isCurr
+          ? "iso-mode-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "iso-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      document.getElementById("ctrlTranslation").classList.toggle("hidden", !isTrans);
+      document.getElementById("ctrlReflection").classList.toggle("hidden", isTrans);
+      document.getElementById("reflCWrap").classList.toggle("hidden", state.reflAxis !== "xc");
+
+      document.getElementById("isoModePill").textContent = isTrans ? "Traslación" : "Reflexión";
+      document.getElementById("valVecA").textContent = state.vecA;
+      document.getElementById("valVecB").textContent = state.vecB;
+      document.getElementById("valTransPct").textContent = `${state.transPct}%`;
+      document.getElementById("valReflC").textContent = state.reflC;
+
+      let imgPts = [];
+      let ruleTex = "";
+      if (isTrans) {
+        const t = state.transPct / 100;
+        imgPts = basePts.map(p => ({ lbl: p.lbl + "′", x: p.x + state.vecA * t, y: p.y + state.vecB * t }));
+        const aSign = state.vecA >= 0 ? `+ ${state.vecA}` : `- ${Math.abs(state.vecA)}`;
+        const bSign = state.vecB >= 0 ? `+ ${state.vecB}` : `- ${Math.abs(state.vecB)}`;
+        ruleTex = `T_{(${state.vecA}, ${state.vecB})}(x, y) = (x ${aSign},\\; y ${bSign})`;
+        document.getElementById("isoVizTitle").textContent = `Traslación por Vector v = (${state.vecA}, ${state.vecB})`;
+        document.getElementById("isoVizSub").textContent = "Flechas punteadas conectan cada vértice original con su imagen desplazada";
+      } else {
+        imgPts = basePts.map(p => reflectPoint(p, state.reflAxis, state.reflC));
+        const axisMap = {
+          x: "R_{\\text{Eje } X}(x, y) = (x, -y)",
+          y: "R_{\\text{Eje } Y}(x, y) = (-x, y)",
+          yx: "R_{y=x}(x, y) = (y, x)",
+          ymx: "R_{y=-x}(x, y) = (-y, -x)",
+          xc: `R_{x=${state.reflC}}(x, y) = (${2 * state.reflC} - x,\\; y)`
+        };
+        ruleTex = axisMap[state.reflAxis];
+        document.getElementById("isoVizTitle").textContent = "Reflexión Axial (Simetría Especular)";
+        document.getElementById("isoVizSub").textContent = "Cada vértice y su imagen equidistan del eje de simetría (d = d′)";
+      }
+
+      document.getElementById("isoRuleKatex").innerHTML = renderLatex(locked ? "\\text{Regla oculta (?)}" : ruleTex, false);
+
+      // Panel de Invariantes y Variación
+      renderInvariantsCards("invariantsIso", [
+        { title: "Posición", desc: "Coordenadas", invariant: false },
+        { title: "Lados", desc: "Igual longitud", invariant: true },
+        { title: "Ángulos", desc: "Iguales", invariant: true },
+        { title: "Área", desc: `${fmtNum(polygonArea(basePts), 1)} u²`, invariant: true },
+        { title: "Orientación", desc: isTrans ? "Se conserva" : "Se invierte", invariant: isTrans },
+        { title: "Relación", desc: "Congruencia", invariant: true }
+      ]);
+
+      // Tabla de Coordenadas
+      const tbody = document.getElementById("isoCoordTableBody");
+      tbody.innerHTML = basePts.map((p, i) => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-bold text-slate-700">${p.lbl} → ${p.lbl}′</td>
+          <td class="py-2 px-4">${renderLatex(`${p.lbl}(${fmtNum(p.x, 1)},\\; ${fmtNum(p.y, 1)})`, false)}</td>
+          <td class="py-2 px-4 font-bold text-emerald-800">${locked ? renderLatex(`${p.lbl}'(?, ?)`, false) : renderLatex(`${p.lbl}'(${fmtNum(imgPts[i].x, 1)},\\; ${fmtNum(imgPts[i].y, 1)})`, false)}</td>
+        </tr>
+      `).join("");
+
+      drawIsometriesSvg(basePts, imgPts, isTrans, locked);
+    }
+
+    function drawIsometriesSvg(basePts, imgPts, isTrans, locked) {
+      const svg = document.getElementById("isoSvg");
+      let out = buildCartesianBaseSvg("isoClip");
+      out += `<g clip-path="url(#isoClip)">`;
+
+      // Si es reflexión, dibujar eje de simetría
+      if (!isTrans) {
+        let x1 = -10, y1 = 0, x2 = 10, y2 = 0;
+        if (state.reflAxis === "y") { x1 = 0; y1 = -10; x2 = 0; y2 = 10; }
+        else if (state.reflAxis === "yx") { x1 = -10; y1 = -10; x2 = 10; y2 = 10; }
+        else if (state.reflAxis === "ymx") { x1 = -10; y1 = 10; x2 = 10; y2 = -10; }
+        else if (state.reflAxis === "xc") { x1 = state.reflC; y1 = -10; x2 = state.reflC; y2 = 10; }
+        out += `<line x1="${mapX(x1)}" y1="${mapY(y1)}" x2="${mapX(x2)}" y2="${mapY(y2)}" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="7 4" />`;
+      }
+
+      // Polígono Original (azul)
+      out += `<polygon points="${polyPointsStr(basePts)}" fill="#3b82f6" fill-opacity="0.28" stroke="#1d4ed8" stroke-width="2.4" />`;
+      basePts.forEach(p => {
+        out += `<circle cx="${mapX(p.x)}" cy="${mapY(p.y)}" r="4.5" fill="#1d4ed8" />`;
+        out += `<text x="${mapX(p.x) + 7}" y="${mapY(p.y) - 6}" fill="#1e3a8a" font-size="11" font-weight="800">${p.lbl}</text>`;
+      });
+
+      // Indicador de orientación original (antihorario)
+      if (!isTrans && state.showOrient) {
+        const c0 = centroidOf(basePts);
+        out += `<circle cx="${mapX(c0.x)}" cy="${mapY(c0.y)}" r="12" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="3 2" />`;
+        out += `<text x="${mapX(c0.x)}" y="${mapY(c0.y) + 4}" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="900">↺</text>`;
+      }
+
+      if (!locked) {
+        // Flechas de vector o líneas perpendiculares de equidistancia
+        basePts.forEach((p, i) => {
+          const q = imgPts[i];
+          out += `<line x1="${mapX(p.x)}" y1="${mapY(p.y)}" x2="${mapX(q.x)}" y2="${mapY(q.y)}" stroke="${isTrans ? '#d97706' : '#94a3b8'}" stroke-width="1.8" stroke-dasharray="4 3" />`;
+        });
+
+        // Polígono Imagen (esmeralda)
+        out += `<polygon points="${polyPointsStr(imgPts)}" fill="#10b981" fill-opacity="0.32" stroke="#059669" stroke-width="2.4" />`;
+        imgPts.forEach(q => {
+          out += `<circle cx="${mapX(q.x)}" cy="${mapY(q.y)}" r="4.5" fill="#059669" />`;
+          out += `<text x="${mapX(q.x) + 7}" y="${mapY(q.y) - 6}" fill="#065f46" font-size="11" font-weight="800">${q.lbl}</text>`;
+        });
+
+        // Indicador de orientación invertida (horario) en reflexión
+        if (!isTrans && state.showOrient) {
+          const c1 = centroidOf(imgPts);
+          out += `<circle cx="${mapX(c1.x)}" cy="${mapY(c1.y)}" r="12" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="3 2" />`;
+          out += `<text x="${mapX(c1.x)}" y="${mapY(c1.y) + 4}" text-anchor="middle" fill="#e11d48" font-size="12" font-weight="900">↻</text>`;
+        }
+      } else {
+        out += `
+          <rect x="200" y="180" width="240" height="44" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
+          <text x="320" y="207" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">🔒 Imagen oculta (?)</text>
+        `;
+      }
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 2: ROTACIONES Y COMPOSICIÓN DE TRANSFORMACIONES
+    // =========================================================================
+    function rotatePoint(p, ox, oy, deg) {
+      const rad = (deg * Math.PI) / 180;
+      const cos = Math.cos(rad), sin = Math.sin(rad);
+      const dx = p.x - ox, dy = p.y - oy;
+      return {
+        lbl: p.lbl + "′",
+        x: ox + dx * cos - dy * sin,
+        y: oy + dx * sin + dy * cos
+      };
+    }
+
+    function applyCompOp(pts, opCode, suffix) {
+      return pts.map(p => {
+        if (opCode === "trans") return { lbl: p.lbl.replace(/′/g, "") + suffix, x: p.x + 3, y: p.y + 2 };
+        if (opCode === "refx") return { lbl: p.lbl.replace(/′/g, "") + suffix, x: p.x, y: -p.y };
+        if (opCode === "rot90") return { lbl: p.lbl.replace(/′/g, "") + suffix, x: -p.y, y: p.x };
+        return { lbl: p.lbl.replace(/′/g, "") + suffix, x: -p.x, y: p.y }; // refy
+      });
+    }
+
+    function renderRotationsTab() {
+      const ox = state.rotOx, oy = state.rotOy, deg = state.rotAngle;
+      const compOn = state.compEnabled;
+      const locked = state.resultLocked;
+
+      document.getElementById("valRotCenter").textContent = `O(${fmtNum(ox, 1)}, ${fmtNum(oy, 1)})`;
+      document.getElementById("valRotAngle").textContent = `${deg}°`;
+      document.getElementById("compControlsWrap").classList.toggle("hidden", !compOn);
+      document.getElementById("rotLegendMid").classList.toggle("hidden", !compOn);
+
+      document.querySelectorAll(".rot-ang-btn").forEach(btn => {
+        const isCurr = Number(btn.getAttribute("data-ang")) === deg;
+        btn.className = isCurr
+          ? "rot-ang-btn py-1.5 rounded-lg bg-blue-700 text-white font-bold shadow-2xs cursor-pointer"
+          : "rot-ang-btn py-1.5 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 font-bold cursor-pointer";
+      });
+
+      let midPts = null;
+      let finalPts = [];
+      let ruleTex = "";
+      let orientPreserved = true;
+
+      if (!compOn) {
+        finalPts = BASE_TRI_ROT.map(p => rotatePoint(p, ox, oy, deg));
+        const normDeg = ((deg % 360) + 360) % 360;
+        if (ox === 0 && oy === 0) {
+          if (normDeg === 90) ruleTex = "R_{90^\\circ}(x, y) = (-y,\\; x)";
+          else if (normDeg === 180) ruleTex = "R_{180^\\circ}(x, y) = (-x,\\; -y)";
+          else if (normDeg === 270) ruleTex = "R_{270^\\circ}(x, y) = (y,\\; -x)";
+          else if (normDeg === 0) ruleTex = "R_{0^\\circ}(x, y) = (x,\\; y)";
+          else ruleTex = `R_{${deg}^\\circ}(x, y) = (x\\cos ${deg}^\\circ - y\\sin ${deg}^\\circ,\\; x\\sin ${deg}^\\circ + y\\cos ${deg}^\\circ)`;
+        } else {
+          ruleTex = `x' = ${ox} + (x - ${ox})\\cos ${deg}^\\circ - (y - ${oy})\\sin ${deg}^\\circ`;
+        }
+        document.getElementById("rotVizTitle").textContent = `Rotación de ${deg}° alrededor de O(${ox}, ${oy}) — Arrastra O`;
+        document.getElementById("rotVizSub").textContent = "Los arcos punteados muestran la trayectoria circular de cada vértice alrededor de O";
+      } else {
+        const firstOp = state.compInverted ? state.compT2 : state.compT1;
+        const secondOp = state.compInverted ? state.compT1 : state.compT2;
+        midPts = applyCompOp(BASE_TRI_ROT, firstOp, "′");
+        finalPts = applyCompOp(midPts, secondOp, "″");
+
+        // Comparar con el orden opuesto
+        const altMid = applyCompOp(BASE_TRI_ROT, secondOp, "′");
+        const altFinal = applyCompOp(altMid, firstOp, "″");
+        const same = finalPts.every((p, i) => Math.abs(p.x - altFinal[i].x) < 1e-6 && Math.abs(p.y - altFinal[i].y) < 1e-6);
+
+        const flips = (firstOp === "refx" || firstOp === "refy" ? 1 : 0) + (secondOp === "refx" || secondOp === "refy" ? 1 : 0);
+        orientPreserved = flips % 2 === 0;
+
+        const orderStr = state.compInverted ? "T_1 \\circ T_2" : "T_2 \\circ T_1";
+        ruleTex = `(${orderStr})(A) = A''(${fmtNum(finalPts[0].x, 1)},\\; ${fmtNum(finalPts[0].y, 1)})`;
+
+        document.getElementById("rotVizTitle").textContent = state.compInverted ? "Composición Invertida: T₁(T₂(ABC))" : "Composición Directa: T₂(T₁(ABC))";
+        document.getElementById("rotVizSub").textContent = "Azul: Original | Ámbar punteado: Paso 1 (A′B′C′) | Esmeralda: Resultado Final (A″B″C″)";
+        document.getElementById("compCommutResult").innerHTML = locked
+          ? "🔒 Responde el Reto Saber para comparar ambos órdenes."
+          : (same
+            ? `✓ <strong>¡Coinciden!</strong> En este caso especial ambos órdenes llegan a A″(${fmtNum(finalPts[0].x, 1)}, ${fmtNum(finalPts[0].y, 1)}).`
+            : `✕ <strong>NO es conmutativa:</strong> Orden actual da A″(${fmtNum(finalPts[0].x, 1)}, ${fmtNum(finalPts[0].y, 1)}), mientras el orden opuesto da (${fmtNum(altFinal[0].x, 1)}, ${fmtNum(altFinal[0].y, 1)}).`);
+      }
+
+      document.getElementById("rotRuleKatex").innerHTML = renderLatex(locked ? "\\text{Regla oculta (?)}" : ruleTex, false);
+
+      // Panel de Invariantes
+      renderInvariantsCards("invariantsRot", [
+        { title: "Posición", desc: "Coordenadas", invariant: false },
+        { title: "Lados", desc: "Igual longitud", invariant: true },
+        { title: "Ángulos", desc: "Iguales", invariant: true },
+        { title: "Área", desc: `${fmtNum(polygonArea(BASE_TRI_ROT), 1)} u²`, invariant: true },
+        { title: "Orientación", desc: orientPreserved ? "Se conserva" : "Se invierte", invariant: orientPreserved },
+        { title: "Relación", desc: "Congruencia", invariant: true }
+      ]);
+
+      drawRotationsSvg(BASE_TRI_ROT, midPts, finalPts, ox, oy, deg, compOn, locked);
+    }
+
+    function drawRotationsSvg(basePts, midPts, finalPts, ox, oy, deg, compOn, locked) {
+      const svg = document.getElementById("rotSvg");
+      let out = buildCartesianBaseSvg("rotClip");
+      out += `<g clip-path="url(#rotClip)">`;
+
+      // Figura Original (azul)
+      out += `<polygon points="${polyPointsStr(basePts)}" fill="#3b82f6" fill-opacity="0.28" stroke="#1d4ed8" stroke-width="2.4" />`;
+      basePts.forEach(p => {
+        out += `<circle cx="${mapX(p.x)}" cy="${mapY(p.y)}" r="4.5" fill="#1d4ed8" />`;
+        out += `<text x="${mapX(p.x) + 7}" y="${mapY(p.y) - 6}" fill="#1e3a8a" font-size="11" font-weight="800">${p.lbl}</text>`;
+      });
+
+      if (!locked) {
+        // Arcos circulares en modo rotación simple
+        if (!compOn && deg !== 0) {
+          basePts.forEach((p, i) => {
+            const q = finalPts[i];
+            const r = Math.hypot(p.x - ox, p.y - oy);
+            if (r > 0.1) {
+              const rx = (r / 20) * (SVG_W - 2 * PAD_X);
+              const ry = (r / 20) * (SVG_H - 2 * PAD_Y);
+              const largeArc = Math.abs(deg) > 180 ? 1 : 0;
+              const sweep = deg > 0 ? 0 : 1; // SVG y crece hacia abajo
+              out += `<path d="M ${mapX(p.x).toFixed(1)} ${mapY(p.y).toFixed(1)} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 ${largeArc} ${sweep} ${mapX(q.x).toFixed(1)} ${mapY(q.y).toFixed(1)}" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" />`;
+            }
+          });
+        }
+
+        // Figura intermedia en composición
+        if (compOn && midPts) {
+          out += `<polygon points="${polyPointsStr(midPts)}" fill="#fef3c7" fill-opacity="0.45" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" />`;
+          midPts.forEach(m => {
+            out += `<text x="${mapX(m.x) + 6}" y="${mapY(m.y) - 5}" fill="#b45309" font-size="10.5" font-weight="800">${m.lbl}</text>`;
+          });
+        }
+
+        // Figura final (esmeralda)
+        out += `<polygon points="${polyPointsStr(finalPts)}" fill="#10b981" fill-opacity="0.32" stroke="#059669" stroke-width="2.4" />`;
+        finalPts.forEach(q => {
+          out += `<circle cx="${mapX(q.x)}" cy="${mapY(q.y)}" r="4.5" fill="#059669" />`;
+          out += `<text x="${mapX(q.x) + 7}" y="${mapY(q.y) - 6}" fill="#065f46" font-size="11" font-weight="800">${q.lbl}</text>`;
+        });
+      } else {
+        out += `
+          <rect x="200" y="180" width="240" height="44" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
+          <text x="320" y="207" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">🔒 Imagen oculta (?)</text>
+        `;
+      }
+
+      // Centro de Rotación arrastrable O(ox, oy)
+      if (!compOn) {
+        out += `
+          <circle id="rotCenterHandle" cx="${mapX(ox)}" cy="${mapY(oy)}" r="8.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2.2" class="cursor-grab active:cursor-grabbing" />
+          <text x="${mapX(ox) + 11}" y="${mapY(oy) + 4}" fill="#92400e" font-size="11" font-weight="800" pointer-events="none">O(${ox},${oy})</text>
+        `;
+      }
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    function initRotODragging() {
+      const svg = document.getElementById("rotSvg");
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.id === "rotCenterHandle") {
+          state.draggingRotO = true;
+          svg.setPointerCapture(e.pointerId);
+        }
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.draggingRotO) return;
+        const rect = svg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * SVG_W;
+        const sy = ((e.clientY - rect.top) / rect.height) * SVG_H;
+        state.rotOx = Math.max(-6, Math.min(6, Math.round(unmapX(sx))));
+        state.rotOy = Math.max(-6, Math.min(6, Math.round(unmapY(sy))));
+        if (state.rotOx !== 0 || state.rotOy !== 0) completeMission("rotations", 1);
+        renderRotationsTab();
+      });
+      svg.addEventListener("pointerup", () => { state.draggingRotO = false; });
+      svg.addEventListener("pointercancel", () => { state.draggingRotO = false; });
+    }
+
+    // =========================================================================
+    // TAB 3: HOMOTECIAS EN EL PLANO (SEMEJANZA Y FACTOR k)
+    // =========================================================================
+    function renderHomothetyTab() {
+      const ox = state.homoOx, oy = state.homoOy, k = state.homoK;
+      const absK = Math.abs(k);
+      const locked = state.resultLocked;
+
+      document.getElementById("valHomoCenter").textContent = `O(${ox}, ${oy})`;
+      document.getElementById("valHomoK").textContent = k.toFixed(1);
+      document.getElementById("homoRatioPill").textContent = locked ? "OA′ / OA = ?" : `OA′ / OA = |k| = ${absK.toFixed(1)}`;
+
+      document.querySelectorAll(".homo-k-btn").forEach(btn => {
+        const isCurr = Math.abs(Number(btn.getAttribute("data-hk")) - k) < 1e-6;
+        btn.className = isCurr
+          ? "homo-k-btn py-1.5 rounded-lg bg-indigo-700 text-white font-bold shadow-2xs cursor-pointer"
+          : "homo-k-btn py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold cursor-pointer";
+      });
+
+      const imgPts = BASE_TRI_HOMO.map(p => ({
+        lbl: p.lbl + "′",
+        x: ox + k * (p.x - ox),
+        y: oy + k * (p.y - oy)
+      }));
+
+      // Clasificador Dinámico
+      const classCard = document.getElementById("homoClassCard");
+      if (locked) {
+        classCard.className = "rounded-xl p-3.5 text-xs font-semibold border leading-relaxed bg-amber-50 border-amber-300 text-amber-950";
+        classCard.textContent = "🔒 Clasificación oculta hasta responder el Reto Tipo Saber.";
+      } else if (k < 0) {
+        classCard.className = "rounded-xl p-3.5 text-xs font-semibold border leading-relaxed bg-rose-50 border-rose-300 text-rose-950";
+        classCard.innerHTML = `<strong>Homotecia Inversa (k = ${k.toFixed(1)} &lt; 0):</strong> La figura se invierte al otro lado de O (equivale a rotar 180° y escalar por |k| = ${absK.toFixed(1)}).`;
+      } else if (Math.abs(k - 1) < 1e-6) {
+        classCard.className = "rounded-xl p-3.5 text-xs font-semibold border leading-relaxed bg-emerald-50 border-emerald-300 text-emerald-950";
+        classCard.innerHTML = "<strong>Identidad (k = 1):</strong> La figura imagen coincide exactamente con la original (Congruente).";
+      } else if (absK > 1) {
+        classCard.className = "rounded-xl p-3.5 text-xs font-semibold border leading-relaxed bg-blue-50 border-blue-300 text-blue-950";
+        classCard.innerHTML = `<strong>Ampliación Directa (|k| = ${absK.toFixed(1)} &gt; 1):</strong> La figura crece proporcionalmente manteniendo su forma y ángulos.`;
+      } else {
+        classCard.className = "rounded-xl p-3.5 text-xs font-semibold border leading-relaxed bg-indigo-50 border-indigo-300 text-indigo-950";
+        classCard.innerHTML = `<strong>Reducción Directa (0 &lt; |k| = ${absK.toFixed(1)} &lt; 1):</strong> La figura se encoge hacia el centro O manteniendo su semejanza.`;
+      }
+
+      // Fórmulas KaTeX
+      const p0 = polygonPerimeter(BASE_TRI_HOMO);
+      const a0 = polygonArea(BASE_TRI_HOMO);
+      document.getElementById("homoCoordKatex").innerHTML = renderLatex(
+        ox === 0 && oy === 0
+          ? `P'(k x,\\; k y) = (${fmtNum(k, 1)}x,\\; ${fmtNum(k, 1)}y)`
+          : `P'(${ox} + ${fmtNum(k, 1)}(x - ${ox}),\\; ${oy} + ${fmtNum(k, 1)}(y - ${oy}))`,
+        false
+      );
+      document.getElementById("homoPerimKatex").innerHTML = renderLatex(
+        locked ? "P' = |k| \\cdot P = ?" : `P' = ${fmtNum(absK, 1)} \\cdot ${fmtNum(p0, 2)} = ${fmtNum(absK * p0, 2)}\\text{ u}`,
+        false
+      );
+      document.getElementById("homoAreaKatex").innerHTML = renderLatex(
+        locked ? "A' = k^2 \\cdot A = ?" : `A' = (${fmtNum(k, 1)})^2 \\cdot ${fmtNum(a0, 1)} = ${fmtNum(k * k, 2)} \\cdot ${fmtNum(a0, 1)} = ${fmtNum(k * k * a0, 2)}\\text{ u}^2`,
+        false
+      );
+
+      // Panel de Invariantes
+      const isCong = Math.abs(absK - 1) < 1e-6;
+      renderInvariantsCards("invariantsHomo", [
+        { title: "Posición", desc: "Coordenadas", invariant: false },
+        { title: "Lados", desc: isCong ? "Iguales" : `×${fmtNum(absK, 1)}`, invariant: isCong },
+        { title: "Ángulos", desc: "Iguales", invariant: true },
+        { title: "Área", desc: isCong ? "Igual" : `×${fmtNum(k * k, 2)}`, invariant: isCong },
+        { title: "Orientación", desc: "Se conserva", invariant: true },
+        { title: "Relación", desc: isCong ? "Congruencia" : "Semejanza", invariant: true }
+      ]);
+
+      drawHomothetySvg(BASE_TRI_HOMO, imgPts, ox, oy, locked);
+    }
+
+    function drawHomothetySvg(basePts, imgPts, ox, oy, locked) {
+      const svg = document.getElementById("homoSvg");
+      let out = buildCartesianBaseSvg("homoClip");
+      out += `<g clip-path="url(#homoClip)">`;
+
+      // Rayos de proyección desde O
+      if (state.showHomoRays && !locked) {
+        basePts.forEach((p, i) => {
+          const q = imgPts[i];
+          // Extender un poco la línea desde O pasando por p y q
+          out += `<line x1="${mapX(ox)}" y1="${mapY(oy)}" x2="${mapX(p.x)}" y2="${mapY(p.y)}" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3" />`;
+          out += `<line x1="${mapX(ox)}" y1="${mapY(oy)}" x2="${mapX(q.x)}" y2="${mapY(q.y)}" stroke="#6366f1" stroke-width="1.6" stroke-dasharray="4 3" />`;
+        });
+      }
+
+      // Triángulo original (azul)
+      out += `<polygon points="${polyPointsStr(basePts)}" fill="#3b82f6" fill-opacity="0.28" stroke="#1d4ed8" stroke-width="2.4" />`;
+      basePts.forEach(p => {
+        out += `<circle cx="${mapX(p.x)}" cy="${mapY(p.y)}" r="4.5" fill="#1d4ed8" />`;
+        out += `<text x="${mapX(p.x) + 7}" y="${mapY(p.y) - 6}" fill="#1e3a8a" font-size="11" font-weight="800">${p.lbl}</text>`;
+      });
+
+      if (!locked) {
+        out += `<polygon points="${polyPointsStr(imgPts)}" fill="#10b981" fill-opacity="0.32" stroke="#059669" stroke-width="2.4" />`;
+        imgPts.forEach(q => {
+          out += `<circle cx="${mapX(q.x)}" cy="${mapY(q.y)}" r="4.5" fill="#059669" />`;
+          out += `<text x="${mapX(q.x) + 7}" y="${mapY(q.y) - 6}" fill="#065f46" font-size="11" font-weight="800">${q.lbl}</text>`;
+        });
+      } else {
+        out += `
+          <rect x="200" y="180" width="240" height="44" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
+          <text x="320" y="207" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">🔒 Imagen oculta (?)</text>
+        `;
+      }
+
+      // Centro de Homotecia arrastrable O
+      out += `
+        <circle id="homoCenterHandle" cx="${mapX(ox)}" cy="${mapY(oy)}" r="8.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2.2" class="cursor-grab active:cursor-grabbing" />
+        <text x="${mapX(ox) + 11}" y="${mapY(oy) + 4}" fill="#92400e" font-size="11" font-weight="800" pointer-events="none">O(${ox},${oy})</text>
+      `;
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    function initHomoODragging() {
+      const svg = document.getElementById("homoSvg");
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.id === "homoCenterHandle") {
+          state.draggingHomoO = true;
+          svg.setPointerCapture(e.pointerId);
+        }
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.draggingHomoO) return;
+        const rect = svg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * SVG_W;
+        const sy = ((e.clientY - rect.top) / rect.height) * SVG_H;
+        state.homoOx = Math.max(-5, Math.min(5, Math.round(unmapX(sx))));
+        state.homoOy = Math.max(-5, Math.min(5, Math.round(unmapY(sy))));
+        if (state.homoOx !== 0 || state.homoOy !== 0) completeMission("homothety", 2);
+        renderHomothetyTab();
+      });
+      svg.addEventListener("pointerup", () => { state.draggingHomoO = false; });
+      svg.addEventListener("pointercancel", () => { state.draggingHomoO = false; });
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER 11 ARTICULADO (BLOQUEO + COMPETENCIAS ICFES)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Exploración";
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+
+      const compStyle = COMP_STYLES[q.competency];
+      const compBadge = document.getElementById("saberCompetencyBadge");
+      compBadge.textContent = `Competencia ICFES: ${q.competency}`;
+      compBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg border ${compStyle.cls}`;
+
+      document.getElementById("saberLockBadge").textContent = "🔒 Figura transformada oculta hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").innerHTML = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) {
+            state.saberScore += 1;
+            state.compScores[compStyle.code] += 1;
+          }
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore} / ${state.saberTotal}`;
+          document.getElementById("headerCompMini").textContent = `IR: ${state.compScores.IR} · FE: ${state.compScores.FE} · AR: ${state.compScores.AR}`;
+
+          state.resultLocked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Figura transformada desbloqueada";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2 bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2 bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `
+            <div><strong>${isCorrect ? "¡Excelente!" : "Analicemos tu elección:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}</div>
+            <div class="bg-white/80 rounded-lg p-2.5 border border-slate-200 text-slate-800">
+              <strong class="text-blue-900">🎯 Estrategia Saber 11:</strong> ${escapeHtml(q.strategy)}
+            </div>
+          `;
+
+          addLogEntry(q.id, q.competency, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function exitSaberMode() {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Reto Saber 11 (9 preguntas)";
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(retoId, competency, userAns, correctAns, result) {
+      const dateStr = new Date().toLocaleString("es-CO", { hour12: false });
+      state.logEntries.push({ dateStr, retoId, competency, userAns, correctAns, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Activa el <strong>Modo Reto Saber 11 (9 preguntas)</strong> para registrar tu evidencia por competencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.retoId)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.competency)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.userAns)} (Clave: ${escapeHtml(r.correctAns)})</td>
+          <td class="py-2 px-4 font-bold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const student = document.getElementById("inputStudentName").value.trim() || "Sin especificar";
+      const course = document.getElementById("inputStudentCourse").value.trim() || "Sin especificar";
+      const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+
+      const lines = ["Estudiante,Curso,Reto,Competencia_ICFES,Respuesta_Usuario,Respuesta_Correcta,Resultado,Fecha"];
+      state.logEntries.forEach(r => {
+        lines.push([esc(student), esc(course), esc(r.retoId), esc(r.competency), esc(r.userAns), esc(r.correctAns), esc(r.result), esc(r.dateStr)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_geometria_modulo3.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_geometria_modulo3.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderVecA").value = state.vecA;
+      document.getElementById("sliderVecB").value = state.vecB;
+      document.getElementById("sliderTransPct").value = state.transPct;
+      document.getElementById("selectReflAxis").value = state.reflAxis;
+      document.getElementById("sliderReflC").value = state.reflC;
+      document.getElementById("chkShowOrient").checked = state.showOrient;
+
+      document.getElementById("sliderRotAngle").value = state.rotAngle;
+      document.getElementById("chkEnableComp").checked = state.compEnabled;
+      document.getElementById("selectCompT1").value = state.compT1;
+      document.getElementById("selectCompT2").value = state.compT2;
+
+      document.getElementById("sliderHomoK").value = state.homoK;
+      document.getElementById("chkHomoRays").checked = state.showHomoRays;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "isometries") renderIsometriesTab();
+      if (state.activeTab === "rotations") renderRotationsTab();
+      if (state.activeTab === "homothety") renderHomothetyTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.querySelectorAll(".iso-shape-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.isoShape = btn.getAttribute("data-shape"); renderIsometriesTab(); });
+    });
+    document.querySelectorAll(".iso-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopTransAnim();
+        state.isoMode = btn.getAttribute("data-imode");
+        if (state.isoMode === "reflection" && state.reflAxis === "y") completeMission("isometries", 1);
+        renderIsometriesTab();
+      });
+    });
+    const checkIsoM1 = () => {
+      if (state.isoMode === "translation" && state.vecA === -5 && state.vecB === 3 && state.transPct === 100) {
+        completeMission("isometries", 0);
+      }
+    };
+    document.getElementById("sliderVecA").addEventListener("input", (e) => { state.vecA = Number(e.target.value); checkIsoM1(); renderIsometriesTab(); });
+    document.getElementById("sliderVecB").addEventListener("input", (e) => { state.vecB = Number(e.target.value); checkIsoM1(); renderIsometriesTab(); });
+    document.getElementById("sliderTransPct").addEventListener("input", (e) => { stopTransAnim(); state.transPct = Number(e.target.value); checkIsoM1(); renderIsometriesTab(); });
+    document.getElementById("btnAnimTrans").addEventListener("click", () => {
+      stopTransAnim();
+      state.transPct = 0;
+      document.getElementById("sliderTransPct").value = 0;
+      renderIsometriesTab();
+      state.transAnimTimer = setInterval(() => {
+        if (state.transPct < 100) {
+          state.transPct = Math.min(100, state.transPct + 5);
+          document.getElementById("sliderTransPct").value = state.transPct;
+          renderIsometriesTab();
+        } else {
+          stopTransAnim();
+          checkIsoM1();
+        }
+      }, 30);
+    });
+    document.getElementById("selectReflAxis").addEventListener("change", (e) => {
+      state.reflAxis = e.target.value;
+      if (state.isoMode === "reflection" && state.reflAxis === "y") completeMission("isometries", 1);
+      renderIsometriesTab();
+    });
+    document.getElementById("sliderReflC").addEventListener("input", (e) => { state.reflC = Number(e.target.value); renderIsometriesTab(); });
+    document.getElementById("chkShowOrient").addEventListener("change", (e) => {
+      state.showOrient = e.target.checked;
+      if (state.showOrient) completeMission("isometries", 2);
+      renderIsometriesTab();
+    });
+
+    // Tab 2 Listeners
+    document.getElementById("btnCenterRotO").addEventListener("click", () => {
+      state.rotOx = 0; state.rotOy = 0; renderRotationsTab();
+    });
+    document.querySelectorAll(".rot-ang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.rotAngle = Number(btn.getAttribute("data-ang"));
+        document.getElementById("sliderRotAngle").value = state.rotAngle;
+        if (state.rotAngle === 90 && state.rotOx === 0 && state.rotOy === 0) completeMission("rotations", 0);
+        renderRotationsTab();
+      });
+    });
+    document.getElementById("sliderRotAngle").addEventListener("input", (e) => {
+      state.rotAngle = Number(e.target.value);
+      if (state.rotAngle === 90 && state.rotOx === 0 && state.rotOy === 0) completeMission("rotations", 0);
+      renderRotationsTab();
+    });
+    document.getElementById("chkEnableComp").addEventListener("change", (e) => { state.compEnabled = e.target.checked; renderRotationsTab(); });
+    document.getElementById("selectCompT1").addEventListener("change", (e) => { state.compT1 = e.target.value; renderRotationsTab(); });
+    document.getElementById("selectCompT2").addEventListener("change", (e) => { state.compT2 = e.target.value; renderRotationsTab(); });
+    document.getElementById("btnInvertCompOrder").addEventListener("click", () => {
+      state.compInverted = !state.compInverted;
+      completeMission("rotations", 2);
+      renderRotationsTab();
+    });
+
+    // Tab 3 Listeners
+    document.getElementById("btnCenterHomoO").addEventListener("click", () => {
+      state.homoOx = 0; state.homoOy = 0; renderHomothetyTab();
+    });
+    document.getElementById("sliderHomoK").addEventListener("input", (e) => {
+      let v = Number(e.target.value);
+      if (Math.abs(v) < 1e-6) v = state.homoK > 0 ? -0.5 : 0.5;
+      state.homoK = v;
+      e.target.value = v;
+      if (Math.abs(v - 2.0) < 1e-6) completeMission("homothety", 0);
+      if (v < 0) completeMission("homothety", 1);
+      renderHomothetyTab();
+    });
+    document.querySelectorAll(".homo-k-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.homoK = Number(btn.getAttribute("data-hk"));
+        document.getElementById("sliderHomoK").value = state.homoK;
+        if (Math.abs(state.homoK - 2.0) < 1e-6) completeMission("homothety", 0);
+        if (state.homoK < 0) completeMission("homothety", 1);
+        renderHomothetyTab();
+      });
+    });
+    document.getElementById("chkHomoRays").addEventListener("change", (e) => { state.showHomoRays = e.target.checked; renderHomothetyTab(); });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnToggleSaber").addEventListener("click", () => {
+      if (state.saberActive) exitSaberMode();
+      else loadSaberChallenge(state.saberIdx);
+    });
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnExitSaber").addEventListener("click", exitSaberMode);
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      renderMissionPanel("isometries");
+      renderMissionPanel("rotations");
+      renderMissionPanel("homothety");
+      initRotODragging();
+      initHomoODragging();
+      syncAllSliders();
+      switchTab("isometries");
+    });
+  </script>
+</body>
+</html>

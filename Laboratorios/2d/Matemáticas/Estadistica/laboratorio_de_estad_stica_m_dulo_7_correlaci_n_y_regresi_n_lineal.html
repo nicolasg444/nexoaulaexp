@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Estadística — Módulo 7: Correlación y Regresión Lineal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX para fórmulas matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Tooltip flotante dinámico -->
+  <div id="chartTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-xl px-3 py-2.5 shadow-xl border border-slate-700 backdrop-blur-sm max-w-xs"></div>
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md border-b border-blue-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Dispersión + Recta de Regresión -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18" />
+              <line x1="5" y1="18" x2="20" y2="6" stroke="currentColor" stroke-width="2.2" />
+              <circle cx="7" cy="14" r="1.4" fill="currentColor" />
+              <circle cx="10" cy="15" r="1.4" fill="currentColor" />
+              <circle cx="12" cy="10" r="1.4" fill="currentColor" />
+              <circle cx="16" cy="11" r="1.4" fill="currentColor" />
+              <circle cx="18" cy="6" r="1.4" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                MÓDULO 7 · MODELADO BIVARIADO
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Laboratorio Interactivo de Estadística y Probabilidad • Grados 10° – 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Módulo 7: Correlación y Regresión Lineal
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Recta de Mínimos Cuadrados ($\hat{y} = mx + b$), Coeficiente de Pearson ($r$), Determinación ($R^2$) y Residuales ($e_i$)
+            </p>
+          </div>
+        </div>
+
+        <!-- Selector rápido de escenarios y botones de acción -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="scenarioSelect" class="bg-white text-slate-900 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
+            <option value="estudio_nota">1. Horas de Estudio vs. Calificación (r ≈ +0.92)</option>
+            <option value="temp_calefaccion">2. Temperatura vs. Consumo Calefacción (r ≈ −0.94)</option>
+            <option value="estatura_mat">3. Estatura vs. Nota Matemáticas (r ≈ 0.04)</option>
+            <option value="anscombe">4. Cuarteto de Anscombe (Datasets I, II, III, IV)</option>
+          </select>
+
+          <button id="btnResetScenario" type="button" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border border-white/20 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reiniciar
+          </button>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar (.CSV)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- BANNER ESPECIAL CUARTETO DE ANSCOMBE (SOLO VISIBLE EN ESCENARIO 4) -->
+    <section id="anscombeBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-2xs space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="bg-amber-100 text-amber-800 p-2 rounded-xl shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.5A1 1 0 002.76 20h18.48a1 1 0 00.87-1.5l-8.4-14.5a1 1 0 00-1.74 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-amber-950">
+              Cuarteto de Anscombe (1973): ¡Siempre grafica tus datos antes de concluir!
+            </h2>
+            <p class="text-xs text-amber-900 mt-0.5 leading-relaxed">
+              Los 4 conjuntos tienen <strong>exactamente la misma media</strong> ($\bar{x}=9.0, \bar{y}=7.5$), <strong>misma correlación</strong> ($r = 0.816$), <strong>mismo $R^2 = 66.6\%$</strong> y <strong>misma recta</strong> ($\hat{y} = 3.00 + 0.50x$), pero su geometría es completamente distinta.
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones Dataset I, II, III, IV -->
+        <div class="flex flex-wrap gap-1.5 shrink-0">
+          <button type="button" data-ans="I" class="ans-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-700 text-white shadow-2xs transition cursor-pointer">
+            Dataset I (Lineal)
+          </button>
+          <button type="button" data-ans="II" class="ans-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 transition cursor-pointer">
+            Dataset II (Curva)
+          </button>
+          <button type="button" data-ans="III" class="ans-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 transition cursor-pointer">
+            Dataset III (Outlier)
+          </button>
+          <button type="button" data-ans="IV" class="ans-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 transition cursor-pointer">
+            Dataset IV (Palanca)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA SUPERIOR: PANEL DE CONTROLES (4 COL) + VISUALIZACIONES Y KPIS (8 COL) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- =================================================================== -->
+      <!-- PANEL IZQUIERDO: MANIPULACIÓN, AJUSTE MANUAL Y PREDICTOR (4 COL)    -->
+      <!-- =================================================================== -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            1. Controles del Modelo
+          </h2>
+          <span id="badgePointCount" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+            n = 12 pares
+          </span>
+        </div>
+
+        <!-- Manipulación Directa y Punto Influyente -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Experimentación en el Plano</span>
+            <button id="btnAddManualPoint" type="button" class="text-[11px] font-bold text-blue-700 hover:underline cursor-pointer">
+              + Fila en tabla
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-snug">
+            <strong>Clic</strong> en el lienzo agrega un punto · <strong>Arrastra</strong> para mover · <strong>Doble clic</strong> elimina.
+          </p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btnAddInfluential" type="button" class="py-2 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 rounded-xl text-xs font-bold transition shadow-2xs cursor-pointer">
+              + Punto Influyente / Outlier
+            </button>
+            <button id="btnClearPoints" type="button" class="py-2 px-2.5 bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 hover:border-rose-300 rounded-xl text-xs font-semibold transition cursor-pointer">
+              Limpiar Nube
+            </button>
+          </div>
+        </div>
+
+        <!-- MODO DE AJUSTE MANUAL VS. MÍNIMOS CUADRADOS (OLS) -->
+        <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-blue-950 cursor-pointer select-none">
+              <input id="chkManualLine" type="checkbox" class="accent-blue-700 rounded w-4 h-4" />
+              <span>Activar Recta Manual del Estudiante</span>
+            </label>
+          </div>
+
+          <div id="manualControlsBox" class="hidden space-y-3 pt-1 border-t border-blue-200/80">
+            <!-- Deslizador Pendiente Manual -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <span>Pendiente manual ($m_{\text{manual}}$):</span>
+                <span id="labelManualM" class="font-mono font-bold text-indigo-800">0.50</span>
+              </div>
+              <input id="sliderManualM" type="range" min="-5" max="5" step="0.05" value="0.5" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+
+            <!-- Deslizador Intercepto Manual -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <span>Intercepto manual ($b_{\text{manual}}$):</span>
+                <span id="labelManualB" class="font-mono font-bold text-indigo-800">3.00</span>
+              </div>
+              <input id="sliderManualB" type="range" min="-20" max="50" step="0.2" value="3.0" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+
+            <!-- Comparador de SSE Manual vs SSE Óptimo -->
+            <div class="bg-white rounded-xl border border-indigo-200 p-2.5 space-y-1.5 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-600 font-medium">Área Total Manual ($SSE_{\text{man}}$):</span>
+                <span id="sseManualVal" class="font-mono font-extrabold text-indigo-700">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600 font-medium">Mínimo Posible ($SSE_{\text{OLS}}$):</span>
+                <span id="sseOlsVal" class="font-mono font-extrabold text-emerald-700">-</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-1">
+                <div id="sseRatioBar" class="bg-indigo-600 h-full transition-all" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <button id="btnSnapToOls" type="button" class="w-full py-2 px-3 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+              Optimizar a Mínimos Cuadrados (OLS)
+            </button>
+          </div>
+        </div>
+
+        <!-- PREDICTOR INTERACTIVO x0 -> y_hat_0 CON ALERTA DE EXTRAPOLACIÓN -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+              Predictor Lineal ($x_0 \to \hat{y}_0$)
+            </span>
+            <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 cursor-pointer">
+              <input id="chkShowPredictor" type="checkbox" checked class="accent-blue-600 rounded" />
+              <span>Mostrar</span>
+            </label>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="inputPredictX" class="text-xs font-semibold text-slate-700">Valor de entrada ($x_0$):</label>
+              <input id="inputPredictX" type="number" step="0.5" value="6.0" class="w-20 text-right text-xs font-bold text-blue-900 bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <input id="sliderPredictX" type="range" min="0" max="20" step="0.2" value="6.0" class="w-full accent-blue-600 cursor-pointer" />
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600">Predicción $\hat{y}_0 = m x_0 + b$:</span>
+            <span id="predictedYOutput" class="text-base font-extrabold text-blue-800 font-mono">-</span>
+          </div>
+
+          <!-- Alerta dinámica de extrapolación -->
+          <div id="extrapolationAlert" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-[11px] leading-snug flex items-start gap-2">
+            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.5A1 1 0 002.76 20h18.48a1 1 0 00.87-1.5l-8.4-14.5a1 1 0 00-1.74 0z" />
+            </svg>
+            <div>
+              <strong>¡Precaución — Extrapolación!</strong> El valor $x_0$ está fuera del rango observado $[x_{\min}, x_{\max}]$. La tendencia lineal podría no mantenerse fuera de los datos medidos.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- PANEL CENTRAL: KPIS + DIAGNÓSTICO + GRÁFICOS SVG (8 COLUMNAS)       -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- Tarjetas KPI del Modelo de Regresión -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+          <!-- Ecuación de la Recta -->
+          <div class="col-span-2 sm:col-span-3 xl:col-span-2 bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Recta de Regresión ($\hat{y} = mx + b$)</span>
+            <p id="kpiEquation" class="text-base sm:text-lg font-extrabold text-blue-900 font-mono mt-1 truncate">ŷ = 0.50x + 3.00</p>
+            <p id="kpiCentroid" class="text-[11px] text-slate-500 mt-0.5 truncate">Centroide (x̄, ȳ) = (0.0, 0.0)</p>
+          </div>
+
+          <!-- Correlación de Pearson r -->
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-indigo-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Correlación ($r$)</span>
+            <p id="kpiPearsonR" class="text-xl sm:text-2xl font-extrabold text-indigo-800 mt-1">+0.920</p>
+            <p id="kpiPearsonSub" class="text-[11px] text-slate-500 mt-0.5 truncate">Positiva fuerte</p>
+          </div>
+
+          <!-- Determinación R^2 -->
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Determinación ($R^2$)</span>
+            <p id="kpiRSquared" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">84.6 %</p>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate">Varianza explicada</p>
+          </div>
+
+          <!-- Error Cuadrático SSE -->
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-amber-500 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Suma Errores ($SSE$)</span>
+            <p id="kpiSSE" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">12.40</p>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate">$\sum (y_i - \hat{y}_i)^2$</p>
+          </div>
+        </div>
+
+        <!-- Diagnóstico Cualitativo Automático de Correlación -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="corrStrengthBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-200 shrink-0">
+              Positiva Muy Fuerte
+            </span>
+            <p id="corrDiagnosticText" class="text-xs sm:text-sm text-slate-700">
+              Calculando interpretación de la relación lineal...
+            </p>
+          </div>
+        </div>
+
+        <!-- LIENZO PRINCIPAL SVG: DIAGRAMA DE DISPERSIÓN, RECTA OLS, RESIDUALES Y CUADRADOS -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Barra de interruptores visuales -->
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h2 id="scatterChartTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                Diagrama de Dispersión y Recta de Mínimos Cuadrados
+              </h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+                <input id="chkShowResiduals" type="checkbox" checked class="accent-rose-600 rounded" />
+                <span>Residuales ($e_i$)</span>
+              </label>
+
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+                <input id="chkShowSquares" type="checkbox" class="accent-amber-600 rounded" />
+                <span>Cuadrados ($e_i^2$)</span>
+              </label>
+
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+                <input id="chkShowCentroid" type="checkbox" checked class="accent-emerald-600 rounded" />
+                <span>Centroide $(\bar{x}, \bar{y})$</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Lienzo SVG Principal -->
+          <div class="p-3 sm:p-5">
+            <div class="w-full bg-slate-50/70 rounded-xl border border-slate-200/80 p-2 relative">
+              <svg id="scatterSvg" viewBox="0 0 800 430" class="w-full h-auto max-h-[440px] select-none touch-none overflow-visible" role="img" aria-label="Diagrama de dispersión y regresión lineal"></svg>
+            </div>
+
+            <!-- Leyenda del plano -->
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-4 h-0.5 bg-blue-700 inline-block"></span> Recta Óptima OLS ($\hat{y} = mx + b$)
+              </span>
+              <span id="legendManualItem" class="hidden inline-flex items-center gap-1.5 font-medium">
+                <span class="w-4 h-0.5 border-t-2 border-dashed border-indigo-600 inline-block"></span> Recta Manual del Estudiante
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rotate-45 bg-emerald-500 border border-emerald-900 inline-block"></span> Centroide $(\bar{x}, \bar{y})$
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-0.5 bg-rose-500 inline-block"></span> Residual $e_i = y_i - \hat{y}_i$
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-full bg-amber-500 border border-amber-900 inline-block"></span> Predicción $(x_0, \hat{y}_0)$
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRÁFICO SECUNDARIO INFERIOR: DIAGRAMA DE RESIDUALES (e_i vs x_i) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800">
+              Diagrama de Residuales ($e_i = y_i - \hat{y}_i$ vs. $x_i$) — Diagnóstico de Linealidad
+            </h3>
+            <span class="text-[11px] text-slate-500">
+              Un buen modelo lineal muestra puntos dispersos al azar alrededor de $e = 0$ sin forma de curva
+            </span>
+          </div>
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/60 rounded-xl border border-slate-200/70 p-1.5">
+              <svg id="residualSvg" viewBox="0 0 800 175" class="w-full h-auto max-h-[180px] select-none overflow-visible" role="img" aria-label="Gráfico de residuales"></svg>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FILA INFERIOR: TABLA DE PARES (x_i, y_i) + FÓRMULAS KATEX + RETOS     -->
+    <!-- ===================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- TABLA EDITABLE DE DATOS Y RESIDUALES (6 COLUMNAS) -->
+      <section class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              2. Tabla de Observaciones, Ajustes y Residuales
+            </h2>
+            <p class="text-xs text-slate-500">Edita cualquier valor numérico $x_i$ o $y_i$ directamente en la tabla</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-blue-950 text-white uppercase tracking-wider">
+                <th class="py-2.5 px-3 font-semibold">#</th>
+                <th id="thVarX" class="py-2.5 px-3 font-semibold text-right">$x_i$</th>
+                <th id="thVarY" class="py-2.5 px-3 font-semibold text-right">$y_i$</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Est. ($\hat{y}_i$)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Res. ($e_i$)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">$e_i^2$</th>
+                <th class="py-2.5 px-2 font-semibold text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="pointsTableBody" class="divide-y divide-slate-200 text-slate-700">
+              <!-- Filas dinámicas -->
+            </tbody>
+            <tfoot id="pointsTableFoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+              <!-- Totales dinámicos -->
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- INSPECTOR MATEMÁTICO KATEX + PREGUNTAS GUÍA SABER 11 (6 COLUMNAS) -->
+      <div class="lg:col-span-6 space-y-6">
+        <!-- Inspector Paso a Paso -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              3. Inspector de Fórmulas (Mínimos Cuadrados y Pearson)
+            </h2>
+            <p class="text-xs text-slate-500">Cálculo simbólico y numérico paso a paso en vivo</p>
+          </div>
+
+          <div id="mathInspectorBody" class="p-5 space-y-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <!-- KaTeX dinámico -->
+          </div>
+        </section>
+
+        <!-- Preguntas Guía Tipo Saber 11 -->
+        <section class="bg-blue-50/80 rounded-2xl border border-blue-200 p-5 space-y-2.5">
+          <div class="flex items-center gap-2.5 border-b border-blue-200/80 pb-2.5">
+            <span class="bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Retos Saber 11°</span>
+            <h2 id="promptsHeading" class="text-sm sm:text-base font-bold text-blue-950">
+              Preguntas de Indagación para Estudiantes
+            </h2>
+          </div>
+
+          <div id="classroomPromptsBody" class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <!-- Preguntas dinámicas según escenario -->
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Módulo 7: Correlación y Regresión Lineal
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ESCENARIOS PRECARGADOS Y CUARTETO DE ANSCOMBE
+    // =========================================================================
+    const ANSCOMBE_DATASETS = {
+      I: {
+        label: "Dataset I (Relación Lineal Clásica)",
+        points: [
+          { x: 10, y: 8.04 }, { x: 8, y: 6.95 }, { x: 13, y: 7.58 }, { x: 9, y: 8.81 },
+          { x: 11, y: 8.33 }, { x: 14, y: 9.96 }, { x: 6, y: 7.24 }, { x: 4, y: 4.26 },
+          { x: 12, y: 10.84 }, { x: 7, y: 4.82 }, { x: 5, y: 5.68 }
+        ]
+      },
+      II: {
+        label: "Dataset II (Curva Cuadrática No Lineal)",
+        points: [
+          { x: 10, y: 9.14 }, { x: 8, y: 8.14 }, { x: 13, y: 8.74 }, { x: 9, y: 8.77 },
+          { x: 11, y: 9.26 }, { x: 14, y: 8.10 }, { x: 6, y: 6.13 }, { x: 4, y: 3.10 },
+          { x: 12, y: 9.13 }, { x: 7, y: 7.26 }, { x: 5, y: 4.74 }
+        ]
+      },
+      III: {
+        label: "Dataset III (Recta Perfecta + 1 Outlier Vertical)",
+        points: [
+          { x: 10, y: 7.46 }, { x: 8, y: 6.77 }, { x: 13, y: 12.74 }, { x: 9, y: 7.11 },
+          { x: 11, y: 7.81 }, { x: 14, y: 8.84 }, { x: 6, y: 6.08 }, { x: 4, y: 5.39 },
+          { x: 12, y: 8.15 }, { x: 7, y: 6.42 }, { x: 5, y: 5.73 }
+        ]
+      },
+      IV: {
+        label: "Dataset IV (Punto de Alto Apalancamiento)",
+        points: [
+          { x: 8, y: 6.58 }, { x: 8, y: 5.76 }, { x: 8, y: 7.71 }, { x: 8, y: 8.84 },
+          { x: 8, y: 8.47 }, { x: 8, y: 7.04 }, { x: 8, y: 5.25 }, { x: 19, y: 12.50 },
+          { x: 8, y: 5.56 }, { x: 8, y: 7.91 }, { x: 8, y: 6.89 }
+        ]
+      }
+    };
+
+    const SCENARIOS = {
+      estudio_nota: {
+        title: "Horas de Estudio Semanal vs. Calificación en Examen",
+        xName: "Horas de Estudio (h)",
+        yName: "Calificación (0 - 5)",
+        predictX: 6.5,
+        points: [
+          { x: 1.0, y: 2.1 }, { x: 1.5, y: 2.4 }, { x: 2.0, y: 2.3 }, { x: 2.5, y: 2.9 },
+          { x: 3.0, y: 3.1 }, { x: 3.5, y: 3.0 }, { x: 4.0, y: 3.5 }, { x: 4.5, y: 3.7 },
+          { x: 5.0, y: 3.6 }, { x: 5.5, y: 4.1 }, { x: 6.0, y: 4.3 }, { x: 7.0, y: 4.7 },
+          { x: 7.5, y: 4.6 }, { x: 8.0, y: 4.9 }
+        ],
+        prompts: [
+          "<strong>1. Interpretación de la pendiente ($m$):</strong> Observa la ecuación $\\hat{y} = mx + b$. En este contexto, ¿qué significa el valor numérico de la pendiente $m$ en términos de puntos ganados por cada hora adicional de estudio?",
+          "<strong>2. Competencia de Mínimos Cuadrados:</strong> Activa la casilla <em>\"Activar Recta Manual del Estudiante\"</em> y marca <em>\"Cuadrados ($e_i^2$)\"</em>. Mueve los deslizadores $m_{\\text{manual}}$ y $b_{\\text{manual}}$ intentando reducir el área amarilla total ($SSE_{\\text{man}}$) hasta igualar $SSE_{\\text{OLS}}$. ¿Qué punto obligatorio atraviesa siempre la recta óptima?",
+          "<strong>3. Riesgo de Extrapolación:</strong> En el Predictor Lineal, ingresa $x_0 = 15$ horas de estudio. ¿Por qué el modelo arroja una nota mayor a $5.0$ (imposible en la escala escolar) y qué enseña esto sobre extrapolar fuera del rango de datos?"
+        ]
+      },
+      temp_calefaccion: {
+        title: "Temperatura Exterior vs. Consumo Diario de Calefacción",
+        xName: "Temperatura (°C)",
+        yName: "Consumo Gas (m³)",
+        predictX: 12.0,
+        points: [
+          { x: 2, y: 46 }, { x: 4, y: 43 }, { x: 5, y: 40 }, { x: 7, y: 38 },
+          { x: 9, y: 33 }, { x: 11, y: 31 }, { x: 13, y: 27 }, { x: 15, y: 25 },
+          { x: 17, y: 20 }, { x: 19, y: 18 }, { x: 21, y: 14 }, { x: 23, y: 12 }
+        ],
+        prompts: [
+          "<strong>1. Dirección negativa de la correlación ($r < 0$):</strong> Explica por qué el coeficiente de correlación de Pearson $r$ y la pendiente $m$ tienen signo negativo en este escenario. ¿Qué sucede con el consumo de gas cuando sube la temperatura?",
+          "<strong>2. Coeficiente de Determinación ($R^2$):</strong> El valor de $R^2$ supera el $95\\%$. ¿Cómo se interpreta este porcentaje respecto a la variación del consumo de calefacción explicada por la temperatura?",
+          "<strong>3. Significado del intercepto ($b$):</strong> ¿Qué representa el valor de $b$ en la recta $\\hat{y} = mx + b$ cuando la temperatura exterior es exactamente $x = 0^\\circ\\text{C}$?"
+        ]
+      },
+      estatura_mat: {
+        title: "Estatura del Estudiante vs. Nota de Matemáticas",
+        xName: "Estatura (cm)",
+        yName: "Nota Matemáticas",
+        predictX: 168,
+        points: [
+          { x: 152, y: 4.2 }, { x: 155, y: 2.8 }, { x: 158, y: 3.9 }, { x: 160, y: 3.1 },
+          { x: 163, y: 4.6 }, { x: 165, y: 2.5 }, { x: 167, y: 3.7 }, { x: 170, y: 4.4 },
+          { x: 172, y: 2.9 }, { x: 175, y: 3.8 }, { x: 178, y: 3.2 }, { x: 181, y: 4.1 }
+        ],
+        prompts: [
+          "<strong>1. Correlación cercana a cero ($r \\approx 0$):</strong> Observa la nube de puntos y la pendiente casi horizontal de la recta. Si un estudiante mide $180\\text{ cm}$ frente a otro de $155\\text{ cm}$, ¿permite la estatura predecir su nota en matemáticas?",
+          "<strong>2. Mejor predicción sin correlación:</strong> Cuando $r \\approx 0$ y $m \\approx 0$, ¿a qué valor estadístico se aproxima la predicción $\\hat{y}_0 = mx_0 + b$ para cualquier estatura $x_0$?",
+          "<strong>3. Efecto de un único punto extremo:</strong> Presiona el botón <strong>\"+ Punto Influyente / Outlier\"</strong>. Observa cómo un solo estudiante muy alto con nota extrema puede fabricar una correlación artificial ($r$ sube) donde antes no existía relación."
+        ]
+      },
+      anscombe: {
+        title: "Cuarteto de Anscombe (1973)",
+        xName: "Variable X",
+        yName: "Variable Y",
+        predictX: 10.0,
+        anscombeSub: "I",
+        points: ANSCOMBE_DATASETS.I.points,
+        prompts: [
+          "<strong>1. Comparación de los 4 Datasets:</strong> Alterna entre los botones <strong>Dataset I, II, III y IV</strong> en el banner superior. Verifica que en los cuatro casos $\\bar{x} = 9.0$, $\\bar{y} = 7.5$, $r = 0.816$ y $\\hat{y} = 3.00 + 0.50x$. ¿Por qué los estadísticos resumen solos engañan?",
+          "<strong>2. Detección en el Diagrama de Residuales:</strong> Selecciona el <strong>Dataset II</strong> (curva parabólica) y observa el gráfico inferior de <em>Diagrama de Residuales ($e_i$ vs. $x_i$)</em>. ¿Por qué los residuales forman un arco invertido en lugar de distribuirse aleatoriamente?",
+          "<strong>3. Efecto palanca vs. Outlier vertical:</strong> En el <strong>Dataset III</strong>, arrastra hacia abajo el único punto atípico en $x = 13$ hasta alinearlo con los demás y observa cómo $r$ sube de $0.816$ a $1.000$."
+        ]
+      }
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      scenarioKey: "estudio_nota",
+      anscombeSub: "I",
+      xName: "Horas de Estudio (h)",
+      yName: "Calificación (0 - 5)",
+      points: [],
+      ols: null,
+
+      // Opciones visuales
+      showResiduals: true,
+      showSquares: false,
+      showCentroid: true,
+      showPredictor: true,
+      predictX: 6.5,
+
+      // Modo recta manual del estudiante
+      manualMode: false,
+      manualM: 0.5,
+      manualB: 2.0,
+
+      // Arrastre en SVG
+      draggingIdx: null,
+      lockedBounds: null // { xMin, xMax, yMin, yMax }
+    };
+
+    // Referencias DOM
+    const dom = {
+      scenarioSelect: document.getElementById("scenarioSelect"),
+      btnResetScenario: document.getElementById("btnResetScenario"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      anscombeBanner: document.getElementById("anscombeBanner"),
+      ansBtns: document.querySelectorAll(".ans-btn"),
+
+      badgePointCount: document.getElementById("badgePointCount"),
+      btnAddManualPoint: document.getElementById("btnAddManualPoint"),
+      btnAddInfluential: document.getElementById("btnAddInfluential"),
+      btnClearPoints: document.getElementById("btnClearPoints"),
+
+      // Ajuste manual
+      chkManualLine: document.getElementById("chkManualLine"),
+      manualControlsBox: document.getElementById("manualControlsBox"),
+      sliderManualM: document.getElementById("sliderManualM"),
+      labelManualM: document.getElementById("labelManualM"),
+      sliderManualB: document.getElementById("sliderManualB"),
+      labelManualB: document.getElementById("labelManualB"),
+      sseManualVal: document.getElementById("sseManualVal"),
+      sseOlsVal: document.getElementById("sseOlsVal"),
+      sseRatioBar: document.getElementById("sseRatioBar"),
+      btnSnapToOls: document.getElementById("btnSnapToOls"),
+
+      // Predictor
+      chkShowPredictor: document.getElementById("chkShowPredictor"),
+      inputPredictX: document.getElementById("inputPredictX"),
+      sliderPredictX: document.getElementById("sliderPredictX"),
+      predictedYOutput: document.getElementById("predictedYOutput"),
+      extrapolationAlert: document.getElementById("extrapolationAlert"),
+
+      // KPIs y Diagnóstico
+      kpiEquation: document.getElementById("kpiEquation"),
+      kpiCentroid: document.getElementById("kpiCentroid"),
+      kpiPearsonR: document.getElementById("kpiPearsonR"),
+      kpiPearsonSub: document.getElementById("kpiPearsonSub"),
+      kpiRSquared: document.getElementById("kpiRSquared"),
+      kpiSSE: document.getElementById("kpiSSE"),
+      corrStrengthBadge: document.getElementById("corrStrengthBadge"),
+      corrDiagnosticText: document.getElementById("corrDiagnosticText"),
+
+      // Gráficos SVG
+      scatterChartTitle: document.getElementById("scatterChartTitle"),
+      chkShowResiduals: document.getElementById("chkShowResiduals"),
+      chkShowSquares: document.getElementById("chkShowSquares"),
+      chkShowCentroid: document.getElementById("chkShowCentroid"),
+      scatterSvg: document.getElementById("scatterSvg"),
+      legendManualItem: document.getElementById("legendManualItem"),
+      residualSvg: document.getElementById("residualSvg"),
+
+      // Tabla, Fórmulas y Preguntas
+      thVarX: document.getElementById("thVarX"),
+      thVarY: document.getElementById("thVarY"),
+      pointsTableBody: document.getElementById("pointsTableBody"),
+      pointsTableFoot: document.getElementById("pointsTableFoot"),
+      mathInspectorBody: document.getElementById("mathInspectorBody"),
+      promptsHeading: document.getElementById("promptsHeading"),
+      classroomPromptsBody: document.getElementById("classroomPromptsBody"),
+
+      // Tooltip & Toast
+      chartTooltip: document.getElementById("chartTooltip"),
+      toastMessage: document.getElementById("toastMessage"),
+      toastText: document.getElementById("toastText")
+    };
+
+    // =========================================================================
+    // UTILIDADES Y RENDERIZADO KATEX
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toastText.textContent = msg;
+      dom.toastMessage.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => dom.toastMessage.classList.add("hidden"), 2800);
+    }
+
+    function fmt(val, dec = 2) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "-";
+      return Number(val.toFixed(dec)).toString();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function triggerMathRender(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // MOTOR DE CÁLCULO: MÍNIMOS CUADRADOS (OLS) Y CORRELACIÓN DE PEARSON
+    // =========================================================================
+    function computeLinearRegression(pts) {
+      const n = pts.length;
+      if (n < 2) return null;
+
+      let sumX = 0, sumY = 0;
+      for (const p of pts) {
+        sumX += p.x;
+        sumY += p.y;
+      }
+      const meanX = sumX / n;
+      const meanY = sumY / n;
+
+      let Sxx = 0, Syy = 0, Sxy = 0;
+      for (const p of pts) {
+        const dx = p.x - meanX;
+        const dy = p.y - meanY;
+        Sxx += dx * dx;
+        Syy += dy * dy;
+        Sxy += dx * dy;
+      }
+
+      const m = Sxx > 1e-12 ? Sxy / Sxx : 0;
+      const b = meanY - m * meanX;
+
+      const denomR = Math.sqrt(Sxx * Syy);
+      const r = denomR > 1e-12 ? Math.max(-1, Math.min(1, Sxy / denomR)) : 0;
+      const r2 = r * r;
+
+      let sse = 0;
+      const rows = pts.map((p, idx) => {
+        const yHat = m * p.x + b;
+        const err = p.y - yHat;
+        const errSq = err * err;
+        sse += errSq;
+        return {
+          idx,
+          x: p.x,
+          y: p.y,
+          yHat,
+          err,
+          errSq
+        };
+      });
+
+      const xMin = Math.min(...pts.map(p => p.x));
+      const xMax = Math.max(...pts.map(p => p.x));
+      const yMin = Math.min(...pts.map(p => p.y));
+      const yMax = Math.max(...pts.map(p => p.y));
+
+      return {
+        n,
+        meanX,
+        meanY,
+        Sxx,
+        Syy,
+        Sxy,
+        m,
+        b,
+        r,
+        r2,
+        sse,
+        rows,
+        xMin,
+        xMax,
+        yMin,
+        yMax
+      };
+    }
+
+    function computePlotBounds(pts) {
+      if (!pts || pts.length === 0) {
+        return { xMin: 0, xMax: 10, yMin: 0, yMax: 10 };
+      }
+      const xs = pts.map(p => p.x);
+      const ys = pts.map(p => p.y);
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const minY = Math.min(...ys);
+      const maxY = Math.max(...ys);
+
+      const spanX = Math.max(maxX - minX, 2);
+      const spanY = Math.max(maxY - minY, 2);
+
+      return {
+        xMin: Math.floor((minX - spanX * 0.16) * 10) / 10,
+        xMax: Math.ceil((maxX + spanX * 0.18) * 10) / 10,
+        yMin: Math.floor((minY - spanY * 0.18) * 10) / 10,
+        yMax: Math.ceil((maxY + spanY * 0.18) * 10) / 10
+      };
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN GLOBAL DE ESTADO Y VISTAS
+    // =========================================================================
+    function updateAll(keepBounds = false) {
+      const n = state.points.length;
+      dom.badgePointCount.textContent = `n = ${n} ${n === 1 ? "par" : "pares"}`;
+
+      state.ols = computeLinearRegression(state.points);
+
+      if (!keepBounds || !state.lockedBounds) {
+        state.lockedBounds = computePlotBounds(state.points);
+        updatePredictorSliderRange();
+      }
+
+      renderKpisAndDiagnostic();
+      updateManualComparison();
+      updatePredictorOutput();
+      renderScatterSvg();
+      renderResidualSvg();
+      renderPointsTable();
+      renderMathInspector();
+    }
+
+    function renderKpisAndDiagnostic() {
+      const o = state.ols;
+      if (!o) {
+        dom.kpiEquation.textContent = "Se requieren ≥ 2 puntos";
+        dom.kpiCentroid.textContent = "Centroide (x̄, ȳ) = -";
+        dom.kpiPearsonR.textContent = "-";
+        dom.kpiRSquared.textContent = "-";
+        dom.kpiSSE.textContent = "-";
+        dom.corrStrengthBadge.textContent = "Sin datos";
+        dom.corrDiagnosticText.textContent = "Agrega al menos 2 puntos en el plano cartesiano.";
+        return;
+      }
+
+      const signB = o.b >= 0 ? "+" : "−";
+      dom.kpiEquation.textContent = `ŷ = ${fmt(o.m, 3)}x ${signB} ${fmt(Math.abs(o.b), 3)}`;
+      dom.kpiCentroid.textContent = `Centroide (x̄, ȳ) = (${fmt(o.meanX, 2)}, ${fmt(o.meanY, 2)})`;
+
+      const rSign = o.r > 0.0005 ? "+" : "";
+      dom.kpiPearsonR.textContent = `${rSign}${o.r.toFixed(3)}`;
+      dom.kpiRSquared.textContent = `${(o.r2 * 100).toFixed(1)} %`;
+      dom.kpiSSE.textContent = fmt(o.sse, 2);
+
+      // Clasificación cualitativa de fuerza y dirección de r
+      const absR = Math.abs(o.r);
+      const dirText = o.r > 0.05 ? "Positiva" : (o.r < -0.05 ? "Negativa" : "Nula");
+      let strengthLabel = "";
+      let badgeClasses = "";
+      let detailMsg = "";
+
+      if (absR >= 0.85) {
+        strengthLabel = `${dirText} Muy Fuerte`;
+        badgeClasses = "bg-emerald-100 text-emerald-900 border-emerald-300";
+        detailMsg = `Existe una asociación lineal ${dirText.toLowerCase()} muy estrecha ($r = ${rSign}${o.r.toFixed(3)}$). El modelo lineal explica el <strong>${(o.r2 * 100).toFixed(1)}%</strong> de la variabilidad de ${escapeHtml(state.yName)}.`;
+      } else if (absR >= 0.60) {
+        strengthLabel = `${dirText} Moderada-Fuerte`;
+        badgeClasses = "bg-blue-100 text-blue-900 border-blue-300";
+        detailMsg = `Tendencia lineal ${dirText.toLowerCase()} clara ($r = ${rSign}${o.r.toFixed(3)}$), aunque con dispersión moderada alrededor de la recta ($R^2 = ${(o.r2 * 100).toFixed(1)}\\%$).`;
+      } else if (absR >= 0.25) {
+        strengthLabel = `${dirText} Débil`;
+        badgeClasses = "bg-amber-100 text-amber-900 border-amber-300";
+        detailMsg = `Relación lineal débil ($r = ${rSign}${o.r.toFixed(3)}$); la mayor parte de la variación de $Y$ ($${(100 - o.r2 * 100).toFixed(1)}\\%$) responde a otros factores distintos a $X$.`;
+      } else {
+        strengthLabel = "Correlación Lineal Nula";
+        badgeClasses = "bg-slate-200 text-slate-800 border-slate-300";
+        detailMsg = `No existe tendencia lineal apreciable ($r = ${rSign}${o.r.toFixed(3)}$, $R^2 = ${(o.r2 * 100).toFixed(1)}\\%$). Revisa el gráfico por si hubiera una relación curva no lineal.`;
+      }
+
+      dom.kpiPearsonSub.textContent = strengthLabel;
+      dom.corrStrengthBadge.textContent = strengthLabel;
+      dom.corrStrengthBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg border shrink-0 ${badgeClasses}`;
+      dom.corrDiagnosticText.innerHTML = detailMsg;
+      triggerMathRender(dom.corrDiagnosticText);
+    }
+
+    function updateManualComparison() {
+      const o = state.ols;
+      if (!o || !state.manualMode) return;
+
+      let sseMan = 0;
+      for (const p of state.points) {
+        const yMan = state.manualM * p.x + state.manualB;
+        sseMan += (p.y - yMan) ** 2;
+      }
+
+      dom.sseManualVal.textContent = fmt(sseMan, 2);
+      dom.sseOlsVal.textContent = fmt(o.sse, 2);
+
+      const efficiencyPct = sseMan > 1e-9 ? Math.min(100, Math.max(8, (o.sse / sseMan) * 100)) : 100;
+      dom.sseRatioBar.style.width = `${efficiencyPct}%`;
+    }
+
+    function updatePredictorSliderRange() {
+      if (!state.lockedBounds) return;
+      const { xMin, xMax } = state.lockedBounds;
+      const span = xMax - xMin;
+      dom.sliderPredictX.min = fmt(xMin - span * 0.25, 1);
+      dom.sliderPredictX.max = fmt(xMax + span * 0.25, 1);
+      dom.sliderPredictX.step = span > 30 ? "1" : "0.2";
+    }
+
+    function updatePredictorOutput() {
+      const o = state.ols;
+      const x0 = state.predictX;
+      if (!o) {
+        dom.predictedYOutput.textContent = "-";
+        dom.extrapolationAlert.classList.add("hidden");
+        return;
+      }
+
+      const yHat0 = o.m * x0 + o.b;
+      dom.predictedYOutput.textContent = fmt(yHat0, 2);
+
+      const isExtrapolating = x0 < o.xMin || x0 > o.xMax;
+      dom.extrapolationAlert.classList.toggle("hidden", !isExtrapolating);
+    }
+
+    // =========================================================================
+    // RENDERIZADO SVG PRINCIPAL: DISPERSIÓN, RECTA OLS, RESIDUALES Y CUADRADOS
+    // =========================================================================
+    function renderScatterSvg() {
+      const svg = dom.scatterSvg;
+      const W = 800, H = 430;
+      const pad = { top: 26, right: 34, bottom: 54, left: 64 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const bnd = state.lockedBounds || { xMin: 0, xMax: 10, yMin: 0, yMax: 10 };
+      const spanX = Math.max(bnd.xMax - bnd.xMin, 0.1);
+      const spanY = Math.max(bnd.yMax - bnd.yMin, 0.1);
+
+      const mapX = (x) => pad.left + ((x - bnd.xMin) / spanX) * plotW;
+      const mapY = (y) => pad.top + plotH - ((y - bnd.yMin) / spanY) * plotH;
+
+      let out = `
+        <defs>
+          <clipPath id="scatterPlotClip">
+            <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" />
+          </clipPath>
+        </defs>
+      `;
+
+      // Grid horizontal Y y vertical X
+      const ticks = 6;
+      for (let i = 0; i <= ticks; i++) {
+        const yVal = bnd.yMin + (spanY * i) / ticks;
+        const py = mapY(yVal);
+        out += `
+          <line x1="${pad.left}" y1="${py}" x2="${W - pad.right}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
+          <text x="${pad.left - 10}" y="${py + 4}" text-anchor="end" fill="#64748b" font-size="10.5" font-weight="500">${fmt(yVal, 1)}</text>
+        `;
+
+        const xVal = bnd.xMin + (spanX * i) / ticks;
+        const px = mapX(xVal);
+        out += `
+          <line x1="${px}" y1="${pad.top}" x2="${px}" y2="${pad.top + plotH}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
+          <text x="${px}" y="${pad.top + plotH + 18}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="500">${fmt(xVal, 1)}</text>
+        `;
+      }
+
+      // Zona interactiva transparente para agregar puntos con clic
+      out += `
+        <rect id="scatterClickZone" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" class="cursor-crosshair" />
+      `;
+
+      // Ejes principales y etiquetas
+      out += `
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" pointer-events="none" />
+        <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" pointer-events="none" />
+        <text x="16" y="${pad.top + plotH / 2}" transform="rotate(-90, 16, ${pad.top + plotH / 2})" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="700">
+          ${escapeHtml(state.yName)}
+        </text>
+        <text x="${pad.left + plotW / 2}" y="${H - 10}" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="700">
+          ${escapeHtml(state.xName)}
+        </text>
+      `;
+
+      const o = state.ols;
+      if (o) {
+        out += `<g clip-path="url(#scatterPlotClip)">`;
+
+        // 1. Cuadrados de los residuales (e_i^2) — usa recta manual si está activa, o recta OLS
+        if (state.showSquares) {
+          const activeM = state.manualMode ? state.manualM : o.m;
+          const activeB = state.manualMode ? state.manualB : o.b;
+          const sqFill = state.manualMode ? "#6366f1" : "#f59e0b";
+
+          o.rows.forEach((r) => {
+            const yPred = activeM * r.x + activeB;
+            const px = mapX(r.x);
+            const pyObs = mapY(r.y);
+            const pyPred = mapY(yPred);
+            const sidePx = Math.abs(pyObs - pyPred);
+            if (sidePx > 1.5) {
+              const topY = Math.min(pyObs, pyPred);
+              // Dibujar cuadrado hacia la derecha o izquierda según espacio disponible
+              const drawLeft = px + sidePx > W - pad.right;
+              const sqX = drawLeft ? px - sidePx : px;
+              out += `
+                <rect x="${sqX}" y="${topY}" width="${sidePx}" height="${sidePx}" fill="${sqFill}" fill-opacity="0.16" stroke="${sqFill}" stroke-opacity="0.55" stroke-width="1.2" pointer-events="none" />
+              `;
+            }
+          });
+        }
+
+        // 2. Líneas verticales de Residuales (e_i = y_i - y_hat)
+        if (state.showResiduals) {
+          const activeM = state.manualMode ? state.manualM : o.m;
+          const activeB = state.manualMode ? state.manualB : o.b;
+          const resStroke = state.manualMode ? "#4f46e5" : "#e11d48";
+
+          o.rows.forEach((r) => {
+            const yPred = activeM * r.x + activeB;
+            const px = mapX(r.x);
+            const pyObs = mapY(r.y);
+            const pyPred = mapY(yPred);
+            out += `
+              <line x1="${px}" y1="${pyObs}" x2="${px}" y2="${pyPred}" stroke="${resStroke}" stroke-width="1.6" stroke-dasharray="3 2" pointer-events="none" />
+            `;
+          });
+        }
+
+        // 3. Líneas punteadas del Centroide (x̄, ȳ)
+        if (state.showCentroid) {
+          const cx = mapX(o.meanX);
+          const cy = mapY(o.meanY);
+          out += `
+            <line x1="${cx}" y1="${pad.top}" x2="${cx}" y2="${pad.top + plotH}" stroke="#10b981" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.7" pointer-events="none" />
+            <line x1="${pad.left}" y1="${cy}" x2="${W - pad.right}" y2="${cy}" stroke="#10b981" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.7" pointer-events="none" />
+          `;
+        }
+
+        // 4. Recta Óptima de Mínimos Cuadrados (OLS)
+        const x1 = bnd.xMin;
+        const x2 = bnd.xMax;
+        const y1Ols = o.m * x1 + o.b;
+        const y2Ols = o.m * x2 + o.b;
+        out += `
+          <line x1="${mapX(x1)}" y1="${mapY(y1Ols)}" x2="${mapX(x2)}" y2="${mapY(y2Ols)}" stroke="#1d4ed8" stroke-width="2.8" pointer-events="none" />
+        `;
+
+        // 5. Recta Manual del Estudiante (si está activa)
+        if (state.manualMode) {
+          const y1Man = state.manualM * x1 + state.manualB;
+          const y2Man = state.manualM * x2 + state.manualB;
+          out += `
+            <line x1="${mapX(x1)}" y1="${mapY(y1Man)}" x2="${mapX(x2)}" y2="${mapY(y2Man)}" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="7 4" pointer-events="none" />
+          `;
+        }
+
+        // 6. Proyección del Predictor (x0 -> y_hat_0)
+        if (state.showPredictor) {
+          const x0 = state.predictX;
+          const yHat0 = o.m * x0 + o.b;
+          const px0 = mapX(x0);
+          const py0 = mapY(yHat0);
+
+          out += `
+            <line x1="${px0}" y1="${pad.top + plotH}" x2="${px0}" y2="${py0}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" pointer-events="none" />
+            <line x1="${pad.left}" y1="${py0}" x2="${px0}" y2="${py0}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" pointer-events="none" />
+            <circle cx="${px0}" cy="${py0}" r="6.5" fill="#f59e0b" stroke="#78350f" stroke-width="2" pointer-events="none" />
+            <rect x="${Math.min(W - pad.right - 92, Math.max(pad.left + 4, px0 + 8))}" y="${Math.max(pad.top + 4, py0 - 24)}" width="88" height="19" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2" pointer-events="none" />
+            <text x="${Math.min(W - pad.right - 48, Math.max(pad.left + 48, px0 + 52))}" y="${Math.max(pad.top + 17, py0 - 11)}" text-anchor="middle" fill="#92400e" font-size="10" font-weight="800" pointer-events="none">
+              ŷ₀ = ${fmt(yHat0, 2)}
+            </text>
+          `;
+        }
+
+        // 7. Rombo del Centroide (x̄, ȳ)
+        if (state.showCentroid) {
+          const cx = mapX(o.meanX);
+          const cy = mapY(o.meanY);
+          out += `
+            <polygon points="${cx},${cy - 7} ${cx + 7},${cy} ${cx},${cy + 7} ${cx - 7},${cy}" fill="#10b981" stroke="#064e3b" stroke-width="1.8" pointer-events="none" />
+          `;
+        }
+
+        out += `</g>`;
+      }
+
+      // 8. Puntos observados arrastrables (x_i, y_i)
+      state.points.forEach((p, idx) => {
+        const px = mapX(p.x);
+        const py = mapY(p.y);
+        out += `
+          <circle
+            cx="${px}"
+            cy="${py}"
+            r="6.5"
+            fill="#2563eb"
+            stroke="#ffffff"
+            stroke-width="2"
+            class="scatter-dot cursor-grab active:cursor-grabbing hover:scale-125 transition-transform"
+            data-idx="${idx}"
+          />
+        `;
+      });
+
+      svg.innerHTML = out;
+
+      // Eventos interactivos en los puntos
+      svg.querySelectorAll(".scatter-dot").forEach((dotEl) => {
+        const idx = Number(dotEl.getAttribute("data-idx"));
+        const p = state.points[idx];
+        const row = state.ols ? state.ols.rows[idx] : null;
+
+        dotEl.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          state.draggingIdx = idx;
+          dotEl.setPointerCapture(e.pointerId);
+          hideTooltip();
+        });
+
+        dotEl.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          if (state.points.length <= 2) {
+            showToast("Se requieren al menos 2 puntos para calcular la recta.");
+            return;
+          }
+          state.points.splice(idx, 1);
+          updateAll(true);
+          showToast(`Punto (${fmt(p.x, 1)}, ${fmt(p.y, 1)}) eliminado.`);
+        });
+
+        dotEl.addEventListener("mousemove", (e) => {
+          if (state.draggingIdx !== null) return;
+          const extra = row
+            ? `<div>Estimado ($\hat{y}_i$): <b>${fmt(row.yHat, 2)}</b></div>
+               <div>Residual ($e_i$): <b>${row.err >= 0 ? "+" : ""}${fmt(row.err, 2)}</b> (e² = ${fmt(row.errSq, 2)})</div>`
+            : "";
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-0.5">Observación #${idx + 1}: (${fmt(p.x, 2)}, ${fmt(p.y, 2)})</div>
+            ${extra}
+            <div class="text-[10px] text-slate-300 mt-1">Arrastra para mover · Doble clic para eliminar</div>
+          `);
+        });
+
+        dotEl.addEventListener("mouseleave", hideTooltip);
+      });
+
+      // Clic en el área vacía del plano para agregar un punto nuevo
+      const clickZone = svg.getElementById("scatterClickZone");
+      if (clickZone) {
+        clickZone.addEventListener("click", (e) => {
+          const pt = getSvgCoords(svg, e);
+          const newX = bnd.xMin + ((pt.x - pad.left) / plotW) * spanX;
+          const newY = bnd.yMin + ((pad.top + plotH - pt.y) / plotH) * spanY;
+          const rx = Number(newX.toFixed(1));
+          const ry = Number(newY.toFixed(1));
+          state.points.push({ x: rx, y: ry });
+          updateAll(true);
+          showToast(`Punto agregado: (${fmt(rx, 1)}, ${fmt(ry, 1)})`);
+        });
+      }
+    }
+
+    // Manejo de arrastre libre 2D en el SVG principal
+    function getSvgCoords(svgEl, evt) {
+      const rect = svgEl.getBoundingClientRect();
+      const vb = svgEl.viewBox.baseVal;
+      return {
+        x: (evt.clientX - rect.left) * (vb.width / rect.width),
+        y: (evt.clientY - rect.top) * (vb.height / rect.height)
+      };
+    }
+
+    dom.scatterSvg.addEventListener("pointermove", (e) => {
+      if (state.draggingIdx === null) return;
+      const pt = getSvgCoords(dom.scatterSvg, e);
+      const pad = { top: 26, right: 34, bottom: 54, left: 64 };
+      const plotW = 800 - pad.left - pad.right;
+      const plotH = 430 - pad.top - pad.bottom;
+
+      const bnd = state.lockedBounds;
+      const spanX = Math.max(bnd.xMax - bnd.xMin, 0.1);
+      const spanY = Math.max(bnd.yMax - bnd.yMin, 0.1);
+
+      const clampedPx = Math.max(pad.left, Math.min(pad.left + plotW, pt.x));
+      const clampedPy = Math.max(pad.top, Math.min(pad.top + plotH, pt.y));
+
+      const nx = bnd.xMin + ((clampedPx - pad.left) / plotW) * spanX;
+      const ny = bnd.yMin + ((pad.top + plotH - clampedPy) / plotH) * spanY;
+
+      state.points[state.draggingIdx] = {
+        x: Number(nx.toFixed(1)),
+        y: Number(ny.toFixed(1))
+      };
+      updateAll(true);
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (state.draggingIdx !== null) {
+        state.draggingIdx = null;
+        updateAll(false);
+      }
+    });
+
+    // =========================================================================
+    // RENDERIZADO SVG SECUNDARIO: DIAGRAMA DE RESIDUALES (e_i vs x_i)
+    // =========================================================================
+    function renderResidualSvg() {
+      const svg = dom.residualSvg;
+      const o = state.ols;
+      if (!o) {
+        svg.innerHTML = `<text x="400" y="90" text-anchor="middle" fill="#94a3b8" font-size="12">Sin datos suficientes para residuales</text>`;
+        return;
+      }
+
+      const W = 800, H = 175;
+      const pad = { top: 18, right: 34, bottom: 34, left: 64 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const bnd = state.lockedBounds;
+      const spanX = Math.max(bnd.xMax - bnd.xMin, 0.1);
+      const maxAbsErr = Math.max(...o.rows.map(r => Math.abs(r.err)), 0.5) * 1.25;
+
+      const mapX = (x) => pad.left + ((x - bnd.xMin) / spanX) * plotW;
+      const mapE = (eVal) => pad.top + plotH / 2 - (eVal / maxAbsErr) * (plotH / 2);
+      const yZero = mapE(0);
+
+      let out = `
+        <!-- Ejes y línea horizontal e = 0 -->
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#475569" stroke-width="1.3" />
+        <line x1="${pad.left}" y1="${yZero}" x2="${W - pad.right}" y2="${yZero}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="5 3" />
+        <text x="${pad.left - 8}" y="${yZero + 3.5}" text-anchor="end" fill="#0f172a" font-size="10" font-weight="700">0</text>
+        <text x="${pad.left - 8}" y="${pad.top + 8}" text-anchor="end" fill="#64748b" font-size="9.5">+${fmt(maxAbsErr, 1)}</text>
+        <text x="${pad.left - 8}" y="${pad.top + plotH}" text-anchor="end" fill="#64748b" font-size="9.5">−${fmt(maxAbsErr, 1)}</text>
+        <text x="16" y="${pad.top + plotH / 2}" transform="rotate(-90, 16, ${pad.top + plotH / 2})" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">
+          Residual eᵢ
+        </text>
+      `;
+
+      o.rows.forEach((r) => {
+        const px = mapX(r.x);
+        const py = mapE(r.err);
+        const col = r.err >= 0 ? "#1d4ed8" : "#e11d48";
+        out += `
+          <line x1="${px}" y1="${yZero}" x2="${px}" y2="${py}" stroke="${col}" stroke-width="1.6" opacity="0.7" />
+          <circle cx="${px}" cy="${py}" r="4.5" fill="${col}" stroke="#ffffff" stroke-width="1.3" />
+        `;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TABLA EDITABLE DE PARES Y RESIDUALES
+    // =========================================================================
+    function renderPointsTable() {
+      dom.thVarX.innerHTML = `${escapeHtml(state.xName)} ($x_i$)`;
+      dom.thVarY.innerHTML = `${escapeHtml(state.yName)} ($y_i$)`;
+      triggerMathRender(dom.thVarX);
+      triggerMathRender(dom.thVarY);
+
+      const o = state.ols;
+      if (!o || state.points.length === 0) {
+        dom.pointsTableBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Sin observaciones registradas.</td></tr>`;
+        dom.pointsTableFoot.innerHTML = "";
+        return;
+      }
+
+      let bodyHtml = "";
+      o.rows.forEach((r, idx) => {
+        bodyHtml += `
+          <tr class="hover:bg-blue-50/50 transition-colors">
+            <td class="py-2 px-3 font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-1.5 px-2 text-right">
+              <input type="number" step="0.1" value="${fmt(r.x, 2)}" data-idx="${idx}" data-coord="x" class="tbl-coord-input w-16 text-right font-mono font-semibold bg-slate-50 border border-slate-200 rounded px-1.5 py-1 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </td>
+            <td class="py-1.5 px-2 text-right">
+              <input type="number" step="0.1" value="${fmt(r.y, 2)}" data-idx="${idx}" data-coord="y" class="tbl-coord-input w-16 text-right font-mono font-semibold bg-slate-50 border border-slate-200 rounded px-1.5 py-1 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-blue-800">${fmt(r.yHat, 2)}</td>
+            <td class="py-2 px-3 text-right font-mono font-semibold ${r.err >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+              ${r.err >= 0 ? "+" : ""}${fmt(r.err, 2)}
+            </td>
+            <td class="py-2 px-3 text-right font-mono text-slate-600">${fmt(r.errSq, 2)}</td>
+            <td class="py-2 px-2 text-center">
+              <button type="button" data-del-idx="${idx}" class="btn-del-row text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded hover:bg-rose-50 transition cursor-pointer" title="Eliminar fila">
+                ✕
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+
+      dom.pointsTableBody.innerHTML = bodyHtml;
+
+      dom.pointsTableFoot.innerHTML = `
+        <tr>
+          <td class="py-2.5 px-3">PROM / SUMA</td>
+          <td class="py-2.5 px-3 text-right font-mono text-blue-900">x̄ = ${fmt(o.meanX, 2)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-blue-900">ȳ = ${fmt(o.meanY, 2)}</td>
+          <td class="py-2.5 px-3 text-right">-</td>
+          <td class="py-2.5 px-3 text-right font-mono">∑eᵢ = 0.00</td>
+          <td class="py-2.5 px-3 text-right font-mono text-amber-800">SSE = ${fmt(o.sse, 2)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      // Listeners de edición directa en tabla
+      dom.pointsTableBody.querySelectorAll(".tbl-coord-input").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const idx = Number(e.target.getAttribute("data-idx"));
+          const coord = e.target.getAttribute("data-coord");
+          const val = parseFloat(e.target.value);
+          if (!Number.isNaN(val) && Number.isFinite(val)) {
+            state.points[idx][coord] = val;
+            updateAll(false);
+          }
+        });
+      });
+
+      dom.pointsTableBody.querySelectorAll(".btn-del-row").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.points.length <= 2) {
+            showToast("Se requieren al menos 2 observaciones.");
+            return;
+          }
+          const idx = Number(btn.getAttribute("data-del-idx"));
+          state.points.splice(idx, 1);
+          updateAll(false);
+        });
+      });
+    }
+
+    // =========================================================================
+    // INSPECTOR DE FÓRMULAS PASO A PASO (KATEX)
+    // =========================================================================
+    function renderMathInspector() {
+      const o = state.ols;
+      if (!o) {
+        dom.mathInspectorBody.innerHTML = `<p class="text-slate-400">Ingresa al menos 2 observaciones para visualizar las fórmulas.</p>`;
+        return;
+      }
+
+      dom.mathInspectorBody.innerHTML = `
+        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-xs font-bold uppercase text-blue-900">1. Pendiente ($m$) e Intercepto ($b$) por Mínimos Cuadrados</p>
+          <div class="text-blue-950 text-xs overflow-x-auto">
+            $$m = \\frac{S_{xy}}{S_{xx}} = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2} = \\frac{${fmt(o.Sxy, 2)}}{${fmt(o.Sxx, 2)}} = \\mathbf{${fmt(o.m, 4)}}$$
+          </div>
+          <div class="text-blue-950 text-xs overflow-x-auto">
+            $$b = \\bar{y} - m\\bar{x} = ${fmt(o.meanY, 2)} - (${fmt(o.m, 4)})(${fmt(o.meanX, 2)}) = \\mathbf{${fmt(o.b, 4)}}$$
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-xs font-bold uppercase text-indigo-900">2. Coeficiente de Correlación de Pearson ($r$) y $R^2$</p>
+          <div class="text-indigo-950 text-xs overflow-x-auto">
+            $$r = \\frac{S_{xy}}{\\sqrt{S_{xx} \\cdot S_{yy}}} = \\frac{${fmt(o.Sxy, 2)}}{\\sqrt{${fmt(o.Sxx, 2)} \\cdot ${fmt(o.Syy, 2)}}} = \\mathbf{${o.r.toFixed(4)}}$$
+          </div>
+          <div class="text-indigo-950 text-xs">
+            $$R^2 = r^2 = (${o.r.toFixed(4)})^2 = \\mathbf{${(o.r2 * 100).toFixed(2)}\\%}$$
+          </div>
+        </div>
+      `;
+
+      triggerMathRender(dom.mathInspectorBody);
+    }
+
+    // =========================================================================
+    // CARGA DE ESCENARIOS, PUNTO INFLUYENTE Y EXPORTACIÓN CSV
+    // =========================================================================
+    function loadScenario(key) {
+      const sc = SCENARIOS[key];
+      if (!sc) return;
+
+      state.scenarioKey = key;
+      state.xName = sc.xName;
+      state.yName = sc.yName;
+      state.predictX = sc.predictX;
+      dom.inputPredictX.value = sc.predictX;
+      dom.sliderPredictX.value = sc.predictX;
+
+      if (key === "anscombe") {
+        dom.anscombeBanner.classList.remove("hidden");
+        const subKey = state.anscombeSub || "I";
+        state.points = ANSCOMBE_DATASETS[subKey].points.map(p => ({ ...p }));
+        highlightAnscombeBtn(subKey);
+      } else {
+        dom.anscombeBanner.classList.add("hidden");
+        state.points = sc.points.map(p => ({ ...p }));
+      }
+
+      dom.scatterChartTitle.textContent = sc.title;
+      dom.promptsHeading.textContent = `Guía de Indagación: ${sc.title}`;
+      dom.classroomPromptsBody.innerHTML = sc.prompts.map(p => `<p>${p}</p>`).join("");
+      triggerMathRender(dom.classroomPromptsBody);
+
+      updateAll(false);
+
+      // Inicializar sliders manuales cerca de la recta OLS actual
+      if (state.ols) {
+        state.manualM = Number((state.ols.m * 0.75).toFixed(2));
+        state.manualB = Number((state.ols.b + (state.ols.yMax - state.ols.yMin) * 0.12).toFixed(2));
+        dom.sliderManualM.min = fmt(state.ols.m - 3, 1);
+        dom.sliderManualM.max = fmt(state.ols.m + 3, 1);
+        dom.sliderManualM.value = state.manualM;
+        dom.labelManualM.textContent = fmt(state.manualM, 2);
+
+        const spanY = Math.max(state.ols.yMax - state.ols.yMin, 5);
+        dom.sliderManualB.min = fmt(state.ols.b - spanY, 1);
+        dom.sliderManualB.max = fmt(state.ols.b + spanY, 1);
+        dom.sliderManualB.value = state.manualB;
+        dom.labelManualB.textContent = fmt(state.manualB, 2);
+      }
+    }
+
+    function highlightAnscombeBtn(subKey) {
+      dom.ansBtns.forEach(btn => {
+        const isCurrent = btn.getAttribute("data-ans") === subKey;
+        btn.className = isCurrent
+          ? "ans-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-700 text-white shadow-2xs transition cursor-pointer"
+          : "ans-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 transition cursor-pointer";
+      });
+    }
+
+    function addInfluentialOutlier() {
+      const o = state.ols;
+      if (!o) return;
+      const spanX = Math.max(o.xMax - o.xMin, 2);
+      const spanY = Math.max(o.yMax - o.yMin, 2);
+      const newX = Number((o.xMax + spanX * 0.45).toFixed(1));
+      // Colocar en dirección opuesta a la tendencia para evidenciar el efecto palanca
+      const newY = o.m >= 0
+        ? Number((o.yMin - spanY * 0.25).toFixed(1))
+        : Number((o.yMax + spanY * 0.25).toFixed(1));
+
+      state.points.push({ x: newX, y: newY });
+      updateAll(false);
+      showToast(`Punto influyente añadido en (${fmt(newX, 1)}, ${fmt(newY, 1)}).`);
+    }
+
+    function exportRegressionCsv() {
+      const o = state.ols;
+      if (!o) {
+        showToast("No hay datos suficientes para exportar.");
+        return;
+      }
+
+      const lines = [
+        "# Laboratorio de Estadistica - Modulo 7: Correlacion y Regresion Lineal",
+        `Escenario,"${dom.scatterChartTitle.textContent.replace(/"/g, '""')}"`,
+        `Pendiente_m,${o.m.toFixed(6)}`,
+        `Intercepto_b,${o.b.toFixed(6)}`,
+        `Coeficiente_Pearson_r,${o.r.toFixed(6)}`,
+        `Coeficiente_Determinacion_R2,${o.r2.toFixed(6)}`,
+        `Suma_Cuadrados_Errores_SSE,${o.sse.toFixed(6)}`,
+        "",
+        `Observacion,${state.xName},${state.yName},Estimado_y_hat,Residual_e,Residual_Cuadrado_e2`
+      ];
+
+      o.rows.forEach((r, idx) => {
+        lines.push([
+          idx + 1,
+          r.x,
+          r.y,
+          r.yHat.toFixed(4),
+          r.err.toFixed(4),
+          r.errSq.toFixed(4)
+        ].join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `regresion_lineal_modulo7_${state.scenarioKey}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("Modelo de regresión y tabla de residuales exportados en CSV.");
+    }
+
+    // =========================================================================
+    // TOOLTIPS FLOTANTES
+    // =========================================================================
+    function showTooltip(event, html) {
+      dom.chartTooltip.innerHTML = html;
+      dom.chartTooltip.classList.remove("hidden");
+      triggerMathRender(dom.chartTooltip);
+
+      let left = event.clientX + 14;
+      let top = event.clientY + 14;
+      const rect = dom.chartTooltip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 10) left = event.clientX - rect.width - 14;
+      if (top + rect.height > window.innerHeight - 10) top = event.clientY - rect.height - 14;
+      dom.chartTooltip.style.left = `${left}px`;
+      dom.chartTooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      dom.chartTooltip.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    dom.scenarioSelect.addEventListener("change", (e) => loadScenario(e.target.value));
+
+    dom.ansBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sub = btn.getAttribute("data-ans");
+        state.anscombeSub = sub;
+        highlightAnscombeBtn(sub);
+        state.points = ANSCOMBE_DATASETS[sub].points.map(p => ({ ...p }));
+        dom.scatterChartTitle.textContent = `Cuarteto de Anscombe — ${ANSCOMBE_DATASETS[sub].label}`;
+        updateAll(false);
+      });
+    });
+
+    dom.btnResetScenario.addEventListener("click", () => {
+      loadScenario(state.scenarioKey);
+      showToast("Escenario restaurado a sus valores iniciales.");
+    });
+
+    dom.btnExportCsv.addEventListener("click", exportRegressionCsv);
+
+    dom.btnAddInfluential.addEventListener("click", addInfluentialOutlier);
+
+    dom.btnClearPoints.addEventListener("click", () => {
+      state.points = [
+        { x: 2, y: 3 },
+        { x: 8, y: 7 }
+      ];
+      updateAll(false);
+      showToast("Nube reiniciada a 2 puntos base.");
+    });
+
+    dom.btnAddManualPoint.addEventListener("click", () => {
+      const o = state.ols;
+      const nx = o ? Number(o.meanX.toFixed(1)) : 5;
+      const ny = o ? Number(o.meanY.toFixed(1)) : 5;
+      state.points.push({ x: nx, y: ny });
+      updateAll(true);
+    });
+
+    // Ajuste Manual vs OLS
+    dom.chkManualLine.addEventListener("change", (e) => {
+      state.manualMode = e.target.checked;
+      dom.manualControlsBox.classList.toggle("hidden", !state.manualMode);
+      dom.legendManualItem.classList.toggle("hidden", !state.manualMode);
+      updateManualComparison();
+      renderScatterSvg();
+    });
+
+    dom.sliderManualM.addEventListener("input", (e) => {
+      state.manualM = Number(e.target.value);
+      dom.labelManualM.textContent = fmt(state.manualM, 2);
+      updateManualComparison();
+      renderScatterSvg();
+    });
+
+    dom.sliderManualB.addEventListener("input", (e) => {
+      state.manualB = Number(e.target.value);
+      dom.labelManualB.textContent = fmt(state.manualB, 2);
+      updateManualComparison();
+      renderScatterSvg();
+    });
+
+    dom.btnSnapToOls.addEventListener("click", () => {
+      if (!state.ols) return;
+      state.manualM = Number(state.ols.m.toFixed(2));
+      state.manualB = Number(state.ols.b.toFixed(2));
+      dom.sliderManualM.value = state.manualM;
+      dom.labelManualM.textContent = fmt(state.manualM, 2);
+      dom.sliderManualB.value = state.manualB;
+      dom.labelManualB.textContent = fmt(state.manualB, 2);
+      updateManualComparison();
+      renderScatterSvg();
+      showToast("Recta manual ajustada al mínimo global OLS.");
+    });
+
+    // Predictor x0
+    dom.chkShowPredictor.addEventListener("change", (e) => {
+      state.showPredictor = e.target.checked;
+      renderScatterSvg();
+    });
+
+    dom.sliderPredictX.addEventListener("input", (e) => {
+      state.predictX = Number(e.target.value);
+      dom.inputPredictX.value = state.predictX;
+      updatePredictorOutput();
+      renderScatterSvg();
+    });
+
+    dom.inputPredictX.addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      if (!Number.isNaN(val)) {
+        state.predictX = val;
+        dom.sliderPredictX.value = val;
+        updatePredictorOutput();
+        renderScatterSvg();
+      }
+    });
+
+    // Interruptores visuales del lienzo
+    dom.chkShowResiduals.addEventListener("change", (e) => {
+      state.showResiduals = e.target.checked;
+      renderScatterSvg();
+    });
+
+    dom.chkShowSquares.addEventListener("change", (e) => {
+      state.showSquares = e.target.checked;
+      renderScatterSvg();
+    });
+
+    dom.chkShowCentroid.addEventListener("change", (e) => {
+      state.showCentroid = e.target.checked;
+      renderScatterSvg();
+    });
+
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      loadScenario("estudio_nota");
+    });
+  </script>
+</body>
+</html>

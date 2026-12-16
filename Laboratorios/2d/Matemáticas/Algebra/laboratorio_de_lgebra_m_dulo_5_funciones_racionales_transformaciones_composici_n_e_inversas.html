@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Álgebra — Módulo 5: Funciones Racionales, Transformaciones, Composición e Inversas</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (100% katex.renderToString, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Hipérbola con Asíntotas -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2.5 2.5" stroke="#fca5a5" />
+              <line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="2.5 2.5" stroke="#a5b4fc" />
+              <path stroke-linecap="round" d="M3 10c4-.3 6.8-2.2 7.5-7" />
+              <path stroke-linecap="round" d="M21 14c-4 .3-6.8 2.2-7.5 7" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Álgebra y Pensamiento Variacional • Grados 10° y 11°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Álgebra — Módulo 5: Funciones Racionales, Transformaciones, Composición e Inversas
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Banco de Transformaciones, Anatomía de Discontinuidades (Asíntotas y Huecos) y Prueba de la Recta Horizontal
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Reto Saber, Marcador y Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">Aciertos: 0 / 0</span>
+            </div>
+            <button id="btnToggleSaber" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="transforms" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Banco de Transformaciones
+        </button>
+        <button type="button" data-tab="rational" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Anatomía de Funciones Racionales
+        </button>
+        <button type="button" data-tab="composition" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Composición e Inversas
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER (BLOQUEO PEDAGÓGICO) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Tipo Saber — <span id="saberTopicTag">Funciones</span>
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Responde el Reto Saber para desbloquear la solución
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnExitSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Salir del Reto
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <div id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: BANCO DE TRANSFORMACIONES g(x) = a * f(b(x - h)) + k       -->
+    <!-- ===================================================================== -->
+    <div id="panelTransforms" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Parámetros de Transformación
+          </h2>
+          <button id="btnResetTrans" type="button" class="text-xs font-bold text-blue-700 hover:underline cursor-pointer">Restablecer</button>
+        </div>
+
+        <!-- Selector de 5 Funciones Base -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Función Base</span>
+          <div id="baseFuncBtns" class="grid grid-cols-5 gap-1.5">
+            <button type="button" data-bf="sq" class="bf-btn py-2 px-1 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"></button>
+            <button type="button" data-bf="cube" class="bf-btn py-2 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+            <button type="button" data-bf="abs" class="bf-btn py-2 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+            <button type="button" data-bf="sqrt" class="bf-btn py-2 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+            <button type="button" data-bf="inv" class="bf-btn py-2 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer"></button>
+          </div>
+        </div>
+
+        <!-- Sliders a, b, h, k, x0 -->
+        <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between font-bold text-blue-950 mb-1">
+              <label for="sliderTransA">Escala vertical / reflexión (a):</label>
+              <span id="valTransA" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">1</span>
+            </div>
+            <input id="sliderTransA" type="range" min="-3" max="3" step="0.5" value="1" class="w-full accent-blue-700 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold text-indigo-950 mb-1">
+              <label for="sliderTransB">Escala horizontal / reflexión (b):</label>
+              <span id="valTransB" class="bg-white px-2 py-0.5 rounded border border-indigo-200 font-extrabold">1</span>
+            </div>
+            <input id="sliderTransB" type="range" min="-3" max="3" step="0.5" value="1" class="w-full accent-indigo-700 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold text-slate-800 mb-1">
+              <label for="sliderTransH">Traslación horizontal (h):</label>
+              <span id="valTransH" class="bg-white px-2 py-0.5 rounded border border-slate-300 font-extrabold">0</span>
+            </div>
+            <input id="sliderTransH" type="range" min="-5" max="5" step="0.5" value="0" class="w-full accent-blue-600 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold text-slate-800 mb-1">
+              <label for="sliderTransK">Traslación vertical (k):</label>
+              <span id="valTransK" class="bg-white px-2 py-0.5 rounded border border-slate-300 font-extrabold">0</span>
+            </div>
+            <input id="sliderTransK" type="range" min="-5" max="5" step="0.5" value="0" class="w-full accent-blue-600 cursor-pointer" />
+          </div>
+          <div class="pt-2 border-t border-blue-200/70">
+            <div class="flex justify-between font-bold text-amber-950 mb-1">
+              <label for="sliderTransX0">Punto de control (x₀):</label>
+              <span id="valTransX0" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300 font-extrabold">2</span>
+            </div>
+            <input id="sliderTransX0" type="range" min="-4" max="4" step="0.5" value="2" class="w-full accent-amber-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Alerta Didáctica: Paradoja Horizontal -->
+        <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-950 space-y-1.5 leading-relaxed">
+          <strong class="block text-amber-900">💡 Paradoja Horizontal (h y b)</strong>
+          <p id="paradoxAlertText"></p>
+        </div>
+      </aside>
+
+      <!-- Plano Cartesiano SVG + Panel Algebraico KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Superposición de Curva Base y Curva Transformada
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Rastrea el vector guía desde el punto original P hasta su imagen transformada P′
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-bold">
+              <span class="text-slate-500">┄ Base f(x)</span>
+              <span class="text-blue-700">━ Transformada g(x)</span>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2 flex justify-center">
+              <svg id="transSvg" viewBox="0 0 640 420" class="w-full h-auto max-h-[420px] select-none" role="img" aria-label="Plano cartesiano de transformaciones de funciones"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Algebraico KaTeX -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950">
+            <div id="transFormulaKatex"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-slate-500">Dominio de g</span>
+              <div id="transDomKatex" class="text-blue-950"></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-slate-500">Rango de g</span>
+              <div id="transRanKatex" class="text-indigo-950"></div>
+            </div>
+            <div class="bg-amber-50/70 rounded-xl border border-amber-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-amber-900">Mapeo de Punto</span>
+              <div id="transPointKatex" class="text-amber-950"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: ANATOMÍA DE FUNCIONES RACIONALES (ASÍNTOTAS Y HUECOS)      -->
+    <!-- ===================================================================== -->
+    <div id="panelRational" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+            Función Racional
+          </h2>
+          <span id="ratTypePill" class="text-[11px] font-bold bg-rose-50 text-rose-900 px-2.5 py-1 rounded-full border border-rose-200">Asíntotas</span>
+        </div>
+
+        <!-- Selector de 5 Funciones Racionales -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Selecciona una función</span>
+          <div id="ratPresetList" class="grid grid-cols-1 gap-1.5"></div>
+        </div>
+
+        <!-- Sonda de Acercamiento Lateral x0 -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2.5 text-xs">
+          <div class="flex justify-between font-bold text-blue-950">
+            <label for="sliderRatX0">Sonda lateral (x₀):</label>
+            <span id="valRatX0" class="bg-white px-2.5 py-0.5 rounded border border-blue-300 font-extrabold text-blue-900">x₀ = 2.0</span>
+          </div>
+          <input id="sliderRatX0" type="range" min="-6" max="6" step="0.1" value="2.0" class="w-full accent-blue-700 cursor-pointer" />
+
+          <!-- Botones rápidos de acercamiento a puntos críticos -->
+          <div class="space-y-1 pt-1">
+            <span class="block text-[10px] font-bold uppercase text-slate-500">Acercarse a punto crítico:</span>
+            <div id="ratQuickCriticalBtns" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div id="ratProbeDiag" class="rounded-xl p-2.5 border font-semibold"></div>
+        </div>
+
+        <!-- Tabla Dinámica de Valores Cercanos a x0 -->
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="px-3 py-2 bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-700 uppercase">
+            Tabla de Acercamiento Lateral
+          </div>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <th class="py-1.5 px-3">x</th>
+                <th class="py-1.5 px-3">f(x)</th>
+                <th class="py-1.5 px-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="ratNearTableBody" class="divide-y divide-slate-100 font-mono"></tbody>
+          </table>
+        </div>
+      </aside>
+
+      <!-- Plano Cartesiano SVG + Anatomía KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Gráfica Racional: Ramas, Asíntotas y Huecos Removibles
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Distingue visualmente discontinuidades evitables (0/0) de asíntotas verticales (c/0)
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-bold">
+              <span class="text-rose-600">┆ AV</span>
+              <span class="text-indigo-600">┄ AH / Oblicua</span>
+              <span class="text-amber-700">○ Hueco</span>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2 flex justify-center">
+              <svg id="ratSvg" viewBox="0 0 640 400" class="w-full h-auto max-h-[405px] select-none" role="img" aria-label="Gráfica de función racional con asíntotas y huecos"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Anatomía KaTeX -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950">
+            <div id="ratFactoredKatex"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-slate-500">Dominio</span>
+              <div id="ratDomKatex" class="text-blue-950"></div>
+            </div>
+            <div class="bg-rose-50/70 rounded-xl border border-rose-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-rose-900">Asíntotas</span>
+              <div id="ratAsymKatex" class="text-rose-950"></div>
+            </div>
+            <div class="bg-amber-50/70 rounded-xl border border-amber-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-amber-900">Huecos Removibles</span>
+              <div id="ratHoleKatex" class="text-amber-950"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: COMPOSICIÓN E INVERSAS Y PRUEBA DE LA RECTA HORIZONTAL     -->
+    <!-- ===================================================================== -->
+    <div id="panelComposition" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Composición e Inyectividad
+          </h2>
+          <span id="compInjectivePill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full border"></span>
+        </div>
+
+        <!-- Selector de 4 Pares (f, g) -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Par de Funciones (f, g)</span>
+          <div id="compPairList" class="grid grid-cols-1 gap-1.5"></div>
+        </div>
+
+        <!-- Toggle (f o g) vs (g o f) -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <button type="button" data-order="fog" class="comp-order-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"></button>
+          <button type="button" data-order="gof" class="comp-order-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer"></button>
+        </div>
+
+        <!-- Sliders x0 y Prueba de la Recta Horizontal y = c -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between font-bold text-blue-950 mb-1">
+              <label for="sliderCompX0">Entrada de la máquina (x₀):</label>
+              <span id="valCompX0" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">3.0</span>
+            </div>
+            <input id="sliderCompX0" type="range" min="-5" max="6" step="0.5" value="3.0" class="w-full accent-blue-700 cursor-pointer" />
+          </div>
+          <div class="pt-2 border-t border-slate-200">
+            <div class="flex justify-between font-bold text-amber-950 mb-1">
+              <label for="sliderCompC">Prueba Recta Horizontal (y = c):</label>
+              <span id="valCompC" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300 font-extrabold">y = 2.0</span>
+            </div>
+            <input id="sliderCompC" type="range" min="-6" max="6" step="0.5" value="2.0" class="w-full accent-amber-600 cursor-pointer" />
+          </div>
+          <div id="compHltStatus" class="rounded-lg p-2.5 border font-semibold"></div>
+        </div>
+      </aside>
+
+      <!-- Dos SVGs Sincronizados (Máquina en Cascada + Plano Cartesiano) + KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <!-- SVG 1: Diagrama de Máquina en Cascada -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800">1. Diagrama de Máquina en Cascada</h3>
+            <span id="compMachineOrderTag" class="text-[11px] font-bold text-blue-800"></span>
+          </div>
+          <div class="p-3 bg-slate-50/50">
+            <svg id="compMachineSvg" viewBox="0 0 720 155" class="w-full h-auto max-h-[165px] select-none" role="img" aria-label="Diagrama de máquina en cascada para composición de funciones"></svg>
+          </div>
+        </div>
+
+        <!-- SVG 2: Plano Cartesiano con Prueba de la Recta Horizontal -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800">2. Gráfica Compuesta y Prueba de la Recta Horizontal (y = c)</h3>
+            <span class="text-[11px] font-semibold text-amber-800">━ Recta y = c</span>
+          </div>
+          <div class="p-3 bg-slate-50/50 flex justify-center">
+            <svg id="compGraphSvg" viewBox="0 0 640 310" class="w-full h-auto max-h-[320px] select-none" role="img" aria-label="Gráfica de la función compuesta y prueba de la recta horizontal"></svg>
+          </div>
+        </div>
+
+        <!-- Panel KaTeX: Desarrollo Algebraico y Dominio Compuesto -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950">
+            <div id="compFormulaKatex"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-slate-500">Dominio Compuesto</span>
+              <div id="compDomKatex" class="text-blue-950"></div>
+            </div>
+            <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-emerald-900">Propiedad Destacada</span>
+              <div id="compPropText" class="text-emerald-950 font-semibold pt-0.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE EXPERIMENTACIÓN Y RETOS SABER -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Laboratorio y Retos Tipo Saber
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático de tus exploraciones y retos respondidos para exportar en .csv</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnRecordFinding" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+            + Guardar Hallazgo Actual
+          </button>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Pestaña / Tema</th>
+              <th class="py-2.5 px-4 font-semibold">Actividad / ID</th>
+              <th class="py-2.5 px-4 font-semibold">Detalle / Selección</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-400">
+                Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 10° y 11° — Módulo 5 de Álgebra: Funciones Racionales, Transformaciones, Composición e Inversas
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES GENERALES Y RENDERIZADO PURO KATEX (renderLatex)
+    // =========================================================================
+    function renderLatex(latex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(latex, { throwOnError: false, displayMode });
+        } catch (err) {
+          return escapeHtml(latex);
+        }
+      }
+      return escapeHtml(latex);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    // =========================================================================
+    // DATOS DE LAS 3 PESTAÑAS
+    // =========================================================================
+    const BASE_FUNCTIONS = {
+      sq: {
+        btnTex: "x^2",
+        fn: (x) => x * x,
+        valid: () => true,
+        wrap: (inner) => `\\left(${inner}\\right)^2`,
+        dom: () => "\\mathbb{R}",
+        ran: (a, k) => (a > 0 ? `[${fmtNum(k, 2)},\\; +\\infty)` : `(-\\infty,\\; ${fmtNum(k, 2)}]`)
+      },
+      cube: {
+        btnTex: "x^3",
+        fn: (x) => x * x * x,
+        valid: () => true,
+        wrap: (inner) => `\\left(${inner}\\right)^3`,
+        dom: () => "\\mathbb{R}",
+        ran: () => "\\mathbb{R}"
+      },
+      abs: {
+        btnTex: "|x|",
+        fn: (x) => Math.abs(x),
+        valid: () => true,
+        wrap: (inner) => `\\left|${inner}\\right|`,
+        dom: () => "\\mathbb{R}",
+        ran: (a, k) => (a > 0 ? `[${fmtNum(k, 2)},\\; +\\infty)` : `(-\\infty,\\; ${fmtNum(k, 2)}]`)
+      },
+      sqrt: {
+        btnTex: "\\sqrt{x}",
+        fn: (x) => (x >= 0 ? Math.sqrt(x) : NaN),
+        valid: (x) => x >= 0,
+        wrap: (inner) => `\\sqrt{${inner}}`,
+        dom: (b, h) => (b > 0 ? `[${fmtNum(h, 2)},\\; +\\infty)` : `(-\\infty,\\; ${fmtNum(h, 2)}]`),
+        ran: (a, k) => (a > 0 ? `[${fmtNum(k, 2)},\\; +\\infty)` : `(-\\infty,\\; ${fmtNum(k, 2)}]`)
+      },
+      inv: {
+        btnTex: "\\frac{1}{x}",
+        fn: (x) => (Math.abs(x) < 1e-6 ? NaN : 1 / x),
+        valid: (x) => Math.abs(x) >= 1e-6,
+        wrap: (inner) => `\\frac{1}{${inner}}`,
+        dom: (b, h) => `\\mathbb{R} \\setminus \\{${fmtNum(h, 2)}\\}`,
+        ran: (a, k) => `\\mathbb{R} \\setminus \\{${fmtNum(k, 2)}\\}`
+      }
+    };
+
+    const RATIONAL_FUNCTIONS = [
+      {
+        titleTex: "f(x) = \\frac{2x - 1}{x - 2}",
+        factTex: "f(x) = \\frac{2x - 1}{x - 2}",
+        tag: "AV y AH",
+        num: (x) => 2 * x - 1,
+        den: (x) => x - 2,
+        simp: (x) => (2 * x - 1) / (x - 2),
+        va: [2],
+        ha: 2,
+        sa: null,
+        holes: [],
+        critical: [2],
+        domTex: "\\mathbb{R} \\setminus \\{2\\}",
+        asymTex: "\\text{AV: } x = 2,\\; \\text{AH: } y = 2",
+        holeTex: "\\text{Ninguno}"
+      },
+      {
+        titleTex: "f(x) = \\frac{x^2 - 4}{x^2 - x - 2}",
+        factTex: "f(x) = \\frac{(x - 2)(x + 2)}{(x - 2)(x + 1)} = \\frac{x + 2}{x + 1},\\; x \\neq 2",
+        tag: "Hueco + AV + AH",
+        num: (x) => x * x - 4,
+        den: (x) => x * x - x - 2,
+        simp: (x) => (x + 2) / (x + 1),
+        va: [-1],
+        ha: 1,
+        sa: null,
+        holes: [{ x: 2, y: 4 / 3 }],
+        critical: [2, -1],
+        domTex: "\\mathbb{R} \\setminus \\{-1,\\; 2\\}",
+        asymTex: "\\text{AV: } x = -1,\\; \\text{AH: } y = 1",
+        holeTex: "\\left(2,\\; \\frac{4}{3}\\right)"
+      },
+      {
+        titleTex: "f(x) = \\frac{3}{x^2 - 4}",
+        factTex: "f(x) = \\frac{3}{(x - 2)(x + 2)}",
+        tag: "Doble AV + AH",
+        num: () => 3,
+        den: (x) => x * x - 4,
+        simp: (x) => 3 / (x * x - 4),
+        va: [-2, 2],
+        ha: 0,
+        sa: null,
+        holes: [],
+        critical: [-2, 2],
+        domTex: "\\mathbb{R} \\setminus \\{-2,\\; 2\\}",
+        asymTex: "\\text{AV: } x = -2,\\; x = 2;\\; \\text{AH: } y = 0",
+        holeTex: "\\text{Ninguno}"
+      },
+      {
+        titleTex: "f(x) = \\frac{x^2 - 1}{x - 2}",
+        factTex: "f(x) = \\frac{x^2 - 1}{x - 2} = x + 2 + \\frac{3}{x - 2}",
+        tag: "AV + Oblicua",
+        num: (x) => x * x - 1,
+        den: (x) => x - 2,
+        simp: (x) => (x * x - 1) / (x - 2),
+        va: [2],
+        ha: null,
+        sa: { m: 1, b: 2, tex: "y = x + 2" },
+        holes: [],
+        critical: [2],
+        domTex: "\\mathbb{R} \\setminus \\{2\\}",
+        asymTex: "\\text{AV: } x = 2,\\; \\text{Oblicua: } y = x + 2",
+        holeTex: "\\text{Ninguno}"
+      },
+      {
+        titleTex: "f(x) = \\frac{x^2 - 9}{x - 3}",
+        factTex: "f(x) = \\frac{(x - 3)(x + 3)}{x - 3} = x + 3,\\; x \\neq 3",
+        tag: "Recta con Hueco",
+        num: (x) => x * x - 9,
+        den: (x) => x - 3,
+        simp: (x) => x + 3,
+        va: [],
+        ha: null,
+        sa: null,
+        holes: [{ x: 3, y: 6 }],
+        critical: [3],
+        domTex: "\\mathbb{R} \\setminus \\{3\\}",
+        asymTex: "\\text{Ninguna}",
+        holeTex: "(3,\\; 6)"
+      }
+    ];
+
+    const COMP_PAIRS = [
+      {
+        labelTex: "f(x)=\\sqrt{x},\\; g(x)=x-2",
+        fTex: "\\sqrt{x}", gTex: "x - 2",
+        f: (u) => (u >= 0 ? Math.sqrt(u) : NaN),
+        g: (u) => u - 2,
+        fValid: (u) => u >= 0,
+        gValid: () => true,
+        fogTex: "(f \\circ g)(x) = \\sqrt{x - 2}",
+        gofTex: "(g \\circ f)(x) = \\sqrt{x} - 2",
+        fogDomTex: "[2,\\; +\\infty)",
+        gofDomTex: "[0,\\; +\\infty)",
+        fogNote: "Restricción de dominio: g(x) = x − 2 debe ser mayor o igual que 0.",
+        gofNote: "Primero exige x ≥ 0 para la raíz; luego traslada 2 unidades abajo.",
+        fogInjective: true,
+        gofInjective: true
+      },
+      {
+        labelTex: "f(x)=\\frac{1}{x},\\; g(x)=x^2-4",
+        fTex: "\\frac{1}{x}", gTex: "x^2 - 4",
+        f: (u) => (Math.abs(u) < 1e-6 ? NaN : 1 / u),
+        g: (u) => u * u - 4,
+        fValid: (u) => Math.abs(u) >= 1e-6,
+        gValid: () => true,
+        fogTex: "(f \\circ g)(x) = \\frac{1}{x^2 - 4}",
+        gofTex: "(g \\circ f)(x) = \\frac{1}{x^2} - 4",
+        fogDomTex: "\\mathbb{R} \\setminus \\{-2,\\; 2\\}",
+        gofDomTex: "\\mathbb{R} \\setminus \\{0\\}",
+        fogNote: "Se excluyen x = −2 y x = 2 porque anulan a g(x) en el denominador.",
+        gofNote: "Solo se excluye x = 0; es una función par (no inyectiva).",
+        fogInjective: false,
+        gofInjective: false
+      },
+      {
+        labelTex: "f(x)=x^2+1,\\; g(x)=2x-3",
+        fTex: "x^2 + 1", gTex: "2x - 3",
+        f: (u) => u * u + 1,
+        g: (u) => 2 * u - 3,
+        fValid: () => true,
+        gValid: () => true,
+        fogTex: "(f \\circ g)(x) = (2x - 3)^2 + 1 = 4x^2 - 12x + 10",
+        gofTex: "(g \\circ f)(x) = 2(x^2 + 1) - 3 = 2x^2 - 1",
+        fogDomTex: "\\mathbb{R}",
+        gofDomTex: "\\mathbb{R}",
+        fogNote: "No conmutatividad: (f ∘ g)(x) ≠ (g ∘ f)(x). Es parábola (no inyectiva).",
+        gofNote: "No conmutatividad: produce una parábola distinta 2x² − 1 (no inyectiva).",
+        fogInjective: false,
+        gofInjective: false
+      },
+      {
+        labelTex: "f(x)=2x+1,\\; g(x)=\\frac{x-1}{2}",
+        fTex: "2x + 1", gTex: "\\frac{x - 1}{2}",
+        f: (u) => 2 * u + 1,
+        g: (u) => (u - 1) / 2,
+        fValid: () => true,
+        gValid: () => true,
+        fogTex: "(f \\circ g)(x) = 2\\left(\\frac{x - 1}{2}\\right) + 1 = x",
+        gofTex: "(g \\circ f)(x) = \\frac{(2x + 1) - 1}{2} = x",
+        fogDomTex: "\\mathbb{R}",
+        gofDomTex: "\\mathbb{R}",
+        fogNote: "¡Funciones inversas! La composición devuelve exactamente la identidad x.",
+        gofNote: "¡Funciones inversas! Ambas composiciones devuelven la identidad x.",
+        fogInjective: true,
+        gofInjective: true
+      }
+    ];
+
+    // =========================================================================
+    // BANCO DE 8 RETOS TIPO SABER (2xA, 2xB, 2xC, 2xD)
+    // =========================================================================
+    const SABER_CHALLENGES = [
+      {
+        id: "S1",
+        tab: "transforms",
+        topicTag: "Paradoja Horizontal en Transformaciones",
+        statement: `Partiendo de la función base ${renderLatex("f(x) = x^2")}, se aplica una transformación para obtener ${renderLatex("g(x) = (x - 3)^2 + 2")}. ¿Cómo se traslada la gráfica de ${renderLatex("f(x)")} para obtener ${renderLatex("g(x)")}?`,
+        setup: () => {
+          state.baseKey = "sq"; state.tA = 1; state.tB = 1; state.tH = 3; state.tK = 2; state.tX0 = 0;
+        },
+        options: [
+          "3 unidades a la derecha y 2 unidades hacia arriba",
+          "3 unidades a la izquierda y 2 unidades hacia arriba",
+          "3 unidades a la derecha y 2 unidades hacia abajo",
+          "2 unidades a la derecha y 3 unidades hacia arriba"
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! En f(x − h) + k, h = +3 desplaza 3 unidades a la derecha y k = +2 desplaza 2 unidades hacia arriba.",
+          "Error clásico (paradoja horizontal): el signo menos dentro del paréntesis (x − 3) desplaza hacia la DERECHA, no a la izquierda.",
+          "Error vertical: k = +2 es positivo, por lo que sube 2 unidades.",
+          "Invertiste los desplazamientos horizontal y vertical."
+        ]
+      },
+      {
+        id: "S2",
+        tab: "transforms",
+        topicTag: "Asíntotas de Hipérbola Transformada",
+        statement: `Si transformamos la función recíproca ${renderLatex("f(x) = \\frac{1}{x}")} mediante ${renderLatex("g(x) = \\frac{1}{x + 2} - 3")}, ¿cuáles son las ecuaciones de sus nuevas asíntotas vertical y horizontal?`,
+        setup: () => {
+          state.baseKey = "inv"; state.tA = 1; state.tB = 1; state.tH = -2; state.tK = -3; state.tX0 = 1;
+        },
+        options: [
+          `AV: ${renderLatex("x = 2")} y AH: ${renderLatex("y = -3")}`,
+          `AV: ${renderLatex("x = -2")} y AH: ${renderLatex("y = -3")}`,
+          `AV: ${renderLatex("x = -3")} y AH: ${renderLatex("y = -2")}`,
+          `AV: ${renderLatex("x = -2")} y AH: ${renderLatex("y = 3")}`
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Error de signo en la asíntota vertical: el denominador x + 2 se anula en x = −2.",
+          "¡Correcto! Como h = −2 y k = −3, las asíntotas se trasladan a x = −2 (vertical) y y = −3 (horizontal).",
+          "Intercambiaste las ecuaciones de la asíntota vertical y horizontal.",
+          "Error de signo en la asíntota horizontal: k = −3 desplaza hacia abajo."
+        ]
+      },
+      {
+        id: "S3",
+        tab: "rational",
+        topicTag: "Hueco Removible vs. Asíntota Vertical",
+        statement: `Considera la función racional ${renderLatex("f(x) = \\frac{x^2 - 4}{x^2 - x - 2}")}. Al evaluar con la sonda en ${renderLatex("x = 2")} se obtiene ${renderLatex("0/0")}, mientras que en ${renderLatex("x = -1")} se obtiene ${renderLatex("-3/0")}. ¿Qué ocurre gráficamente en esos dos puntos?`,
+        setup: () => {
+          state.ratIdx = 1; state.ratX0 = 2.0;
+        },
+        options: [
+          `Dos asíntotas verticales en ${renderLatex("x = 2")} y ${renderLatex("x = -1")}`,
+          `Hueco removible en ${renderLatex("x = -1")} y asíntota vertical en ${renderLatex("x = 2")}`,
+          `Hueco removible en ${renderLatex("x = 2")} y asíntota vertical en ${renderLatex("x = -1")}`,
+          `La función es continua en todo ${renderLatex("\\mathbb{R}")}`
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Error: el factor (x − 2) se cancela con el numerador, por lo que NO genera asíntota vertical.",
+          "Invertiste los dos comportamientos: 0/0 corresponde a hueco y c/0 a asíntota vertical.",
+          "¡Correcto! En x = 2 se cancela (x − 2) produciendo un hueco en (2, 4/3); en x = −1 persiste el factor en el denominador (asíntota vertical).",
+          "Falso: ningún valor que anule el denominador pertenece al dominio."
+        ]
+      },
+      {
+        id: "S4",
+        tab: "rational",
+        topicTag: "Asíntota Oblicua por Grado del Numerador",
+        statement: `En la función ${renderLatex("f(x) = \\frac{x^2 - 1}{x - 2}")}, el grado del numerador (2) supera en exactamente 1 al grado del denominador (1). Al efectuar la división polinómica se obtiene ${renderLatex("x + 2 + \\frac{3}{x - 2}")}. ¿Qué asíntota no vertical presenta la gráfica?`,
+        setup: () => {
+          state.ratIdx = 3; state.ratX0 = 2.0;
+        },
+        options: [
+          `Asíntota horizontal ${renderLatex("y = 0")}`,
+          `Asíntota horizontal ${renderLatex("y = 1")}`,
+          `No tiene asíntotas porque tiene un hueco en ${renderLatex("x = 2")}`,
+          `Asíntota oblicua ${renderLatex("y = x + 2")}`
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Error: y = 0 ocurre cuando el grado del numerador es MENOR que el del denominador.",
+          "Error: la asíntota horizontal solo existe cuando ambos grados son iguales.",
+          "Error: en x = 2 da 3/0 (asíntota vertical), no un hueco.",
+          "¡Correcto! El cociente lineal de la división polinómica define la asíntota oblicua y = x + 2."
+        ]
+      },
+      {
+        id: "S5",
+        tab: "rational",
+        topicTag: "Recta con Agujero (Hueco Removible)",
+        statement: `Al simplificar ${renderLatex("f(x) = \\frac{x^2 - 9}{x - 3}")} se obtiene ${renderLatex("x + 3")}. ¿Cuál es la diferencia exacta entre la gráfica de ${renderLatex("f(x)")} y la recta ${renderLatex("y = x + 3")}?`,
+        setup: () => {
+          state.ratIdx = 4; state.ratX0 = 3.0;
+        },
+        options: [
+          `La gráfica de ${renderLatex("f(x)")} es la recta ${renderLatex("y = x + 3")} con un hueco vacío en ${renderLatex("(3, 6)")}`,
+          "Ambas gráficas son exactamente idénticas sin ninguna diferencia",
+          `La gráfica de ${renderLatex("f(x)")} tiene una asíntota vertical en ${renderLatex("x = 3")}`,
+          `La gráfica de ${renderLatex("f(x)")} tiene un hueco en ${renderLatex("(-3, 0)")}`
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! x = 3 anula el denominador original (0/0), dejando un hueco removible exactamente en (3, 6).",
+          "Error común en Saber 11: simplificar una fracción algebraica NO elimina las restricciones del dominio original.",
+          "Error: como (x − 3) se cancela por completo, no hay asíntota vertical sino un hueco.",
+          "Error de signo: en x = −3 la función sí está definida y vale 0."
+        ]
+      },
+      {
+        id: "S6",
+        tab: "composition",
+        topicTag: "Dominio de una Función Compuesta",
+        statement: `Dadas ${renderLatex("f(x) = \\sqrt{x}")} y ${renderLatex("g(x) = x - 2")}, formamos la composición ${renderLatex("(f \\circ g)(x) = f(g(x)) = \\sqrt{x - 2}")}. ¿Cuál es el dominio real de ${renderLatex("(f \\circ g)(x)")}?`,
+        setup: () => {
+          state.compPairIdx = 0; state.compOrder = "fog"; state.compX0 = 1.0; state.compC = 2.0;
+        },
+        options: [
+          renderLatex("[0,\\; +\\infty)"),
+          renderLatex("[2,\\; +\\infty)"),
+          renderLatex("(-\\infty,\\; 2]"),
+          renderLatex("\\mathbb{R} \\setminus \\{2\\}")
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Error: [0, +∞) es el dominio de f(x), pero debemos exigir que la salida g(x) = x − 2 sea ≥ 0.",
+          "¡Correcto! La máquina externa √u requiere u = x − 2 ≥ 0, es decir, x ≥ 2 → [2, +∞).",
+          "Invertiste la desigualdad: para x < 2 la raíz recibe números negativos.",
+          "Error: en una raíz par no solo se excluye el 2, sino todos los valores menores que 2."
+        ]
+      },
+      {
+        id: "S7",
+        tab: "composition",
+        topicTag: "Prueba de la Recta Horizontal (Inyectividad)",
+        statement: `Observa la gráfica de la composición ${renderLatex("(g \\circ f)(x) = 2x^2 - 1")} (parábola). Al deslizar la recta horizontal ${renderLatex("y = 3")}, esta corta la curva en dos puntos distintos. ¿Qué concluye la Prueba de la Recta Horizontal?`,
+        setup: () => {
+          state.compPairIdx = 2; state.compOrder = "gof"; state.compX0 = 1.0; state.compC = 3.0;
+        },
+        options: [
+          "La función es inyectiva y admite inversa en todo ℝ.",
+          "La gráfica no corresponde a una función.",
+          "La función NO es inyectiva en todo ℝ; para tener inversa requiere restringir su dominio.",
+          "La función tiene una asíntota horizontal en y = 3."
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Falso: una función inyectiva solo puede ser cortada como máximo UNA vez por cada recta horizontal.",
+          "Confusión: la prueba de la recta VERTICAL determina si es función; la HORIZONTAL determina si es inyectiva.",
+          "¡Correcto! Al cortar en 2 puntos distintos, dos valores de x comparten la misma imagen y, por lo que no es inyectiva en todo ℝ.",
+          "Incorrecto: una parábola no tiene asíntotas horizontales."
+        ]
+      },
+      {
+        id: "S8",
+        tab: "composition",
+        topicTag: "Verificación de Funciones Inversas",
+        statement: `Sean ${renderLatex("f(x) = 2x + 1")} y ${renderLatex("g(x) = \\frac{x - 1}{2}")}. ¿Qué resultado se obtiene al calcular tanto ${renderLatex("(f \\circ g)(x)")} como ${renderLatex("(g \\circ f)(x)")}, y qué demuestra esto?`,
+        setup: () => {
+          state.compPairIdx = 3; state.compOrder = "fog"; state.compX0 = 3.0; state.compC = 2.0;
+        },
+        options: [
+          `Ambas dan ${renderLatex("1")}, demostrando que son recíprocas.`,
+          `Ambas dan ${renderLatex("0")}, demostrando que son opuestas.`,
+          `Dan resultados distintos porque la composición nunca conmuta.`,
+          `Ambas dan exactamente ${renderLatex("x")}, demostrando que f y g son funciones inversas.`
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Confundiste función inversa con inverso multiplicativo (que al multiplicar da 1).",
+          "Confundiste con inverso aditivo (que al sumar da 0).",
+          "Aunque la composición en general no es conmutativa, dos funciones inversas sí conmutan y dan x.",
+          "¡Correcto! Si f(g(x)) = x y g(f(x)) = x en sus dominios, entonces g = f⁻¹."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const state = {
+      activeTab: "transforms", // 'transforms' | 'rational' | 'composition'
+
+      // Tab 1: Transformaciones
+      baseKey: "sq",
+      tA: 1, tB: 1, tH: 0, tK: 0, tX0: 2,
+
+      // Tab 2: Funciones Racionales
+      ratIdx: 0,
+      ratX0: 2.0,
+
+      // Tab 3: Composición e Inversas
+      compPairIdx: 0,
+      compOrder: "fog", // 'fog' | 'gof'
+      compX0: 3.0,
+      compC: 2.0,
+
+      // Reto Tipo Saber
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelTransforms").classList.toggle("hidden", tabName !== "transforms");
+      document.getElementById("panelRational").classList.toggle("hidden", tabName !== "rational");
+      document.getElementById("panelComposition").classList.toggle("hidden", tabName !== "composition");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: BANCO DE TRANSFORMACIONES
+    // =========================================================================
+    function buildTransformedTex(baseKey, a, b, h, k) {
+      const bf = BASE_FUNCTIONS[baseKey];
+      let inner = "x";
+      if (Math.abs(h) > 1e-9) {
+        inner = h > 0 ? `x - ${fmtNum(h, 1)}` : `x + ${fmtNum(Math.abs(h), 1)}`;
+      }
+      if (Math.abs(b - 1) > 1e-9) {
+        const bStr = Math.abs(b + 1) < 1e-9 ? "-" : fmtNum(b, 1);
+        inner = Math.abs(h) > 1e-9 ? `${bStr}(${inner})` : `${bStr}x`;
+      }
+      let core = bf.wrap(inner);
+      if (Math.abs(a - 1) > 1e-9) {
+        const aStr = Math.abs(a + 1) < 1e-9 ? "-" : `${fmtNum(a, 1)} \\cdot `;
+        core = `${aStr}${core}`;
+      }
+      if (Math.abs(k) > 1e-9) {
+        core += k > 0 ? ` + ${fmtNum(k, 1)}` : ` - ${fmtNum(Math.abs(k), 1)}`;
+      }
+      return `g(x) = ${core}`;
+    }
+
+    function renderTransformsTab() {
+      const { baseKey, tA: a, tB: b, tH: h, tK: k, tX0: x0 } = state;
+      const bf = BASE_FUNCTIONS[baseKey];
+      const locked = state.resultLocked;
+
+      // Renderizar botones de función base con KaTeX
+      document.querySelectorAll(".bf-btn").forEach(btn => {
+        const key = btn.getAttribute("data-bf");
+        btn.innerHTML = renderLatex(BASE_FUNCTIONS[key].btnTex, false);
+        btn.className = key === baseKey
+          ? "bf-btn py-2 px-1 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+          : "bf-btn py-2 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("valTransA").textContent = fmtNum(a, 1);
+      document.getElementById("valTransB").textContent = fmtNum(b, 1);
+      document.getElementById("valTransH").textContent = fmtNum(h, 1);
+      document.getElementById("valTransK").textContent = fmtNum(k, 1);
+      document.getElementById("valTransX0").textContent = fmtNum(x0, 1);
+
+      // Alerta didáctica de la paradoja horizontal
+      const hDir = h > 0 ? `h = +${fmtNum(h, 1)} desplaza a la DERECHA (aunque se escribe x − ${fmtNum(h, 1)})` : (h < 0 ? `h = ${fmtNum(h, 1)} desplaza a la IZQUIERDA (se escribe x + ${fmtNum(Math.abs(h), 1)})` : "h = 0 (sin traslación horizontal)");
+      const bEff = Math.abs(b) > 1 ? `|b| = ${fmtNum(Math.abs(b), 1)} > 1 COMPRIME horizontalmente` : (Math.abs(b) < 1 ? `|b| = ${fmtNum(Math.abs(b), 1)} < 1 ESTIRA horizontalmente` : "b = 1 (sin escala horizontal)");
+      document.getElementById("paradoxAlertText").textContent = `${hDir}. Además, ${bEff} porque el cambio ocurre antes de evaluar f.`;
+
+      // Panel KaTeX
+      document.getElementById("transFormulaKatex").innerHTML = renderLatex(buildTransformedTex(baseKey, a, b, h, k), true);
+
+      if (locked) {
+        document.getElementById("transDomKatex").innerHTML = renderLatex("?", false);
+        document.getElementById("transRanKatex").innerHTML = renderLatex("?", false);
+        document.getElementById("transPointKatex").innerHTML = renderLatex("P \\to P'(?, ?)", false);
+      } else {
+        document.getElementById("transDomKatex").innerHTML = renderLatex(bf.dom(b, h), false);
+        document.getElementById("transRanKatex").innerHTML = renderLatex(bf.ran(a, k), false);
+
+        if (bf.valid(x0)) {
+          const y0 = bf.fn(x0);
+          const xp = x0 / b + h;
+          const yp = a * y0 + k;
+          document.getElementById("transPointKatex").innerHTML = renderLatex(`(${fmtNum(x0, 1)}, ${fmtNum(y0, 1)}) \\to (${fmtNum(xp, 1)}, ${fmtNum(yp, 1)})`, false);
+        } else {
+          document.getElementById("transPointKatex").innerHTML = renderLatex("x_0 \\notin \\text{Dom}(f)", false);
+        }
+      }
+
+      drawTransformsSvg(bf, baseKey, a, b, h, k, x0, locked);
+    }
+
+    function drawTransformsSvg(bf, baseKey, a, b, h, k, x0, locked) {
+      const svg = document.getElementById("transSvg");
+      const W = 640, H = 420, pad = 38;
+      const minV = -8, maxV = 8;
+      const mapX = (x) => pad + ((x - minV) / (maxV - minV)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - minV) / (maxV - minV)) * (H - 2 * pad);
+      const ox = mapX(0), oy = mapY(0);
+
+      let out = `<defs><clipPath id="transClip"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" /></clipPath></defs>`;
+
+      for (let g = -8; g <= 8; g += 2) {
+        out += `<line x1="${mapX(g)}" y1="${pad}" x2="${mapX(g)}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<line x1="${pad}" y1="${mapY(g)}" x2="${W - pad}" y2="${mapY(g)}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      out += `
+        <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+      `;
+      for (let g = -6; g <= 6; g += 2) {
+        if (g === 0) continue;
+        out += `<text x="${mapX(g)}" y="${oy + 14}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+        out += `<text x="${ox - 8}" y="${mapY(g) + 3}" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+      }
+
+      const traceCurve = (evalFn, discontX) => {
+        let d = "", drawing = false;
+        for (let i = 0; i <= 260; i++) {
+          const x = minV + (i / 260) * (maxV - minV);
+          if (discontX !== null && Math.abs(x - discontX) < 0.08) { drawing = false; continue; }
+          const y = evalFn(x);
+          if (Number.isFinite(y) && y >= minV - 3 && y <= maxV + 3) {
+            d += drawing ? ` L ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}` : `M ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}`;
+            drawing = true;
+          } else { drawing = false; }
+        }
+        return d;
+      };
+
+      out += `<g clip-path="url(#transClip)">`;
+
+      // Asíntotas para 1/x
+      if (baseKey === "inv" && !locked) {
+        const hx = mapX(h), ky = mapY(k);
+        out += `
+          <line x1="${hx}" y1="${pad}" x2="${hx}" y2="${H - pad}" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 4" />
+          <line x1="${pad}" y1="${ky}" x2="${W - pad}" y2="${ky}" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5 4" />
+        `;
+      }
+
+      // Curva base f(x) gris punteada
+      const dBase = traceCurve((x) => bf.fn(x), baseKey === "inv" ? 0 : null);
+      out += `<path d="${dBase}" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="6 4" />`;
+
+      // Curva transformada g(x) azul intenso
+      if (!locked) {
+        const dTrans = traceCurve((x) => a * bf.fn(b * (x - h)) + k, baseKey === "inv" ? h : null);
+        out += `<path d="${dTrans}" fill="none" stroke="#2563eb" stroke-width="3" />`;
+
+        // Punto original P y transformado P' con vector guía
+        if (bf.valid(x0)) {
+          const y0 = bf.fn(x0);
+          const xp = x0 / b + h;
+          const yp = a * y0 + k;
+          if (Math.abs(y0) <= 8 && Math.abs(xp) <= 8 && Math.abs(yp) <= 8) {
+            const p1x = mapX(x0), p1y = mapY(y0);
+            const p2x = mapX(xp), p2y = mapY(yp);
+            out += `
+              <line x1="${p1x}" y1="${p1y}" x2="${p2x}" y2="${p2y}" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" />
+              <circle cx="${p1x}" cy="${p1y}" r="5.5" fill="#64748b" stroke="#ffffff" stroke-width="1.8" />
+              <circle cx="${p2x}" cy="${p2y}" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+            `;
+          }
+        }
+      }
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 2: ANATOMÍA DE FUNCIONES RACIONALES
+    // =========================================================================
+    function renderRationalTab() {
+      const rf = RATIONAL_FUNCTIONS[state.ratIdx];
+      const x0 = state.ratX0;
+      const locked = state.resultLocked;
+
+      document.getElementById("ratTypePill").textContent = rf.tag;
+      document.getElementById("valRatX0").textContent = `x₀ = ${x0.toFixed(1)}`;
+
+      // Lista de 5 funciones con KaTeX
+      const listEl = document.getElementById("ratPresetList");
+      listEl.innerHTML = RATIONAL_FUNCTIONS.map((item, idx) => `
+        <button type="button" data-ridx="${idx}" class="rat-preset-btn text-left px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between ${idx === state.ratIdx ? 'bg-blue-700 text-white shadow-xs' : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border border-slate-200'}">
+          <span>${renderLatex(item.titleTex, false)}</span>
+          <span class="text-[10px] opacity-80">${item.tag}</span>
+        </button>
+      `).join("");
+      listEl.querySelectorAll(".rat-preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.ratIdx = Number(btn.getAttribute("data-ridx"));
+          state.ratX0 = RATIONAL_FUNCTIONS[state.ratIdx].critical[0];
+          document.getElementById("sliderRatX0").value = state.ratX0;
+          renderRationalTab();
+        });
+      });
+
+      // Botones rápidos de acercamiento a puntos críticos
+      const critEl = document.getElementById("ratQuickCriticalBtns");
+      let critHtml = "";
+      rf.critical.forEach(a => {
+        [a - 0.1, a, a + 0.1].forEach(val => {
+          const v = Number(val.toFixed(1));
+          critHtml += `<button type="button" data-cx="${v}" class="rat-crit-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-blue-100 text-blue-900 border border-blue-200 cursor-pointer">${v.toFixed(1)}</button>`;
+        });
+      });
+      critEl.innerHTML = critHtml;
+      critEl.querySelectorAll(".rat-crit-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.ratX0 = Number(btn.getAttribute("data-cx"));
+          document.getElementById("sliderRatX0").value = state.ratX0;
+          renderRationalTab();
+        });
+      });
+
+      // Diagnóstico de la sonda x0
+      const nv = rf.num(x0), dv = rf.den(x0);
+      const isHole = rf.holes.some(h => Math.abs(h.x - x0) < 1e-6);
+      const isVA = rf.va.some(v => Math.abs(v - x0) < 1e-6);
+      const diagEl = document.getElementById("ratProbeDiag");
+
+      if (isHole) {
+        diagEl.className = "rounded-xl p-2.5 border font-semibold bg-amber-50 border-amber-300 text-amber-950";
+        diagEl.textContent = `En x₀ = ${x0.toFixed(1)}: 0 / 0 → Indeterminación removible (HUECO).`;
+      } else if (isVA) {
+        diagEl.className = "rounded-xl p-2.5 border font-semibold bg-rose-50 border-rose-300 text-rose-950";
+        diagEl.textContent = `En x₀ = ${x0.toFixed(1)}: ${fmtNum(nv, 2)} / 0 → Indefinido (ASÍNTOTA VERTICAL).`;
+      } else {
+        diagEl.className = "rounded-xl p-2.5 border font-semibold bg-emerald-50 border-emerald-300 text-emerald-950";
+        diagEl.textContent = `f(${x0.toFixed(1)}) = ${fmtNum(nv / dv, 3)} (Punto regular continuo).`;
+      }
+
+      // Tabla dinámica de acercamiento
+      const offsets = [-0.2, -0.1, 0, 0.1, 0.2];
+      document.getElementById("ratNearTableBody").innerHTML = offsets.map(dx => {
+        const xv = Number((x0 + dx).toFixed(2));
+        const hMatch = rf.holes.some(h => Math.abs(h.x - xv) < 1e-6);
+        const vMatch = rf.va.some(v => Math.abs(v - xv) < 1e-6);
+        let yText = "", stText = "";
+        if (hMatch) { yText = "0/0"; stText = "Hueco"; }
+        else if (vMatch) { yText = "c/0"; stText = "Asíntota V."; }
+        else { yText = fmtNum(rf.num(xv) / rf.den(xv), 2); stText = "Definido"; }
+        return `
+          <tr class="${dx === 0 ? 'bg-blue-50 font-bold' : ''}">
+            <td class="py-1.5 px-3">${xv.toFixed(1)}</td>
+            <td class="py-1.5 px-3">${yText}</td>
+            <td class="py-1.5 px-3 text-[11px] ${hMatch ? 'text-amber-700' : (vMatch ? 'text-rose-700' : 'text-emerald-700')}">${stText}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Panel Anatomía KaTeX
+      if (locked) {
+        document.getElementById("ratFactoredKatex").innerHTML = renderLatex(rf.titleTex, true);
+        document.getElementById("ratDomKatex").innerHTML = renderLatex("?", false);
+        document.getElementById("ratAsymKatex").innerHTML = renderLatex("?", false);
+        document.getElementById("ratHoleKatex").innerHTML = renderLatex("?", false);
+      } else {
+        document.getElementById("ratFactoredKatex").innerHTML = renderLatex(rf.factTex, true);
+        document.getElementById("ratDomKatex").innerHTML = renderLatex(rf.domTex, false);
+        document.getElementById("ratAsymKatex").innerHTML = renderLatex(rf.asymTex, false);
+        document.getElementById("ratHoleKatex").innerHTML = renderLatex(rf.holeTex, false);
+      }
+
+      drawRationalSvg(rf, x0, locked);
+    }
+
+    function drawRationalSvg(rf, x0, locked) {
+      const svg = document.getElementById("ratSvg");
+      const W = 640, H = 400, pad = 38;
+      const xMin = -8, xMax = 8, yMin = -8, yMax = 8;
+      const mapX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+      const ox = mapX(0), oy = mapY(0);
+
+      let out = `<defs><clipPath id="ratClip"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" /></clipPath></defs>`;
+      for (let g = -8; g <= 8; g += 2) {
+        out += `<line x1="${mapX(g)}" y1="${pad}" x2="${mapX(g)}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<line x1="${pad}" y1="${mapY(g)}" x2="${W - pad}" y2="${mapY(g)}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      out += `
+        <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+      `;
+      for (let g = -6; g <= 6; g += 2) {
+        if (g === 0) continue;
+        out += `<text x="${mapX(g)}" y="${oy + 14}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+        out += `<text x="${ox - 8}" y="${mapY(g) + 3}" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="600">${g}</text>`;
+      }
+
+      out += `<g clip-path="url(#ratClip)">`;
+
+      // Asíntotas (solo visibles cuando no está bloqueado)
+      if (!locked) {
+        rf.va.forEach(ax => {
+          out += `<line x1="${mapX(ax)}" y1="${pad}" x2="${mapX(ax)}" y2="${H - pad}" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="6 4" />`;
+        });
+        if (rf.ha !== null) {
+          out += `<line x1="${pad}" y1="${mapY(rf.ha)}" x2="${W - pad}" y2="${mapY(rf.ha)}" stroke="#4f46e5" stroke-width="2.2" stroke-dasharray="6 4" />`;
+        }
+        if (rf.sa !== null) {
+          const yA = rf.sa.m * xMin + rf.sa.b, yB = rf.sa.m * xMax + rf.sa.b;
+          out += `<line x1="${mapX(xMin)}" y1="${mapY(yA)}" x2="${mapX(xMax)}" y2="${mapY(yB)}" stroke="#4f46e5" stroke-width="2.2" stroke-dasharray="6 4" />`;
+        }
+      }
+
+      // Ramas de la función sin saltos verticales espurios
+      let d = "", drawing = false;
+      for (let i = 0; i <= 320; i++) {
+        const x = xMin + (i / 320) * (xMax - xMin);
+        const nearVA = rf.va.some(v => Math.abs(x - v) < 0.06);
+        if (nearVA) { drawing = false; continue; }
+        const y = rf.simp(x);
+        if (Number.isFinite(y) && y >= yMin - 2 && y <= yMax + 2) {
+          d += drawing ? ` L ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}` : `M ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}`;
+          drawing = true;
+        } else { drawing = false; }
+      }
+      out += `<path d="${d}" fill="none" stroke="#2563eb" stroke-width="2.8" />`;
+
+      // Huecos removibles
+      if (!locked) {
+        rf.holes.forEach(h => {
+          if (Math.abs(h.x) <= 8 && Math.abs(h.y) <= 8) {
+            out += `<circle cx="${mapX(h.x)}" cy="${mapY(h.y)}" r="6" fill="#ffffff" stroke="#d97706" stroke-width="2.8" />`;
+          }
+        });
+      }
+
+      // Sonda móvil en x0
+      const isVA = rf.va.some(v => Math.abs(v - x0) < 1e-6);
+      const isHole = rf.holes.some(h => Math.abs(h.x - x0) < 1e-6);
+      if (!isVA && !isHole) {
+        const y0 = rf.simp(x0);
+        if (Number.isFinite(y0) && y0 >= yMin && y0 <= yMax) {
+          out += `<circle cx="${mapX(x0)}" cy="${mapY(y0)}" r="5.5" fill="#10b981" stroke="#ffffff" stroke-width="2" />`;
+        }
+      }
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 3: COMPOSICIÓN E INVERSAS (MÁQUINA EN CASCADA + HLT)
+    // =========================================================================
+    function renderCompositionTab() {
+      const pair = COMP_PAIRS[state.compPairIdx];
+      const isFog = state.compOrder === "fog";
+      const x0 = state.compX0;
+      const cVal = state.compC;
+      const locked = state.resultLocked;
+
+      // Lista de 4 pares con KaTeX
+      const listEl = document.getElementById("compPairList");
+      listEl.innerHTML = COMP_PAIRS.map((item, idx) => `
+        <button type="button" data-pidx="${idx}" class="comp-pair-btn text-left px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${idx === state.compPairIdx ? 'bg-blue-700 text-white shadow-xs' : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border border-slate-200'}">
+          ${idx + 1}) ${renderLatex(item.labelTex, false)}
+        </button>
+      `).join("");
+      listEl.querySelectorAll(".comp-pair-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.compPairIdx = Number(btn.getAttribute("data-pidx"));
+          renderCompositionTab();
+        });
+      });
+
+      // Botones (f o g) vs (g o f)
+      document.querySelectorAll(".comp-order-btn").forEach(btn => {
+        const ord = btn.getAttribute("data-order");
+        btn.innerHTML = renderLatex(ord === "fog" ? "(f \\circ g)(x)" : "(g \\circ f)(x)", false);
+        btn.className = ord === state.compOrder
+          ? "comp-order-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "comp-order-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      document.getElementById("valCompX0").textContent = x0.toFixed(1);
+      document.getElementById("valCompC").textContent = `y = ${cVal.toFixed(1)}`;
+      document.getElementById("compMachineOrderTag").innerHTML = renderLatex(isFog ? "x_0 \\to g(x_0) \\to f(g(x_0))" : "x_0 \\to f(x_0) \\to g(f(x_0))", false);
+
+      // Evaluación en cascada
+      const innerFn = isFog ? pair.g : pair.f;
+      const outerFn = isFog ? pair.f : pair.g;
+      const innerValid = isFog ? pair.gValid : pair.fValid;
+      const outerValid = isFog ? pair.fValid : pair.gValid;
+      const innerName = isFog ? "Máquina g" : "Máquina f";
+      const outerName = isFog ? "Máquina f" : "Máquina g";
+
+      const step1Ok = innerValid(x0);
+      const midVal = step1Ok ? innerFn(x0) : NaN;
+      const step2Ok = step1Ok && outerValid(midVal);
+      const finalVal = step2Ok ? outerFn(midVal) : NaN;
+
+      drawCascadeMachineSvg(x0, midVal, finalVal, step1Ok, step2Ok, innerName, outerName);
+
+      // Prueba de la recta horizontal: encontrar cortes de la curva compuesta con y = cVal
+      const evalComp = (x) => {
+        if (!innerValid(x)) return NaN;
+        const m = innerFn(x);
+        if (!outerValid(m)) return NaN;
+        return outerFn(m);
+      };
+
+      const cuts = [];
+      let prevX = -6, prevDiff = evalComp(-6) - cVal;
+      for (let i = 1; i <= 400; i++) {
+        const curX = -6 + (i / 400) * 12;
+        const curY = evalComp(curX);
+        const curDiff = curY - cVal;
+        if (Number.isFinite(prevDiff) && Number.isFinite(curDiff) && Math.abs(curY) < 15) {
+          if (Math.abs(curDiff) < 0.02 || (prevDiff * curDiff < 0 && Math.abs(curDiff - prevDiff) < 4)) {
+            const rootX = Math.abs(curDiff) < 0.02 ? curX : prevX - prevDiff * (curX - prevX) / (curDiff - prevDiff);
+            if (!cuts.some(cx => Math.abs(cx - rootX) < 0.15)) cuts.push(rootX);
+          }
+        }
+        prevX = curX; prevDiff = curDiff;
+      }
+
+      const isInj = isFog ? pair.fogInjective : pair.gofInjective;
+      const injPill = document.getElementById("compInjectivePill");
+      const hltEl = document.getElementById("compHltStatus");
+
+      if (locked) {
+        injPill.textContent = "🔒 ?";
+        injPill.className = "text-[11px] font-extrabold px-2.5 py-1 rounded-full border bg-amber-100 text-amber-900 border-amber-300";
+        hltEl.className = "rounded-lg p-2.5 border font-semibold bg-amber-50 border-amber-300 text-amber-950";
+        hltEl.textContent = "Responde el Reto Saber para desbloquear el análisis de inyectividad.";
+      } else {
+        injPill.textContent = isInj ? "✓ Inyectiva (Tiene inversa)" : "✕ No inyectiva en ℝ";
+        injPill.className = isInj
+          ? "text-[11px] font-extrabold px-2.5 py-1 rounded-full border bg-emerald-100 text-emerald-900 border-emerald-300"
+          : "text-[11px] font-extrabold px-2.5 py-1 rounded-full border bg-rose-100 text-rose-900 border-rose-300";
+
+        hltEl.className = cuts.length > 1
+          ? "rounded-lg p-2.5 border font-semibold bg-rose-50 border-rose-300 text-rose-950"
+          : "rounded-lg p-2.5 border font-semibold bg-emerald-50 border-emerald-300 text-emerald-950";
+        hltEl.textContent = `La recta y = ${cVal.toFixed(1)} corta la curva en ${cuts.length} punto(s). ${isInj ? "Es inyectiva (admite inversa)." : "No es inyectiva en todo su dominio."}`;
+      }
+
+      drawCompGraphSvg(evalComp, cVal, cuts, locked);
+
+      // Panel KaTeX
+      if (locked) {
+        document.getElementById("compFormulaKatex").innerHTML = renderLatex(isFog ? "(f \\circ g)(x) = ?" : "(g \\circ f)(x) = ?", true);
+        document.getElementById("compDomKatex").innerHTML = renderLatex("?", false);
+        document.getElementById("compPropText").textContent = "Oculto hasta responder el reto.";
+      } else {
+        document.getElementById("compFormulaKatex").innerHTML = renderLatex(isFog ? pair.fogTex : pair.gofTex, true);
+        document.getElementById("compDomKatex").innerHTML = renderLatex(isFog ? pair.fogDomTex : pair.gofDomTex, false);
+        document.getElementById("compPropText").textContent = isFog ? pair.fogNote : pair.gofNote;
+      }
+    }
+
+    function drawCascadeMachineSvg(x0, midVal, finalVal, step1Ok, step2Ok, innerName, outerName) {
+      const svg = document.getElementById("compMachineSvg");
+      const midText = step1Ok ? fmtNum(midVal, 2) : "Fuera Dom";
+      const finText = step2Ok ? fmtNum(finalVal, 2) : "Indefinido";
+
+      svg.innerHTML = `
+        <!-- Entrada x0 -->
+        <rect x="20" y="48" width="94" height="56" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+        <text x="67" y="70" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">Entrada x₀</text>
+        <text x="67" y="91" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">${fmtNum(x0, 1)}</text>
+
+        <line x1="114" y1="76" x2="162" y2="76" stroke="#475569" stroke-width="2.5" />
+        <polygon points="166,76 156,70 156,82" fill="#475569" />
+
+        <!-- Máquina Interna -->
+        <rect x="168" y="38" width="122" height="76" rx="14" fill="${step1Ok ? '#1e3a8a' : '#e11d48'}" />
+        <text x="229" y="70" text-anchor="middle" fill="#bfdbfe" font-size="11" font-weight="700">Paso 1</text>
+        <text x="229" y="92" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">${innerName}</text>
+
+        <line x1="290" y1="76" x2="334" y2="76" stroke="#475569" stroke-width="2.5" />
+        <polygon points="338,76 328,70 328,82" fill="#475569" />
+
+        <!-- Valor Intermedio -->
+        <rect x="340" y="48" width="94" height="56" rx="12" fill="${step2Ok ? '#f0fdf4' : '#fef2f2'}" stroke="${step2Ok ? '#10b981' : '#e11d48'}" stroke-width="2" />
+        <text x="387" y="70" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">Intermedio</text>
+        <text x="387" y="91" text-anchor="middle" fill="${step2Ok ? '#065f46' : '#9f1239'}" font-size="14" font-weight="800">${midText}</text>
+
+        <line x1="434" y1="76" x2="478" y2="76" stroke="#475569" stroke-width="2.5" />
+        <polygon points="482,76 472,70 472,82" fill="#475569" />
+
+        <!-- Máquina Externa -->
+        <rect x="484" y="38" width="114" height="76" rx="14" fill="${step2Ok ? '#059669' : '#e11d48'}" />
+        <text x="541" y="70" text-anchor="middle" fill="#d1fae5" font-size="11" font-weight="700">Paso 2</text>
+        <text x="541" y="92" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">${outerName}</text>
+
+        <line x1="598" y1="76" x2="622" y2="76" stroke="#475569" stroke-width="2.5" />
+
+        <!-- Salida Final -->
+        <rect x="624" y="48" width="84" height="56" rx="12" fill="${step2Ok ? '#ecfdf5' : '#fef2f2'}" stroke="${step2Ok ? '#059669' : '#e11d48'}" stroke-width="2" />
+        <text x="666" y="70" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">Salida</text>
+        <text x="666" y="91" text-anchor="middle" fill="${step2Ok ? '#065f46' : '#9f1239'}" font-size="13.5" font-weight="800">${finText}</text>
+
+        ${!step2Ok ? `<text x="360" y="142" text-anchor="middle" fill="#be123c" font-size="11" font-weight="800">⚠ Alerta: el valor intermedio cae fuera del dominio de ${outerName}</text>` : ""}
+      `;
+    }
+
+    function drawCompGraphSvg(evalComp, cVal, cuts, locked) {
+      const svg = document.getElementById("compGraphSvg");
+      const W = 640, H = 310, pad = 34;
+      const xMin = -6, xMax = 6, yMin = -6, yMax = 6;
+      const mapX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+      const ox = mapX(0), oy = mapY(0);
+
+      let out = `<defs><clipPath id="compClip"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" /></clipPath></defs>`;
+      for (let g = -6; g <= 6; g += 2) {
+        out += `<line x1="${mapX(g)}" y1="${pad}" x2="${mapX(g)}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<line x1="${pad}" y1="${mapY(g)}" x2="${W - pad}" y2="${mapY(g)}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      out += `
+        <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+      `;
+
+      out += `<g clip-path="url(#compClip)">`;
+
+      let d = "", drawing = false, prevY = null;
+      for (let i = 0; i <= 300; i++) {
+        const x = xMin + (i / 300) * (xMax - xMin);
+        const y = evalComp(x);
+        if (Number.isFinite(y) && y >= yMin - 2 && y <= yMax + 2) {
+          if (prevY !== null && Math.abs(y - prevY) > 4) drawing = false;
+          d += drawing ? ` L ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}` : `M ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}`;
+          drawing = true; prevY = y;
+        } else { drawing = false; prevY = null; }
+      }
+      out += `<path d="${d}" fill="none" stroke="#2563eb" stroke-width="2.8" />`;
+
+      // Recta horizontal móvil y = c
+      const cy = mapY(cVal);
+      out += `<line x1="${pad}" y1="${cy}" x2="${W - pad}" y2="${cy}" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 4" />`;
+
+      if (!locked) {
+        cuts.forEach(cx => {
+          out += `<circle cx="${mapX(cx)}" cy="${cy}" r="6" fill="${cuts.length > 1 ? '#e11d48' : '#059669'}" stroke="#ffffff" stroke-width="2" />`;
+        });
+      }
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (BLOQUEO PEDAGÓGICO Y DESBLOQUEO)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Salir del Reto";
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+      document.getElementById("saberLockBadge").textContent = "🔒 Responde el Reto Saber para desbloquear la solución";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").innerHTML = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) state.saberScore += 1;
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore} / ${state.saberTotal}`;
+
+          state.resultLocked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Solución desbloqueada en el simulador";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `<strong>${isCorrect ? "¡Excelente!" : "Analicemos el distractor:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}`;
+
+          addLogEntry(q.topicTag, `Reto ${q.id}`, `${letters[chosen]} (Clave: ${letters[q.correctIndex]})`, isCorrect ? "Correcto" : "Incorrecto");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function exitSaberMode() {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Nuevo Reto Tipo Saber";
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(topic, actId, detail, result) {
+      const ts = new Date().toLocaleTimeString("es-CO", { hour12: false });
+      state.logEntries.push({ ts, topic, actId, detail, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${r.ts}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.topic)}</td>
+          <td class="py-2 px-4 text-slate-700">${escapeHtml(r.actId)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.detail)}</td>
+          <td class="py-2 px-4 font-semibold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-slate-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = ["Timestamp,Modulo,Tema,Actividad_ID,Detalle,Resultado"];
+      state.logEntries.forEach(r => {
+        const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+        lines.push([esc(r.ts), esc("Modulo 5"), esc(r.topic), esc(r.actId), esc(r.detail), esc(r.result)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_algebra_modulo5.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_algebra_modulo5.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderTransA").value = state.tA;
+      document.getElementById("sliderTransB").value = state.tB;
+      document.getElementById("sliderTransH").value = state.tH;
+      document.getElementById("sliderTransK").value = state.tK;
+      document.getElementById("sliderTransX0").value = state.tX0;
+      document.getElementById("sliderRatX0").value = state.ratX0;
+      document.getElementById("sliderCompX0").value = state.compX0;
+      document.getElementById("sliderCompC").value = state.compC;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "transforms") renderTransformsTab();
+      if (state.activeTab === "rational") renderRationalTab();
+      if (state.activeTab === "composition") renderCompositionTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.querySelectorAll(".bf-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.baseKey = btn.getAttribute("data-bf"); renderTransformsTab(); });
+    });
+
+    document.getElementById("sliderTransA").addEventListener("input", (e) => {
+      let v = Number(e.target.value);
+      if (v === 0) v = state.tA > 0 ? -0.5 : 0.5;
+      state.tA = v; e.target.value = v; renderTransformsTab();
+    });
+    document.getElementById("sliderTransB").addEventListener("input", (e) => {
+      let v = Number(e.target.value);
+      if (v === 0) v = state.tB > 0 ? -0.5 : 0.5;
+      state.tB = v; e.target.value = v; renderTransformsTab();
+    });
+    document.getElementById("sliderTransH").addEventListener("input", (e) => { state.tH = Number(e.target.value); renderTransformsTab(); });
+    document.getElementById("sliderTransK").addEventListener("input", (e) => { state.tK = Number(e.target.value); renderTransformsTab(); });
+    document.getElementById("sliderTransX0").addEventListener("input", (e) => { state.tX0 = Number(e.target.value); renderTransformsTab(); });
+
+    document.getElementById("btnResetTrans").addEventListener("click", () => {
+      state.tA = 1; state.tB = 1; state.tH = 0; state.tK = 0; state.tX0 = 2;
+      syncAllSliders();
+      renderTransformsTab();
+    });
+
+    // Tab 2 Listeners
+    document.getElementById("sliderRatX0").addEventListener("input", (e) => { state.ratX0 = Number(e.target.value); renderRationalTab(); });
+
+    // Tab 3 Listeners
+    document.querySelectorAll(".comp-order-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.compOrder = btn.getAttribute("data-order"); renderCompositionTab(); });
+    });
+    document.getElementById("sliderCompX0").addEventListener("input", (e) => { state.compX0 = Number(e.target.value); renderCompositionTab(); });
+    document.getElementById("sliderCompC").addEventListener("input", (e) => { state.compC = Number(e.target.value); renderCompositionTab(); });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnToggleSaber").addEventListener("click", () => {
+      if (state.saberActive) exitSaberMode();
+      else loadSaberChallenge(state.saberIdx);
+    });
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnExitSaber").addEventListener("click", exitSaberMode);
+
+    document.getElementById("btnRecordFinding").addEventListener("click", () => {
+      if (state.resultLocked) { showToast("Responde primero el reto activo antes de guardar."); return; }
+      if (state.activeTab === "transforms") {
+        addLogEntry("Transformaciones", state.baseKey, `a=${state.tA}, b=${state.tB}, h=${state.tH}, k=${state.tK}`, "Registrado");
+      } else if (state.activeTab === "rational") {
+        addLogEntry("Racionales", `Función #${state.ratIdx + 1}`, `Sonda x0=${state.ratX0}`, "Registrado");
+      } else {
+        addLogEntry("Composición", state.compOrder, `Par #${state.compPairIdx + 1}, x0=${state.compX0}, y=${state.compC}`, "Registrado");
+      }
+      showToast("Hallazgo guardado en la bitácora.");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      syncAllSliders();
+      switchTab("transforms");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 10: Simulador de Ondas, Interferencia y Efecto Doppler</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta académica azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --slate-900: #0f172a;
+      --navy: #1e3a8a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #3b82f6;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --muted: #64748b;
+      --text: #334155;
+
+      /* Acentos semánticos */
+      --wave-2: #6366f1;
+      --witness: #d97706;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warning-bg: #fffbeb;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--slate-900), var(--navy));
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .audio-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.2s ease;
+    }
+
+    .audio-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .audio-btn.active {
+      background: var(--success);
+      border-color: #86efac;
+      color: #ffffff;
+    }
+
+    /* Selector de 3 Estaciones en Header */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .station-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.52rem 0.7rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .station-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .station-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL EN DOS COLUMNAS
+       ========================================================= */
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       COLUMNA IZQUIERDA: CONTROLES Y MODO RETO
+       ========================================================= */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .controls-card {
+      padding: 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.88rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.82rem;
+    }
+
+    .station-controls.visible {
+      display: flex;
+    }
+
+    .mini-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.38rem;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.38rem;
+    }
+
+    .btn-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.32rem;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--slate-900);
+      padding: 0.42rem 0.4rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate-900);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    .control-value.indigo {
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"].indigo-slider {
+      background: #e0e7ff;
+    }
+
+    input[type="range"].indigo-slider::-webkit-slider-thumb {
+      background: var(--wave-2);
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      padding: 0.44rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--slate-900);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .wave-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.75rem;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+
+    .wave-box.w1 { border-left: 4px solid var(--primary); }
+    .wave-box.w2 { border-left: 4px solid var(--wave-2); }
+
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--slate-900);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Cronómetro compacto en Estación 1 */
+    .stopwatch-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .sw-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .sw-time {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Botones generales */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.54rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--slate-900);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* Panel de Modo Reto (en columna izquierda) */
+    .challenge-card {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .challenge-card.visible {
+      display: flex;
+    }
+
+    .ch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .ch-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--primary-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+    }
+
+    .ch-prompt {
+      font-size: 0.85rem;
+      color: var(--slate-900);
+      font-weight: 500;
+    }
+
+    .ch-feedback {
+      font-size: 0.81rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .ch-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .ch-feedback.miss {
+      background: var(--warning-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* =========================================================
+       COLUMNA DERECHA: CANVAS, TELEMETRÍA Y PANEL INFERIOR
+       ========================================================= */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tarjetas de Telemetría */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .telemetry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.7rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .telemetry-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-unit {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    /* =========================================================
+       PANEL INFERIOR CON PESTAÑAS
+       ========================================================= */
+    .bottom-card {
+      overflow: hidden;
+    }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 0 0.5rem;
+      gap: 0.25rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.78rem 1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .bottom-tab:hover {
+      color: var(--navy);
+    }
+
+    .bottom-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .tab-pane {
+      display: none;
+      padding: 1rem;
+    }
+
+    .tab-pane.visible {
+      display: block;
+    }
+
+    /* Pestaña Gráfica */
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 220px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* Pestaña Historia */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .scientist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .scientist-era {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .scientist-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 0.12rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.81rem;
+      color: var(--text);
+      margin-top: 0.25rem;
+    }
+
+    /* Pestaña Ecuaciones */
+    .equations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.76rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.38rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.02rem;
+      color: var(--navy);
+      margin: 0.2rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* Pestaña Registro */
+    .log-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.56rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.54rem 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.2rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1120px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .station-nav {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .canvas-wrapper {
+        height: 330px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0" />
+              <circle cx="11" cy="12" r="2" fill="#93c5fd" stroke="#ffffff" />
+            </svg>
+          </div>
+          <div>
+            <h1>Laboratorio Virtual de Física — Módulo 10: Ondas, Interferencia y Sonido</h1>
+            <p>Propagación ondulatoria, superposición, armónicos y efecto Doppler acústico</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="mode-tabs" role="tablist" aria-label="Modo de simulación">
+            <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+            <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto (<span id="hdr-score">0/0</span>)</button>
+          </div>
+          <button id="btn-audio" class="audio-btn" aria-pressed="false" title="Activar o silenciar síntesis de sonido Web Audio API">
+            <span id="audio-icon" aria-hidden="true">🔇</span>
+            <span id="audio-label">Silenciado</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector de 3 Estaciones Experimentales -->
+      <nav class="station-nav" role="tablist" aria-label="Estaciones experimentales">
+        <button class="station-btn active" data-station="traveling" role="tab" aria-selected="true">Estación 1: Onda Viajera (Transversal / Longitudinal)</button>
+        <button class="station-btn" data-station="interference" role="tab" aria-selected="false">Estación 2: Superposición, Interferencia y Estacionarias</button>
+        <button class="station-btn" data-station="doppler" role="tab" aria-selected="false">Estación 3: Sonido y Efecto Doppler</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- COLUMNA IZQUIERDA: CONTROLES Y MODO RETO -->
+    <aside class="left-column">
+      <!-- Panel de Modo Reto -->
+      <section id="challenge-card" class="card challenge-card" aria-live="polite">
+        <div class="ch-header">
+          <span class="ch-badge" id="ch-title">Reto</span>
+          <span class="ch-badge">Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-attempts">0</strong></span>
+        </div>
+        <p id="ch-prompt" class="ch-prompt"></p>
+        <div class="btn-grid-2">
+          <button id="btn-ch-verify" class="btn btn-primary">Verificar Respuesta</button>
+          <button id="btn-ch-new" class="btn btn-outline">Nuevo Reto</button>
+        </div>
+        <div id="ch-feedback" class="ch-feedback">Ajusta los parámetros y pulsa "Verificar Respuesta".</div>
+      </section>
+
+      <!-- Tarjeta de Controles -->
+      <section class="card controls-card" aria-label="Panel de controles">
+        <h2 id="controls-heading">Controles · Onda Viajera</h2>
+
+        <!-- CONTROLES ESTACIÓN 1: ONDA VIAJERA -->
+        <div id="ctrl-traveling" class="station-controls visible">
+          <div>
+            <div class="mini-title">Tipo de Onda</div>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-wtype="transverse">Transversal (Cuerda)</button>
+              <button class="seg-btn" data-wtype="longitudinal">Longitudinal (Aire)</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="mini-title">Modo de Emisión</div>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-emode="continuous">Onda Continua</button>
+              <button class="seg-btn" data-emode="pulse">Pulso Único</button>
+            </div>
+          </div>
+
+          <button id="btn-send-pulse" class="btn btn-primary" style="display:none;">Enviar Pulso Gaussiano</button>
+
+          <div>
+            <div class="mini-title">Extremo Derecho</div>
+            <div class="btn-grid-3">
+              <button class="seg-btn active" data-bound="infinite">Infinito</button>
+              <button class="seg-btn" data-bound="fixed">Fijo</button>
+              <button class="seg-btn" data-bound="free">Libre</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s1-A">Amplitud (A)</label>
+              <span id="s1-A-val" class="control-value">1.00 m</span>
+            </div>
+            <input id="s1-A" type="range" min="0.2" max="2.0" step="0.05" value="1.00" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s1-f">Frecuencia (f)</label>
+              <span id="s1-f-val" class="control-value">1.00 Hz</span>
+            </div>
+            <input id="s1-f" type="range" min="0.2" max="3.0" step="0.05" value="1.00" />
+          </div>
+
+          <!-- Parámetros de cuerda (Transversal) -->
+          <div id="s1-string-params" style="display:flex;flex-direction:column;gap:0.65rem;">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="s1-T">Tensión de cuerda (T)</label>
+                <span id="s1-T-val" class="control-value">40 N</span>
+              </div>
+              <input id="s1-T" type="range" min="10" max="200" step="2" value="40" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="s1-mu">Densidad lineal (μ)</label>
+                <span id="s1-mu-val" class="control-value">0.40 kg/m</span>
+              </div>
+              <input id="s1-mu" type="range" min="0.05" max="1.00" step="0.05" value="0.40" />
+            </div>
+          </div>
+
+          <!-- Selector de medio (Longitudinal) -->
+          <div id="s1-medium-params" class="control-group" style="display:none;">
+            <label for="s1-medium" class="control-label-row">Medio de propagación</label>
+            <select id="s1-medium" class="ctrl-select">
+              <option value="didactic" selected>Escala Didáctica (6.0 m/s)</option>
+              <option value="air">Aire 20°C (340 m/s)</option>
+              <option value="helium">Helio (970 m/s)</option>
+              <option value="water">Agua (1480 m/s)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s1-damp">Amortiguamiento</label>
+              <span id="s1-damp-val" class="control-value">0.00</span>
+            </div>
+            <input id="s1-damp" type="range" min="0" max="0.15" step="0.01" value="0" />
+          </div>
+
+          <div class="toggles-group">
+            <label class="toggle-item"><input id="s1-chk-ruler" type="checkbox" checked /><span>Regla medidora arrastrable (λ)</span></label>
+            <label class="toggle-item"><input id="s1-chk-marks" type="checkbox" checked /><span>Marcas visuales de λ y A</span></label>
+            <label class="toggle-item" id="s1-sine-wrap" style="display:none;"><input id="s1-chk-sine" type="checkbox" checked /><span>Curva sinusoidal superpuesta</span></label>
+          </div>
+
+          <!-- Cronómetro manual sincronizado -->
+          <div class="stopwatch-box">
+            <div class="mini-title" style="margin-bottom:0;">Cronómetro de Período (T)</div>
+            <div class="sw-row">
+              <span id="sw-display" class="sw-time">00.00 s</span>
+              <div style="display:flex;gap:0.3rem;">
+                <button id="sw-toggle" class="btn btn-outline" style="padding:0.3rem 0.55rem;font-size:0.75rem;">Iniciar</button>
+                <button id="sw-reset" class="btn btn-secondary" style="padding:0.3rem 0.55rem;font-size:0.75rem;">0</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTROLES ESTACIÓN 2: INTERFERENCIA Y ESTACIONARIAS -->
+        <div id="ctrl-interference" class="station-controls">
+          <div>
+            <div class="mini-title">Presets Didácticos</div>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-ipreset="constructive">Constructiva</button>
+              <button class="seg-btn" data-ipreset="destructive">Destructiva (ANC)</button>
+              <button class="seg-btn" data-ipreset="standing">Estacionaria</button>
+              <button class="seg-btn" data-ipreset="beats">Batidos (Beats)</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="mini-title">Armónicos en Cuerda Fija (L = 6 m)</div>
+            <div class="btn-grid-5">
+              <button class="seg-btn" data-harm="1">n=1</button>
+              <button class="seg-btn" data-harm="2">n=2</button>
+              <button class="seg-btn" data-harm="3">n=3</button>
+              <button class="seg-btn" data-harm="4">n=4</button>
+              <button class="seg-btn" data-harm="5">n=5</button>
+            </div>
+          </div>
+
+          <!-- Onda 1 -->
+          <div class="wave-box w1">
+            <div class="control-label-row" style="color:var(--primary);">
+              <span>Onda 1 (Azul punteada)</span>
+              <button id="s2-dir1" class="seg-btn" style="padding:0.15rem 0.45rem;">Dir: →</button>
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="s2-A1">Amplitud A₁</label><span id="s2-A1-val" class="control-value">0.80 m</span></div>
+              <input id="s2-A1" type="range" min="0" max="1.5" step="0.05" value="0.80" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="s2-f1">Frecuencia f₁</label><span id="s2-f1-val" class="control-value">1.00 Hz</span></div>
+              <input id="s2-f1" type="range" min="0.2" max="4.0" step="0.05" value="1.00" />
+            </div>
+          </div>
+
+          <!-- Onda 2 -->
+          <div class="wave-box w2">
+            <div class="control-label-row" style="color:var(--wave-2);">
+              <span>Onda 2 (Índigo punteada)</span>
+              <button id="s2-dir2" class="seg-btn" style="padding:0.15rem 0.45rem;">Dir: →</button>
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="s2-A2">Amplitud A₂</label><span id="s2-A2-val" class="control-value indigo">0.80 m</span></div>
+              <input id="s2-A2" class="indigo-slider" type="range" min="0" max="1.5" step="0.05" value="0.80" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="s2-f2">Frecuencia f₂</label><span id="s2-f2-val" class="control-value indigo">1.00 Hz</span></div>
+              <input id="s2-f2" class="indigo-slider" type="range" min="0.2" max="4.0" step="0.05" value="1.00" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row"><label for="s2-phi">Desfase (φ)</label><span id="s2-phi-val" class="control-value indigo">0°</span></div>
+              <input id="s2-phi" class="indigo-slider" type="range" min="0" max="360" step="5" value="0" />
+            </div>
+          </div>
+
+          <div class="toggles-group">
+            <label class="toggle-item"><input id="s2-chk-w1" type="checkbox" checked /><span>Mostrar Onda 1</span></label>
+            <label class="toggle-item"><input id="s2-chk-w2" type="checkbox" checked /><span>Mostrar Onda 2</span></label>
+          </div>
+        </div>
+
+        <!-- CONTROLES ESTACIÓN 3: EFECTO DOPPLER -->
+        <div id="ctrl-doppler" class="station-controls">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s3-vs">Velocidad de la fuente (v_s)</label>
+              <span id="s3-vs-val" class="control-value">136 m/s (0.40 M)</span>
+            </div>
+            <input id="s3-vs" type="range" min="0" max="510" step="5" value="136" />
+          </div>
+
+          <div class="btn-grid-3">
+            <button class="seg-btn" data-mach="0">Reposo (0M)</button>
+            <button class="seg-btn active" data-mach="0.4">Subsónico</button>
+            <button class="seg-btn" data-mach="1.25">Supersónico</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s3-f0">Frecuencia emitida (f₀)</label>
+              <span id="s3-f0-val" class="control-value">440 Hz</span>
+            </div>
+            <input id="s3-f0" type="range" min="200" max="1000" step="10" value="440" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s3-c">Velocidad del sonido (c)</label>
+              <span id="s3-c-val" class="control-value">340 m/s</span>
+            </div>
+            <input id="s3-c" type="range" min="250" max="500" step="10" value="340" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s3-vo">Velocidad del observador (v_o)</label>
+              <span id="s3-vo-val" class="control-value">0 m/s</span>
+            </div>
+            <input id="s3-vo" type="range" min="-100" max="100" step="5" value="0" />
+          </div>
+        </div>
+
+        <!-- HERRAMIENTAS GLOBALES DE REPRODUCCIÓN -->
+        <div style="border-top:1px solid var(--border);padding-top:0.75rem;display:flex;flex-direction:column;gap:0.55rem;">
+          <div class="mini-title" style="margin-bottom:0;">Velocidad de Simulación</div>
+          <div class="btn-grid-3">
+            <button class="seg-btn" data-speed="0.25">0.25x</button>
+            <button class="seg-btn" data-speed="0.5">0.5x</button>
+            <button class="seg-btn active" data-speed="1">1x</button>
+          </div>
+          <div class="btn-grid-2">
+            <button id="btn-play" class="btn btn-primary">Pausar</button>
+            <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- COLUMNA DERECHA: CANVAS, TELEMETRÍA Y PANEL INFERIOR -->
+    <section class="right-column">
+      <!-- Lienzo Principal HiDPI -->
+      <div class="card canvas-card">
+        <div class="canvas-header">
+          <div class="canvas-title">
+            <span id="stage-title">Estación 1 · Onda Viajera Transversal</span>
+            <span id="stage-hint" class="hint-badge">Arrastra la regla azul para medir λ</span>
+          </div>
+          <button id="btn-quick-log" class="btn btn-outline" style="padding:0.32rem 0.65rem;font-size:0.78rem;">+ Registrar Medición</button>
+        </div>
+        <div id="sim-canvas-wrapper" class="canvas-wrapper">
+          <canvas id="sim-canvas" aria-label="Lienzo principal del simulador de ondas"></canvas>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Telemetría en Vivo -->
+      <div id="telemetry-grid" class="telemetry-grid" aria-label="Telemetría en vivo"></div>
+
+      <!-- Panel Inferior con 4 Pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graph" role="tab" aria-selected="true">Gráfica / Análisis</button>
+          <button class="bottom-tab" data-btab="history" role="tab" aria-selected="false">Rincón Histórico (Padres de la Física)</button>
+          <button class="bottom-tab" data-btab="equations" role="tab" aria-selected="false">Ecuaciones</button>
+          <button class="bottom-tab" data-btab="log" role="tab" aria-selected="false">Registro de Ensayos</button>
+        </div>
+
+        <!-- Pestaña 1: Gráfica / Análisis -->
+        <div id="pane-graph" class="tab-pane visible">
+          <div class="chart-toolbar">
+            <span id="chart-title" style="font-size:0.84rem;font-weight:700;color:var(--navy);">Señal temporal y(t) de la partícula testigo</span>
+            <div style="display:flex;gap:0.35rem;">
+              <button class="seg-btn active" data-gmode="time">Señal y(t)</button>
+              <button class="seg-btn" data-gmode="space">Perfil y(x)</button>
+            </div>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráfica de análisis ondulatorio"></canvas>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Rincón Histórico -->
+        <div id="pane-history" class="tab-pane">
+          <div class="history-grid">
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1629 – 1695 · Traité de la Lumière</div>
+                <h4 class="scientist-name">Christiaan Huygens</h4>
+                <p class="scientist-desc">Propuso el principio de propagación ondulatoria: cada punto de un frente de onda actúa como fuente de nuevas ondas secundarias que explican la reflexión y propagación.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="huygens">Probar en Simulador</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1773 – 1829 · Experimento de Interferencia</div>
+                <h4 class="scientist-name">Thomas Young</h4>
+                <p class="scientist-desc">Demostró experimentalmente el principio de superposición e interferencia: dos ondas en fase se refuerzan (constructiva) y desfasadas 180° se cancelan (destructiva).</p>
+              </div>
+              <button class="btn btn-outline" data-hist="young">Probar en Simulador</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1768 – 1830 · Análisis Armónico</div>
+                <h4 class="scientist-name">Joseph Fourier</h4>
+                <p class="scientist-desc">Estableció que toda onda compleja o estacionaria puede descomponerse en armónicos fundamentales (n = 1, 2, 3…) con frecuencias múltiplos enteros de la fundamental.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="fourier">Probar en Simulador</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1803 – 1853 · Efecto Doppler (1842)</div>
+                <h4 class="scientist-name">Christian Doppler</h4>
+                <p class="scientist-desc">Explicó el cambio aparente de frecuencia de una onda cuando existe movimiento relativo entre la fuente y el observador, aplicable tanto al sonido como a la luz de las estrellas.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="doppler">Probar en Simulador</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Ecuaciones -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="equations-grid">
+            <div class="eq-box">
+              <h4>Velocidad y Función de Onda</h4>
+              <p class="eq-formula">v = λ · f = ω / k</p>
+              <p class="eq-formula">v = √(T / μ) (en cuerda)</p>
+              <p class="eq-formula">y(x,t) = A · sen(k·x − ω·t + φ)</p>
+              <p class="eq-note">k = 2π/λ es el número de onda y ω = 2πf la frecuencia angular.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Superposición y Batidos</h4>
+              <p class="eq-formula">y(x,t) = y₁(x,t) + y₂(x,t)</p>
+              <p class="eq-formula">f_batido = |f₁ − f₂|</p>
+              <p class="eq-note">Si φ = 0° hay interferencia constructiva; si φ = 180° y A₁ = A₂ hay cancelación total.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Ondas Estacionarias (Cuerda Fija)</h4>
+              <p class="eq-formula">λ_n = 2·L / n &nbsp;(n = 1, 2, 3…)</p>
+              <p class="eq-formula">f_n = n · v / (2·L)</p>
+              <p class="eq-note">Los nodos permanecen inmóviles y los antinodos alcanzan amplitud máxima 2A.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Efecto Doppler y Cono de Mach</h4>
+              <p class="eq-formula">f' = f₀ · (c ± v_o) / (c ∓ v_s)</p>
+              <p class="eq-formula">Mach = v_s / c &nbsp;|&nbsp; sen(θ_M) = c / v_s</p>
+              <p class="eq-note">Si la fuente se acerca al observador el tono sube (λ se comprime); si v_s &gt; c se forma un cono de choque.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Registro de Ensayos -->
+        <div id="pane-log" class="tab-pane">
+          <div class="log-toolbar">
+            <span style="font-size:0.84rem;font-weight:700;color:var(--navy);">Mediciones registradas en la sesión</span>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button id="btn-log-add" class="btn btn-primary" style="padding:0.38rem 0.7rem;font-size:0.78rem;">Registrar Medición</button>
+              <button id="btn-log-csv" class="btn btn-outline" style="padding:0.38rem 0.7rem;font-size:0.78rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.38rem 0.7rem;font-size:0.78rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Estación</th>
+                  <th>Configuración</th>
+                  <th>Frecuencia / Velocidad</th>
+                  <th>Resultado Medido</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="5">Aún no hay mediciones guardadas. Pulsa "Registrar Medición" para comenzar.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         ESTADO GLOBAL DE LA SIMULACIÓN
+         ========================================================= */
+      const state = {
+        mode: "free",          // "free" | "challenge"
+        station: "traveling",  // "traveling" | "interference" | "doppler"
+        paused: false,
+        timeScale: 1.0,
+        simTime: 0,
+        graphMode: "time",     // "time" | "space"
+
+        // Audio Web API (apagado por defecto)
+        audioOn: false,
+        audioCtx: null,
+        osc1: null,
+        osc2: null,
+        gainMain: null,
+
+        // Estación 1: Onda Viajera
+        s1: {
+          wtype: "transverse", // "transverse" | "longitudinal"
+          emode: "continuous", // "continuous" | "pulse"
+          bound: "infinite",   // "infinite" | "fixed" | "free"
+          A: 1.0,
+          f: 1.0,
+          T: 40,
+          mu: 0.40,
+          medium: "didactic",  // "didactic" | "air" | "helium" | "water"
+          damp: 0.0,
+          showRuler: true,
+          showMarks: true,
+          showSine: true,
+          rulerX: 1.5,         // posición izquierda de la regla en metros (0..12)
+          rulerYFrac: 0.80,
+          draggingRuler: false,
+          dragOffsetX: 0,
+          pulses: [],          // { t0 }
+          witnessHistory: [],  // { t, y }
+          swRunning: false,
+          swTime: 0
+        },
+
+        // Estación 2: Superposición, Interferencia y Estacionarias
+        s2: {
+          L: 6.0,              // longitud de cuerda (m)
+          v: 6.0,              // velocidad de onda (m/s)
+          A1: 0.8,
+          f1: 1.0,
+          dir1: 1,             // +1 (→) | -1 (←)
+          phi1: 0,             // radianes (usado en reto ANC)
+          A2: 0.8,
+          f2: 1.0,
+          dir2: 1,
+          phiDeg: 0,           // grados
+          showW1: true,
+          showW2: true,
+          preset: "constructive",
+          probeHistory: []
+        },
+
+        // Estación 3: Sonido y Efecto Doppler
+        s3: {
+          c: 340,              // m/s
+          vs: 136,             // m/s
+          f0: 440,             // Hz
+          vo: 0,               // m/s
+          srcX: 80,            // px en espacio lógico 800x400
+          obsX: 540,
+          obsY: 220,
+          draggingObs: false,
+          fronts: [],          // { x, y, r, crossed }
+          emitTimer: 0,
+          obsFlash: 0,
+          freqHistory: []      // { t, fObs }
+        },
+
+        // Registro de ensayos
+        logs: [],
+
+        // Modo Reto
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      const MEDIUM_SPEEDS = {
+        didactic: { name: "Escala Didáctica", v: 6.0 },
+        air:      { name: "Aire (20°C)",      v: 340.0 },
+        helium:   { name: "Helio",            v: 970.0 },
+        water:    { name: "Agua",             v: 1480.0 }
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const hdrScore = document.getElementById("hdr-score");
+      const btnAudio = document.getElementById("btn-audio");
+      const audioIcon = document.getElementById("audio-icon");
+      const audioLabel = document.getElementById("audio-label");
+
+      const stationBtns = document.querySelectorAll(".station-btn");
+      const controlsHeading = document.getElementById("controls-heading");
+      const stageTitle = document.getElementById("stage-title");
+      const stageHint = document.getElementById("stage-hint");
+      const telemetryGrid = document.getElementById("telemetry-grid");
+
+      const ctrlTraveling = document.getElementById("ctrl-traveling");
+      const ctrlInterference = document.getElementById("ctrl-interference");
+      const ctrlDoppler = document.getElementById("ctrl-doppler");
+
+      // Reto
+      const challengeCard = document.getElementById("challenge-card");
+      const chTitle = document.getElementById("ch-title");
+      const chHits = document.getElementById("ch-hits");
+      const chAttempts = document.getElementById("ch-attempts");
+      const chPrompt = document.getElementById("ch-prompt");
+      const chFeedback = document.getElementById("ch-feedback");
+      const btnChVerify = document.getElementById("btn-ch-verify");
+      const btnChNew = document.getElementById("btn-ch-new");
+
+      // Estación 1
+      const wtypeBtns = document.querySelectorAll("[data-wtype]");
+      const emodeBtns = document.querySelectorAll("[data-emode]");
+      const boundBtns = document.querySelectorAll("[data-bound]");
+      const btnSendPulse = document.getElementById("btn-send-pulse");
+      const s1A = document.getElementById("s1-A");
+      const s1AVal = document.getElementById("s1-A-val");
+      const s1F = document.getElementById("s1-f");
+      const s1FVal = document.getElementById("s1-f-val");
+      const s1T = document.getElementById("s1-T");
+      const s1TVal = document.getElementById("s1-T-val");
+      const s1Mu = document.getElementById("s1-mu");
+      const s1MuVal = document.getElementById("s1-mu-val");
+      const s1StringParams = document.getElementById("s1-string-params");
+      const s1MediumParams = document.getElementById("s1-medium-params");
+      const s1Medium = document.getElementById("s1-medium");
+      const s1Damp = document.getElementById("s1-damp");
+      const s1DampVal = document.getElementById("s1-damp-val");
+      const s1ChkRuler = document.getElementById("s1-chk-ruler");
+      const s1ChkMarks = document.getElementById("s1-chk-marks");
+      const s1ChkSine = document.getElementById("s1-chk-sine");
+      const s1SineWrap = document.getElementById("s1-sine-wrap");
+      const swDisplay = document.getElementById("sw-display");
+      const swToggle = document.getElementById("sw-toggle");
+      const swReset = document.getElementById("sw-reset");
+
+      // Estación 2
+      const ipresetBtns = document.querySelectorAll("[data-ipreset]");
+      const harmBtns = document.querySelectorAll("[data-harm]");
+      const s2Dir1 = document.getElementById("s2-dir1");
+      const s2Dir2 = document.getElementById("s2-dir2");
+      const s2A1 = document.getElementById("s2-A1");
+      const s2A1Val = document.getElementById("s2-A1-val");
+      const s2F1 = document.getElementById("s2-f1");
+      const s2F1Val = document.getElementById("s2-f1-val");
+      const s2A2 = document.getElementById("s2-A2");
+      const s2A2Val = document.getElementById("s2-A2-val");
+      const s2F2 = document.getElementById("s2-f2");
+      const s2F2Val = document.getElementById("s2-f2-val");
+      const s2Phi = document.getElementById("s2-phi");
+      const s2PhiVal = document.getElementById("s2-phi-val");
+      const s2ChkW1 = document.getElementById("s2-chk-w1");
+      const s2ChkW2 = document.getElementById("s2-chk-w2");
+
+      // Estación 3
+      const s3Vs = document.getElementById("s3-vs");
+      const s3VsVal = document.getElementById("s3-vs-val");
+      const machBtns = document.querySelectorAll("[data-mach]");
+      const s3F0 = document.getElementById("s3-f0");
+      const s3F0Val = document.getElementById("s3-f0-val");
+      const s3C = document.getElementById("s3-c");
+      const s3CVal = document.getElementById("s3-c-val");
+      const s3Vo = document.getElementById("s3-vo");
+      const s3VoVal = document.getElementById("s3-vo-val");
+
+      // Globales
+      const speedBtns = document.querySelectorAll("[data-speed]");
+      const btnPlay = document.getElementById("btn-play");
+      const btnReset = document.getElementById("btn-reset");
+      const btnQuickLog = document.getElementById("btn-quick-log");
+
+      // Panel inferior
+      const bottomTabs = document.querySelectorAll(".bottom-tab");
+      const chartTitle = document.getElementById("chart-title");
+      const gmodeBtns = document.querySelectorAll("[data-gmode]");
+      const logTbody = document.getElementById("log-tbody");
+      const btnLogAdd = document.getElementById("btn-log-add");
+      const btnLogCsv = document.getElementById("btn-log-csv");
+      const btnLogClear = document.getElementById("btn-log-clear");
+
+      /* =========================================================
+         WEB AUDIO API (SÍNTESIS SEGURA Y SUAVE)
+         ========================================================= */
+      function toggleAudio() {
+        try {
+          if (!state.audioOn) {
+            if (!state.audioCtx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              state.audioCtx = new AudioCtx();
+              state.gainMain = state.audioCtx.createGain();
+              state.gainMain.gain.value = 0.0;
+              state.gainMain.connect(state.audioCtx.destination);
+
+              state.osc1 = state.audioCtx.createOscillator();
+              state.osc2 = state.audioCtx.createOscillator();
+              state.osc1.type = "sine";
+              state.osc2.type = "sine";
+              state.osc1.frequency.value = 440;
+              state.osc2.frequency.value = 440;
+              state.osc1.connect(state.gainMain);
+              state.osc2.connect(state.gainMain);
+              state.osc1.start();
+              state.osc2.start();
+            }
+            if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+            state.audioOn = true;
+            state.gainMain.gain.setTargetAtTime(0.06, state.audioCtx.currentTime, 0.05);
+          } else {
+            state.audioOn = false;
+            if (state.gainMain && state.audioCtx) {
+              state.gainMain.gain.setTargetAtTime(0.0, state.audioCtx.currentTime, 0.04);
+            }
+          }
+          btnAudio.classList.toggle("active", state.audioOn);
+          btnAudio.setAttribute("aria-pressed", String(state.audioOn));
+          audioIcon.textContent = state.audioOn ? "🔊" : "🔇";
+          audioLabel.textContent = state.audioOn ? "Sonido Activo" : "Silenciado";
+        } catch (err) {
+          // Fallback silencioso si el navegador bloquea Web Audio
+          state.audioOn = false;
+        }
+      }
+
+      function updateAudioFrequencies() {
+        if (!state.audioOn || !state.audioCtx || state.paused) {
+          if (state.gainMain && state.audioCtx) {
+            state.gainMain.gain.setTargetAtTime(0.0, state.audioCtx.currentTime, 0.05);
+          }
+          return;
+        }
+        const now = state.audioCtx.currentTime;
+        state.gainMain.gain.setTargetAtTime(0.055, now, 0.05);
+
+        if (state.station === "traveling") {
+          const baseFreq = 220 + state.s1.f * 160;
+          state.osc1.frequency.setTargetAtTime(baseFreq, now, 0.04);
+          state.osc2.frequency.setTargetAtTime(baseFreq, now, 0.04);
+        } else if (state.station === "interference") {
+          // Escalar frecuencias para escuchar batidos claramente
+          const fA = 260 + state.s2.f1 * 60;
+          const fB = 260 + state.s2.f2 * 60;
+          state.osc1.frequency.setTargetAtTime(fA, now, 0.04);
+          state.osc2.frequency.setTargetAtTime(fB, now, 0.04);
+        } else {
+          const dp = getDopplerPhysics();
+          const fAud = Math.max(120, Math.min(1800, dp.fActual));
+          state.osc1.frequency.setTargetAtTime(fAud, now, 0.04);
+          state.osc2.frequency.setTargetAtTime(fAud, now, 0.04);
+        }
+      }
+
+      /* =========================================================
+         FÍSICA DE LAS 3 ESTACIONES
+         ========================================================= */
+      // Estación 1: Velocidad física y velocidad visual
+      function getS1Physics() {
+        const s = state.s1;
+        const vPhys = s.wtype === "transverse" ? Math.sqrt(s.T / s.mu) : MEDIUM_SPEEDS[s.medium].v;
+        // Velocidad visual en el lienzo (m/s de pantalla) para que la onda siempre sea legible
+        const vVis = s.wtype === "transverse" ? Math.min(18, Math.max(2.5, vPhys * 0.55)) : (s.medium === "didactic" ? 6.0 : 4.5 + Math.log10(vPhys) * 2.2);
+        const lambda = vPhys / s.f;
+        const lambdaVis = vVis / s.f;
+        const T = 1 / s.f;
+        const k = (2 * Math.PI) / lambda;
+        const omega = 2 * Math.PI * s.f;
+        return { vPhys, vVis, lambda, lambdaVis, T, k, omega };
+      }
+
+      function evalS1Displacement(x, t) {
+        const s = state.s1;
+        const p = getS1Physics();
+        const L = 12.0; // longitud visible de 0 a 12 m
+        const kVis = (2 * Math.PI) / p.lambdaVis;
+        const w = p.omega;
+
+        if (s.emode === "continuous") {
+          const dampInc = Math.exp(-s.damp * x);
+          let y = s.A * dampInc * Math.sin(kVis * x - w * t);
+
+          if (s.bound === "fixed") {
+            // Onda reflejada invertida desde x = L
+            const xRef = 2 * L - x;
+            const dampRef = Math.exp(-s.damp * xRef);
+            y -= s.A * dampRef * Math.sin(kVis * xRef - w * t);
+          } else if (s.bound === "free") {
+            // Onda reflejada sin invertir desde x = L
+            const xRef = 2 * L - x;
+            const dampRef = Math.exp(-s.damp * xRef);
+            y += s.A * dampRef * Math.sin(kVis * xRef - w * t);
+          }
+          return y;
+        } else {
+          // Pulso único gaussiano con reflexión opcional
+          let y = 0;
+          const sigma = 0.65;
+          for (const pulse of s.pulses) {
+            const dt = t - pulse.t0;
+            if (dt < 0) continue;
+            const xCenter = p.vVis * dt;
+            const damp1 = Math.exp(-s.damp * xCenter);
+            y += s.A * damp1 * Math.exp(-Math.pow((x - xCenter) / sigma, 2));
+
+            if (s.bound !== "infinite") {
+              const xRefCenter = 2 * L - xCenter;
+              const sign = s.bound === "fixed" ? -1 : 1;
+              const damp2 = Math.exp(-s.damp * xCenter);
+              y += sign * s.A * damp2 * Math.exp(-Math.pow((x - xRefCenter) / sigma, 2));
+            }
+          }
+          return y;
+        }
+      }
+
+      // Estación 2: Superposición
+      function evalS2Waves(x, t) {
+        const s = state.s2;
+        const k1 = (2 * Math.PI * s.f1) / s.v;
+        const w1 = 2 * Math.PI * s.f1;
+        const k2 = (2 * Math.PI * s.f2) / s.v;
+        const w2 = 2 * Math.PI * s.f2;
+        const phi2 = (s.phiDeg * Math.PI) / 180;
+
+        const y1 = s.A1 * Math.sin(k1 * x - s.dir1 * w1 * t + s.phi1);
+        const y2 = s.A2 * Math.sin(k2 * x - s.dir2 * w2 * t + phi2);
+        return { y1, y2, ySum: y1 + y2 };
+      }
+
+      // Estación 3: Efecto Doppler
+      function getDopplerPhysics() {
+        const d = state.s3;
+        const mach = d.vs / d.c;
+        const fApp = d.vs < d.c ? d.f0 * ((d.c + d.vo) / Math.max(1, d.c - d.vs)) : Infinity;
+        const fRec = d.f0 * ((d.c - d.vo) / (d.c + d.vs));
+
+        // Posición relativa actual entre fuente y observador
+        const dx = d.obsX - d.srcX;
+        const dy = d.obsY - 200;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const cosAlpha = dx / dist; // +1 si la fuente se acerca al observador, -1 si se aleja
+        const vsRadial = d.vs * cosAlpha;
+        const voRadial = -d.vo * cosAlpha;
+        const denom = d.c - vsRadial;
+        const fActual = denom > 5 ? d.f0 * ((d.c + voRadial) / denom) : d.f0 * 3.5;
+        const df = fActual - d.f0;
+        const machAngleDeg = mach > 1 ? (Math.asin(1 / mach) * 180) / Math.PI : null;
+
+        return { mach, fApp, fRec, fActual, df, machAngleDeg };
+      }
+
+      /* =========================================================
+         ACTUALIZACIÓN POR FOTOGRAMA
+         ========================================================= */
+      function updatePhysics(dt) {
+        if (state.paused) return;
+        const dtEff = dt * state.timeScale;
+        state.simTime += dtEff;
+
+        if (state.station === "traveling") {
+          if (state.s1.swRunning) state.s1.swTime += dtEff;
+          // Limpiar pulsos muy viejos
+          state.s1.pulses = state.s1.pulses.filter((p) => state.simTime - p.t0 < 12);
+          // Registrar historia de partícula testigo en x = 4.0 m
+          const yWit = evalS1Displacement(4.0, state.simTime);
+          state.s1.witnessHistory.push({ t: state.simTime, y: yWit });
+          while (state.s1.witnessHistory.length > 0 && state.simTime - state.s1.witnessHistory[0].t > 6) {
+            state.s1.witnessHistory.shift();
+          }
+        } else if (state.station === "interference") {
+          const ev = evalS2Waves(3.0, state.simTime);
+          state.s2.probeHistory.push({ t: state.simTime, y: ev.ySum });
+          while (state.s2.probeHistory.length > 0 && state.simTime - state.s2.probeHistory[0].t > 6) {
+            state.s2.probeHistory.shift();
+          }
+        } else {
+          // Estación 3: Doppler (espacio lógico 800 x 400 px, escala 1 m/s = 0.28 px/s)
+          const d = state.s3;
+          const speedPx = d.c * 0.28;
+          const srcSpeedPx = d.vs * 0.28;
+          const obsSpeedPx = d.vo * 0.28;
+
+          d.srcX += srcSpeedPx * dtEff;
+          if (d.srcX > 840) {
+            d.srcX = -40;
+            d.fronts = [];
+          }
+
+          if (!d.draggingObs && Math.abs(d.vo) > 0.1) {
+            d.obsX += obsSpeedPx * dtEff;
+            if (d.obsX > 780) d.obsX = 20;
+            if (d.obsX < 20) d.obsX = 780;
+          }
+
+          // Emitir frente de onda periódicamente (periodo visual proporcional a 1/f0)
+          const emitPeriod = Math.max(0.14, 110 / d.f0);
+          d.emitTimer += dtEff;
+          if (d.emitTimer >= emitPeriod) {
+            d.emitTimer -= emitPeriod;
+            d.fronts.push({ x: d.srcX, y: 200, r: 0, crossed: false });
+          }
+
+          if (d.obsFlash > 0) d.obsFlash = Math.max(0, d.obsFlash - dtEff * 3.5);
+
+          for (const fr of d.fronts) {
+            fr.r += speedPx * dtEff;
+            const distToObs = Math.hypot(d.obsX - fr.x, d.obsY - fr.y);
+            if (!fr.crossed && fr.r >= distToObs) {
+              fr.crossed = true;
+              d.obsFlash = 1.0;
+            }
+          }
+          d.fronts = d.fronts.filter((fr) => fr.r < 920);
+
+          const dp = getDopplerPhysics();
+          d.freqHistory.push({ t: state.simTime, y: dp.fActual });
+          while (d.freqHistory.length > 0 && state.simTime - d.freqHistory[0].t > 8) {
+            d.freqHistory.shift();
+          }
+        }
+      }
+
+      /* =========================================================
+         CANVAS HiDPI Y RENDERIZADO
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        if (r2.width > 0 && r2.height > 0) {
+          chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+          chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+          chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function drawGrid(ctx, w, h) {
+        ctx.save();
+        ctx.strokeStyle = "#f1f5f9";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 36) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 36) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /* --- RENDER ESTACIÓN 1: ONDA VIAJERA --- */
+      function drawTraveling(w, h) {
+        const s = state.s1;
+        const p = getS1Physics();
+        drawGrid(simCtx, w, h);
+
+        const padL = 42;
+        const padR = 36;
+        const spanW = w - padL - padR;
+        const L = 12.0;
+        const midY = h * 0.48;
+        const pxPerM = spanW / L;
+        const ampScale = Math.min(72, h * 0.22);
+
+        const xToPx = (xm) => padL + xm * pxPerM;
+
+        // Línea de equilibrio
+        simCtx.save();
+        simCtx.setLineDash([5, 5]);
+        simCtx.strokeStyle = "#cbd5e1";
+        simCtx.lineWidth = 1.4;
+        simCtx.beginPath();
+        simCtx.moveTo(padL, midY);
+        simCtx.lineTo(w - padR, midY);
+        simCtx.stroke();
+        simCtx.restore();
+
+        // Extremo derecho (Fijo o Libre)
+        const rightX = xToPx(L);
+        if (s.bound === "fixed") {
+          simCtx.fillStyle = "#334155";
+          simCtx.fillRect(rightX, midY - 60, 10, 120);
+        } else if (s.bound === "free") {
+          simCtx.strokeStyle = "#64748b";
+          simCtx.lineWidth = 3;
+          simCtx.beginPath();
+          simCtx.moveTo(rightX + 4, midY - 75);
+          simCtx.lineTo(rightX + 4, midY + 75);
+          simCtx.stroke();
+        }
+
+        if (s.wtype === "transverse") {
+          // Cuerda continua suave
+          simCtx.save();
+          simCtx.strokeStyle = "#2563eb";
+          simCtx.lineWidth = 3;
+          simCtx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const xm = (L * i) / 180;
+            const y = evalS1Displacement(xm, state.simTime);
+            const px = xToPx(xm);
+            const py = midY - y * ampScale;
+            if (i === 0) simCtx.moveTo(px, py);
+            else simCtx.lineTo(px, py);
+          }
+          simCtx.stroke();
+
+          // Partículas discretas + Partícula testigo en x = 4.0 m
+          for (let xm = 0; xm <= L; xm += 0.4) {
+            const isWitness = Math.abs(xm - 4.0) < 0.05;
+            const y = evalS1Displacement(xm, state.simTime);
+            const px = xToPx(xm);
+            const py = midY - y * ampScale;
+
+            if (isWitness) {
+              // Línea guía vertical del MAS
+              simCtx.save();
+              simCtx.setLineDash([3, 3]);
+              simCtx.strokeStyle = "#d97706";
+              simCtx.beginPath();
+              simCtx.moveTo(px, midY - s.A * ampScale - 14);
+              simCtx.lineTo(px, midY + s.A * ampScale + 14);
+              simCtx.stroke();
+              simCtx.restore();
+
+              // Vector de velocidad vertical
+              const yNext = evalS1Displacement(xm, state.simTime + 0.01);
+              const vy = (yNext - y) / 0.01;
+              if (Math.abs(vy) > 0.15) {
+                const vLen = Math.max(-55, Math.min(55, -vy * 7));
+                simCtx.strokeStyle = "#dc2626";
+                simCtx.lineWidth = 2.4;
+                simCtx.beginPath();
+                simCtx.moveTo(px, py);
+                simCtx.lineTo(px, py + vLen);
+                simCtx.stroke();
+              }
+            }
+
+            simCtx.beginPath();
+            simCtx.arc(px, py, isWitness ? 7 : 3.5, 0, Math.PI * 2);
+            simCtx.fillStyle = isWitness ? "#d97706" : "#1e3a8a";
+            simCtx.fill();
+            if (isWitness) {
+              simCtx.lineWidth = 2;
+              simCtx.strokeStyle = "#ffffff";
+              simCtx.stroke();
+            }
+          }
+          simCtx.restore();
+        } else {
+          // Modo Longitudinal (Tubo de Aire con compresiones y rarefacciones)
+          const tubeH = 140;
+          const tubeTop = midY - tubeH / 2;
+          simCtx.save();
+          simCtx.strokeStyle = "#475569";
+          simCtx.lineWidth = 2.5;
+          simCtx.strokeRect(padL, tubeTop, spanW, tubeH);
+
+          // Sombreado de compresión según -dy/dx
+          for (let i = 0; i < 60; i++) {
+            const xm = (L * i) / 60;
+            const comp = -(evalS1Displacement(xm + 0.08, state.simTime) - evalS1Displacement(xm - 0.08, state.simTime)) / 0.16;
+            const alpha = Math.max(0, Math.min(0.28, comp * 0.12));
+            if (alpha > 0.01) {
+              simCtx.fillStyle = `rgba(37, 99, 235, ${alpha})`;
+              simCtx.fillRect(xToPx(xm), tubeTop + 1, spanW / 60 + 1, tubeH - 2);
+            }
+          }
+
+          // Filas de partículas de aire
+          const rows = 5;
+          for (let col = 0; col <= 48; col++) {
+            const xm = (L * col) / 48;
+            const isWitnessCol = col === 16;
+            const dx = evalS1Displacement(xm, state.simTime) * 0.28;
+            const px = xToPx(xm + dx);
+            for (let r = 0; r < rows; r++) {
+              const py = tubeTop + 18 + (r * (tubeH - 36)) / (rows - 1);
+              simCtx.beginPath();
+              simCtx.arc(px, py, isWitnessCol ? 4.5 : 3.0, 0, Math.PI * 2);
+              simCtx.fillStyle = isWitnessCol ? "#d97706" : "#1e3a8a";
+              simCtx.fill();
+            }
+          }
+
+          // Curva sinusoidal superpuesta opcional
+          if (s.showSine) {
+            simCtx.strokeStyle = "rgba(37, 99, 235, 0.7)";
+            simCtx.lineWidth = 2;
+            simCtx.beginPath();
+            for (let i = 0; i <= 140; i++) {
+              const xm = (L * i) / 140;
+              const y = evalS1Displacement(xm, state.simTime);
+              const px = xToPx(xm);
+              const py = midY - y * 34;
+              if (i === 0) simCtx.moveTo(px, py);
+              else simCtx.lineTo(px, py);
+            }
+            simCtx.stroke();
+          }
+          simCtx.restore();
+        }
+
+        // Marcas visuales opcionales de λ y A
+        if (s.showMarks && s.emode === "continuous" && s.bound === "infinite") {
+          const x1 = xToPx(2.0);
+          const x2 = xToPx(2.0 + p.lambdaVis);
+          if (x2 < w - padR) {
+            simCtx.save();
+            simCtx.strokeStyle = "#16a34a";
+            simCtx.lineWidth = 2;
+            const my = midY - s.A * ampScale - 24;
+            simCtx.beginPath();
+            simCtx.moveTo(x1, my); simCtx.lineTo(x2, my);
+            simCtx.moveTo(x1, my - 5); simCtx.lineTo(x1, my + 5);
+            simCtx.moveTo(x2, my - 5); simCtx.lineTo(x2, my + 5);
+            simCtx.stroke();
+            simCtx.fillStyle = "#15803d";
+            simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+            simCtx.textAlign = "center";
+            simCtx.fillText(`λ = ${p.lambda.toFixed(2)} m`, (x1 + x2) / 2, my - 7);
+            simCtx.restore();
+          }
+        }
+
+        // Regla medidora arrastrable
+        if (s.showRuler) {
+          const rx = xToPx(s.rulerX);
+          const ry = h * s.rulerYFrac;
+          const rw = 5.0 * pxPerM;
+          simCtx.save();
+          simCtx.fillStyle = "rgba(239, 246, 255, 0.94)";
+          simCtx.strokeStyle = "#2563eb";
+          simCtx.lineWidth = 1.6;
+          simCtx.beginPath();
+          simCtx.roundRect(rx, ry, rw, 34, 6);
+          simCtx.fill();
+          simCtx.stroke();
+
+          simCtx.fillStyle = "#1e3a8a";
+          simCtx.font = "bold 10px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          for (let m = 0; m <= 5; m += 0.5) {
+            const tx = rx + m * pxPerM;
+            simCtx.beginPath();
+            simCtx.moveTo(tx, ry);
+            simCtx.lineTo(tx, ry + (m % 1 === 0 ? 12 : 7));
+            simCtx.stroke();
+            if (m % 1 === 0) simCtx.fillText(`${m}m`, tx, ry + 25);
+          }
+          simCtx.restore();
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 2: INTERFERENCIA Y ESTACIONARIAS --- */
+      function drawInterference(w, h) {
+        const s = state.s2;
+        drawGrid(simCtx, w, h);
+
+        const padL = 42;
+        const padR = 36;
+        const spanW = w - padL - padR;
+        const midY = h * 0.50;
+        const ampScale = Math.min(68, h * 0.21);
+        const xToPx = (xm) => padL + (xm / s.L) * spanW;
+
+        // Línea cero
+        simCtx.save();
+        simCtx.setLineDash([4, 4]);
+        simCtx.strokeStyle = "#cbd5e1";
+        simCtx.beginPath();
+        simCtx.moveTo(padL, midY);
+        simCtx.lineTo(w - padR, midY);
+        simCtx.stroke();
+        simCtx.restore();
+
+        const steps = 200;
+        // Onda 1 (azul punteada)
+        if (s.showW1) {
+          simCtx.save();
+          simCtx.setLineDash([5, 4]);
+          simCtx.strokeStyle = "rgba(37, 99, 235, 0.65)";
+          simCtx.lineWidth = 1.8;
+          simCtx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const xm = (s.L * i) / steps;
+            const { y1 } = evalS2Waves(xm, state.simTime);
+            const px = xToPx(xm);
+            const py = midY - y1 * ampScale;
+            if (i === 0) simCtx.moveTo(px, py);
+            else simCtx.lineTo(px, py);
+          }
+          simCtx.stroke();
+          simCtx.restore();
+        }
+
+        // Onda 2 (índigo punteada)
+        if (s.showW2) {
+          simCtx.save();
+          simCtx.setLineDash([5, 4]);
+          simCtx.strokeStyle = "rgba(99, 102, 241, 0.65)";
+          simCtx.lineWidth = 1.8;
+          simCtx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const xm = (s.L * i) / steps;
+            const { y2 } = evalS2Waves(xm, state.simTime);
+            const px = xToPx(xm);
+            const py = midY - y2 * ampScale;
+            if (i === 0) simCtx.moveTo(px, py);
+            else simCtx.lineTo(px, py);
+          }
+          simCtx.stroke();
+          simCtx.restore();
+        }
+
+        // Envolvente de batido si f1 != f2 y misma dirección
+        if (s.dir1 === s.dir2 && Math.abs(s.f1 - s.f2) > 0.02 && Math.abs(s.f1 - s.f2) < 1.0 && s.A1 > 0 && s.A2 > 0) {
+          const dk = (2 * Math.PI * Math.abs(s.f1 - s.f2)) / s.v;
+          const dw = 2 * Math.PI * Math.abs(s.f1 - s.f2);
+          simCtx.save();
+          simCtx.strokeStyle = "rgba(217, 119, 6, 0.45)";
+          simCtx.lineWidth = 1.6;
+          [1, -1].forEach((sign) => {
+            simCtx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const xm = (s.L * i) / steps;
+              const env = (s.A1 + s.A2) * Math.abs(Math.cos(0.5 * (dk * xm - s.dir1 * dw * state.simTime)));
+              const px = xToPx(xm);
+              const py = midY - sign * env * ampScale;
+              if (i === 0) simCtx.moveTo(px, py);
+              else simCtx.lineTo(px, py);
+            }
+            simCtx.stroke();
+          });
+          simCtx.restore();
+        }
+
+        // Onda Resultante y1 + y2 (trazo azul oscuro grueso)
+        simCtx.save();
+        simCtx.strokeStyle = "#0f172a";
+        simCtx.lineWidth = 3.4;
+        simCtx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const xm = (s.L * i) / steps;
+          const { ySum } = evalS2Waves(xm, state.simTime);
+          const px = xToPx(xm);
+          const py = midY - ySum * ampScale;
+          if (i === 0) simCtx.moveTo(px, py);
+          else simCtx.lineTo(px, py);
+        }
+        simCtx.stroke();
+        simCtx.restore();
+
+        // Resaltar NODOS (puntos rojos) y ANTINODOS si es Onda Estacionaria
+        const isStanding = s.dir1 !== s.dir2 && Math.abs(s.f1 - s.f2) < 0.02 && Math.abs(s.A1 - s.A2) < 0.05 && s.A1 > 0.05;
+        if (isStanding) {
+          const halfLambda = s.v / (2 * s.f1);
+          simCtx.save();
+          for (let xNode = 0; xNode <= s.L + 0.01; xNode += halfLambda) {
+            const nx = xToPx(xNode);
+            simCtx.beginPath();
+            simCtx.arc(nx, midY, 5.5, 0, Math.PI * 2);
+            simCtx.fillStyle = "#dc2626";
+            simCtx.fill();
+            simCtx.strokeStyle = "#ffffff";
+            simCtx.lineWidth = 1.5;
+            simCtx.stroke();
+
+            // Antinodo a mitad de camino
+            const xAnti = xNode + halfLambda / 2;
+            if (xAnti < s.L) {
+              const ax = xToPx(xAnti);
+              simCtx.strokeStyle = "#16a34a";
+              simCtx.lineWidth = 1.8;
+              simCtx.beginPath();
+              simCtx.moveTo(ax, midY - 18);
+              simCtx.lineTo(ax, midY + 18);
+              simCtx.stroke();
+            }
+          }
+          simCtx.fillStyle = "#dc2626";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.fillText("● Nodos (rojo)   ↕ Antinodos (verde)", padL + 4, 22);
+          simCtx.restore();
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 3: EFECTO DOPPLER --- */
+      function drawDoppler(w, h) {
+        const d = state.s3;
+        const dp = getDopplerPhysics();
+        const sx = w / 800;
+        const sy = h / 400;
+
+        drawGrid(simCtx, w, h);
+
+        // Frentes de onda circulares
+        simCtx.save();
+        for (const fr of d.fronts) {
+          const alpha = Math.max(0.08, 1 - fr.r / 750);
+          simCtx.beginPath();
+          simCtx.arc(fr.x * sx, fr.y * sy, fr.r * sx, 0, Math.PI * 2);
+          simCtx.strokeStyle = `rgba(37, 99, 235, ${alpha.toFixed(2)})`;
+          simCtx.lineWidth = 1.8;
+          simCtx.stroke();
+        }
+
+        // Cono de Mach si v_s > c (Mach > 1)
+        if (dp.mach > 1.01) {
+          const theta = Math.asin(1 / dp.mach);
+          const coneLen = 420 * sx;
+          const fx = d.srcX * sx;
+          const fy = 200 * sy;
+          simCtx.strokeStyle = "#dc2626";
+          simCtx.lineWidth = 2.4;
+          simCtx.setLineDash([6, 4]);
+          simCtx.beginPath();
+          simCtx.moveTo(fx, fy);
+          simCtx.lineTo(fx - coneLen * Math.cos(theta), fy - coneLen * Math.sin(theta));
+          simCtx.moveTo(fx, fy);
+          simCtx.lineTo(fx - coneLen * Math.cos(theta), fy + coneLen * Math.sin(theta));
+          simCtx.stroke();
+          simCtx.setLineDash([]);
+
+          simCtx.fillStyle = "#dc2626";
+          simCtx.font = "bold 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.fillText(`Cono de Mach · θ = ${dp.machAngleDeg.toFixed(1)}° (Mach ${dp.mach.toFixed(2)})`, 18, 24);
+        }
+
+        // Fuente sonora (ambulancia/emisor estilizado)
+        const fx = d.srcX * sx;
+        const fy = 200 * sy;
+        simCtx.fillStyle = "#1e3a8a";
+        simCtx.beginPath();
+        simCtx.roundRect(fx - 20, fy - 12, 40, 24, 6);
+        simCtx.fill();
+        simCtx.fillStyle = "#ef4444";
+        simCtx.fillRect(fx - 5, fy - 16, 10, 5);
+        simCtx.fillStyle = "#ffffff";
+        simCtx.font = "bold 10px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.textBaseline = "middle";
+        simCtx.fillText("Fuente", fx, fy);
+
+        // Observador arrastrable con pulso visual al cruzar frentes
+        const ox = d.obsX * sx;
+        const oy = d.obsY * sy;
+        if (d.obsFlash > 0.05) {
+          simCtx.beginPath();
+          simCtx.arc(ox, oy, 16 + (1 - d.obsFlash) * 14, 0, Math.PI * 2);
+          simCtx.strokeStyle = `rgba(22, 163, 74, ${d.obsFlash})`;
+          simCtx.lineWidth = 3;
+          simCtx.stroke();
+        }
+        simCtx.beginPath();
+        simCtx.arc(ox, oy, 12, 0, Math.PI * 2);
+        simCtx.fillStyle = "#16a34a";
+        simCtx.fill();
+        simCtx.lineWidth = 2.2;
+        simCtx.strokeStyle = "#ffffff";
+        simCtx.stroke();
+
+        simCtx.fillStyle = "#0f172a";
+        simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.fillText(`Observador (${dp.fActual.toFixed(0)} Hz)`, ox, oy + 24);
+        simCtx.restore();
+      }
+
+      /* =========================================================
+         GRÁFICA INFERIOR (PESTAÑA ANÁLISIS)
+         ========================================================= */
+      function drawAnalysisChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const pad = { left: 46, right: 18, top: 18, bottom: 26 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        const midY = pad.top + plotH / 2;
+        chartCtx.strokeStyle = "#e2e8f0";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, midY);
+        chartCtx.lineTo(w - pad.right, midY);
+        chartCtx.stroke();
+
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        if (state.station === "doppler") {
+          const hist = state.s3.freqHistory;
+          if (hist.length > 1) {
+            const tMax = hist[hist.length - 1].t;
+            const tMin = Math.max(0, tMax - 8);
+            const fMax = Math.max(1000, state.s3.f0 * 2.2);
+            chartCtx.strokeStyle = "#2563eb";
+            chartCtx.lineWidth = 2.2;
+            chartCtx.beginPath();
+            hist.forEach((pt, idx) => {
+              const px = pad.left + ((pt.t - tMin) / Math.max(0.1, tMax - tMin)) * plotW;
+              const py = pad.top + plotH - (Math.min(fMax, pt.y) / fMax) * plotH;
+              if (idx === 0) chartCtx.moveTo(px, py);
+              else chartCtx.lineTo(px, py);
+            });
+            chartCtx.stroke();
+          }
+          chartTitle.textContent = "Frecuencia percibida f_obs(t) en el Observador (Hz)";
+          return;
+        }
+
+        if (state.graphMode === "time") {
+          const hist = state.station === "traveling" ? state.s1.witnessHistory : state.s2.probeHistory;
+          const maxY = state.station === "traveling" ? Math.max(1.2, state.s1.A * 1.4) : Math.max(1.2, (state.s2.A1 + state.s2.A2) * 1.15);
+          if (hist.length > 1) {
+            const tMax = hist[hist.length - 1].t;
+            const tMin = Math.max(0, tMax - 6);
+            chartCtx.strokeStyle = "#d97706";
+            chartCtx.lineWidth = 2.2;
+            chartCtx.beginPath();
+            hist.forEach((pt, idx) => {
+              const px = pad.left + ((pt.t - tMin) / Math.max(0.1, tMax - tMin)) * plotW;
+              const py = midY - (pt.y / maxY) * (plotH / 2 - 8);
+              if (idx === 0) chartCtx.moveTo(px, py);
+              else chartCtx.lineTo(px, py);
+            });
+            chartCtx.stroke();
+          }
+          chartTitle.textContent = "Señal temporal y(t) de la partícula testigo";
+        } else {
+          // Perfil espacial y(x)
+          const L = state.station === "traveling" ? 12.0 : state.s2.L;
+          const maxY = state.station === "traveling" ? Math.max(1.2, state.s1.A * 1.4) : Math.max(1.2, (state.s2.A1 + state.s2.A2) * 1.15);
+          chartCtx.strokeStyle = "#2563eb";
+          chartCtx.lineWidth = 2.2;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const xm = (L * i) / 140;
+            const y = state.station === "traveling" ? evalS1Displacement(xm, state.simTime) : evalS2Waves(xm, state.simTime).ySum;
+            const px = pad.left + (xm / L) * plotW;
+            const py = midY - (y / maxY) * (plotH / 2 - 8);
+            if (i === 0) chartCtx.moveTo(px, py);
+            else chartCtx.lineTo(px, py);
+          }
+          chartCtx.stroke();
+          chartTitle.textContent = "Perfil instantáneo de desplazamiento y(x)";
+        }
+      }
+
+      /* =========================================================
+         TELEMETRÍA EN VIVO
+         ========================================================= */
+      function renderTelemetry() {
+        if (state.station === "traveling") {
+          const p = getS1Physics();
+          swDisplay.textContent = `${state.s1.swTime.toFixed(2).padStart(5, "0")} s`;
+          telemetryGrid.innerHTML = `
+            <div class="telemetry-card"><span class="telemetry-label">Velocidad (v)</span><span class="telemetry-value" style="color:var(--primary);">${p.vPhys.toFixed(1)}<span class="telemetry-unit">m/s</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Long. Onda (λ)</span><span class="telemetry-value">${p.lambda.toFixed(2)}<span class="telemetry-unit">m</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Período (T)</span><span class="telemetry-value">${p.T.toFixed(2)}<span class="telemetry-unit">s</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Frecuencia (f)</span><span class="telemetry-value">${state.s1.f.toFixed(2)}<span class="telemetry-unit">Hz</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Núm. Onda (k)</span><span class="telemetry-value">${p.k.toFixed(2)}<span class="telemetry-unit">rad/m</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Frec. Ang. (ω)</span><span class="telemetry-value">${p.omega.toFixed(2)}<span class="telemetry-unit">rad/s</span></span></div>
+          `;
+        } else if (state.station === "interference") {
+          const s = state.s2;
+          const fb = Math.abs(s.f1 - s.f2);
+          const lam1 = s.v / s.f1;
+          const maxAmp = s.dir1 === s.dir2 && Math.abs(s.f1 - s.f2) < 0.01
+            ? Math.sqrt(s.A1 * s.A1 + s.A2 * s.A2 + 2 * s.A1 * s.A2 * Math.cos((s.phiDeg * Math.PI) / 180 - s.phi1))
+            : s.A1 + s.A2;
+          telemetryGrid.innerHTML = `
+            <div class="telemetry-card"><span class="telemetry-label">Velocidad (v)</span><span class="telemetry-value">${s.v.toFixed(1)}<span class="telemetry-unit">m/s</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Long. Onda λ₁</span><span class="telemetry-value">${lam1.toFixed(2)}<span class="telemetry-unit">m</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Frec. Batido f_b</span><span class="telemetry-value" style="color:var(--witness);">${fb.toFixed(2)}<span class="telemetry-unit">Hz</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Desfase (φ)</span><span class="telemetry-value">${s.phiDeg}<span class="telemetry-unit">°</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Amp. Result.</span><span class="telemetry-value" style="color:var(--primary);">${maxAmp.toFixed(2)}<span class="telemetry-unit">m</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Longitud (L)</span><span class="telemetry-value">${s.L.toFixed(1)}<span class="telemetry-unit">m</span></span></div>
+          `;
+        } else {
+          const dp = getDopplerPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="telemetry-card"><span class="telemetry-label">f₀ Emitida</span><span class="telemetry-value">${state.s3.f0}<span class="telemetry-unit">Hz</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">f Acercando</span><span class="telemetry-value" style="color:var(--primary);">${isFinite(dp.fApp) ? dp.fApp.toFixed(0) : "∞"}<span class="telemetry-unit">Hz</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">f Alejando</span><span class="telemetry-value">${dp.fRec.toFixed(0)}<span class="telemetry-unit">Hz</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">f Observador</span><span class="telemetry-value" style="color:var(--success);">${dp.fActual.toFixed(0)}<span class="telemetry-unit">Hz</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Cambio Δf</span><span class="telemetry-value">${dp.df >= 0 ? "+" : ""}${dp.df.toFixed(0)}<span class="telemetry-unit">Hz</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Núm. Mach</span><span class="telemetry-value" style="color:${dp.mach >= 1 ? "var(--danger)" : "var(--slate-900)"};">${dp.mach.toFixed(2)}<span class="telemetry-unit">M</span></span></div>
+          `;
+        }
+      }
+
+      /* =========================================================
+         BUCLE PRINCIPAL DE ANIMACIÓN
+         ========================================================= */
+      let lastTs = null;
+      function mainLoop(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        updatePhysics(dt);
+        updateAudioFrequencies();
+
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        if (state.station === "traveling") drawTraveling(w, h);
+        else if (state.station === "interference") drawInterference(w, h);
+        else drawDoppler(w, h);
+
+        renderTelemetry();
+        drawAnalysisChart();
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* =========================================================
+         INTERACCIÓN CON MOUSE / TÁCTIL EN CANVAS
+         ========================================================= */
+      function getPtr(evt) {
+        const rect = simCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function onCanvasDown(evt) {
+        const pt = getPtr(evt);
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+
+        if (state.station === "traveling" && state.s1.showRuler) {
+          const padL = 42;
+          const pxPerM = (w - 78) / 12.0;
+          const rx = padL + state.s1.rulerX * pxPerM;
+          const ry = h * state.s1.rulerYFrac;
+          if (pt.x >= rx && pt.x <= rx + 5 * pxPerM && pt.y >= ry - 8 && pt.y <= ry + 42) {
+            state.s1.draggingRuler = true;
+            state.s1.dragOffsetX = pt.x - rx;
+          }
+        } else if (state.station === "doppler") {
+          const ox = (state.s3.obsX / 800) * w;
+          const oy = (state.s3.obsY / 400) * h;
+          if (Math.hypot(pt.x - ox, pt.y - oy) < 26) {
+            state.s3.draggingObs = true;
+          }
+        }
+      }
+
+      function onCanvasMove(evt) {
+        if (!state.s1.draggingRuler && !state.s3.draggingObs) return;
+        evt.preventDefault();
+        const pt = getPtr(evt);
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+
+        if (state.s1.draggingRuler) {
+          const pxPerM = (w - 78) / 12.0;
+          const newX = (pt.x - state.s1.dragOffsetX - 42) / pxPerM;
+          state.s1.rulerX = Math.max(0, Math.min(7.0, newX));
+          state.s1.rulerYFrac = Math.max(0.12, Math.min(0.86, pt.y / h));
+        } else if (state.s3.draggingObs) {
+          state.s3.obsX = Math.max(30, Math.min(770, (pt.x / w) * 800));
+          state.s3.obsY = Math.max(30, Math.min(370, (pt.y / h) * 400));
+        }
+      }
+
+      function onCanvasUp() {
+        state.s1.draggingRuler = false;
+        state.s3.draggingObs = false;
+      }
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS EVALUABLES)
+         ========================================================= */
+      function updateScoreUI() {
+        chHits.textContent = state.hits;
+        chAttempts.textContent = state.attempts;
+        hdrScore.textContent = `${state.hits}/${state.attempts}`;
+      }
+
+      function generateChallenge() {
+        const type = Math.floor(Math.random() * 3) + 1;
+        chFeedback.className = "ch-feedback";
+        state.s2.phi1 = 0;
+
+        if (type === 1) {
+          // 1. Sintoniza el Armónico
+          setStation("interference");
+          const targetN = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+          const targetF = (targetN * state.s2.v) / (2 * state.s2.L);
+          state.s2.A1 = 0.7; state.s2.A2 = 0.7;
+          state.s2.dir1 = 1; state.s2.dir2 = -1;
+          state.s2.f1 = 0.5; state.s2.f2 = 0.5; state.s2.phiDeg = 0;
+          syncS2UI();
+
+          state.challenge = { type: 1, targetN, targetF, resolved: false };
+          chTitle.textContent = "Sintoniza el Armónico";
+          chPrompt.textContent = `Cuerda fija de L = ${state.s2.L} m y v = ${state.s2.v} m/s. Ajusta f₁ y f₂ (iguales, en direcciones opuestas) para excitar exactamente el armónico n = ${targetN} (tolerancia ±3%).`;
+          chFeedback.textContent = "Usa f_n = n·v / (2L), ajusta f₁ y f₂ al mismo valor y verifica.";
+        } else if (type === 2) {
+          // 2. Cancela el Ruido (ANC)
+          setStation("interference");
+          const randA = +(0.5 + Math.floor(Math.random() * 6) * 0.15).toFixed(2);
+          const randF = +(0.8 + Math.floor(Math.random() * 5) * 0.3).toFixed(2);
+          const randPhi1Deg = [0, 45, 90, 120][Math.floor(Math.random() * 4)];
+          state.s2.A1 = randA;
+          state.s2.f1 = randF;
+          state.s2.dir1 = 1;
+          state.s2.phi1 = (randPhi1Deg * Math.PI) / 180;
+          state.s2.A2 = 0.4;
+          state.s2.f2 = randF;
+          state.s2.dir2 = 1;
+          state.s2.phiDeg = 0;
+          syncS2UI();
+
+          state.challenge = { type: 2, randA, randPhi1Deg, resolved: false };
+          chTitle.textContent = "Cancela el Ruido (ANC)";
+          chPrompt.textContent = `Se detectó una onda de ruido (A₁ = ${randA} m, f₁ = ${randF} Hz, fase inicial ${randPhi1Deg}°). Ajusta A₂ y el desfase φ de la Onda 2 para lograr cancelación total (amplitud resultante < 0.05 m).`;
+          chFeedback.textContent = "Necesitas A₂ = A₁ y un desfase de 180° respecto a la Onda 1.";
+        } else {
+          // 3. Radar Doppler
+          setStation("doppler");
+          const f0 = [300, 400, 500, 600][Math.floor(Math.random() * 4)];
+          const targetVs = [68, 102, 136, 170][Math.floor(Math.random() * 4)];
+          const targetFobs = f0 * (340 / (340 - targetVs));
+          state.s3.c = 340;
+          state.s3.f0 = f0;
+          state.s3.vs = 30;
+          state.s3.vo = 0;
+          syncS3UI();
+
+          state.challenge = { type: 3, targetVs, targetFobs, resolved: false };
+          chTitle.textContent = "Radar Doppler";
+          chPrompt.textContent = `La fuente emite f₀ = ${f0} Hz en aire (c = 340 m/s). Ajusta la velocidad de la fuente v_s para que un observador delante perciba f_acercando = ${targetFobs.toFixed(0)} Hz (tolerancia ±3%).`;
+          chFeedback.textContent = "Usa f' = f₀ · c / (c − v_s), ajusta el slider v_s y verifica.";
+        }
+      }
+
+      function verifyChallenge() {
+        if (!state.challenge || state.challenge.resolved) return;
+        state.attempts++;
+
+        if (state.challenge.type === 1) {
+          const s = state.s2;
+          const okDir = s.dir1 !== s.dir2;
+          const okF = Math.abs(s.f1 - state.challenge.targetF) / state.challenge.targetF <= 0.03 &&
+                      Math.abs(s.f2 - state.challenge.targetF) / state.challenge.targetF <= 0.03;
+          if (okDir && okF) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Correcto! Excitaste el armónico n = ${state.challenge.targetN} con f = ${state.challenge.targetF.toFixed(2)} Hz.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Aún no coincide. Necesitas direcciones opuestas y f₁ = f₂ = ${state.challenge.targetF.toFixed(2)} Hz.`;
+          }
+        } else if (state.challenge.type === 2) {
+          const s = state.s2;
+          const dPhi = (s.phiDeg * Math.PI) / 180 - s.phi1;
+          const resAmp = Math.sqrt(s.A1 * s.A1 + s.A2 * s.A2 + 2 * s.A1 * s.A2 * Math.cos(dPhi));
+          if (resAmp < 0.05 && Math.abs(s.f1 - s.f2) < 0.02 && s.dir1 === s.dir2) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Silencio total! Lograste interferencia destructiva (amplitud resultante = ${resAmp.toFixed(3)} m).`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Amplitud resultante actual: ${resAmp.toFixed(2)} m. Iguala A₂ = ${state.challenge.randA} m y ajusta φ = ${(state.challenge.randPhi1Deg + 180) % 360}°.`;
+          }
+        } else {
+          const dp = getDopplerPhysics();
+          const err = Math.abs(dp.fApp - state.challenge.targetFobs) / state.challenge.targetFobs;
+          if (err <= 0.03) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Precisión de radar! Con v_s = ${state.s3.vs} m/s la frecuencia percibida es ${dp.fApp.toFixed(0)} Hz.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Actualmente f_acercando = ${isFinite(dp.fApp) ? dp.fApp.toFixed(0) : "∞"} Hz (objetivo: ${state.challenge.targetFobs.toFixed(0)} Hz). Ajusta v_s.`;
+          }
+        }
+        updateScoreUI();
+      }
+
+      /* =========================================================
+         REGISTRO DE ENSAYOS Y EXPORTACIÓN CSV (UTF-8 BOM)
+         ========================================================= */
+      function addLogRow() {
+        let row = null;
+        if (state.station === "traveling") {
+          const p = getS1Physics();
+          row = {
+            st: "Onda Viajera",
+            cfg: `${state.s1.wtype === "transverse" ? "Transversal" : "Longitudinal"}, A=${state.s1.A.toFixed(2)}m`,
+            vf: `f=${state.s1.f.toFixed(2)} Hz | v=${p.vPhys.toFixed(1)} m/s`,
+            res: `λ=${p.lambda.toFixed(2)} m, T=${p.T.toFixed(2)} s`
+          };
+        } else if (state.station === "interference") {
+          const s = state.s2;
+          row = {
+            st: "Interferencia",
+            cfg: `A₁=${s.A1.toFixed(2)}, A₂=${s.A2.toFixed(2)}, φ=${s.phiDeg}°`,
+            vf: `f₁=${s.f1.toFixed(2)} Hz, f₂=${s.f2.toFixed(2)} Hz`,
+            res: `f_batido=${Math.abs(s.f1 - s.f2).toFixed(2)} Hz`
+          };
+        } else {
+          const dp = getDopplerPhysics();
+          row = {
+            st: "Efecto Doppler",
+            cfg: `f₀=${state.s3.f0} Hz, c=${state.s3.c} m/s`,
+            vf: `v_s=${state.s3.vs} m/s (Mach ${dp.mach.toFixed(2)})`,
+            res: `f_obs=${dp.fActual.toFixed(0)} Hz (Δf=${dp.df >= 0 ? "+" : ""}${dp.df.toFixed(0)} Hz)`
+          };
+        }
+        state.logs.push(row);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML = '<tr class="empty-row"><td colspan="5">Aún no hay mediciones guardadas. Pulsa "Registrar Medición" para comenzar.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map(
+            (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${r.st}</strong></td>
+            <td>${r.cfg}</td>
+            <td>${r.vf}</td>
+            <td>${r.res}</td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      function exportCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Estacion,Configuracion,Frecuencia / Velocidad,Resultado Medido\n";
+        const body = state.logs.map((r, i) => `${i + 1},"${r.st}","${r.cfg}","${r.vf}","${r.res}"`).join("\n");
+        const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "registro_ondas.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE UI Y ESTACIONES
+         ========================================================= */
+      function setStation(st) {
+        state.station = st;
+        stationBtns.forEach((b) => {
+          const active = b.dataset.station === st;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+
+        ctrlTraveling.classList.toggle("visible", st === "traveling");
+        ctrlInterference.classList.toggle("visible", st === "interference");
+        ctrlDoppler.classList.toggle("visible", st === "doppler");
+
+        if (st === "traveling") {
+          controlsHeading.textContent = "Controles · Onda Viajera";
+          stageTitle.textContent = state.s1.wtype === "transverse" ? "Estación 1 · Onda Viajera Transversal" : "Estación 1 · Onda Longitudinal (Compresiones)";
+          stageHint.textContent = "Arrastra la regla azul para medir λ";
+        } else if (st === "interference") {
+          controlsHeading.textContent = "Controles · Interferencia y Estacionarias";
+          stageTitle.textContent = "Estación 2 · Superposición, Interferencia y Armónicos";
+          stageHint.textContent = "Trazo oscuro: onda resultante y₁ + y₂";
+        } else {
+          controlsHeading.textContent = "Controles · Sonido y Efecto Doppler";
+          stageTitle.textContent = "Estación 3 · Sonido y Efecto Doppler (2D)";
+          stageHint.textContent = "Arrastra el observador verde sobre el lienzo";
+        }
+      }
+
+      function syncS1UI() {
+        const s = state.s1;
+        wtypeBtns.forEach((b) => b.classList.toggle("active", b.dataset.wtype === s.wtype));
+        emodeBtns.forEach((b) => b.classList.toggle("active", b.dataset.emode === s.emode));
+        boundBtns.forEach((b) => b.classList.toggle("active", b.dataset.bound === s.bound));
+
+        btnSendPulse.style.display = s.emode === "pulse" ? "inline-flex" : "none";
+        s1StringParams.style.display = s.wtype === "transverse" ? "flex" : "none";
+        s1MediumParams.style.display = s.wtype === "longitudinal" ? "flex" : "none";
+        s1SineWrap.style.display = s.wtype === "longitudinal" ? "flex" : "none";
+
+        s1A.value = s.A; s1AVal.textContent = `${s.A.toFixed(2)} m`;
+        s1F.value = s.f; s1FVal.textContent = `${s.f.toFixed(2)} Hz`;
+        s1T.value = s.T; s1TVal.textContent = `${s.T} N`;
+        s1Mu.value = s.mu; s1MuVal.textContent = `${s.mu.toFixed(2)} kg/m`;
+        s1Damp.value = s.damp; s1DampVal.textContent = s.damp.toFixed(2);
+        s1Medium.value = s.medium;
+        if (state.station === "traveling") {
+          stageTitle.textContent = s.wtype === "transverse" ? "Estación 1 · Onda Viajera Transversal" : "Estación 1 · Onda Longitudinal (Compresiones)";
+        }
+      }
+
+      function syncS2UI() {
+        const s = state.s2;
+        s2A1.value = s.A1; s2A1Val.textContent = `${s.A1.toFixed(2)} m`;
+        s2F1.value = s.f1; s2F1Val.textContent = `${s.f1.toFixed(2)} Hz`;
+        s2A2.value = s.A2; s2A2Val.textContent = `${s.A2.toFixed(2)} m`;
+        s2F2.value = s.f2; s2F2Val.textContent = `${s.f2.toFixed(2)} Hz`;
+        s2Phi.value = s.phiDeg; s2PhiVal.textContent = `${s.phiDeg}°`;
+        s2Dir1.textContent = s.dir1 === 1 ? "Dir: →" : "Dir: ←";
+        s2Dir2.textContent = s.dir2 === 1 ? "Dir: →" : "Dir: ←";
+      }
+
+      function syncS3UI() {
+        const d = state.s3;
+        s3Vs.value = d.vs;
+        s3VsVal.textContent = `${d.vs} m/s (${(d.vs / d.c).toFixed(2)} M)`;
+        s3F0.value = d.f0; s3F0Val.textContent = `${d.f0} Hz`;
+        s3C.value = d.c; s3CVal.textContent = `${d.c} m/s`;
+        s3Vo.value = d.vo; s3VoVal.textContent = `${d.vo} m/s`;
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => {
+        state.mode = "free";
+        tabFree.classList.add("active");
+        tabChallenge.classList.remove("active");
+        challengeCard.classList.remove("visible");
+        state.s2.phi1 = 0;
+      });
+
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengeCard.classList.add("visible");
+        generateChallenge();
+      });
+
+      btnChVerify.addEventListener("click", verifyChallenge);
+      btnChNew.addEventListener("click", generateChallenge);
+      btnAudio.addEventListener("click", toggleAudio);
+
+      stationBtns.forEach((b) => b.addEventListener("click", () => setStation(b.dataset.station)));
+
+      // Estación 1 listeners
+      wtypeBtns.forEach((b) => b.addEventListener("click", () => { state.s1.wtype = b.dataset.wtype; syncS1UI(); }));
+      emodeBtns.forEach((b) => b.addEventListener("click", () => {
+        state.s1.emode = b.dataset.emode;
+        if (state.s1.emode === "pulse") state.s1.pulses = [{ t0: state.simTime }];
+        syncS1UI();
+      }));
+      boundBtns.forEach((b) => b.addEventListener("click", () => { state.s1.bound = b.dataset.bound; syncS1UI(); }));
+      btnSendPulse.addEventListener("click", () => { state.s1.pulses.push({ t0: state.simTime }); });
+
+      s1A.addEventListener("input", () => { state.s1.A = parseFloat(s1A.value); syncS1UI(); });
+      s1F.addEventListener("input", () => { state.s1.f = parseFloat(s1F.value); syncS1UI(); });
+      s1T.addEventListener("input", () => { state.s1.T = parseInt(s1T.value, 10); syncS1UI(); });
+      s1Mu.addEventListener("input", () => { state.s1.mu = parseFloat(s1Mu.value); syncS1UI(); });
+      s1Medium.addEventListener("change", () => { state.s1.medium = s1Medium.value; });
+      s1Damp.addEventListener("input", () => { state.s1.damp = parseFloat(s1Damp.value); syncS1UI(); });
+      s1ChkRuler.addEventListener("change", () => { state.s1.showRuler = s1ChkRuler.checked; });
+      s1ChkMarks.addEventListener("change", () => { state.s1.showMarks = s1ChkMarks.checked; });
+      s1ChkSine.addEventListener("change", () => { state.s1.showSine = s1ChkSine.checked; });
+
+      swToggle.addEventListener("click", () => {
+        state.s1.swRunning = !state.s1.swRunning;
+        swToggle.textContent = state.s1.swRunning ? "Parar" : "Iniciar";
+      });
+      swReset.addEventListener("click", () => {
+        state.s1.swRunning = false;
+        state.s1.swTime = 0;
+        swToggle.textContent = "Iniciar";
+      });
+
+      // Estación 2 listeners
+      ipresetBtns.forEach((b) => b.addEventListener("click", () => {
+        const pr = b.dataset.ipreset;
+        state.s2.phi1 = 0;
+        ipresetBtns.forEach((x) => x.classList.toggle("active", x === b));
+        if (pr === "constructive") {
+          state.s2.A1 = 0.8; state.s2.A2 = 0.8; state.s2.f1 = 1.0; state.s2.f2 = 1.0; state.s2.dir1 = 1; state.s2.dir2 = 1; state.s2.phiDeg = 0;
+        } else if (pr === "destructive") {
+          state.s2.A1 = 0.8; state.s2.A2 = 0.8; state.s2.f1 = 1.0; state.s2.f2 = 1.0; state.s2.dir1 = 1; state.s2.dir2 = 1; state.s2.phiDeg = 180;
+        } else if (pr === "standing") {
+          state.s2.A1 = 0.8; state.s2.A2 = 0.8; state.s2.f1 = 1.5; state.s2.f2 = 1.5; state.s2.dir1 = 1; state.s2.dir2 = -1; state.s2.phiDeg = 0;
+        } else {
+          state.s2.A1 = 0.7; state.s2.A2 = 0.7; state.s2.f1 = 2.0; state.s2.f2 = 2.2; state.s2.dir1 = 1; state.s2.dir2 = 1; state.s2.phiDeg = 0;
+        }
+        syncS2UI();
+      }));
+
+      harmBtns.forEach((b) => b.addEventListener("click", () => {
+        const n = parseInt(b.dataset.harm, 10);
+        const fn = (n * state.s2.v) / (2 * state.s2.L);
+        state.s2.phi1 = 0;
+        state.s2.A1 = 0.75; state.s2.A2 = 0.75;
+        state.s2.f1 = fn; state.s2.f2 = fn;
+        state.s2.dir1 = 1; state.s2.dir2 = -1; state.s2.phiDeg = 0;
+        harmBtns.forEach((x) => x.classList.toggle("active", x === b));
+        syncS2UI();
+      }));
+
+      s2Dir1.addEventListener("click", () => { state.s2.dir1 *= -1; syncS2UI(); });
+      s2Dir2.addEventListener("click", () => { state.s2.dir2 *= -1; syncS2UI(); });
+      s2A1.addEventListener("input", () => { state.s2.A1 = parseFloat(s2A1.value); syncS2UI(); });
+      s2F1.addEventListener("input", () => { state.s2.f1 = parseFloat(s2F1.value); syncS2UI(); });
+      s2A2.addEventListener("input", () => { state.s2.A2 = parseFloat(s2A2.value); syncS2UI(); });
+      s2F2.addEventListener("input", () => { state.s2.f2 = parseFloat(s2F2.value); syncS2UI(); });
+      s2Phi.addEventListener("input", () => { state.s2.phiDeg = parseInt(s2Phi.value, 10); syncS2UI(); });
+      s2ChkW1.addEventListener("change", () => { state.s2.showW1 = s2ChkW1.checked; });
+      s2ChkW2.addEventListener("change", () => { state.s2.showW2 = s2ChkW2.checked; });
+
+      // Estación 3 listeners
+      s3Vs.addEventListener("input", () => { state.s3.vs = parseInt(s3Vs.value, 10); syncS3UI(); });
+      s3F0.addEventListener("input", () => { state.s3.f0 = parseInt(s3F0.value, 10); syncS3UI(); });
+      s3C.addEventListener("input", () => { state.s3.c = parseInt(s3C.value, 10); syncS3UI(); });
+      s3Vo.addEventListener("input", () => { state.s3.vo = parseInt(s3Vo.value, 10); syncS3UI(); });
+      machBtns.forEach((b) => b.addEventListener("click", () => {
+        const m = parseFloat(b.dataset.mach);
+        state.s3.vs = Math.round(m * state.s3.c);
+        machBtns.forEach((x) => x.classList.toggle("active", x === b));
+        syncS3UI();
+      }));
+
+      // Globales
+      speedBtns.forEach((b) => b.addEventListener("click", () => {
+        state.timeScale = parseFloat(b.dataset.speed);
+        speedBtns.forEach((x) => x.classList.toggle("active", x === b));
+      }));
+
+      btnPlay.addEventListener("click", () => {
+        state.paused = !state.paused;
+        btnPlay.textContent = state.paused ? "Reanudar" : "Pausar";
+      });
+
+      btnReset.addEventListener("click", () => {
+        state.simTime = 0;
+        state.s1.pulses = [];
+        state.s1.witnessHistory = [];
+        state.s2.probeHistory = [];
+        state.s3.srcX = 80;
+        state.s3.fronts = [];
+        state.s3.freqHistory = [];
+      });
+
+      // Panel inferior (4 pestañas)
+      bottomTabs.forEach((t) => t.addEventListener("click", () => {
+        const key = t.dataset.btab;
+        bottomTabs.forEach((x) => {
+          const active = x === t;
+          x.classList.toggle("active", active);
+          x.setAttribute("aria-selected", String(active));
+        });
+        ["graph", "history", "equations", "log"].forEach((p) => {
+          document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+        });
+        if (key === "graph") resizeCanvases();
+      }));
+
+      gmodeBtns.forEach((b) => b.addEventListener("click", () => {
+        state.graphMode = b.dataset.gmode;
+        gmodeBtns.forEach((x) => x.classList.toggle("active", x === b));
+      }));
+
+      // Botones del Rincón Histórico
+      document.querySelectorAll("[data-hist]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          if (h === "huygens") {
+            setStation("traveling");
+            state.s1.wtype = "transverse"; state.s1.emode = "pulse"; state.s1.bound = "fixed";
+            state.s1.pulses = [{ t0: state.simTime }];
+            syncS1UI();
+          } else if (h === "young") {
+            setStation("interference");
+            state.s2.A1 = 0.8; state.s2.A2 = 0.8; state.s2.f1 = 1.2; state.s2.f2 = 1.2;
+            state.s2.dir1 = 1; state.s2.dir2 = 1; state.s2.phiDeg = 180;
+            syncS2UI();
+          } else if (h === "fourier") {
+            setStation("interference");
+            const fn = (3 * state.s2.v) / (2 * state.s2.L);
+            state.s2.A1 = 0.75; state.s2.A2 = 0.75; state.s2.f1 = fn; state.s2.f2 = fn;
+            state.s2.dir1 = 1; state.s2.dir2 = -1; state.s2.phiDeg = 0;
+            syncS2UI();
+          } else if (h === "doppler") {
+            setStation("doppler");
+            state.s3.c = 340; state.s3.vs = 170; state.s3.f0 = 440; state.s3.vo = 0;
+            state.s3.srcX = 60; state.s3.fronts = [];
+            syncS3UI();
+          }
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // Registro
+      btnQuickLog.addEventListener("click", addLogRow);
+      btnLogAdd.addEventListener("click", addLogRow);
+      btnLogCsv.addEventListener("click", exportCSV);
+      btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+      // Eventos Canvas (mouse + táctil)
+      simCanvas.addEventListener("mousedown", onCanvasDown);
+      window.addEventListener("mousemove", onCanvasMove);
+      window.addEventListener("mouseup", onCanvasUp);
+      simCanvas.addEventListener("touchstart", onCanvasDown, { passive: false });
+      window.addEventListener("touchmove", onCanvasMove, { passive: false });
+      window.addEventListener("touchend", onCanvasUp);
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        syncS1UI();
+        syncS2UI();
+        syncS3UI();
+        setStation("traveling");
+        resizeCanvases();
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

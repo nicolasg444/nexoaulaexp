@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 3D-08 · Laboratorio de Ondas Mecánicas y Cubeta de Ondas en 3D</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS INSTITUCIONALES (Azul / Blanco / Gris)
+       ========================================================= */
+    :root {
+      --navy-dark: #0f172a;
+      --navy: #1e3a8a;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warn: #f59e0b;
+      --warn-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR (Responsive con flex-wrap)
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy), var(--primary));
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1620px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-mod {
+      display: inline-block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      color: #dbeafe;
+      padding: 0.06rem 0.44rem;
+      border-radius: 999px;
+      margin-bottom: 0.1rem;
+    }
+
+    .brand h1 { font-size: 0.96rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem;
+      background: rgba(15, 23, 42, 0.38);
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.34rem 0.58rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .mode-btn.active { background: #ffffff; color: var(--navy); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+
+    .hdr-right { display: flex; align-items: center; gap: 0.38rem; flex-shrink: 0; }
+
+    .hdr-btn {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.36rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .hdr-btn.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .hdr-btn.audio-on { background: var(--success); border-color: #a7f3d0; color: #ffffff; }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL 3 COLUMNAS EN DESKTOP
+       ========================================================= */
+    .workspace {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: 315px minmax(0, 1fr) 280px;
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-left, .sidebar-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: calc(100vh - 82px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .sidebar-left::-webkit-scrollbar, .sidebar-right::-webkit-scrollbar { width: 5px; }
+    .sidebar-left::-webkit-scrollbar-thumb, .sidebar-right::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    .ctrl-section {
+      padding: 0.82rem 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .ctrl-section h2 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: 0.36rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.38rem 0.3rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover { border-color: var(--primary-bright); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary-bright); color: #ffffff; border-color: var(--primary-bright); }
+
+    .control-group { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .val-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--primary-bright);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-row input { width: 15px; height: 15px; accent-color: var(--primary-bright); cursor: pointer; }
+
+    .mode-ctrl-group { display: none; flex-direction: column; gap: 0.58rem; }
+    .mode-ctrl-group.visible { display: flex; }
+
+    /* Telemetría en Panel Derecho */
+    .state-banner {
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-align: center;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px solid var(--primary-border);
+    }
+    .state-banner.constructive { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .state-banner.destructive { background: var(--danger-bg); color: #991b1b; border-color: #fecaca; }
+    .state-banner.supersonic { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    .tel-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+
+    .tel-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.4rem 0.48rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.05rem;
+    }
+
+    .tel-box.full { grid-column: 1 / -1; }
+    .tel-lbl { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .tel-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Panel Modo Reto */
+    .challenge-box {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary-bright);
+      padding: 0.8rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .challenge-box.visible { display: flex; }
+
+    .ch-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .ch-prompt { font-size: 0.77rem; color: var(--text); font-weight: 500; }
+
+    .ch-hint {
+      display: none;
+      font-size: 0.73rem;
+      padding: 0.4rem 0.52rem;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px dashed var(--primary-bright);
+    }
+    .ch-hint.visible { display: block; }
+
+    .ch-feedback {
+      font-size: 0.74rem;
+      padding: 0.44rem 0.56rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .ch-feedback.hit { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS
+       ========================================================= */
+    .center-stage { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+    .viewport-card { overflow: hidden; }
+
+    #viewport-3d {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      min-height: 460px;
+      background: #0f172a;
+      touch-action: none;
+      overflow: hidden;
+      cursor: grab;
+    }
+    #viewport-3d:active { cursor: grabbing; }
+    #viewport-3d canvas { display: block; width: 100%; height: 100%; }
+
+    /* Etiquetas HTML proyectadas sobre elementos 3D */
+    .vec-label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #ffffff;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      z-index: 8;
+      display: none;
+    }
+
+    .hud-top-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .regime-pill {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .orbit-hint {
+      background: rgba(15, 23, 42, 0.78);
+      color: #cbd5e1;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Barra flotante de 5 cámaras rápidas */
+    .cam-floating-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(6px);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 12;
+      max-width: 96%;
+    }
+
+    .cam-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 0.34rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .cam-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .cam-btn.active { background: var(--primary-bright); color: #ffffff; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.58rem 0.88rem;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary { background: var(--primary-bright); color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary-bright); }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 0 0.5rem;
+      gap: 0.2rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .bottom-tab:hover { color: var(--navy); }
+    .bottom-tab.active { color: var(--primary-bright); border-bottom-color: var(--primary-bright); background: #ffffff; }
+
+    .tab-pane { display: none; padding: 0.95rem; }
+    .tab-pane.visible { display: block; }
+
+    .charts-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .chart-box { border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; overflow: hidden; }
+    .chart-box-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 0.35rem 0.65rem;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-wrap { width: 100%; height: 225px; }
+    .chart-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .eq-grid, .hist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .eq-box, .hist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+    .eq-box h4 { font-size: 0.74rem; color: var(--primary-bright); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.35rem; }
+    .eq-formula { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 0.97rem; color: var(--navy); margin: 0.16rem 0; }
+    .eq-note { font-size: 0.74rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .hist-card { display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+    .hist-era { font-size: 0.69rem; font-weight: 700; color: var(--primary-bright); text-transform: uppercase; }
+    .hist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .hist-desc { font-size: 0.79rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    .chart-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; padding: 0.5rem 0.62rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 0.48rem 0.62rem; border-bottom: 1px solid #f1f5f9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.15rem; }
+
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 310px minmax(0, 1fr); }
+      .sidebar-right { grid-column: 1 / -1; max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar-left { max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(2, 1fr); }
+      #viewport-3d { height: 460px; }
+    }
+    @media (max-width: 680px) {
+      .charts-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 4.5-4 5 0" stroke="#38bdf8" />
+            <circle cx="9.5" cy="9" r="2" fill="#f59e0b" stroke="#ffffff" />
+          </svg>
+        </div>
+        <div>
+          <span class="badge-mod">MÓDULO 3D-08</span>
+          <h1>Laboratorio de Ondas Mecánicas y Cubeta de Ondas en 3D</h1>
+        </div>
+      </div>
+
+      <!-- Selector de 4 Modos Experimentales en la Cubeta -->
+      <nav class="mode-bar" aria-label="Modos de cubeta de ondas">
+        <button class="mode-btn active" data-mode="interference">1. Interferencia 2 Fuentes</button>
+        <button class="mode-btn" data-mode="diffraction">2. Difracción 1 y 2 Rendijas</button>
+        <button class="mode-btn" data-mode="doppler">3. Efecto Doppler 3D</button>
+        <button class="mode-btn" data-mode="standing">4. Ondas Estacionarias</button>
+      </nav>
+
+      <div class="hdr-right">
+        <button id="btn-audio" class="hdr-btn" aria-pressed="false">🔇 Audio</button>
+        <button id="btn-mode-challenge" class="hdr-btn">🎯 Modo Reto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL LATERAL IZQUIERDO -->
+    <aside class="sidebar-left">
+      <!-- Modo Reto -->
+      <section id="challenge-box" class="card challenge-box" aria-live="polite">
+        <div class="ch-stats">
+          <span>🎯 MODO RETO</span>
+          <span>Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-att">0</strong></span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="seg-btn active" data-chtype="1">1. Nodo Boya</button>
+          <button class="seg-btn" data-chtype="2">2. Difracción</button>
+          <button class="seg-btn" data-chtype="3">3. Mach 30°</button>
+        </div>
+        <p id="ch-prompt" class="ch-prompt"></p>
+        <div id="ch-hint" class="ch-hint"></div>
+        <div class="btn-grid-3">
+          <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+          <button id="btn-ch-hint" class="btn btn-outline">Pista</button>
+          <button id="btn-ch-new" class="btn btn-secondary">Nuevo</button>
+        </div>
+        <div id="ch-feedback" class="ch-feedback">Configura los parámetros de la cubeta y pulsa "Verificar".</div>
+      </section>
+
+      <!-- Presets Rápidos por Modo -->
+      <section class="card ctrl-section">
+        <h2>Presets Rápidos</h2>
+        <div id="presets-container" class="btn-grid-2"></div>
+      </section>
+
+      <!-- Parámetros de Onda y Cubeta -->
+      <section class="card ctrl-section">
+        <h2>Parámetros de Onda</h2>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-freq">Frecuencia oscilador (f)</label><span id="val-freq" class="val-pill">2.50 Hz</span></div>
+          <input id="sl-freq" type="range" min="0.80" max="5.00" step="0.10" value="2.50" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-vwave">Velocidad de fase (v)</label><span id="val-vwave" class="val-pill">1.50 m/s</span></div>
+          <input id="sl-vwave" type="range" min="0.60" max="2.50" step="0.05" value="1.50" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-amp">Amplitud excitación (A)</label><span id="val-amp" class="val-pill">0.14 m</span></div>
+          <input id="sl-amp" type="range" min="0.04" max="0.24" step="0.01" value="0.14" />
+        </div>
+
+        <!-- Modo 1: Interferencia de 2 Fuentes -->
+        <div id="ctrl-interference" class="mode-ctrl-group visible">
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-sep">Separación fuentes (d)</label><span id="val-sep" class="val-pill">1.80 m</span></div>
+            <input id="sl-sep" type="range" min="0.40" max="3.40" step="0.10" value="1.80" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-dphi">Desfase relativo (Δφ)</label><span id="val-dphi" class="val-pill">0° (En fase)</span></div>
+            <input id="sl-dphi" type="range" min="0" max="360" step="15" value="0" />
+          </div>
+        </div>
+
+        <!-- Modo 2: Difracción por 1 y 2 Rendijas -->
+        <div id="ctrl-diffraction" class="mode-ctrl-group">
+          <div class="control-group">
+            <label class="control-label-row">Configuración de barrera</label>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-slits="1">1 Rendija (Huygens)</button>
+              <button class="seg-btn" data-slits="2">2 Rendijas (Young)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-slit-w">Ancho de rendija (a)</label><span id="val-slit-w" class="val-pill">0.60 m</span></div>
+            <input id="sl-slit-w" type="range" min="0.25" max="1.60" step="0.05" value="0.60" />
+          </div>
+          <div id="grp-slit-d" class="control-group" style="display:none;">
+            <div class="control-label-row"><label for="sl-slit-d">Separación rendijas (d)</label><span id="val-slit-d" class="val-pill">1.60 m</span></div>
+            <input id="sl-slit-d" type="range" min="0.80" max="2.80" step="0.10" value="1.60" />
+          </div>
+        </div>
+
+        <!-- Modo 3: Efecto Doppler 3D -->
+        <div id="ctrl-doppler" class="mode-ctrl-group">
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-vs">Velocidad fuente (v_s)</label><span id="val-vs" class="val-pill">0.90 m/s</span></div>
+            <input id="sl-vs" type="range" min="0.00" max="3.20" step="0.05" value="0.90" />
+          </div>
+        </div>
+
+        <!-- Modo 4: Ondas Estacionarias -->
+        <div id="ctrl-standing" class="mode-ctrl-group">
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-mod-m">Modo longitudinal (m)</label><span id="val-mod-m" class="val-pill">3</span></div>
+            <input id="sl-mod-m" type="range" min="1" max="6" step="1" value="3" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-mod-n">Modo transversal (n)</label><span id="val-mod-n" class="val-pill">2</span></div>
+            <input id="sl-mod-n" type="range" min="1" max="6" step="1" value="2" />
+          </div>
+        </div>
+
+        <!-- Posición de la Boya Sensor en la Cubeta -->
+        <div style="border-top:1px solid var(--border);padding-top:0.55rem;display:flex;flex-direction:column;gap:0.5rem;">
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-bx">Boya sensor X (x_p)</label><span id="val-bx" class="val-pill">+0.60 m</span></div>
+            <input id="sl-bx" type="range" min="-2.40" max="2.40" step="0.05" value="0.60" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-bz">Boya sensor Z (z_p)</label><span id="val-bz" class="val-pill">+1.20 m</span></div>
+            <input id="sl-bz" type="range" min="-2.40" max="2.40" step="0.05" value="1.20" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Capas Visuales 3D -->
+      <section class="card ctrl-section">
+        <h2>Capas Visuales 3D</h2>
+        <label class="chk-row"><input id="chk-caustics" type="checkbox" checked /><span>Proyección cáustica en el fondo</span></label>
+        <label class="chk-row"><input id="chk-buoy" type="checkbox" checked /><span>Boya sensor flotante y líneas r₁, r₂</span></label>
+        <label class="chk-row"><input id="chk-wire" type="checkbox" /><span>Malla topográfica wireframe</span></label>
+        <label class="chk-row"><input id="chk-labels" type="checkbox" checked /><span>Etiquetas 3D flotantes</span></label>
+      </section>
+    </aside>
+
+    <!-- COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS -->
+    <section class="center-stage">
+      <div class="card viewport-card">
+        <div id="viewport-3d">
+          <!-- Etiquetas HTML proyectadas sobre elementos 3D -->
+          <div id="lbl-f1"   class="vec-label-3d" style="background:#ef4444;">F₁</div>
+          <div id="lbl-f2"   class="vec-label-3d" style="background:#f59e0b;">F₂</div>
+          <div id="lbl-buoy" class="vec-label-3d" style="background:#10b981;">Boya</div>
+
+          <div class="hud-top-badge">
+            <span id="hud-regime" class="regime-pill">Interferencia de 2 Fuentes · λ = 0.60 m</span>
+            <span class="orbit-hint">Arrastra: Rotar · Shift/Der: Pan · Rueda: Zoom</span>
+          </div>
+
+          <!-- Barra flotante de 5 cámaras rápidas -->
+          <div class="cam-floating-bar" role="toolbar" aria-label="Cámaras rápidas">
+            <button class="cam-btn active" data-cam="orbital">Orbital 3/4</button>
+            <button class="cam-btn" data-cam="top">Cenital (Cubeta)</button>
+            <button class="cam-btn" data-cam="grazing">Rasante (Relieve)</button>
+            <button class="cam-btn" data-cam="lateral">Perfil Lateral</button>
+            <button class="cam-btn" data-cam="buoy">Enfocar Boya</button>
+          </div>
+        </div>
+
+        <!-- Barra de acciones -->
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="btn-play" class="btn btn-primary">Pausar</button>
+            <button id="btn-step" class="btn btn-outline">Paso a paso</button>
+            <button id="btn-reset" class="btn btn-secondary">Reiniciar Onda</button>
+          </div>
+          <div class="action-group">
+            <span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Velocidad:</span>
+            <button class="seg-btn" data-spd="0.25">0.25x</button>
+            <button class="seg-btn" data-spd="0.5">0.5x</button>
+            <button class="seg-btn active" data-spd="1">1x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel inferior con 4 pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graphs">1. Gráficas en Vivo</button>
+          <button class="bottom-tab" data-btab="equations">2. Ecuaciones de Ondas</button>
+          <button class="bottom-tab" data-btab="history">3. Padres de las Ondas</button>
+          <button class="bottom-tab" data-btab="log">4. Registro de Ensayos (CSV)</button>
+        </div>
+
+        <!-- Pestaña 1: Gráficas en Vivo -->
+        <div id="pane-graphs" class="tab-pane visible">
+          <div class="charts-split">
+            <div class="chart-box">
+              <div class="chart-box-title">Corte Espacial Transversal y(x, z_p) pasando por la Boya</div>
+              <div id="wrap-space" class="chart-wrap"><canvas id="chart-space"></canvas></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-box-title">Oscilación Temporal en la Boya Sensor y_boya(t) (metros)</div>
+              <div id="wrap-time" class="chart-wrap"><canvas id="chart-time"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Ecuaciones de Ondas -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="eq-grid">
+            <div class="eq-box">
+              <h4>Relación Fundamental de Onda</h4>
+              <p class="eq-formula">v = λ · f &nbsp;|&nbsp; k = 2π / λ &nbsp;|&nbsp; ω = 2π · f</p>
+              <p class="eq-formula">y(r, t) = (A / √r) · cos(k·r − ω·t + φ₀)</p>
+              <p class="eq-note">En ondas superficiales bidimensionales, la amplitud decae con 1/√r para conservar el flujo de energía.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Interferencia de Dos Fuentes (Young)</h4>
+              <p class="eq-formula">Δr = |r₂ − r₁| &nbsp;|&nbsp; δ = k·Δr + Δφ</p>
+              <p class="eq-formula">Máximos: Δr = m·λ &nbsp;|&nbsp; Mínimos: Δr = (m + ½)·λ</p>
+              <p class="eq-note">Cuando Δr / λ es semientero (0.5, 1.5, 2.5...) y Δφ = 0°, la boya queda sobre una línea nodal.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Difracción por Rendija (Huygens-Fraunhofer)</h4>
+              <p class="eq-formula">Mínimos de difracción: a · sen(θ) = m · λ</p>
+              <p class="eq-formula">θ<sub>1</sub> = arcsen(λ / a)</p>
+              <p class="eq-note">Cuando el ancho de rendija a ≈ λ, el frente plano emerge casi semiesférico detrás de la abertura.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Efecto Doppler y Cono de Mach</h4>
+              <p class="eq-formula">f' = f · [ v / (v ∓ v<sub>s</sub>) ] &nbsp;|&nbsp; M = v<sub>s</sub> / v</p>
+              <p class="eq-formula">Ángulo de Mach (M &gt; 1): sen(θ<sub>M</sub>) = v / v<sub>s</sub> = 1 / M</p>
+              <p class="eq-note">Si v<sub>s</sub> &gt; v, los frentes circulares interfieren constructivamente formando una onda de choque en V.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Padres de las Ondas -->
+        <div id="pane-history" class="tab-pane">
+          <div class="hist-grid">
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1678 · Traité de la Lumière</div>
+                <h4 class="hist-name">Christiaan Huygens</h4>
+                <p class="hist-desc">Enunció que todo punto alcanzado por un frente de onda actúa como emisor de ondas secundarias esféricas, explicando la reflexión, refracción y difracción.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="huygens">Cargar Difracción de Huygens</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1801 · Experimento de la Doble Rendija</div>
+                <h4 class="hist-name">Thomas Young</h4>
+                <p class="hist-desc">Demostró el principio de superposición e interferencia constructiva y destructiva usando una cubeta de ondas y el célebre experimento de doble rendija.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="young">Cargar Doble Rendija de Young</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1842 · Efecto Doppler</div>
+                <h4 class="hist-name">Christian Andreas Doppler</h4>
+                <p class="hist-desc">Predijo el corrimiento de frecuencia y compresión de longitudes de onda producido por el movimiento relativo entre la fuente emisora y el observador.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="doppler">Cargar Efecto Doppler en Cubeta</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Registro de Ensayos (CSV) -->
+        <div id="pane-log" class="tab-pane">
+          <div class="chart-toolbar">
+            <span style="font-size:0.82rem;font-weight:700;color:var(--navy);">Historial de mediciones de ondas de la sesión</span>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button id="btn-log-add" class="btn btn-primary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">+ Registrar Ensayo</button>
+              <button id="btn-log-csv" class="btn btn-outline" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Modo</th>
+                  <th>f (Hz)</th>
+                  <th>v (m/s)</th>
+                  <th>λ (m)</th>
+                  <th>Boya (x, z)</th>
+                  <th>Δr (m)</th>
+                  <th>Orden Δr/λ</th>
+                  <th>Régimen / Punto</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="9">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: TELEMETRÍA EN VIVO -->
+    <aside class="sidebar-right">
+      <section class="card ctrl-section">
+        <h2>Telemetría en Vivo</h2>
+        <div id="state-banner" class="state-banner">Interferencia Constructiva</div>
+
+        <div class="tel-list">
+          <div class="tel-box"><span class="tel-lbl">Longitud Onda λ</span><span id="tel-lam" class="tel-val" style="color:var(--primary-bright);">0.60 m</span></div>
+          <div class="tel-box"><span class="tel-lbl">Frecuencia f</span><span id="tel-freq" class="tel-val">2.50 Hz</span></div>
+          <div class="tel-box"><span class="tel-lbl">Vel. Fase v</span><span id="tel-v" class="tel-val">1.50 m/s</span></div>
+          <div class="tel-box"><span class="tel-lbl">Número Onda k</span><span id="tel-k" class="tel-val">10.47 rad/m</span></div>
+          <div class="tel-box"><span class="tel-lbl">Dif. Camino Δr</span><span id="tel-dr" class="tel-val">0.00 m</span></div>
+          <div class="tel-box"><span class="tel-lbl">Orden Δr / λ</span><span id="tel-ord" class="tel-val">0.00</span></div>
+          <div class="tel-box"><span class="tel-lbl">Elong. Boya y_p</span><span id="tel-yp" class="tel-val" style="color:var(--success);">0.00 cm</span></div>
+          <div class="tel-box"><span class="tel-lbl" id="tel-extra-lbl">Amplitud Local</span><span id="tel-extra" class="tel-val">0.14 m</span></div>
+          <div class="tel-box full"><span class="tel-lbl" id="tel-diag-lbl">Diagnóstico en la Boya Sensor</span><span id="tel-diag" class="tel-val">Máximo constructivo (m = 0)</span></div>
+        </div>
+
+        <button id="btn-right-log" class="btn btn-primary" style="width:100%;">+ Registrar Ensayo en Tabla</button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Carga principal de Three.js r128 con fallback automático a unpkg -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      function bootWhenReady() {
+        if (typeof window.THREE !== "undefined") {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp, { once: true });
+          } else {
+            initApp();
+          }
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/three@0.128.0/build/three.min.js";
+        s.onload = function () {
+          if (typeof window.THREE !== "undefined") initApp();
+          else showFatalError("No se pudo cargar Three.js r128 desde CDN.");
+        };
+        s.onerror = function () {
+          showFatalError("No se pudo cargar Three.js r128. Verifica tu conexión a internet.");
+        };
+        document.head.appendChild(s);
+      }
+
+      function showFatalError(msg) {
+        const vp = document.getElementById("viewport-3d");
+        if (vp) {
+          vp.innerHTML =
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:2rem;color:#0f172a;background:#f8fafc;text-align:center;font-weight:700;">' +
+            msg + "</div>";
+        }
+      }
+
+      function initApp() {
+        const viewportEl = document.getElementById("viewport-3d");
+        const TANK_SPAN = 5.6;   // Cubeta cuadrada de 5.6 m × 5.6 m (-2.8 .. +2.8)
+        const TANK_HALF = TANK_SPAN / 2;
+        const WATER_Y = 0.56;    // Nivel medio del agua sobre el fondo
+        const GRID_N = 136;      // Malla 136x136 vértices (~18,500 vértices fluidos a 60 FPS)
+
+        /* =========================================================
+           ESTADO GLOBAL DE LA SIMULACIÓN
+           ========================================================= */
+        const state = {
+          mode: "interference", // "interference" | "diffraction" | "doppler" | "standing"
+          freq: 2.50,
+          vWave: 1.50,
+          amp: 0.14,
+          timeScale: 1.0,
+          paused: false,
+          audioOn: false,
+          t: 0,
+
+          // Modo 1: Interferencia 2 fuentes
+          sep: 1.80,
+          dPhiDeg: 0,
+
+          // Modo 2: Difracción 1 y 2 rendijas
+          numSlits: 1,
+          slitW: 0.60,
+          slitD: 1.60,
+
+          // Modo 3: Efecto Doppler
+          vs: 0.90,
+          dopplerPos: -2.2,
+          dopplerHistory: [], // { x, z, tEmit }
+
+          // Modo 4: Ondas Estacionarias
+          modM: 3,
+          modN: 2,
+
+          // Posición de la boya sensor (x_p, z_p)
+          buoyX: 0.60,
+          buoyZ: 1.20,
+
+          // Capas visuales
+          showCaustics: true,
+          showBuoy: true,
+          showWire: false,
+          showLabels: true,
+          camMode: "orbital",
+
+          // Datos analíticos en vivo
+          metrics: {},
+          buoyTimeSamples: [],
+          sampleAcc: 0,
+          logs: [],
+
+          // Modo Reto
+          challengeMode: false,
+          chType: 1,
+          challenge: null,
+          hits: 0,
+          attempts: 0
+        };
+
+        /* =========================================================
+           REFERENCIAS AL DOM
+           ========================================================= */
+        const modeBtns = document.querySelectorAll(".mode-btn");
+        const presetsContainer = document.getElementById("presets-container");
+        const btnAudio = document.getElementById("btn-audio");
+        const btnModeChallenge = document.getElementById("btn-mode-challenge");
+
+        const slFreq = document.getElementById("sl-freq"), valFreq = document.getElementById("val-freq");
+        const slVwave = document.getElementById("sl-vwave"), valVwave = document.getElementById("val-vwave");
+        const slAmp = document.getElementById("sl-amp"), valAmp = document.getElementById("val-amp");
+
+        const ctrlInterference = document.getElementById("ctrl-interference");
+        const ctrlDiffraction = document.getElementById("ctrl-diffraction");
+        const ctrlDoppler = document.getElementById("ctrl-doppler");
+        const ctrlStanding = document.getElementById("ctrl-standing");
+
+        const slSep = document.getElementById("sl-sep"), valSep = document.getElementById("val-sep");
+        const slDphi = document.getElementById("sl-dphi"), valDphi = document.getElementById("val-dphi");
+
+        const slitBtns = document.querySelectorAll("[data-slits]");
+        const slSlitW = document.getElementById("sl-slit-w"), valSlitW = document.getElementById("val-slit-w");
+        const grpSlitD = document.getElementById("grp-slit-d");
+        const slSlitD = document.getElementById("sl-slit-d"), valSlitD = document.getElementById("val-slit-d");
+
+        const slVs = document.getElementById("sl-vs"), valVs = document.getElementById("val-vs");
+
+        const slModM = document.getElementById("sl-mod-m"), valModM = document.getElementById("val-mod-m");
+        const slModN = document.getElementById("sl-mod-n"), valModN = document.getElementById("val-mod-n");
+
+        const slBx = document.getElementById("sl-bx"), valBx = document.getElementById("val-bx");
+        const slBz = document.getElementById("sl-bz"), valBz = document.getElementById("val-bz");
+
+        const chkCaustics = document.getElementById("chk-caustics");
+        const chkBuoy = document.getElementById("chk-buoy");
+        const chkWire = document.getElementById("chk-wire");
+        const chkLabels = document.getElementById("chk-labels");
+
+        const lblF1 = document.getElementById("lbl-f1");
+        const lblF2 = document.getElementById("lbl-f2");
+        const lblBuoy = document.getElementById("lbl-buoy");
+        const hudRegime = document.getElementById("hud-regime");
+
+        const stateBanner = document.getElementById("state-banner");
+        const telLam = document.getElementById("tel-lam");
+        const telFreq = document.getElementById("tel-freq");
+        const telV = document.getElementById("tel-v");
+        const telK = document.getElementById("tel-k");
+        const telDr = document.getElementById("tel-dr");
+        const telOrd = document.getElementById("tel-ord");
+        const telYp = document.getElementById("tel-yp");
+        const telExtraLbl = document.getElementById("tel-extra-lbl");
+        const telExtra = document.getElementById("tel-extra");
+        const telDiagLbl = document.getElementById("tel-diag-lbl");
+        const telDiag = document.getElementById("tel-diag");
+
+        const camBtns = document.querySelectorAll(".cam-btn");
+        const spdBtns = document.querySelectorAll("[data-spd]");
+        const btnPlay = document.getElementById("btn-play");
+        const btnStep = document.getElementById("btn-step");
+        const btnReset = document.getElementById("btn-reset");
+
+        const challengeBox = document.getElementById("challenge-box");
+        const chHits = document.getElementById("ch-hits");
+        const chAtt = document.getElementById("ch-att");
+        const chTypeBtns = document.querySelectorAll("[data-chtype]");
+        const chPrompt = document.getElementById("ch-prompt");
+        const chHint = document.getElementById("ch-hint");
+        const chFeedback = document.getElementById("ch-feedback");
+        const btnChVerify = document.getElementById("btn-ch-verify");
+        const btnChHint = document.getElementById("btn-ch-hint");
+        const btnChNew = document.getElementById("btn-ch-new");
+
+        const bottomTabs = document.querySelectorAll(".bottom-tab");
+        const logTbody = document.getElementById("log-tbody");
+        const btnLogAdd = document.getElementById("btn-log-add");
+        const btnRightLog = document.getElementById("btn-right-log");
+        const btnCsv = document.getElementById("btn-log-csv");
+        const btnLogClear = document.getElementById("btn-log-clear");
+
+        const cSpace = document.getElementById("chart-space"), ctxSpace = cSpace.getContext("2d");
+        const wrapSpace = document.getElementById("wrap-space");
+        const cTime = document.getElementById("chart-time"), ctxTime = cTime.getContext("2d");
+        const wrapTime = document.getElementById("wrap-time");
+
+        /* =========================================================
+           WEB AUDIO API (TONO ARMÓNICO MODULADO POR ONDA)
+           ========================================================= */
+        let audioCtx = null;
+        let waveOsc = null;
+        let waveGain = null;
+
+        function ensureAudio() {
+          if (audioCtx) return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          waveOsc = audioCtx.createOscillator();
+          waveOsc.type = "sine";
+          waveOsc.frequency.value = 240;
+
+          waveGain = audioCtx.createGain();
+          waveGain.gain.value = 0.0001;
+
+          waveOsc.connect(waveGain);
+          waveGain.connect(audioCtx.destination);
+          waveOsc.start();
+        }
+
+        function updateWaveAudio(freqHz, buoyY) {
+          if (!state.audioOn || !audioCtx || !waveGain) {
+            if (waveGain && audioCtx) waveGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+            return;
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const pitch = 150 + freqHz * 75;
+          const amp = Math.min(0.055, 0.004 + Math.abs(buoyY) * 0.25);
+          waveOsc.frequency.setTargetAtTime(pitch, now, 0.05);
+          waveGain.gain.setTargetAtTime(amp, now, 0.04);
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN THREE.JS r128 (ILUMINACIÓN ESTÁNDAR ESTABLE)
+           ========================================================= */
+        let scene, camera, renderer, ambientLight, hemiLight, dirLight, rimLight;
+        try {
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0x0f172a);
+          scene.fog = new THREE.FogExp2(0x0f172a, 0.024);
+
+          const initW = Math.max(320, viewportEl.clientWidth || 800);
+          const initH = Math.max(460, viewportEl.clientHeight || 540);
+
+          camera = new THREE.PerspectiveCamera(44, initW / initH, 0.08, 120);
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(initW, initH);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          viewportEl.appendChild(renderer.domElement);
+
+          ambientLight = new THREE.AmbientLight(0xdbeafe, 0.48);
+          scene.add(ambientLight);
+
+          hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.72);
+          scene.add(hemiLight);
+
+          dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+          dirLight.position.set(4.5, 9.0, 5.2);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.width = 1024;
+          dirLight.shadow.mapSize.height = 1024;
+          scene.add(dirLight);
+
+          rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+          rimLight.position.set(-5, 6, -4);
+          scene.add(rimLight);
+        } catch (err) {
+          showFatalError("No se pudo inicializar WebGL 3D: " + err.message);
+          return;
+        }
+
+        /* =========================================================
+           CONTROLADOR ORBITAL NATIVO (AMORTIGUAMIENTO SUAVE)
+           ========================================================= */
+        const orbit = {
+          target: new THREE.Vector3(0, 0.55, 0),
+          targetGoal: new THREE.Vector3(0, 0.55, 0),
+          spherical: { radius: 7.4, theta: 0.45, phi: 0.82 },
+          goal: { radius: 7.4, theta: 0.45, phi: 0.82 },
+          dragging: false,
+          panning: false,
+          lastX: 0,
+          lastY: 0,
+          pinchDist: 0,
+
+          setFromVectors(camPos, lookVec) {
+            this.targetGoal.copy(lookVec);
+            const off = camPos.clone().sub(lookVec);
+            const r = Math.max(1.5, Math.min(20, off.length()));
+            const phi = Math.max(0.05, Math.min(Math.PI / 2 - 0.04, Math.acos(Math.max(-1, Math.min(1, off.y / r)))));
+            const theta = Math.atan2(off.x, off.z);
+            this.goal.radius = r;
+            this.goal.phi = phi;
+            this.goal.theta = theta;
+          },
+
+          snapNow() {
+            this.target.copy(this.targetGoal);
+            this.spherical.radius = this.goal.radius;
+            this.spherical.theta = this.goal.theta;
+            this.spherical.phi = this.goal.phi;
+            this.apply();
+          },
+
+          update() {
+            const d = 0.16;
+            this.target.lerp(this.targetGoal, d);
+            this.spherical.radius += (this.goal.radius - this.spherical.radius) * d;
+            this.spherical.theta += (this.goal.theta - this.spherical.theta) * d;
+            this.spherical.phi += (this.goal.phi - this.spherical.phi) * d;
+            this.apply();
+          },
+
+          apply() {
+            const { radius, theta, phi } = this.spherical;
+            const sinP = Math.sin(phi);
+            camera.position.set(
+              this.target.x + radius * sinP * Math.sin(theta),
+              Math.max(0.25, this.target.y + radius * Math.cos(phi)),
+              this.target.z + radius * sinP * Math.cos(theta)
+            );
+            camera.lookAt(this.target);
+          }
+        };
+
+        const domEl = renderer.domElement;
+        domEl.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        domEl.addEventListener("pointerdown", (e) => {
+          domEl.setPointerCapture(e.pointerId);
+          orbit.dragging = true;
+          orbit.panning = (e.button === 2 || e.shiftKey);
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+        });
+
+        domEl.addEventListener("pointermove", (e) => {
+          if (!orbit.dragging) return;
+          const dx = e.clientX - orbit.lastX;
+          const dy = e.clientY - orbit.lastY;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+
+          if (orbit.panning) {
+            const sc = orbit.goal.radius * 0.0014;
+            const right = new THREE.Vector3();
+            camera.getWorldDirection(right);
+            right.cross(new THREE.Vector3(0, 1, 0)).normalize();
+            orbit.targetGoal.addScaledVector(right, -dx * sc);
+            orbit.targetGoal.y = Math.max(0.1, Math.min(3.2, orbit.targetGoal.y + dy * sc));
+          } else {
+            orbit.goal.theta -= dx * 0.007;
+            orbit.goal.phi = Math.max(0.05, Math.min(Math.PI / 2 - 0.04, orbit.goal.phi - dy * 0.007));
+          }
+        });
+
+        domEl.addEventListener("pointerup", () => {
+          orbit.dragging = false;
+          orbit.panning = false;
+        });
+
+        domEl.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          orbit.goal.radius = Math.max(1.5, Math.min(18, orbit.goal.radius * (e.deltaY > 0 ? 1.09 : 0.91)));
+        }, { passive: false });
+
+        domEl.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 2) {
+            orbit.dragging = false;
+            orbit.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        domEl.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 2 && orbit.pinchDist > 0) {
+            const d = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            orbit.goal.radius = Math.max(1.5, Math.min(18, orbit.goal.radius * (orbit.pinchDist / Math.max(10, d))));
+            orbit.pinchDist = d;
+          }
+        }, { passive: true });
+
+        /* =========================================================
+           CONSTRUCCIÓN DE LA CUBETA DE ONDAS DE LABORATORIO EN 3D
+           ========================================================= */
+        function createTankFloorGridTexture() {
+          const size = 1024;
+          const c = document.createElement("canvas");
+          c.width = c.height = size;
+          const ctx = c.getContext("2d");
+
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fillRect(0, 0, size, size);
+
+          const pxPerM = size / TANK_SPAN;
+          const mid = size / 2;
+
+          ctx.strokeStyle = "rgba(30, 58, 138, 0.16)";
+          ctx.lineWidth = 1.5;
+          for (let m = -2.5; m <= 2.5; m += 0.5) {
+            const p = mid + m * pxPerM;
+            ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, size); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(size, p); ctx.stroke();
+          }
+
+          ctx.strokeStyle = "rgba(30, 58, 138, 0.45)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(mid, 0); ctx.lineTo(mid, size);
+          ctx.moveTo(0, mid); ctx.lineTo(size, mid);
+          ctx.stroke();
+
+          ctx.fillStyle = "#1e3a8a";
+          ctx.font = "bold 18px monospace";
+          for (let m = -2; m <= 2; m += 1) {
+            if (m === 0) continue;
+            ctx.fillText(`${m}m`, mid + m * pxPerM + 6, mid - 6);
+          }
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.anisotropy = 4;
+          return tex;
+        }
+
+        // Bastidor de aluminio anodizado y base iluminada
+        const aluMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.82, roughness: 0.24 });
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.35 });
+
+        const tankBase = new THREE.Mesh(
+          new THREE.BoxGeometry(TANK_SPAN + 0.36, 0.14, TANK_SPAN + 0.36),
+          darkMat
+        );
+        tankBase.position.y = -0.07;
+        scene.add(tankBase);
+
+        // Fondo de la cubeta con cuadrícula métrica (Y = 0.02)
+        const floorGridMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(TANK_SPAN, TANK_SPAN),
+          new THREE.MeshBasicMaterial({ map: createTankFloorGridTexture() })
+        );
+        floorGridMesh.rotation.x = -Math.PI / 2;
+        floorGridMesh.position.y = 0.02;
+        scene.add(floorGridMesh);
+
+        // Capa de cáusticas luminosas proyectadas en el fondo (Y = 0.03)
+        const causticGeo = new THREE.PlaneGeometry(TANK_SPAN, TANK_SPAN, GRID_N - 1, GRID_N - 1);
+        causticGeo.rotateX(-Math.PI / 2);
+        const causticColors = new Float32Array(GRID_N * GRID_N * 3);
+        causticGeo.setAttribute("color", new THREE.BufferAttribute(causticColors, 3));
+        const causticMesh = new THREE.Mesh(
+          causticGeo,
+          new THREE.MeshBasicMaterial({
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.52,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        causticMesh.position.y = 0.03;
+        scene.add(causticMesh);
+
+        // Paredes laterales de acrílico translúcido + postes de esquina de aluminio
+        const wallH = 0.96;
+        const acrylicMat = new THREE.MeshStandardMaterial({
+          color: 0xbae6fd,
+          transparent: true,
+          opacity: 0.22,
+          roughness: 0.12,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        [
+          { x: 0, z: TANK_HALF + 0.03, w: TANK_SPAN + 0.12, d: 0.06 },
+          { x: 0, z: -TANK_HALF - 0.03, w: TANK_SPAN + 0.12, d: 0.06 },
+          { x: TANK_HALF + 0.03, z: 0, w: 0.06, d: TANK_SPAN },
+          { x: -TANK_HALF - 0.03, z: 0, w: 0.06, d: TANK_SPAN }
+        ].forEach((p) => {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(p.w, wallH, p.d), acrylicMat);
+          wall.position.set(p.x, wallH / 2, p.z);
+          scene.add(wall);
+        });
+
+        [
+          [-TANK_HALF - 0.05, -TANK_HALF - 0.05],
+          [ TANK_HALF + 0.05, -TANK_HALF - 0.05],
+          [-TANK_HALF - 0.05,  TANK_HALF + 0.05],
+          [ TANK_HALF + 0.05,  TANK_HALF + 0.05]
+        ].forEach(([cx, cz]) => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, wallH + 0.16, 0.12), aluMat);
+          post.position.set(cx, (wallH + 0.16) / 2, cz);
+          scene.add(post);
+        });
+
+        /* =========================================================
+           SUPERFICIE DE AGUA 3D DEFORMABLE (136×136 VÉRTICES)
+           ========================================================= */
+        const waterGeo = new THREE.PlaneGeometry(TANK_SPAN, TANK_SPAN, GRID_N - 1, GRID_N - 1);
+        waterGeo.rotateX(-Math.PI / 2);
+
+        const vertCount = GRID_N * GRID_N;
+        const waterColors = new Float32Array(vertCount * 3);
+        waterGeo.setAttribute("color", new THREE.BufferAttribute(waterColors, 3));
+
+        const waterMat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.18,
+          metalness: 0.25,
+          transparent: true,
+          opacity: 0.86,
+          side: THREE.DoubleSide
+        });
+
+        const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+        waterMesh.position.y = WATER_Y;
+        scene.add(waterMesh);
+
+        // Precalcular coordenadas (x, z) de los vértices para velocidad máxima a 60 FPS
+        const waterPosArr = waterGeo.attributes.position.array;
+        const gridX = new Float32Array(vertCount);
+        const gridZ = new Float32Array(vertCount);
+        for (let i = 0; i < vertCount; i++) {
+          gridX[i] = waterPosArr[i * 3];
+          gridZ[i] = waterPosArr[i * 3 + 2];
+        }
+
+        /* =========================================================
+           OSCILADORES FÍSICOS, BARRERA DE RENDIJAS Y BOYA SENSOR
+           ========================================================= */
+        // Puente superior porta-osciladores
+        const bridgeBar = new THREE.Mesh(new THREE.BoxGeometry(TANK_SPAN + 0.24, 0.09, 0.14), aluMat);
+        bridgeBar.position.set(0, 1.32, 0);
+        scene.add(bridgeBar);
+
+        const osc1Group = new THREE.Group();
+        const osc2Group = new THREE.Group();
+        scene.add(osc1Group, osc2Group);
+
+        const buildDipper = (colHex) => {
+          const g = new THREE.Group();
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.85, 16), aluMat);
+          rod.position.y = 0.425;
+          const ball = new THREE.Mesh(
+            new THREE.SphereGeometry(0.095, 24, 20),
+            new THREE.MeshStandardMaterial({ color: colHex, metalness: 0.4, roughness: 0.25 })
+          );
+          g.add(rod, ball);
+          return g;
+        };
+
+        const dipper1 = buildDipper(0xef4444);
+        const dipper2 = buildDipper(0xf59e0b);
+        osc1Group.add(dipper1);
+        osc2Group.add(dipper2);
+
+        // Generador de onda plana (barra oscilante en x = -2.45 en modo Difracción)
+        const planeBarGroup = new THREE.Group();
+        planeBarGroup.visible = false;
+        scene.add(planeBarGroup);
+        const planeWaveBar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.045, 0.045, TANK_SPAN - 0.16, 20),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.25 })
+        );
+        planeWaveBar.rotation.x = Math.PI / 2;
+        planeWaveBar.position.set(-2.45, WATER_Y, 0);
+        planeBarGroup.add(planeWaveBar);
+
+        // Barrera de acrílico con rendijas en x = -0.55
+        const BARRIER_X = -0.55;
+        const barrierGroup = new THREE.Group();
+        barrierGroup.visible = false;
+        scene.add(barrierGroup);
+
+        const wallSolidMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.45, roughness: 0.35 });
+        const bSeg1 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.55, 1), wallSolidMat);
+        const bSeg2 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.55, 1), wallSolidMat);
+        const bSeg3 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.55, 1), wallSolidMat);
+        barrierGroup.add(bSeg1, bSeg2, bSeg3);
+
+        function rebuildSlitBarrier() {
+          const half = TANK_HALF;
+          const a = state.slitW;
+          if (state.numSlits === 1) {
+            const sideLen = Math.max(0.1, half - a / 2);
+            bSeg1.visible = true;
+            bSeg1.scale.z = sideLen;
+            bSeg1.position.set(BARRIER_X, WATER_Y + 0.06, -(a / 2 + sideLen / 2));
+
+            bSeg2.visible = true;
+            bSeg2.scale.z = sideLen;
+            bSeg2.position.set(BARRIER_X, WATER_Y + 0.06, +(a / 2 + sideLen / 2));
+
+            bSeg3.visible = false;
+          } else {
+            const d = state.slitD;
+            const zSlit1 = -d / 2;
+            const zSlit2 = +d / 2;
+            const outerLen = Math.max(0.08, half - (d / 2 + a / 2));
+            const innerLen = Math.max(0.08, d - a);
+
+            bSeg1.visible = true;
+            bSeg1.scale.z = outerLen;
+            bSeg1.position.set(BARRIER_X, WATER_Y + 0.06, -(half - outerLen / 2));
+
+            bSeg2.visible = true;
+            bSeg2.scale.z = innerLen;
+            bSeg2.position.set(BARRIER_X, WATER_Y + 0.06, 0);
+
+            bSeg3.visible = true;
+            bSeg3.scale.z = outerLen;
+            bSeg3.position.set(BARRIER_X, WATER_Y + 0.06, +(half - outerLen / 2));
+          }
+        }
+
+        // Boya Sensor Flotante y Líneas de Camino Óptico r1, r2
+        const buoyGroup = new THREE.Group();
+        scene.add(buoyGroup);
+        const buoyBody = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 24, 20),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.35, roughness: 0.25 })
+        );
+        const buoyMast = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.015, 0.015, 0.32, 12),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        buoyMast.position.y = 0.16;
+        buoyGroup.add(buoyBody, buoyMast);
+
+        const ray1Geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+        const ray2Geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+        const ray1Line = new THREE.Line(ray1Geo, new THREE.LineDashedMaterial({ color: 0xef4444, dashSize: 0.10, gapSize: 0.06 }));
+        const ray2Line = new THREE.Line(ray2Geo, new THREE.LineDashedMaterial({ color: 0xf59e0b, dashSize: 0.10, gapSize: 0.06 }));
+        scene.add(ray1Line, ray2Line);
+
+        function projectLabel(worldVec, el, text, visible) {
+          if (!visible || !worldVec) { el.style.display = "none"; return; }
+          const v = worldVec.clone().project(camera);
+          if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || v.z > 1) { el.style.display = "none"; return; }
+          const px = (v.x * 0.5 + 0.5) * viewportEl.clientWidth;
+          const py = (-v.y * 0.5 + 0.5) * viewportEl.clientHeight;
+          if (px < 12 || px > viewportEl.clientWidth - 12 || py < 12 || py > viewportEl.clientHeight - 12) {
+            el.style.display = "none";
+            return;
+          }
+          el.textContent = text;
+          el.style.display = "block";
+          el.style.left = `${px}px`;
+          el.style.top = `${py}px`;
+        }
+
+        /* =========================================================
+           EVALUACIÓN DEL CAMPO DE ONDAS 3D Y ACTUALIZACIÓN DE MALLA
+           ========================================================= */
+        function evalWaveHeight(x, z, t) {
+          const lam = state.vWave / state.freq;
+          const k = (2 * Math.PI) / lam;
+          const w = 2 * Math.PI * state.freq;
+          const A = state.amp;
+
+          if (state.mode === "interference") {
+            const xS = -1.35;
+            const z1 = -state.sep / 2;
+            const z2 = +state.sep / 2;
+            const r1 = Math.hypot(x - xS, z - z1);
+            const r2 = Math.hypot(x - xS, z - z2);
+            const dPhi = (state.dPhiDeg * Math.PI) / 180;
+
+            const att1 = 1 / Math.sqrt(1 + r1 * 0.85);
+            const att2 = 1 / Math.sqrt(1 + r2 * 0.85);
+            const y1 = A * att1 * Math.cos(k * r1 - w * t);
+            const y2 = A * att2 * Math.cos(k * r2 - w * t + dPhi);
+            return y1 + y2;
+          }
+
+          if (state.mode === "diffraction") {
+            if (x < BARRIER_X - 0.04) {
+              // Onda plana incidente desde x = -2.45
+              return A * 0.85 * Math.cos(k * (x - (-2.45)) - w * t);
+            }
+            if (x <= BARRIER_X + 0.04) {
+              // Dentro del plano de la barrera
+              const inSlit1 = state.numSlits === 1
+                ? Math.abs(z) <= state.slitW / 2
+                : Math.abs(z + state.slitD / 2) <= state.slitW / 2;
+              const inSlit2 = state.numSlits === 2 && Math.abs(z - state.slitD / 2) <= state.slitW / 2;
+              return (inSlit1 || inSlit2) ? A * 0.85 * Math.cos(k * (BARRIER_X - (-2.45)) - w * t) : 0;
+            }
+
+            // Detrás de la barrera: superposición de sub-fuentes de Huygens en las rendijas
+            const phaseBase = k * (BARRIER_X - (-2.45)) - w * t;
+            const dx = x - BARRIER_X;
+            const slitsZ = state.numSlits === 1 ? [0] : [-state.slitD / 2, state.slitD / 2];
+            let sum = 0;
+            const subSamples = 5;
+            for (let s = 0; s < slitsZ.length; s++) {
+              const zCenter = slitsZ[s];
+              for (let j = 0; j < subSamples; j++) {
+                const off = ((j + 0.5) / subSamples - 0.5) * state.slitW;
+                const r = Math.hypot(dx, z - (zCenter + off));
+                const theta = Math.atan2(Math.abs(z - zCenter), Math.max(0.05, dx));
+                const obliquity = 0.5 * (1 + Math.cos(theta));
+                sum += (obliquity / Math.sqrt(1 + r * 0.9)) * Math.cos(k * r + phaseBase);
+              }
+            }
+            return (A * 1.15 / subSamples) * sum;
+          }
+
+          if (state.mode === "doppler") {
+            // Superposición de frentes emitidos a lo largo de la trayectoria de la fuente
+            let sum = 0;
+            const hist = state.dopplerHistory;
+            const count = hist.length;
+            if (count === 0) return 0;
+            for (let i = 0; i < count; i++) {
+              const ev = hist[i];
+              const age = t - ev.tEmit;
+              if (age < 0) continue;
+              const rFront = state.vWave * age;
+              const rPt = Math.hypot(x - ev.x, z - ev.z);
+              const dr = rPt - rFront;
+              if (Math.abs(dr) < lam * 0.65) {
+                const env = Math.exp(-(dr * dr) / (lam * lam * 0.11)) / Math.sqrt(1 + rFront * 0.9);
+                sum += env * Math.cos(k * dr);
+              }
+            }
+            return A * 0.72 * sum;
+          }
+
+          // Modo 4: Ondas Estacionarias 2D en cubeta cerrada
+          const kx = (state.modM * Math.PI) / TANK_SPAN;
+          const kz = (state.modN * Math.PI) / TANK_SPAN;
+          const uX = x + TANK_HALF;
+          const uZ = z + TANK_HALF;
+          return A * 1.35 * Math.sin(kx * uX) * Math.sin(kz * uZ) * Math.cos(w * t);
+        }
+
+        function updateWaterAndScene(dt) {
+          if (!state.paused) {
+            state.t += dt * state.timeScale;
+            if (state.mode === "doppler") {
+              state.dopplerPos += state.vs * dt * state.timeScale;
+              if (state.dopplerPos > 2.55) {
+                state.dopplerPos = -2.55;
+                state.dopplerHistory = [];
+              }
+              const period = 1 / state.freq;
+              const lastEv = state.dopplerHistory[state.dopplerHistory.length - 1];
+              if (!lastEv || state.t - lastEv.tEmit >= period) {
+                state.dopplerHistory.push({ x: state.dopplerPos, z: 0, tEmit: state.t });
+                if (state.dopplerHistory.length > 28) state.dopplerHistory.shift();
+              }
+            }
+          }
+
+          const t = state.t;
+          const lam = state.vWave / state.freq;
+          const k = (2 * Math.PI) / lam;
+          const w = 2 * Math.PI * state.freq;
+          const invAmp = 1 / Math.max(0.05, state.amp * 1.65);
+
+          // Actualizar altura Y y vertexColors de la malla de agua y cáusticas
+          for (let i = 0; i < vertCount; i++) {
+            const x = gridX[i];
+            const z = gridZ[i];
+            const y = evalWaveHeight(x, z, t);
+            waterPosArr[i * 3 + 1] = y;
+
+            // Mapeo de color: valle profundo (#1e3a8a) -> medio (#0284c7) -> cresta brillante (#bae6fd)
+            const norm = Math.max(-1, Math.min(1, y * invAmp));
+            const u = norm * 0.5 + 0.5; // 0..1
+            const idx3 = i * 3;
+            waterColors[idx3]     = 0.08 + u * u * 0.68;
+            waterColors[idx3 + 1] = 0.25 + u * 0.65;
+            waterColors[idx3 + 2] = 0.58 + u * 0.42;
+
+            // Cáusticas en el fondo (concentración de luz en crestas positivas)
+            const cBright = Math.max(0, norm);
+            causticColors[idx3]     = cBright * 0.25;
+            causticColors[idx3 + 1] = cBright * 0.68;
+            causticColors[idx3 + 2] = cBright * 0.95;
+          }
+
+          waterGeo.attributes.position.needsUpdate = true;
+          waterGeo.attributes.color.needsUpdate = true;
+          waterGeo.computeVertexNormals();
+
+          causticMesh.visible = state.showCaustics;
+          if (state.showCaustics) {
+            causticGeo.attributes.color.needsUpdate = true;
+          }
+
+          // Posicionar osciladores físicos, barreras y boya sensor
+          const isInterf = state.mode === "interference";
+          const isDiff = state.mode === "diffraction";
+          const isDopp = state.mode === "doppler";
+
+          osc1Group.visible = isInterf || isDopp;
+          osc2Group.visible = isInterf;
+          planeBarGroup.visible = isDiff;
+          barrierGroup.visible = isDiff;
+          bridgeBar.visible = isInterf || isDopp;
+
+          let f1Pos = new THREE.Vector3(-1.35, WATER_Y, -state.sep / 2);
+          let f2Pos = new THREE.Vector3(-1.35, WATER_Y, +state.sep / 2);
+
+          if (isInterf) {
+            const dPhi = (state.dPhiDeg * Math.PI) / 180;
+            const yOsc1 = state.amp * Math.cos(-w * t);
+            const yOsc2 = state.amp * Math.cos(-w * t + dPhi);
+            f1Pos.set(-1.35, WATER_Y + yOsc1, -state.sep / 2);
+            f2Pos.set(-1.35, WATER_Y + yOsc2, +state.sep / 2);
+            osc1Group.position.copy(f1Pos);
+            osc2Group.position.copy(f2Pos);
+            bridgeBar.position.set(-1.35, 1.32, 0);
+          } else if (isDopp) {
+            const yOsc1 = state.amp * Math.cos(-w * t);
+            f1Pos.set(state.dopplerPos, WATER_Y + yOsc1, 0);
+            osc1Group.position.copy(f1Pos);
+            bridgeBar.position.set(state.dopplerPos, 1.32, 0);
+          } else if (isDiff) {
+            planeWaveBar.position.y = WATER_Y + state.amp * 0.85 * Math.cos(-w * t);
+          }
+
+          // Boya sensor y líneas de trayectoria
+          const yBuoy = evalWaveHeight(state.buoyX, state.buoyZ, t);
+          const buoyPos = new THREE.Vector3(state.buoyX, WATER_Y + yBuoy, state.buoyZ);
+          buoyGroup.visible = state.showBuoy;
+          buoyGroup.position.copy(buoyPos);
+
+          const showRays = state.showBuoy && isInterf;
+          ray1Line.visible = showRays;
+          ray2Line.visible = showRays;
+          if (showRays) {
+            ray1Geo.setFromPoints([f1Pos, buoyPos]);
+            ray2Geo.setFromPoints([f2Pos, buoyPos]);
+            ray1Line.computeLineDistances();
+            ray2Line.computeLineDistances();
+          }
+
+          // Etiquetas 3D proyectadas
+          projectLabel(f1Pos.clone().add(new THREE.Vector3(0, 0.28, 0)), lblF1, isDopp ? `Fuente (v_s=${state.vs.toFixed(2)} m/s)` : "F₁", state.showLabels && (isInterf || isDopp));
+          projectLabel(f2Pos.clone().add(new THREE.Vector3(0, 0.28, 0)), lblF2, "F₂", state.showLabels && isInterf);
+          projectLabel(buoyPos.clone().add(new THREE.Vector3(0, 0.42, 0)), lblBuoy, `Boya (${state.buoyX.toFixed(1)}, ${state.buoyZ.toFixed(1)})`, state.showLabels && state.showBuoy);
+
+          // Telemetría derecha
+          telLam.textContent = `${lam.toFixed(2)} m`;
+          telFreq.textContent = `${state.freq.toFixed(2)} Hz`;
+          telV.textContent = `${state.vWave.toFixed(2)} m/s`;
+          telK.textContent = `${k.toFixed(2)} rad/m`;
+          telYp.textContent = `${(yBuoy * 100).toFixed(2)} cm`;
+
+          if (isInterf) {
+            const r1 = Math.hypot(state.buoyX - (-1.35), state.buoyZ - (-state.sep / 2));
+            const r2 = Math.hypot(state.buoyX - (-1.35), state.buoyZ - (+state.sep / 2));
+            const dr = Math.abs(r2 - r1);
+            const order = dr / lam;
+            const totalPhaseCycles = order + state.dPhiDeg / 360;
+            const frac = Math.abs(totalPhaseCycles - Math.round(totalPhaseCycles));
+
+            let pointType = "Interferencia Intermedia";
+            let bannerCls = "state-banner";
+            if (frac <= 0.12) {
+              pointType = `Máximo Constructivo (m = ${Math.round(totalPhaseCycles)})`;
+              bannerCls = "state-banner constructive";
+            } else if (Math.abs(frac - 0.5) <= 0.12) {
+              pointType = `Nodo Destructivo (m = ${Math.floor(totalPhaseCycles)} + ½)`;
+              bannerCls = "state-banner destructive";
+            }
+
+            hudRegime.textContent = `Interferencia 2 Fuentes · λ = ${lam.toFixed(2)} m · d/λ = ${(state.sep / lam).toFixed(2)}`;
+            stateBanner.textContent = pointType;
+            stateBanner.className = bannerCls;
+
+            telDr.textContent = `${dr.toFixed(2)} m`;
+            telOrd.textContent = `${order.toFixed(2)}`;
+            telExtraLbl.textContent = "Desfase Total";
+            telExtra.textContent = `${(totalPhaseCycles * 360).toFixed(0)}°`;
+            telDiagLbl.textContent = "Diagnóstico en la Boya Sensor";
+            telDiag.textContent = pointType;
+
+            state.metrics = { mode: "Interferencia", lam, dr, order, pointType };
+          } else if (isDiff) {
+            const ratioLamA = lam / state.slitW;
+            const theta1Rad = Math.min(1, ratioLamA);
+            const theta1Deg = (Math.asin(theta1Rad) * 180) / Math.PI;
+            const regimeTxt = ratioLamA >= 0.85 ? "Difracción Acentuada (Frente Esférico)" : "Difracción Direccional (Haz Estrecho)";
+
+            hudRegime.textContent = `Difracción ${state.numSlits} Rendija(s) · λ/a = ${ratioLamA.toFixed(2)} · θ₁ = ${theta1Deg.toFixed(1)}°`;
+            stateBanner.textContent = regimeTxt;
+            stateBanner.className = "state-banner constructive";
+
+            telDr.textContent = `a = ${state.slitW.toFixed(2)} m`;
+            telOrd.textContent = `λ/a = ${ratioLamA.toFixed(2)}`;
+            telExtraLbl.textContent = "1er Mínimo θ₁";
+            telExtra.textContent = ratioLamA >= 1 ? "90.0° (Total)" : `${theta1Deg.toFixed(1)}°`;
+            telDiagLbl.textContent = "Régimen de Huygens-Fraunhofer";
+            telDiag.textContent = regimeTxt;
+
+            state.metrics = { mode: "Difracción", lam, dr: state.slitW, order: ratioLamA, pointType: regimeTxt, ratioLamA };
+          } else if (isDopp) {
+            const mach = state.vs / state.vWave;
+            const fFront = mach < 0.98 ? state.freq * (state.vWave / (state.vWave - state.vs)) : Infinity;
+            const machAngDeg = mach > 1.0 ? (Math.asin(1 / mach) * 180) / Math.PI : null;
+
+            let doppState = `Régimen Subsónico (M = ${mach.toFixed(2)})`;
+            let bCls = "state-banner";
+            if (Math.abs(mach - 1.0) <= 0.04) {
+              doppState = "Barrera de Onda (M ≈ 1.00)";
+              bCls = "state-banner destructive";
+            } else if (mach > 1.0) {
+              doppState = `Cono de Mach Supersónico (θ_M = ${machAngDeg.toFixed(1)}°)`;
+              bCls = "state-banner supersonic";
+            }
+
+            hudRegime.textContent = `Efecto Doppler 3D · v_s = ${state.vs.toFixed(2)} m/s · Mach = ${mach.toFixed(2)}`;
+            stateBanner.textContent = doppState;
+            stateBanner.className = bCls;
+
+            telDr.textContent = `v_s = ${state.vs.toFixed(2)} m/s`;
+            telOrd.textContent = `M = ${mach.toFixed(2)}`;
+            telExtraLbl.textContent = mach > 1 ? "Ángulo Mach θ_M" : "Frec. Frontal f'";
+            telExtra.textContent = mach > 1 ? `${machAngDeg.toFixed(1)}°` : `${fFront.toFixed(2)} Hz`;
+            telDiagLbl.textContent = "Régimen Cinemático de la Fuente";
+            telDiag.textContent = doppState;
+
+            state.metrics = { mode: "Doppler 3D", lam, dr: state.vs, order: mach, pointType: doppState, mach, machAngDeg };
+          } else {
+            const lamX = (2 * TANK_SPAN) / state.modM;
+            const lamZ = (2 * TANK_SPAN) / state.modN;
+            hudRegime.textContent = `Ondas Estacionarias · Modo Normal (${state.modM}, ${state.modN})`;
+            stateBanner.textContent = `Resonancia Bidimensional (${state.modM}, ${state.modN})`;
+            stateBanner.className = "state-banner constructive";
+
+            telDr.textContent = `λ_x = ${lamX.toFixed(2)} m`;
+            telOrd.textContent = `(${state.modM}, ${state.modN})`;
+            telExtraLbl.textContent = "Long. Onda λ_z";
+            telExtra.textContent = `${lamZ.toFixed(2)} m`;
+            telDiagLbl.textContent = "Patrón Nodal de Cubeta";
+            telDiag.textContent = `${state.modM - 1} nodos en X · ${state.modN - 1} nodos en Z`;
+
+            state.metrics = { mode: "Estacionarias", lam, dr: lamX, order: `${state.modM},${state.modN}`, pointType: `Modo (${state.modM},${state.modN})` };
+          }
+
+          updateWaveAudio(state.freq, yBuoy);
+          return yBuoy;
+        }
+
+        /* =========================================================
+           GRÁFICAS 2D HiDPI (CORTE ESPACIAL y(x) Y TEMPORAL y_boya(t))
+           ========================================================= */
+        function draw2DCharts() {
+          const dpr = window.devicePixelRatio || 1;
+          const prep = (canvas, ctx, wrap) => {
+            const w = wrap.clientWidth, h = wrap.clientHeight;
+            if (w <= 0 || h <= 0) return null;
+            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+              canvas.width = Math.floor(w * dpr);
+              canvas.height = Math.floor(h * dpr);
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            return { w, h };
+          };
+
+          // Gráfica 1: Perfil espacial y(x, z_buoy) en tiempo real
+          const g1 = prep(cSpace, ctxSpace, wrapSpace);
+          if (g1) {
+            const pad = { l: 42, r: 14, t: 14, b: 20 };
+            const pw = g1.w - pad.l - pad.r, ph = g1.h - pad.t - pad.b;
+            const midY = pad.t + ph / 2;
+
+            ctxSpace.strokeStyle = "#cbd5e1";
+            ctxSpace.beginPath();
+            ctxSpace.moveTo(pad.l, pad.t); ctxSpace.lineTo(pad.l, g1.h - pad.b);
+            ctxSpace.moveTo(pad.l, midY); ctxSpace.lineTo(g1.w - pad.r, midY);
+            ctxSpace.stroke();
+
+            const maxA = Math.max(0.18, state.amp * 2.1);
+            ctxSpace.strokeStyle = "#2563eb";
+            ctxSpace.lineWidth = 2.2;
+            ctxSpace.beginPath();
+            const samples = 110;
+            for (let i = 0; i <= samples; i++) {
+              const u = i / samples;
+              const x = -TANK_HALF + u * TANK_SPAN;
+              const y = evalWaveHeight(x, state.buoyZ, state.t);
+              const px = pad.l + u * pw;
+              const py = midY - (y / maxA) * (ph * 0.45);
+              if (i === 0) ctxSpace.moveTo(px, py); else ctxSpace.lineTo(px, py);
+            }
+            ctxSpace.stroke();
+
+            // Marcador verde en la posición X de la boya
+            const uBuoy = (state.buoyX + TANK_HALF) / TANK_SPAN;
+            const bxPx = pad.l + uBuoy * pw;
+            const byPx = midY - (evalWaveHeight(state.buoyX, state.buoyZ, state.t) / maxA) * (ph * 0.45);
+            ctxSpace.fillStyle = "#10b981";
+            ctxSpace.beginPath(); ctxSpace.arc(bxPx, byPx, 5, 0, Math.PI * 2); ctxSpace.fill();
+          }
+
+          // Gráfica 2: Oscilación temporal en la boya y_boya(t)
+          const g2 = prep(cTime, ctxTime, wrapTime);
+          if (g2 && state.buoyTimeSamples.length > 1) {
+            const pad = { l: 42, r: 14, t: 14, b: 20 };
+            const pw = g2.w - pad.l - pad.r, ph = g2.h - pad.t - pad.b;
+            const midY = pad.t + ph / 2;
+
+            ctxTime.strokeStyle = "#cbd5e1";
+            ctxTime.beginPath();
+            ctxTime.moveTo(pad.l, pad.t); ctxTime.lineTo(pad.l, g2.h - pad.b);
+            ctxTime.moveTo(pad.l, midY); ctxTime.lineTo(g2.w - pad.r, midY);
+            ctxTime.stroke();
+
+            const maxA = Math.max(0.18, state.amp * 2.1);
+            const pts = state.buoyTimeSamples;
+            ctxTime.strokeStyle = "#10b981";
+            ctxTime.lineWidth = 2.2;
+            ctxTime.beginPath();
+            pts.forEach((yVal, i) => {
+              const px = pad.l + (i / Math.max(1, pts.length - 1)) * pw;
+              const py = midY - (yVal / maxA) * (ph * 0.45);
+              if (i === 0) ctxTime.moveTo(px, py); else ctxTime.lineTo(px, py);
+            });
+            ctxTime.stroke();
+          }
+        }
+
+        /* =========================================================
+           MODOS, PRESETS, MODO RETO Y REGISTRO CSV
+           ========================================================= */
+        const PRESET_DEFS = {
+          interference: [
+            { id: "i_inphase",  label: "En Fase (Δφ = 0°)",    fn: () => { state.freq = 2.5; state.vWave = 1.5; state.sep = 1.8; state.dPhiDeg = 0; state.buoyX = 0.8; state.buoyZ = 0.0; } },
+            { id: "i_anti",     label: "Oposición (Δφ = 180°)",fn: () => { state.freq = 2.5; state.vWave = 1.5; state.sep = 1.8; state.dPhiDeg = 180; state.buoyX = 0.8; state.buoyZ = 0.0; } },
+            { id: "i_wide",     label: "Muchos Nodos (d = 3m)",fn: () => { state.freq = 3.4; state.vWave = 1.4; state.sep = 3.0; state.dPhiDeg = 0; } },
+            { id: "i_quad",     label: "Cuadratura (Δφ = 90°)",fn: () => { state.freq = 2.5; state.vWave = 1.5; state.sep = 1.8; state.dPhiDeg = 90; } }
+          ],
+          diffraction: [
+            { id: "d_single_w", label: "1 Rendija Ancha (a>λ)",fn: () => { state.numSlits = 1; state.freq = 3.2; state.vWave = 1.4; state.slitW = 1.35; } },
+            { id: "d_single_n", label: "1 Rendija Estrecha",   fn: () => { state.numSlits = 1; state.freq = 2.2; state.vWave = 1.5; state.slitW = 0.55; } },
+            { id: "d_young",    label: "Doble Rendija Young",  fn: () => { state.numSlits = 2; state.freq = 2.8; state.vWave = 1.5; state.slitW = 0.45; state.slitD = 1.60; } },
+            { id: "d_young_w",  label: "2 Rendijas Separadas", fn: () => { state.numSlits = 2; state.freq = 3.2; state.vWave = 1.5; state.slitW = 0.40; state.slitD = 2.40; } }
+          ],
+          doppler: [
+            { id: "p_sub",      label: "Subsónico (M = 0.6)",  fn: () => { state.freq = 2.6; state.vWave = 1.5; state.vs = 0.90; } },
+            { id: "p_sonic",    label: "Barrera Sónica (M=1)", fn: () => { state.freq = 2.6; state.vWave = 1.5; state.vs = 1.50; } },
+            { id: "p_mach30",   label: "Supersónico (M = 2.0)",fn: () => { state.freq = 2.6; state.vWave = 1.4; state.vs = 2.80; } },
+            { id: "p_rest",     label: "Fuente en Reposo",     fn: () => { state.freq = 2.5; state.vWave = 1.5; state.vs = 0.00; } }
+          ],
+          standing: [
+            { id: "s_11",       label: "Modo Fundamental (1,1)",fn: () => { state.modM = 1; state.modN = 1; state.freq = 1.6; } },
+            { id: "s_32",       label: "Resonancia (3, 2)",     fn: () => { state.modM = 3; state.modN = 2; state.freq = 2.4; } },
+            { id: "s_44",       label: "Malla Nodal (4, 4)",    fn: () => { state.modM = 4; state.modN = 4; state.freq = 3.0; } },
+            { id: "s_52",       label: "Armónico Alto (5, 2)",  fn: () => { state.modM = 5; state.modN = 2; state.freq = 3.2; } }
+          ]
+        };
+
+        function setMode(modeKey) {
+          state.mode = modeKey;
+          state.buoyTimeSamples = [];
+          state.dopplerHistory = [];
+          state.dopplerPos = -2.2;
+          modeBtns.forEach((b) => b.classList.toggle("active", b.dataset.mode === modeKey));
+
+          ctrlInterference.classList.toggle("visible", modeKey === "interference");
+          ctrlDiffraction.classList.toggle("visible", modeKey === "diffraction");
+          ctrlDoppler.classList.toggle("visible", modeKey === "doppler");
+          ctrlStanding.classList.toggle("visible", modeKey === "standing");
+
+          presetsContainer.innerHTML = PRESET_DEFS[modeKey]
+            .map((p) => `<button class="seg-btn" data-pid="${p.id}">${p.label}</button>`)
+            .join("");
+          presetsContainer.querySelectorAll("[data-pid]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const found = PRESET_DEFS[modeKey].find((x) => x.id === btn.dataset.pid);
+              if (found) {
+                found.fn();
+                if (modeKey === "diffraction") rebuildSlitBarrier();
+                syncUI();
+              }
+            });
+          });
+
+          const first = PRESET_DEFS[modeKey][0];
+          if (first) first.fn();
+          if (modeKey === "diffraction") rebuildSlitBarrier();
+          syncUI();
+        }
+
+        function setCameraView(mode) {
+          state.camMode = mode;
+          camBtns.forEach((b) => b.classList.toggle("active", b.dataset.cam === mode));
+          if (mode === "orbital") {
+            orbit.setFromVectors(new THREE.Vector3(3.1, 4.8, 5.2), new THREE.Vector3(0, 0.5, 0));
+          } else if (mode === "top") {
+            orbit.setFromVectors(new THREE.Vector3(0.05, 8.2, 0.05), new THREE.Vector3(0, 0.4, 0));
+          } else if (mode === "grazing") {
+            orbit.setFromVectors(new THREE.Vector3(4.8, 1.45, 3.8), new THREE.Vector3(0, 0.55, 0));
+          } else if (mode === "lateral") {
+            orbit.setFromVectors(new THREE.Vector3(0, 1.85, 6.8), new THREE.Vector3(0, 0.55, 0));
+          } else if (mode === "buoy") {
+            orbit.setFromVectors(new THREE.Vector3(state.buoyX + 1.4, 1.9, state.buoyZ + 1.8), new THREE.Vector3(state.buoyX, WATER_Y, state.buoyZ));
+          }
+        }
+
+        function generateChallenge(type = state.chType) {
+          state.chType = type;
+          chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+          chFeedback.className = "ch-feedback";
+          chHint.classList.remove("visible");
+
+          if (type === 1) {
+            setMode("interference");
+            state.freq = 2.50; state.vWave = 1.50; state.sep = 1.80; state.dPhiDeg = 0;
+            state.buoyX = 0.80; state.buoyZ = 0.00;
+            syncUI();
+            state.challenge = { type: 1, resolved: false };
+            chPrompt.textContent = "1) Nodo Destructivo en la Boya: Sin mover la boya de (0.80 m, 0.00 m), ajusta el desfase Δφ o la posición z_p para situar la boya en un Nodo Destructivo (amplitud nula).";
+            chHint.textContent = "Pista: En el eje central (z_p = 0) donde Δr = 0, basta fijar Δφ = 180° para anular la onda.";
+          } else if (type === 2) {
+            setMode("diffraction");
+            state.numSlits = 1; state.freq = 4.00; state.vWave = 1.40; state.slitW = 1.40;
+            rebuildSlitBarrier();
+            syncUI();
+            state.challenge = { type: 2, resolved: false };
+            chPrompt.textContent = "2) Difracción de Huygens Acentuada: En 1 Rendija, ajusta f, v y el ancho de rendija a para lograr λ / a = 1.00 ± 0.08 (primer mínimo en θ₁ ≈ 90°).";
+            chHint.textContent = "Pista: Con v = 1.50 m/s y f = 2.50 Hz, λ = 0.60 m → ajusta el ancho de rendija a = 0.60 m.";
+          } else {
+            setMode("doppler");
+            state.freq = 2.50; state.vWave = 1.40; state.vs = 1.00;
+            syncUI();
+            state.challenge = { type: 3, resolved: false };
+            chPrompt.textContent = "3) Cono de Mach Supersónico a 30°: Ajusta v_s y v para generar un cono de Mach con ángulo θ_M = 30.0° ± 2.0° (Mach = 2.00).";
+            chHint.textContent = "Pista: sen(30°) = v / v_s = 0.50 → fija v_s = 2 · v (por ejemplo v = 1.40 m/s y v_s = 2.80 m/s).";
+          }
+        }
+
+        function verifyChallenge() {
+          if (!state.challenge || state.challenge.resolved) return;
+          state.attempts++;
+          const m = state.metrics;
+          let ok = false;
+
+          if (state.challenge.type === 1) {
+            ok = state.mode === "interference" && String(m.pointType || "").includes("Nodo Destructivo");
+          } else if (state.challenge.type === 2) {
+            ok = state.mode === "diffraction" && state.numSlits === 1 && Math.abs((m.ratioLamA || 0) - 1.00) <= 0.08;
+          } else {
+            ok = state.mode === "doppler" && m.machAngDeg !== null && Math.abs(m.machAngDeg - 30.0) <= 2.0;
+          }
+
+          if (ok) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = "¡Reto ondulatorio superado con éxito!";
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = "Aún fuera de tolerancia. Revisa la telemetría derecha y vuelve a intentar.";
+          }
+          chHits.textContent = state.hits;
+          chAtt.textContent = state.attempts;
+        }
+
+        function addLogEntry() {
+          const m = state.metrics;
+          const lam = state.vWave / state.freq;
+          state.logs.push({
+            mode: m.mode || state.mode,
+            f: state.freq.toFixed(2),
+            v: state.vWave.toFixed(2),
+            lam: lam.toFixed(2),
+            buoy: `(${state.buoyX.toFixed(2)}, ${state.buoyZ.toFixed(2)})`,
+            dr: typeof m.dr === "number" ? m.dr.toFixed(2) : "--",
+            ord: typeof m.order === "number" ? m.order.toFixed(2) : String(m.order || "--"),
+            diag: m.pointType || "--"
+          });
+          renderLogs();
+        }
+
+        function renderLogs() {
+          if (state.logs.length === 0) {
+            logTbody.innerHTML = '<tr class="empty-row"><td colspan="9">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>';
+            return;
+          }
+          logTbody.innerHTML = state.logs
+            .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.mode}</strong></td><td>${r.f}</td><td>${r.v}</td><td>${r.lam}</td><td>${r.buoy}</td><td>${r.dr}</td><td>${r.ord}</td><td><strong>${r.diag}</strong></td></tr>`)
+            .join("");
+        }
+
+        function exportCSV() {
+          if (state.logs.length === 0) return;
+          const header = "#,Modo,Frecuencia f (Hz),Velocidad v (m/s),Longitud Onda (m),Boya (x z),Dif Camino / Param,Orden / Mach,Diagnostico\n";
+          const body = state.logs.map((r, i) => `${i + 1},"${r.mode}",${r.f},${r.v},${r.lam},"${r.buoy}",${r.dr},"${r.ord}","${r.diag}"`).join("\n");
+          const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "registro_cubeta_ondas_3d.csv";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        /* =========================================================
+           BUCLE PRINCIPAL DE ANIMACIÓN (60 FPS PROTEGIDO)
+           ========================================================= */
+        let lastTs = null;
+
+        function animate(ts) {
+          try {
+            if (lastTs === null) lastTs = ts;
+            const dtReal = Math.min(0.05, (ts - lastTs) / 1000);
+            lastTs = ts;
+
+            const yBuoy = updateWaterAndScene(dtReal);
+
+            if (!state.paused) {
+              state.sampleAcc += dtReal;
+              if (state.sampleAcc >= 0.025) {
+                state.sampleAcc = 0;
+                state.buoyTimeSamples.push(yBuoy);
+                if (state.buoyTimeSamples.length > 160) state.buoyTimeSamples.shift();
+              }
+            }
+
+            if (state.camMode === "buoy") {
+              orbit.targetGoal.set(state.buoyX, WATER_Y, state.buoyZ);
+            }
+
+            orbit.update();
+            renderer.render(scene, camera);
+            draw2DCharts();
+            requestAnimationFrame(animate);
+          } catch (err) {
+            showFatalError("Error en el renderizado 3D: " + err.message);
+          }
+        }
+
+        /* =========================================================
+           SINCRONIZACIÓN DE UI Y EVENTOS
+           ========================================================= */
+        function syncUI() {
+          slFreq.value = state.freq; valFreq.textContent = `${state.freq.toFixed(2)} Hz`;
+          slVwave.value = state.vWave; valVwave.textContent = `${state.vWave.toFixed(2)} m/s`;
+          slAmp.value = state.amp; valAmp.textContent = `${state.amp.toFixed(2)} m`;
+
+          slSep.value = state.sep; valSep.textContent = `${state.sep.toFixed(2)} m`;
+          const phiNote = state.dPhiDeg === 0 ? "En fase" : state.dPhiDeg === 180 ? "Oposición" : `${state.dPhiDeg}°`;
+          slDphi.value = state.dPhiDeg; valDphi.textContent = `${state.dPhiDeg}° (${phiNote})`;
+
+          slitBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.slits, 10) === state.numSlits));
+          grpSlitD.style.display = state.numSlits === 2 ? "flex" : "none";
+          slSlitW.value = state.slitW; valSlitW.textContent = `${state.slitW.toFixed(2)} m`;
+          slSlitD.value = state.slitD; valSlitD.textContent = `${state.slitD.toFixed(2)} m`;
+
+          slVs.value = state.vs; valVs.textContent = `${state.vs.toFixed(2)} m/s`;
+          slModM.value = state.modM; valModM.textContent = `${state.modM}`;
+          slModN.value = state.modN; valModN.textContent = `${state.modN}`;
+
+          slBx.value = state.buoyX; valBx.textContent = `${state.buoyX >= 0 ? "+" : ""}${state.buoyX.toFixed(2)} m`;
+          slBz.value = state.buoyZ; valBz.textContent = `${state.buoyZ >= 0 ? "+" : ""}${state.buoyZ.toFixed(2)} m`;
+        }
+
+        modeBtns.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+        slFreq.addEventListener("input", () => { state.freq = parseFloat(slFreq.value); syncUI(); });
+        slVwave.addEventListener("input", () => { state.vWave = parseFloat(slVwave.value); syncUI(); });
+        slAmp.addEventListener("input", () => { state.amp = parseFloat(slAmp.value); syncUI(); });
+
+        slSep.addEventListener("input", () => { state.sep = parseFloat(slSep.value); syncUI(); });
+        slDphi.addEventListener("input", () => { state.dPhiDeg = parseInt(slDphi.value, 10); syncUI(); });
+
+        slitBtns.forEach((b) => b.addEventListener("click", () => {
+          state.numSlits = parseInt(b.dataset.slits, 10);
+          rebuildSlitBarrier();
+          syncUI();
+        }));
+        slSlitW.addEventListener("input", () => { state.slitW = parseFloat(slSlitW.value); rebuildSlitBarrier(); syncUI(); });
+        slSlitD.addEventListener("input", () => { state.slitD = parseFloat(slSlitD.value); rebuildSlitBarrier(); syncUI(); });
+
+        slVs.addEventListener("input", () => { state.vs = parseFloat(slVs.value); syncUI(); });
+        slModM.addEventListener("input", () => { state.modM = parseInt(slModM.value, 10); syncUI(); });
+        slModN.addEventListener("input", () => { state.modN = parseInt(slModN.value, 10); syncUI(); });
+
+        slBx.addEventListener("input", () => { state.buoyX = parseFloat(slBx.value); syncUI(); });
+        slBz.addEventListener("input", () => { state.buoyZ = parseFloat(slBz.value); syncUI(); });
+
+        chkCaustics.addEventListener("change", () => { state.showCaustics = chkCaustics.checked; });
+        chkBuoy.addEventListener("change", () => { state.showBuoy = chkBuoy.checked; });
+        chkWire.addEventListener("change", () => {
+          state.showWire = chkWire.checked;
+          waterMat.wireframe = state.showWire;
+        });
+        chkLabels.addEventListener("change", () => { state.showLabels = chkLabels.checked; });
+
+        camBtns.forEach((b) => b.addEventListener("click", () => setCameraView(b.dataset.cam)));
+        spdBtns.forEach((b) => b.addEventListener("click", () => {
+          state.timeScale = parseFloat(b.dataset.spd);
+          spdBtns.forEach((x) => x.classList.toggle("active", x === b));
+        }));
+
+        btnPlay.addEventListener("click", () => {
+          state.paused = !state.paused;
+          btnPlay.textContent = state.paused ? "Reanudar" : "Pausar";
+        });
+        btnStep.addEventListener("click", () => {
+          state.paused = true;
+          btnPlay.textContent = "Reanudar";
+          state.paused = false;
+          updateWaterAndScene(0.03);
+          state.paused = true;
+        });
+        btnReset.addEventListener("click", () => {
+          state.t = 0;
+          state.buoyTimeSamples = [];
+          state.dopplerHistory = [];
+          state.dopplerPos = -2.2;
+        });
+
+        btnLogAdd.addEventListener("click", addLogEntry);
+        btnRightLog.addEventListener("click", addLogEntry);
+        btnCsv.addEventListener("click", exportCSV);
+        btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+        btnAudio.addEventListener("click", () => {
+          state.audioOn = !state.audioOn;
+          if (state.audioOn) ensureAudio();
+          btnAudio.classList.toggle("audio-on", state.audioOn);
+          btnAudio.setAttribute("aria-pressed", String(state.audioOn));
+          btnAudio.textContent = state.audioOn ? "🔊 Audio ON" : "🔇 Audio";
+        });
+
+        btnModeChallenge.addEventListener("click", () => {
+          state.challengeMode = !state.challengeMode;
+          btnModeChallenge.classList.toggle("active", state.challengeMode);
+          challengeBox.classList.toggle("visible", state.challengeMode);
+          if (state.challengeMode) generateChallenge(state.chType);
+        });
+        chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+        btnChVerify.addEventListener("click", verifyChallenge);
+        btnChHint.addEventListener("click", () => chHint.classList.toggle("visible"));
+        btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+
+        bottomTabs.forEach((t) => t.addEventListener("click", () => {
+          const key = t.dataset.btab;
+          bottomTabs.forEach((x) => x.classList.toggle("active", x === t));
+          ["graphs", "equations", "history", "log"].forEach((p) => {
+            document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+          });
+        }));
+
+        document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          if (h === "huygens") {
+            setMode("diffraction"); state.numSlits = 1; state.freq = 2.2; state.vWave = 1.5; state.slitW = 0.55; rebuildSlitBarrier();
+          } else if (h === "young") {
+            setMode("diffraction"); state.numSlits = 2; state.freq = 2.8; state.vWave = 1.5; state.slitW = 0.45; state.slitD = 1.60; rebuildSlitBarrier();
+          } else {
+            setMode("doppler"); state.freq = 2.6; state.vWave = 1.5; state.vs = 1.15;
+          }
+          syncUI();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }));
+
+        function onResize() {
+          const w = Math.max(320, viewportEl.clientWidth);
+          const h = Math.max(460, viewportEl.clientHeight);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(viewportEl);
+        window.addEventListener("resize", onResize);
+
+        // Arranque inmediato y verificado
+        rebuildSlitBarrier();
+        setMode("interference");
+        setCameraView("orbital");
+        orbit.snapNow();
+        onResize();
+        requestAnimationFrame(animate);
+      }
+
+      bootWhenReady();
+    })();
+  </script>
+</body>
+</html>

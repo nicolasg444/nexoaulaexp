@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 16 · Laboratorio de Electrostática</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta institucional limpia)
+       ========================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --pos: #dc2626;
+      --pos-soft: #fef2f2;
+      --neg: #2563eb;
+      --neg-soft: #eff6ff;
+      --field: #059669;
+      --field-soft: #ecfdf5;
+      --energy: #d97706;
+      --energy-soft: #fffbeb;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #2563eb);
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.88rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Barra de 4 Estaciones */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.36);
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .station-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.5rem 0.65rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .station-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .station-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* =========================================================
+       CONTENEDOR PRINCIPAL Y LAYOUT 2 COLUMNAS
+       ========================================================= */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 365px;
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       COLUMNA IZQUIERDA: CANVAS HiDPI + TELEMETRÍA
+       ========================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    .canvas-card { overflow: hidden; }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .tel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.72rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .tel-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tel-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tel-unit {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    /* =========================================================
+       COLUMNA DERECHA: MODO RETO Y CONTROLES
+       ========================================================= */
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .controls-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      padding-bottom: 0.48rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.78rem;
+    }
+
+    .station-controls.visible { display: flex; }
+
+    .mini-title {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.28rem;
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.36rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.34rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.42rem 0.36rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text);
+      gap: 0.4rem;
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .control-value.pos { background: var(--pos-soft); color: var(--pos); }
+    .control-value.neg { background: var(--neg-soft); color: var(--neg); }
+    .control-value.amber { background: var(--energy-soft); color: var(--energy); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      padding: 0.44rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .sub-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Botones generales */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--field); color: #ffffff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-amber { background: var(--energy); color: #ffffff; }
+    .btn-amber:hover { background: #b45309; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--primary-dark); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    /* Panel Modo Reto */
+    .challenge-card {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      padding: 0.92rem;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .challenge-card.visible { display: flex; }
+
+    .ch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .ch-prompt { font-size: 0.83rem; color: var(--text); font-weight: 500; }
+
+    .ch-feedback {
+      font-size: 0.79rem;
+      padding: 0.52rem 0.68rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+
+    .ch-feedback.hit { background: var(--field-soft); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--energy-soft); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 0 0.5rem;
+      gap: 0.25rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.76rem 1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .bottom-tab:hover { color: var(--primary-dark); }
+    .bottom-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .tab-pane { display: none; padding: 1rem; }
+    .tab-pane.visible { display: block; }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 245px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* Padres de la Electrostática */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .scientist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .scientist-era {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .scientist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .scientist-desc { font-size: 0.8rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    /* Ecuaciones y Constantes */
+    .equations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.76rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.35rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.01rem;
+      color: var(--primary-dark);
+      margin: 0.2rem 0;
+    }
+
+    .eq-note { font-size: 0.75rem; color: var(--muted); margin-top: 0.28rem; }
+
+    /* Registro */
+    .log-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.54rem 0.72rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.52rem 0.72rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.2rem; }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .station-nav { grid-template-columns: repeat(2, 1fr); }
+      .canvas-wrapper { height: 360px; }
+    }
+
+    @media (max-width: 480px) {
+      .station-nav { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="12" r="4" fill="rgba(220,38,38,0.65)" />
+              <circle cx="16" cy="12" r="4" fill="rgba(59,130,246,0.65)" />
+              <line x1="8" y1="10" x2="8" y2="14" />
+              <line x1="6" y1="12" x2="10" y2="12" />
+              <line x1="14" y1="12" x2="18" y2="12" />
+            </svg>
+          </div>
+          <div>
+            <h1>Módulo 16 · Laboratorio de Electrostática</h1>
+            <p>Carga eléctrica, Ley de Coulomb, Campo, Ley de Gauss, Potencial y Capacitores</p>
+          </div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo global">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto (<span id="hdr-score">0/0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Barra de 4 Estaciones Experimentales -->
+      <nav class="station-nav" role="tablist" aria-label="Estaciones de electrostática">
+        <button class="station-btn active" data-station="charge" role="tab" aria-selected="true">1. Electrización y Materia</button>
+        <button class="station-btn" data-station="coulomb" role="tab" aria-selected="false">2. Coulomb, Campo y Potencial</button>
+        <button class="station-btn" data-station="gauss" role="tab" aria-selected="false">3. Ley de Gauss y Flujo</button>
+        <button class="station-btn" data-station="cap" role="tab" aria-selected="false">4. Capacitancia y Dieléctricos</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- WORKSPACE PRINCIPAL -->
+    <main class="workspace">
+      <!-- COLUMNA IZQUIERDA: CANVAS HiDPI + TELEMETRÍA -->
+      <section class="stage-column">
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span id="stage-title">Estación 1 · Electrización por Frotamiento (Triboelectricidad)</span>
+              <span id="stage-hint" class="hint-badge">Arrastra la varilla sobre el paño o pulsa "Frotar automáticamente"</span>
+            </div>
+            <button id="btn-quick-log" class="btn btn-outline" style="padding:0.28rem 0.62rem;font-size:0.76rem;">+ Registrar ensayo</button>
+          </div>
+
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Lienzo interactivo de electrostática"></canvas>
+          </div>
+        </div>
+
+        <!-- Telemetría en vivo -->
+        <div id="telemetry-grid" class="telemetry-grid" aria-label="Telemetría en vivo"></div>
+      </section>
+
+      <!-- COLUMNA DERECHA: MODO RETO Y CONTROLES -->
+      <aside class="controls-column">
+        <!-- Panel de Modo Reto -->
+        <section id="challenge-card" class="card challenge-card" aria-live="polite">
+          <div class="ch-header">
+            <span class="status-pill" id="ch-badge">Reto</span>
+            <span class="status-pill">Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-attempts">0</strong></span>
+          </div>
+          <div class="btn-grid-3">
+            <button class="seg-btn active" data-chtype="1">1. Equilibrio</button>
+            <button class="seg-btn" data-chtype="2">2. Gauss Φ</button>
+            <button class="seg-btn" data-chtype="3">3. Capacitor</button>
+          </div>
+          <p id="ch-prompt" class="ch-prompt"></p>
+          <div class="btn-grid-2">
+            <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+            <button id="btn-ch-new" class="btn btn-outline">Nuevo reto</button>
+          </div>
+          <div id="ch-feedback" class="ch-feedback">Ajusta los parámetros y pulsa "Verificar".</div>
+        </section>
+
+        <!-- Tarjeta de Controles -->
+        <section class="card controls-card" aria-label="Controles de la estación activa">
+          <h2 id="controls-heading">Controles · Electrización y Materia</h2>
+
+          <!-- ESTACIÓN 1: ELECTRIZACIÓN Y MATERIA -->
+          <div id="ctrl-charge" class="station-controls visible">
+            <div>
+              <div class="mini-title">Método de Electrización</div>
+              <div class="btn-grid-3">
+                <button class="seg-btn active" data-c1sub="rub">Frotamiento</button>
+                <button class="seg-btn" data-c1sub="contact">Contacto</button>
+                <button class="seg-btn" data-c1sub="induct">Inducción</button>
+              </div>
+            </div>
+
+            <!-- 1A: Frotamiento -->
+            <div id="sub-rub" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <label for="c1-pair" class="control-label-row">Par de materiales (Serie Triboeléctrica)</label>
+                <select id="c1-pair" class="ctrl-select">
+                  <option value="ebonite" selected>Globo / Ebonita vs. Lana (Gana e⁻)</option>
+                  <option value="glass">Varilla de Vidrio vs. Seda (Cede e⁻)</option>
+                </select>
+              </div>
+              <button id="btn-rub-auto" class="btn btn-primary">Frotar Automáticamente</button>
+              <button id="btn-rub-reset" class="btn btn-secondary">Neutralizar Cuerpos</button>
+            </div>
+
+            <!-- 1B: Contacto -->
+            <div id="sub-contact" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div class="control-group">
+                <div class="control-label-row"><label for="c1-qa">Carga Esfera A (q_A)</label><span id="c1-qa-val" class="control-value pos">+8.0 μC</span></div>
+                <input id="c1-qa" type="range" min="-10" max="10" step="1" value="8" />
+              </div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="c1-qb">Carga Esfera B (q_B)</label><span id="c1-qb-val" class="control-value neg">-2.0 μC</span></div>
+                <input id="c1-qb" type="range" min="-10" max="10" step="1" value="-2" />
+              </div>
+              <button id="btn-contact-go" class="btn btn-primary">Poner en Contacto</button>
+              <button id="btn-contact-reset" class="btn btn-secondary">Separar y Reiniciar</button>
+            </div>
+
+            <!-- 1C: Inducción y Tierra -->
+            <div id="sub-induct" style="display:none;flex-direction:column;gap:0.7rem;">
+              <div>
+                <div class="mini-title">Polaridad de la Barra Inductora</div>
+                <div class="btn-grid-2">
+                  <button class="seg-btn active" data-rod="-1">Barra Negativa (−)</button>
+                  <button class="seg-btn" data-rod="1">Barra Positiva (+)</button>
+                </div>
+              </div>
+              <button id="btn-ground" class="btn btn-emerald">Conectar a Tierra (Gnd)</button>
+              <button id="btn-induct-reset" class="btn btn-secondary">Reiniciar Esfera Neutra</button>
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 2: COULOMB, CAMPO Y POTENCIAL -->
+          <div id="ctrl-coulomb" class="station-controls">
+            <div>
+              <div class="mini-title">Presets de Configuraciones</div>
+              <div class="btn-grid-2">
+                <button class="seg-btn active" data-c2pre="pair">Par de Coulomb</button>
+                <button class="seg-btn" data-c2pre="dipole">Dipolo (+ / −)</button>
+                <button class="seg-btn" data-c2pre="same">Dos Positivas (+ / +)</button>
+                <button class="seg-btn" data-c2pre="quad">Cuadrupolo</button>
+                <button class="seg-btn" data-c2pre="plates" style="grid-column:1 / -1;">Distribución Lineal (Placas)</button>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="control-label-row">
+                <span id="c2-sel-label">Carga seleccionada: q₁</span>
+                <span id="c2-q-val" class="control-value pos">+4.0 μC</span>
+              </div>
+              <input id="c2-q" type="range" min="-10" max="10" step="0.5" value="4" />
+              <div class="btn-grid-2">
+                <button id="btn-c2-add" class="btn btn-outline">+ Añadir Carga</button>
+                <button id="btn-c2-del" class="btn btn-secondary">Quitar Última</button>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="mini-title" style="margin-bottom:0;">Opciones Visuales</div>
+              <label class="chk-label"><input id="c2-chk-force" type="checkbox" checked /><span>Vectores de Fuerza de Coulomb</span></label>
+              <label class="chk-label"><input id="c2-chk-lines" type="checkbox" checked /><span>Líneas de Campo Eléctrico</span></label>
+              <label class="chk-label"><input id="c2-chk-pot" type="checkbox" checked /><span>Mapa de Potencial y Equipotenciales</span></label>
+              <label class="chk-label"><input id="c2-chk-probe" type="checkbox" checked /><span>Sonda de Prueba (q₀ = +1 μC)</span></label>
+            </div>
+
+            <div class="btn-grid-2">
+              <button id="btn-fix-a" class="btn btn-amber">Fijar Punto A</button>
+              <button id="btn-c2-reset" class="btn btn-secondary">Reiniciar</button>
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 3: LEY DE GAUSS Y FLUJO -->
+          <div id="ctrl-gauss" class="station-controls">
+            <div>
+              <div class="mini-title">Presets de Gauss</div>
+              <div class="btn-grid-2">
+                <button class="seg-btn active" data-gpre="center">Carga Centrada</button>
+                <button class="seg-btn" data-gpre="offset">Carga Desplazada</button>
+                <button class="seg-btn" data-gpre="dipole">Dipolo (Φ = 0)</button>
+                <button class="seg-btn" data-gpre="outside">Externa (Φ = 0)</button>
+                <button class="seg-btn" data-gpre="multi" style="grid-column:1 / -1;">Múltiples Cargas</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="mini-title">Geometría Superficie Gaussiana</div>
+              <div class="btn-grid-2">
+                <button class="seg-btn active" data-gshape="circle">Esfera / Círculo</button>
+                <button class="seg-btn" data-gshape="box">Caja Rectangular</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="g-rad">Radio / Tamaño (R)</label><span id="g-rad-val" class="control-value">1.40 m</span></div>
+              <input id="g-rad" type="range" min="0.50" max="2.20" step="0.05" value="1.40" />
+            </div>
+
+            <div class="sub-box">
+              <div class="control-label-row">
+                <span id="g-sel-label">Carga seleccionada: q₁</span>
+                <span id="g-q-val" class="control-value pos">+4.0 μC</span>
+              </div>
+              <input id="g-q" type="range" min="-10" max="10" step="1" value="4" />
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 4: CAPACITANCIA Y DIELÉCTRICOS -->
+          <div id="ctrl-cap" class="station-controls">
+            <div class="btn-grid-2">
+              <button id="btn-bat-conn" class="seg-btn active">Batería Conectada</button>
+              <button id="btn-bat-disc" class="seg-btn">Desconectada (Q cte)</button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="k-V">Voltaje de Batería (V₀)</label><span id="k-V-val" class="control-value">12.0 V</span></div>
+              <input id="k-V" type="range" min="1" max="24" step="0.5" value="12" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="k-A">Área de placas (A)</label><span id="k-A-val" class="control-value">200 cm²</span></div>
+              <input id="k-A" type="range" min="50" max="500" step="10" value="200" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="k-d">Separación (d)</label><span id="k-d-val" class="control-value">5.0 mm</span></div>
+              <input id="k-d" type="range" min="1" max="15" step="0.5" value="5" />
+            </div>
+
+            <div class="control-group">
+              <label for="k-mat" class="control-label-row">Material Dieléctrico</label>
+              <select id="k-mat" class="ctrl-select">
+                <option value="vacuum">Vacío (κ = 1.0)</option>
+                <option value="air">Aire (κ = 1.0006)</option>
+                <option value="teflon">Teflón (κ = 2.1)</option>
+                <option value="paper" selected>Papel (κ = 3.7)</option>
+                <option value="pyrex">Vidrio Pyrex (κ = 4.7)</option>
+                <option value="water">Agua pura (κ = 80.0)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="k-ins">Inserción del Dieléctrico</label><span id="k-ins-val" class="control-value amber">50%</span></div>
+              <input id="k-ins" type="range" min="0" max="100" step="2" value="50" />
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- PANEL INFERIOR CON 4 PESTAÑAS -->
+    <section class="card bottom-card">
+      <div class="bottom-tabs" role="tablist">
+        <button class="bottom-tab active" data-btab="graph" role="tab" aria-selected="true">Gráfica y Análisis</button>
+        <button class="bottom-tab" data-btab="history" role="tab" aria-selected="false">Padres de la Electrostática</button>
+        <button class="bottom-tab" data-btab="equations" role="tab" aria-selected="false">Ecuaciones y Constantes</button>
+        <button class="bottom-tab" data-btab="log" role="tab" aria-selected="false">Registro de Ensayos</button>
+      </div>
+
+      <!-- Pestaña 1: Gráfica y Análisis -->
+      <div id="pane-graph" class="tab-pane visible">
+        <div class="chart-toolbar">
+          <span id="chart-title" style="font-size:0.84rem;font-weight:700;color:var(--primary-dark);">Balance de Carga Eléctrica (Conservación ΣQ)</span>
+          <span class="hint-badge">Actualización en vivo</span>
+        </div>
+        <div id="chart-canvas-wrapper" class="chart-wrapper">
+          <canvas id="chart-canvas" aria-label="Gráfica analítica contextual"></canvas>
+        </div>
+      </div>
+
+      <!-- Pestaña 2: Padres de la Electrostática -->
+      <div id="pane-history" class="tab-pane">
+        <div class="history-grid">
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">~600 a. C. · Mileto, Grecia</div>
+              <h4 class="scientist-name">Tales de Mileto</h4>
+              <p class="scientist-desc">Documentó por primera vez que al frotar ámbar (elektron) con lana adquiría la propiedad de atraer objetos ligeros: el nacimiento histórico de la electricidad estática.</p>
+            </div>
+            <button class="btn btn-outline" data-hist="tales">Recrear Experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1785 · Balanza de Torsión</div>
+              <h4 class="scientist-name">Charles-Augustin de Coulomb</h4>
+              <p class="scientist-desc">Midió con precisión la fuerza entre cargas puntuales demostrando que es proporcional al producto de las cargas e inversamente proporcional al cuadrado de la distancia.</p>
+            </div>
+            <button class="btn btn-outline" data-hist="coulomb">Recrear Experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1831 · Líneas de Fuerza y Dieléctricos</div>
+              <h4 class="scientist-name">Michael Faraday</h4>
+              <p class="scientist-desc">Introdujo el concepto visual de campo eléctrico mediante líneas de fuerza y descubrió cómo los materiales dieléctricos aumentan la capacidad de almacenamiento de los condensadores.</p>
+            </div>
+            <button class="btn btn-outline" data-hist="faraday">Recrear Experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1835 · Teorema del Flujo</div>
+              <h4 class="scientist-name">Carl Friedrich Gauss</h4>
+              <p class="scientist-desc">Formuló la ley que vincula el flujo del campo eléctrico a través de cualquier superficie cerrada únicamente con la carga neta encerrada en su interior (Φ = Q_enc / ε₀).</p>
+            </div>
+            <button class="btn btn-outline" data-hist="gauss">Recrear Experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1800 · Pila Eléctrica y Potencial</div>
+              <h4 class="scientist-name">Alessandro Volta</h4>
+              <p class="scientist-desc">Inventó la primera batería química capaz de mantener una diferencia de potencial constante; en su honor la unidad de voltaje se llama Voltio (V).</p>
+            </div>
+            <button class="btn btn-outline" data-hist="volta">Recrear Experimento</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- Pestaña 3: Ecuaciones y Constantes -->
+      <div id="pane-equations" class="tab-pane">
+        <div class="equations-grid">
+          <div class="eq-box">
+            <h4>Conservación y Ley de Coulomb</h4>
+            <p class="eq-formula">ΣQ_antes = ΣQ_después</p>
+            <p class="eq-formula">F = k · |q₁ · q₂| / r²</p>
+            <p class="eq-note">k = 8.99 × 10⁹ N·m²/C² &nbsp;|&nbsp; e = 1.602 × 10⁻¹⁹ C.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Campo Eléctrico y Ley de Gauss</h4>
+            <p class="eq-formula">E = F / q₀ = k · |q| / r²</p>
+            <p class="eq-formula">Φ_E = ∮ E · dA = Q_enc / ε₀</p>
+            <p class="eq-note">ε₀ = 8.854 × 10⁻¹² F/m. El flujo no depende de la forma ni posición interna de la carga.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Potencial Eléctrico y Trabajo</h4>
+            <p class="eq-formula">V = k · q / r &nbsp;(Voltios, J/C)</p>
+            <p class="eq-formula">U = q₀ · V &nbsp;|&nbsp; W_AB = q₀ · (V_B − V_A)</p>
+            <p class="eq-note">Las superficies equipotenciales son siempre perpendiculares a las líneas de campo.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Capacitancia y Dieléctricos</h4>
+            <p class="eq-formula">C = κ · ε₀ · A / d &nbsp;|&nbsp; Q = C · V</p>
+            <p class="eq-formula">U = ½ · C · V² = Q² / (2C)</p>
+            <p class="eq-note">E = V / d. Con batería desconectada Q es constante; conectada V es constante.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña 4: Registro de Ensayos -->
+      <div id="pane-log" class="tab-pane">
+        <div class="log-toolbar">
+          <span style="font-size:0.84rem;font-weight:700;color:var(--primary-dark);">Historial de mediciones de la sesión</span>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button id="btn-log-add" class="btn btn-primary" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Registrar estado actual</button>
+            <button id="btn-log-csv" class="btn btn-outline" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Exportar CSV</button>
+            <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Limpiar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Estación</th>
+                <th>Configuración</th>
+                <th>Medición Principal</th>
+                <th>Resultado / Observación</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody">
+              <tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar estado actual" para guardar datos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         CONSTANTES FÍSICAS EXACTAS
+         ========================================================= */
+      const K_COULOMB = 8.9875517923e9; // N·m²/C²
+      const EPS_0 = 8.8541878128e-12;   // F/m
+
+      const DIELECTRICS = {
+        vacuum: { name: "Vacío",        k: 1.0,    fill: "rgba(226, 232, 240, 0.25)", stroke: "#94a3b8" },
+        air:    { name: "Aire",         k: 1.0006, fill: "rgba(224, 242, 254, 0.35)", stroke: "#38bdf8" },
+        teflon: { name: "Teflón",       k: 2.1,    fill: "rgba(241, 245, 249, 0.85)", stroke: "#64748b" },
+        paper:  { name: "Papel",        k: 3.7,    fill: "rgba(254, 243, 199, 0.85)", stroke: "#d97706" },
+        pyrex:  { name: "Vidrio Pyrex", k: 4.7,    fill: "rgba(186, 230, 253, 0.72)", stroke: "#0284c7" },
+        water:  { name: "Agua pura",    k: 80.0,   fill: "rgba(59, 130, 246, 0.35)",  stroke: "#2563eb" }
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      const state = {
+        mode: "free",       // "free" | "challenge"
+        station: "charge",  // "charge" | "coulomb" | "gauss" | "cap"
+        time: 0,
+
+        // Estación 1: Electrización y Materia
+        s1: {
+          sub: "rub",       // "rub" | "contact" | "induct"
+          // Frotamiento
+          pair: "ebonite",  // "ebonite" | "glass"
+          rodX: 0.68, rodY: 0.50,
+          draggingRod: false,
+          autoRubTimer: 0,
+          transferred: 0,   // número de electrones transferidos (-8..+8)
+          // Contacto
+          qA: 8, qB: -2,    // μC
+          sphAX: 0.30, sphBX: 0.70,
+          draggingSphA: false,
+          sparkTimer: 0,
+          // Inducción
+          rodSign: -1,      // -1 o +1
+          indRodX: 0.22,
+          draggingIndRod: false,
+          grounded: false,
+          sphereNetQ: 0     // carga neta en unidades de e (-6..+6)
+        },
+
+        // Estación 2: Coulomb, Campo y Potencial (-4..4 m en X, -2.5..2.5 m en Y)
+        s2: {
+          charges: [
+            { x: -1.6, y: 0, q: 4 },
+            { x: 1.6, y: 0, q: -4 }
+          ],
+          selectedIdx: 0,
+          showForce: true,
+          showLines: true,
+          showPot: true,
+          showProbe: true,
+          probe: { x: 0.0, y: 1.0 },
+          refA: { x: -2.5, y: 1.2, V: 0 },
+          dragging: null    // { type: "charge", idx } | { type: "probe" }
+        },
+
+        // Estación 3: Ley de Gauss
+        s3: {
+          charges: [{ x: 0, y: 0, q: 4 }],
+          selectedIdx: 0,
+          shape: "circle",  // "circle" | "box"
+          gx: 0, gy: 0,
+          R: 1.40,
+          dragging: null    // { type: "gauss" } | { type: "charge", idx }
+        },
+
+        // Estación 4: Capacitancia y Dieléctricos
+        s4: {
+          connected: true,
+          V0: 12.0,         // V
+          A: 200,           // cm²
+          d: 5.0,           // mm
+          mat: "paper",
+          ins: 50,          // % (0..100)
+          frozenQ: 0        // C cuando está desconectada
+        },
+
+        // Registro
+        logs: [],
+
+        // Modo Reto
+        chType: 1,
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const hdrScore = document.getElementById("hdr-score");
+      const stationBtns = document.querySelectorAll(".station-btn");
+
+      const stageTitle = document.getElementById("stage-title");
+      const stageHint = document.getElementById("stage-hint");
+      const controlsHeading = document.getElementById("controls-heading");
+      const telemetryGrid = document.getElementById("telemetry-grid");
+      const chartTitle = document.getElementById("chart-title");
+
+      const ctrlCharge = document.getElementById("ctrl-charge");
+      const ctrlCoulomb = document.getElementById("ctrl-coulomb");
+      const ctrlGauss = document.getElementById("ctrl-gauss");
+      const ctrlCap = document.getElementById("ctrl-cap");
+
+      // Reto
+      const challengeCard = document.getElementById("challenge-card");
+      const chBadge = document.getElementById("ch-badge");
+      const chHits = document.getElementById("ch-hits");
+      const chAttempts = document.getElementById("ch-attempts");
+      const chTypeBtns = document.querySelectorAll("[data-chtype]");
+      const chPrompt = document.getElementById("ch-prompt");
+      const chFeedback = document.getElementById("ch-feedback");
+      const btnChVerify = document.getElementById("btn-ch-verify");
+      const btnChNew = document.getElementById("btn-ch-new");
+
+      // Estación 1
+      const c1SubBtns = document.querySelectorAll("[data-c1sub]");
+      const subRub = document.getElementById("sub-rub");
+      const subContact = document.getElementById("sub-contact");
+      const subInduct = document.getElementById("sub-induct");
+      const c1Pair = document.getElementById("c1-pair");
+      const btnRubAuto = document.getElementById("btn-rub-auto");
+      const btnRubReset = document.getElementById("btn-rub-reset");
+      const c1Qa = document.getElementById("c1-qa");
+      const c1QaVal = document.getElementById("c1-qa-val");
+      const c1Qb = document.getElementById("c1-qb");
+      const c1QbVal = document.getElementById("c1-qb-val");
+      const btnContactGo = document.getElementById("btn-contact-go");
+      const btnContactReset = document.getElementById("btn-contact-reset");
+      const rodBtns = document.querySelectorAll("[data-rod]");
+      const btnGround = document.getElementById("btn-ground");
+      const btnInductReset = document.getElementById("btn-induct-reset");
+
+      // Estación 2
+      const c2PreBtns = document.querySelectorAll("[data-c2pre]");
+      const c2SelLabel = document.getElementById("c2-sel-label");
+      const c2Q = document.getElementById("c2-q");
+      const c2QVal = document.getElementById("c2-q-val");
+      const btnC2Add = document.getElementById("btn-c2-add");
+      const btnC2Del = document.getElementById("btn-c2-del");
+      const c2ChkForce = document.getElementById("c2-chk-force");
+      const c2ChkLines = document.getElementById("c2-chk-lines");
+      const c2ChkPot = document.getElementById("c2-chk-pot");
+      const c2ChkProbe = document.getElementById("c2-chk-probe");
+      const btnFixA = document.getElementById("btn-fix-a");
+      const btnC2Reset = document.getElementById("btn-c2-reset");
+
+      // Estación 3
+      const gPreBtns = document.querySelectorAll("[data-gpre]");
+      const gShapeBtns = document.querySelectorAll("[data-gshape]");
+      const gRad = document.getElementById("g-rad");
+      const gRadVal = document.getElementById("g-rad-val");
+      const gSelLabel = document.getElementById("g-sel-label");
+      const gQ = document.getElementById("g-q");
+      const gQVal = document.getElementById("g-q-val");
+
+      // Estación 4
+      const btnBatConn = document.getElementById("btn-bat-conn");
+      const btnBatDisc = document.getElementById("btn-bat-disc");
+      const kV = document.getElementById("k-V");
+      const kVVal = document.getElementById("k-V-val");
+      const kA = document.getElementById("k-A");
+      const kAVal = document.getElementById("k-A-val");
+      const kD = document.getElementById("k-d");
+      const kDVal = document.getElementById("k-d-val");
+      const kMat = document.getElementById("k-mat");
+      const kIns = document.getElementById("k-ins");
+      const kInsVal = document.getElementById("k-ins-val");
+
+      // Registro y Pestañas
+      const btnQuickLog = document.getElementById("btn-quick-log");
+      const bottomTabs = document.querySelectorAll(".bottom-tab");
+      const btnLogAdd = document.getElementById("btn-log-add");
+      const btnLogCsv = document.getElementById("btn-log-csv");
+      const btnLogClear = document.getElementById("btn-log-clear");
+      const logTbody = document.getElementById("log-tbody");
+
+      /* =========================================================
+         MOTOR FÍSICO: CAMPO, POTENCIAL, GAUSS Y CAPACITOR
+         ========================================================= */
+      function evalFieldAndPotential(charges, x, y) {
+        let Ex = 0, Ey = 0, V = 0;
+        for (const c of charges) {
+          const dx = x - c.x;
+          const dy = y - c.y;
+          const r2 = dx * dx + dy * dy;
+          const r = Math.sqrt(r2 + 0.015); // suavizado en el núcleo
+          const qC = c.q * 1e-6;
+          const E = (K_COULOMB * qC) / (r2 + 0.015);
+          Ex += E * (dx / r);
+          Ey += E * (dy / r);
+          V += (K_COULOMB * qC) / r;
+        }
+        return { Ex, Ey, Emag: Math.hypot(Ex, Ey), V };
+      }
+
+      function computeGaussMetrics() {
+        const g = state.s3;
+        let qEnc = 0, qExt = 0;
+        for (const c of g.charges) {
+          const inside = g.shape === "circle"
+            ? Math.hypot(c.x - g.gx, c.y - g.gy) <= g.R
+            : Math.abs(c.x - g.gx) <= g.R && Math.abs(c.y - g.gy) <= g.R * 0.78;
+          if (inside) qEnc += c.q; else qExt += c.q;
+        }
+        const phiTheo = (qEnc * 1e-6) / EPS_0;
+
+        // Integración numérica 2D (analogía exacta con flujo 3D usando 48 muestras en el perímetro)
+        const N = 48;
+        let numSum = 0;
+        for (let i = 0; i < N; i++) {
+          const pt = getGaussPerimeterPoint(i / N);
+          // Para concordar exactamente en 2D con la ley 3D, usamos campo 1/r en el flujo 2D equivalente:
+          // E_2D = (q / (2*pi*eps0*r)) r_hat => integral(E_2D · dL) = q_enc / eps0
+          let ex2 = 0, ey2 = 0;
+          for (const c of g.charges) {
+            const dx = pt.x - c.x, dy = pt.y - c.y;
+            const r2 = dx * dx + dy * dy + 1e-5;
+            const qC = c.q * 1e-6;
+            const fac = qC / (2 * Math.PI * EPS_0 * r2);
+            ex2 += fac * dx;
+            ey2 += fac * dy;
+          }
+          numSum += (ex2 * pt.nx + ey2 * pt.ny) * pt.ds;
+        }
+
+        const status = Math.abs(qEnc) < 0.01 ? "Flujo Neto Nulo" : qEnc > 0 ? "Flujo Saliente (+)" : "Flujo Entrante (−)";
+        return { qEnc, qExt, phiTheo, phiNum: numSum, status };
+      }
+
+      function getGaussPerimeterPoint(u) {
+        const g = state.s3;
+        if (g.shape === "circle") {
+          const ang = u * Math.PI * 2;
+          return {
+            x: g.gx + Math.cos(ang) * g.R,
+            y: g.gy + Math.sin(ang) * g.R,
+            nx: Math.cos(ang),
+            ny: Math.sin(ang),
+            ds: (2 * Math.PI * g.R) / 48
+          };
+        } else {
+          const hw = g.R, hh = g.R * 0.78;
+          const perim = 4 * (hw + hh);
+          const s = u * perim;
+          const ds = perim / 48;
+          if (s < 2 * hw) return { x: g.gx - hw + s, y: g.gy - hh, nx: 0, ny: -1, ds };
+          if (s < 2 * hw + 2 * hh) return { x: g.gx + hw, y: g.gy - hh + (s - 2 * hw), nx: 1, ny: 0, ds };
+          if (s < 4 * hw + 2 * hh) return { x: g.gx + hw - (s - 2 * hw - 2 * hh), y: g.gy + hh, nx: 0, ny: 1, ds };
+          return { x: g.gx - hw, y: g.gy + hh - (s - 4 * hw - 2 * hh), nx: -1, ny: 0, ds };
+        }
+      }
+
+      function getCapPhysics() {
+        const c = state.s4;
+        const mat = DIELECTRICS[c.mat];
+        const f = c.ins / 100;
+        const kEff = (1 - f) * 1.0 + f * mat.k; // dos capacitores en paralelo
+        const Am2 = c.A * 1e-4;
+        const dm = c.d * 1e-3;
+        const C = (kEff * EPS_0 * Am2) / dm; // Faradios
+
+        let V = c.V0;
+        let Q = C * V;
+        if (!c.connected) {
+          Q = c.frozenQ;
+          V = Q / C;
+        } else {
+          c.frozenQ = Q;
+        }
+        const E = V / dm; // V/m
+        const U = 0.5 * C * V * V; // Joules
+        return { mat, kEff, C, Q, V, E, U };
+      }
+
+      /* =========================================================
+         CANVAS HiDPI Y PROYECCIÓN 2D (-4..4 m, -2.5..2.5 m)
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        if (r2.width > 0 && r2.height > 0) {
+          chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+          chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+          chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function getWorldProj(w, h) {
+        return {
+          toPxX: (x) => ((x + 4) / 8) * w,
+          toPxY: (y) => ((2.5 - y) / 5) * h,
+          toWorldX: (px) => (px / w) * 8 - 4,
+          toWorldY: (py) => 2.5 - (py / h) * 5,
+          ppmX: w / 8,
+          ppmY: h / 5
+        };
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2.2) {
+        const head = 7;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 1: ELECTRIZACIÓN Y MATERIA
+         ========================================================= */
+      function drawChargeStation(w, h) {
+        const s = state.s1;
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        if (s.sub === "rub") {
+          // Paño de lana o seda a la izquierda
+          const clothX = w * 0.14, clothY = h * 0.25, clothW = w * 0.24, clothH = h * 0.50;
+          const isEbonite = s.pair === "ebonite";
+
+          simCtx.save();
+          simCtx.fillStyle = isEbonite ? "#fef3c7" : "#f3e8ff";
+          simCtx.strokeStyle = isEbonite ? "#d97706" : "#7c3aed";
+          simCtx.lineWidth = 2.5;
+          simCtx.beginPath(); simCtx.roundRect(clothX, clothY, clothW, clothH, 12); simCtx.fill(); simCtx.stroke();
+
+          simCtx.fillStyle = "#0f172a";
+          simCtx.font = "bold 12px sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(isEbonite ? "Paño de Lana" : "Paño de Seda", clothX + clothW / 2, clothY - 12);
+
+          // Protones fijos (8) y electrones móviles en el paño
+          const clothE = 8 - s.transferred;
+          drawChargesGrid(clothX + 20, clothY + 26, clothW - 40, clothH - 52, 8, clothE);
+
+          // Varilla / Globo arrastrable
+          const rodW = w * 0.26, rodH = 88;
+          const rx = s.rodX * w - rodW / 2;
+          const ry = s.rodY * h - rodH / 2;
+          simCtx.fillStyle = isEbonite ? "#334155" : "#e0f2fe";
+          simCtx.strokeStyle = isEbonite ? "#0f172a" : "#0284c7";
+          simCtx.lineWidth = 2.5;
+          simCtx.beginPath(); simCtx.roundRect(rx, ry, rodW, rodH, 36); simCtx.fill(); simCtx.stroke();
+
+          simCtx.fillStyle = isEbonite ? "#ffffff" : "#0f172a";
+          simCtx.fillText(isEbonite ? "Globo / Ebonita" : "Varilla de Vidrio", rx + rodW / 2, ry - 10);
+
+          const rodE = 8 + s.transferred;
+          drawChargesGrid(rx + 22, ry + 18, rodW - 44, rodH - 36, 8, rodE);
+          simCtx.restore();
+        } else if (s.sub === "contact") {
+          const cy = h * 0.48;
+          const ax = s.sphAX * w, bx = s.sphBX * w;
+          const R = 58;
+
+          // Soportes aislantes
+          simCtx.fillStyle = "#cbd5e1";
+          simCtx.fillRect(ax - 8, cy + R, 16, h - cy - R - 20);
+          simCtx.fillRect(bx - 8, cy + R, 16, h - cy - R - 20);
+
+          const drawSph = (x, q, name) => {
+            simCtx.save();
+            simCtx.beginPath(); simCtx.arc(x, cy, R, 0, Math.PI * 2);
+            simCtx.fillStyle = q > 0.1 ? "#fee2e2" : q < -0.1 ? "#dbeafe" : "#f1f5f9";
+            simCtx.fill();
+            simCtx.lineWidth = 3;
+            simCtx.strokeStyle = q > 0.1 ? "#dc2626" : q < -0.1 ? "#2563eb" : "#64748b";
+            simCtx.stroke();
+
+            simCtx.fillStyle = "#0f172a";
+            simCtx.font = "bold 12px sans-serif";
+            simCtx.textAlign = "center";
+            simCtx.fillText(name, x, cy - R - 14);
+            simCtx.fillStyle = q > 0.1 ? "#dc2626" : q < -0.1 ? "#2563eb" : "#475569";
+            simCtx.font = "bold 14px sans-serif";
+            simCtx.fillText(`${q >= 0 ? "+" : ""}${q.toFixed(1)} μC`, x, cy + 5);
+            simCtx.restore();
+          };
+
+          drawSph(ax, s.qA, "Esfera A (Arrastrable)");
+          drawSph(bx, s.qB, "Esfera B");
+
+          // Chispazo al contacto
+          if (s.sparkTimer > 0) {
+            const mx = (ax + bx) / 2;
+            simCtx.save();
+            simCtx.strokeStyle = "#f59e0b";
+            simCtx.lineWidth = 3;
+            for (let i = 0; i < 6; i++) {
+              const a = i * (Math.PI / 3) + state.time * 12;
+              simCtx.beginPath();
+              simCtx.moveTo(mx + Math.cos(a) * 8, cy + Math.sin(a) * 8);
+              simCtx.lineTo(mx + Math.cos(a) * 26, cy + Math.sin(a) * 26);
+              simCtx.stroke();
+            }
+            simCtx.restore();
+          }
+        } else {
+          // 1C: Inducción y Tierra
+          const sphX = w * 0.62, sphY = h * 0.48, R = 68;
+          const rodX = s.indRodX * w;
+          const dist = Math.max(0.05, (sphX - R - (rodX + 55)) / (w * 0.35));
+          const polar = Math.max(0, Math.min(1, 1.15 - dist)); // 0..1
+
+          // Soporte aislante
+          simCtx.fillStyle = "#cbd5e1";
+          simCtx.fillRect(sphX - 10, sphY + R, 20, h - sphY - R - 20);
+
+          // Barra inductora arrastrable
+          simCtx.save();
+          simCtx.fillStyle = s.rodSign < 0 ? "#2563eb" : "#dc2626";
+          simCtx.beginPath(); simCtx.roundRect(rodX - 55, sphY - 22, 110, 44, 10); simCtx.fill();
+          simCtx.fillStyle = "#ffffff";
+          simCtx.font = "bold 14px sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(s.rodSign < 0 ? "− − − − −" : "+ + + + +", rodX, sphY + 5);
+          simCtx.fillStyle = "#0f172a";
+          simCtx.font = "bold 11px sans-serif";
+          simCtx.fillText("Barra Inductora (Arrastra)", rodX, sphY - 32);
+
+          // Esfera conductora
+          simCtx.beginPath(); simCtx.arc(sphX, sphY, R, 0, Math.PI * 2);
+          simCtx.fillStyle = "#f1f5f9";
+          simCtx.fill();
+          simCtx.lineWidth = 3;
+          simCtx.strokeStyle = "#475569";
+          simCtx.stroke();
+
+          // Protones fijos (6) y electrones desplazados por polarización
+          const nE = Math.max(0, Math.min(12, 6 - s.sphereNetQ));
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * Math.PI * 2) / 6;
+            const px = sphX + Math.cos(ang) * 32;
+            const py = sphY + Math.sin(ang) * 32;
+            drawMiniSign(px, py, "+", "#dc2626");
+          }
+          // Electrones desplazados hacia la derecha si barra es (-), o hacia la izquierda si barra es (+)
+          const shiftX = -s.rodSign * polar * 30;
+          for (let i = 0; i < nE; i++) {
+            const ang = (i * Math.PI * 2) / Math.max(1, nE);
+            const ex = Math.max(sphX - R + 14, Math.min(sphX + R - 14, sphX + Math.cos(ang) * 26 + shiftX));
+            const ey = sphY + Math.sin(ang) * 34;
+            drawMiniSign(ex, ey, "−", "#2563eb");
+          }
+
+          // Cable de tierra (Gnd) si está conectado
+          if (s.grounded) {
+            simCtx.strokeStyle = "#059669";
+            simCtx.lineWidth = 3;
+            simCtx.beginPath();
+            simCtx.moveTo(sphX + R, sphY);
+            simCtx.lineTo(sphX + R + 44, sphY);
+            simCtx.lineTo(sphX + R + 44, sphY + 60);
+            simCtx.stroke();
+            // Símbolo de tierra
+            const gx = sphX + R + 44, gy = sphY + 60;
+            simCtx.beginPath();
+            simCtx.moveTo(gx - 18, gy); simCtx.lineTo(gx + 18, gy);
+            simCtx.moveTo(gx - 12, gy + 6); simCtx.lineTo(gx + 12, gy + 6);
+            simCtx.moveTo(gx - 6, gy + 12); simCtx.lineTo(gx + 6, gy + 12);
+            simCtx.stroke();
+            simCtx.fillStyle = "#059669";
+            simCtx.fillText("Tierra (Gnd)", gx, gy + 28);
+          }
+          simCtx.restore();
+        }
+      }
+
+      function drawMiniSign(x, y, sym, col) {
+        simCtx.save();
+        simCtx.beginPath(); simCtx.arc(x, y, 8, 0, Math.PI * 2);
+        simCtx.fillStyle = col; simCtx.fill();
+        simCtx.fillStyle = "#ffffff";
+        simCtx.font = "bold 11px sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.textBaseline = "middle";
+        simCtx.fillText(sym, x, y);
+        simCtx.restore();
+      }
+
+      function drawChargesGrid(x, y, w, h, nPos, nNeg) {
+        for (let i = 0; i < nPos; i++) {
+          const cx = x + ((i % 4) + 0.5) * (w / 4);
+          const cy = y + (Math.floor(i / 4) + 0.5) * (h / 2);
+          drawMiniSign(cx - 8, cy, "+", "#dc2626");
+        }
+        for (let i = 0; i < nNeg; i++) {
+          const cx = x + ((i % 4) + 0.5) * (w / 4);
+          const cy = y + (Math.floor((i % 8) / 4) + 0.5) * (h / 2) + (i >= 8 ? 14 : 0);
+          drawMiniSign(cx + 8, cy, "−", "#2563eb");
+        }
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 2: COULOMB, CAMPO Y POTENCIAL
+         ========================================================= */
+      function drawCoulombStation(w, h) {
+        const s = state.s2;
+        const proj = getWorldProj(w, h);
+
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        // 1. Mapa de Potencial y Equipotenciales (rejilla suave)
+        if (s.showPot) {
+          const step = 12;
+          for (let py = 0; py < h; py += step) {
+            for (let px = 0; px < w; px += step) {
+              const wx = proj.toWorldX(px + step / 2);
+              const wy = proj.toWorldY(py + step / 2);
+              const { V } = evalFieldAndPotential(s.charges, wx, wy);
+              const vKv = V / 1000;
+              const norm = Math.tanh(vKv / 45);
+              if (Math.abs(norm) > 0.02) {
+                simCtx.fillStyle = norm > 0 ? `rgba(220, 38, 38, ${(norm * 0.24).toFixed(2)})` : `rgba(37, 99, 235, ${(-norm * 0.24).toFixed(2)})`;
+                simCtx.fillRect(px, py, step, step);
+              }
+              // Contornos equipotenciales cada 15 kV
+              const mod = Math.abs(vKv % 15);
+              if (mod < 0.7 || mod > 14.3) {
+                simCtx.fillStyle = "rgba(15, 23, 42, 0.16)";
+                simCtx.fillRect(px + step / 2 - 1, py + step / 2 - 1, 2, 2);
+              }
+            }
+          }
+        }
+
+        // Cuadrícula métrica
+        simCtx.save();
+        simCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        simCtx.lineWidth = 1;
+        for (let xm = -4; xm <= 4; xm++) {
+          const px = proj.toPxX(xm);
+          simCtx.beginPath(); simCtx.moveTo(px, 0); simCtx.lineTo(px, h); simCtx.stroke();
+        }
+        for (let ym = -2; ym <= 2; ym++) {
+          const py = proj.toPxY(ym);
+          simCtx.beginPath(); simCtx.moveTo(0, py); simCtx.lineTo(w, py); simCtx.stroke();
+        }
+        simCtx.restore();
+
+        // 2. Líneas de Campo Eléctrico (trazado paso a paso)
+        if (s.showLines) {
+          simCtx.save();
+          simCtx.strokeStyle = "rgba(5, 150, 105, 0.65)";
+          simCtx.lineWidth = 1.5;
+          for (const c of s.charges) {
+            if (Math.abs(c.q) < 0.1) continue;
+            const dirSign = c.q > 0 ? 1 : -1;
+            const nLines = Math.max(6, Math.min(14, Math.round(Math.abs(c.q) * 1.6)));
+            for (let k = 0; k < nLines; k++) {
+              const ang = (k * Math.PI * 2) / nLines;
+              let cx = c.x + Math.cos(ang) * 0.18;
+              let cy = c.y + Math.sin(ang) * 0.18;
+              simCtx.beginPath();
+              simCtx.moveTo(proj.toPxX(cx), proj.toPxY(cy));
+              for (let st = 0; st < 85; st++) {
+                const f = evalFieldAndPotential(s.charges, cx, cy);
+                if (f.Emag < 10) break;
+                const ds = 0.08 * dirSign;
+                cx += (f.Ex / f.Emag) * ds;
+                cy += (f.Ey / f.Emag) * ds;
+                simCtx.lineTo(proj.toPxX(cx), proj.toPxY(cy));
+                if (Math.abs(cx) > 4.2 || Math.abs(cy) > 2.7) break;
+                let hit = false;
+                for (const o of s.charges) {
+                  if (o !== c && Math.hypot(cx - o.x, cy - o.y) < 0.16) { hit = true; break; }
+                }
+                if (hit) break;
+              }
+              simCtx.stroke();
+            }
+          }
+          simCtx.restore();
+        }
+
+        // 3. Vectores de Fuerza de Coulomb entre cargas
+        if (s.showForce && s.charges.length >= 2) {
+          for (let i = 0; i < s.charges.length; i++) {
+            const ci = s.charges[i];
+            let fx = 0, fy = 0;
+            for (let j = 0; j < s.charges.length; j++) {
+              if (i === j) continue;
+              const cj = s.charges[j];
+              const dx = ci.x - cj.x, dy = ci.y - cj.y;
+              const r2 = dx * dx + dy * dy + 0.02;
+              const r = Math.sqrt(r2);
+              const F = (K_COULOMB * ci.q * 1e-6 * cj.q * 1e-6) / r2;
+              fx += F * (dx / r);
+              fy += F * (dy / r);
+            }
+            const fMag = Math.hypot(fx, fy);
+            if (fMag > 1e-4) {
+              const px = proj.toPxX(ci.x), py = proj.toPxY(ci.y);
+              const len = Math.min(85, 22 + Math.log10(1 + fMag * 20) * 36);
+              drawArrow(simCtx, px, py, px + (fx / fMag) * len, py - (fy / fMag) * len, "#d97706", 2.6);
+            }
+          }
+        }
+
+        // 4. Dibujar cargas puntuales
+        s.charges.forEach((c, idx) => {
+          const px = proj.toPxX(c.x), py = proj.toPxY(c.y);
+          simCtx.save();
+          simCtx.beginPath(); simCtx.arc(px, py, 16, 0, Math.PI * 2);
+          simCtx.fillStyle = c.q > 0 ? "#dc2626" : c.q < 0 ? "#2563eb" : "#64748b";
+          simCtx.fill();
+          simCtx.lineWidth = idx === s.selectedIdx ? 3.5 : 2;
+          simCtx.strokeStyle = idx === s.selectedIdx ? "#f59e0b" : "#ffffff";
+          simCtx.stroke();
+          simCtx.fillStyle = "#ffffff";
+          simCtx.font = "bold 11px sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.textBaseline = "middle";
+          simCtx.fillText(`${c.q > 0 ? "+" : ""}${c.q}`, px, py);
+          simCtx.restore();
+        });
+
+        // 5. Punto de Referencia A y Sonda de Prueba (q0)
+        if (s.showProbe) {
+          const ax = proj.toPxX(s.refA.x), ay = proj.toPxY(s.refA.y);
+          simCtx.save();
+          simCtx.fillStyle = "#d97706";
+          simCtx.beginPath(); simCtx.arc(ax, ay, 5, 0, Math.PI * 2); simCtx.fill();
+          simCtx.font = "bold 10.5px sans-serif";
+          simCtx.fillText("Punto A", ax + 8, ay - 6);
+
+          const prX = proj.toPxX(s.probe.x), prY = proj.toPxY(s.probe.y);
+          const pf = evalFieldAndPotential(s.charges, s.probe.x, s.probe.y);
+          if (pf.Emag > 10) {
+            const eLen = Math.min(75, 18 + Math.log10(1 + pf.Emag / 1000) * 28);
+            drawArrow(simCtx, prX, prY, prX + (pf.Ex / pf.Emag) * eLen, prY - (pf.Ey / pf.Emag) * eLen, "#059669", 2.5);
+          }
+
+          simCtx.beginPath(); simCtx.arc(prX, prY, 9, 0, Math.PI * 2);
+          simCtx.fillStyle = "#ffffff"; simCtx.fill();
+          simCtx.lineWidth = 2.8; simCtx.strokeStyle = "#059669"; simCtx.stroke();
+          simCtx.fillStyle = "#059669";
+          simCtx.font = "bold 10px sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText("q₀", prX, prY + 3.5);
+          simCtx.restore();
+        }
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 3: LEY DE GAUSS Y FLUJO
+         ========================================================= */
+      function drawGaussStation(w, h) {
+        const g = state.s3;
+        const proj = getWorldProj(w, h);
+
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        // Líneas de campo tenues de fondo
+        simCtx.save();
+        simCtx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        simCtx.lineWidth = 1.2;
+        for (const c of g.charges) {
+          if (Math.abs(c.q) < 0.1) continue;
+          const dir = c.q > 0 ? 1 : -1;
+          for (let k = 0; k < 10; k++) {
+            const ang = (k * Math.PI * 2) / 10;
+            let cx = c.x + Math.cos(ang) * 0.18, cy = c.y + Math.sin(ang) * 0.18;
+            simCtx.beginPath(); simCtx.moveTo(proj.toPxX(cx), proj.toPxY(cy));
+            for (let st = 0; st < 70; st++) {
+              const f = evalFieldAndPotential(g.charges, cx, cy);
+              if (f.Emag < 10) break;
+              cx += (f.Ex / f.Emag) * 0.09 * dir;
+              cy += (f.Ey / f.Emag) * 0.09 * dir;
+              simCtx.lineTo(proj.toPxX(cx), proj.toPxY(cy));
+              if (Math.abs(cx) > 4.2 || Math.abs(cy) > 2.7) break;
+            }
+            simCtx.stroke();
+          }
+        }
+        simCtx.restore();
+
+        // Superficie Gaussiana coloreada por flujo local E·dA en 48 segmentos
+        const N = 48;
+        for (let i = 0; i < N; i++) {
+          const p1 = getGaussPerimeterPoint(i / N);
+          const p2 = getGaussPerimeterPoint((i + 1) / N);
+          const f = evalFieldAndPotential(g.charges, p1.x, p1.y);
+          const fluxLocal = f.Ex * p1.nx + f.Ey * p1.ny;
+
+          simCtx.strokeStyle = fluxLocal > 500 ? "#059669" : fluxLocal < -500 ? "#2563eb" : "#94a3b8";
+          simCtx.lineWidth = 4;
+          simCtx.beginPath();
+          simCtx.moveTo(proj.toPxX(p1.x), proj.toPxY(p1.y));
+          simCtx.lineTo(proj.toPxX(p2.x), proj.toPxY(p2.y));
+          simCtx.stroke();
+
+          // Cada 3 puntos dibujar vector normal dA (gris) y vector E
+          if (i % 3 === 0) {
+            const px = proj.toPxX(p1.x), py = proj.toPxY(p1.y);
+            drawArrow(simCtx, px, py, px + p1.nx * 20, py - p1.ny * 20, "#475569", 1.4);
+            if (f.Emag > 100) {
+              const len = Math.min(36, 12 + Math.log10(1 + f.Emag / 1000) * 14);
+              drawArrow(simCtx, px, py, px + (f.Ex / f.Emag) * len, py - (f.Ey / f.Emag) * len, fluxLocal >= 0 ? "#059669" : "#2563eb", 1.8);
+            }
+          }
+        }
+
+        // Cargas puntuales
+        g.charges.forEach((c, idx) => {
+          const px = proj.toPxX(c.x), py = proj.toPxY(c.y);
+          simCtx.save();
+          simCtx.beginPath(); simCtx.arc(px, py, 16, 0, Math.PI * 2);
+          simCtx.fillStyle = c.q > 0 ? "#dc2626" : c.q < 0 ? "#2563eb" : "#64748b";
+          simCtx.fill();
+          simCtx.lineWidth = idx === g.selectedIdx ? 3.5 : 2;
+          simCtx.strokeStyle = idx === g.selectedIdx ? "#f59e0b" : "#ffffff";
+          simCtx.stroke();
+          simCtx.fillStyle = "#ffffff";
+          simCtx.font = "bold 11px sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.textBaseline = "middle";
+          simCtx.fillText(`${c.q > 0 ? "+" : ""}${c.q}`, px, py);
+          simCtx.restore();
+        });
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 4: CAPACITANCIA Y DIELÉCTRICOS
+         ========================================================= */
+      function drawCapStation(w, h) {
+        const c = state.s4;
+        const cp = getCapPhysics();
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.56, midY = h * 0.50;
+        const plateW = 110 + (c.A / 500) * 180;
+        const gapPx = 38 + (c.d / 15) * 95;
+        const topY = midY - gapPx / 2;
+        const botY = midY + gapPx / 2;
+        const leftP = cx - plateW / 2;
+
+        // Circuito a la batería (izquierda)
+        const batX = 76;
+        simCtx.save();
+        simCtx.strokeStyle = "#334155";
+        simCtx.lineWidth = 2.5;
+        simCtx.beginPath();
+        simCtx.moveTo(cx, topY - 12);
+        simCtx.lineTo(cx, 38);
+        simCtx.lineTo(batX, 38);
+        simCtx.lineTo(batX, midY - 26);
+        simCtx.moveTo(batX, midY + 26);
+        simCtx.lineTo(batX, h - 42);
+        simCtx.lineTo(cx, h - 42);
+        simCtx.lineTo(cx, botY + 12);
+        simCtx.stroke();
+
+        // Interruptor visual
+        const swX = (batX + cx) / 2;
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(swX - 22, 30, 44, 16);
+        simCtx.strokeStyle = c.connected ? "#059669" : "#dc2626";
+        simCtx.lineWidth = 3;
+        simCtx.beginPath();
+        simCtx.moveTo(swX - 18, 38);
+        simCtx.lineTo(swX + 18, c.connected ? 38 : 22);
+        simCtx.stroke();
+        simCtx.fillStyle = c.connected ? "#059669" : "#dc2626";
+        simCtx.font = "bold 10.5px sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.fillText(c.connected ? "Cerrado (V cte)" : "Abierto (Q cte)", swX, 18);
+
+        // Símbolo de Batería
+        simCtx.strokeStyle = "#dc2626"; simCtx.lineWidth = 4;
+        simCtx.beginPath(); simCtx.moveTo(batX - 20, midY - 14); simCtx.lineTo(batX + 20, midY - 14); simCtx.stroke();
+        simCtx.strokeStyle = "#2563eb"; simCtx.lineWidth = 4;
+        simCtx.beginPath(); simCtx.moveTo(batX - 11, midY + 14); simCtx.lineTo(batX + 11, midY + 14); simCtx.stroke();
+        simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 12px sans-serif";
+        simCtx.fillText(`${c.V0.toFixed(1)} V`, batX, midY + 4);
+
+        // Bloque dieléctrico deslizándose desde la derecha
+        const insFrac = c.ins / 100;
+        const dielX = leftP + plateW * (1 - insFrac);
+        simCtx.fillStyle = cp.mat.fill;
+        simCtx.strokeStyle = cp.mat.stroke;
+        simCtx.lineWidth = 2;
+        simCtx.fillRect(dielX, topY + 2, plateW, gapPx - 4);
+        simCtx.strokeRect(dielX, topY + 2, plateW, gapPx - 4);
+
+        // Dipolos moleculares animados dentro del dieléctrico (orientados - arriba, + abajo)
+        if (c.mat !== "vacuum" && insFrac > 0.05) {
+          const cols = Math.max(2, Math.round(insFrac * 6));
+          for (let i = 0; i < cols; i++) {
+            const dx = dielX + 18 + i * ((plateW * insFrac - 20) / Math.max(1, cols));
+            if (dx > leftP + plateW - 10) continue;
+            const wob = Math.sin(state.time * 4 + i) * 2;
+            simCtx.strokeStyle = "#d97706";
+            simCtx.lineWidth = 2;
+            simCtx.beginPath();
+            simCtx.moveTo(dx + wob, topY + gapPx * 0.30);
+            simCtx.lineTo(dx - wob, topY + gapPx * 0.70);
+            simCtx.stroke();
+            drawMiniSign(dx + wob, topY + gapPx * 0.28, "−", "#2563eb");
+            drawMiniSign(dx - wob, topY + gapPx * 0.72, "+", "#dc2626");
+          }
+        }
+
+        // Líneas de campo eléctrico E entre placas
+        const nE = Math.max(3, Math.min(12, Math.round(cp.E / 600)));
+        for (let i = 0; i < nE; i++) {
+          const ex = leftP + ((i + 0.5) * plateW) / nE;
+          drawArrow(simCtx, ex, topY + 6, ex, botY - 6, "rgba(5, 150, 105, 0.55)", 1.6);
+        }
+
+        // Placas metálicas + y -
+        simCtx.fillStyle = "#475569";
+        simCtx.fillRect(leftP, topY - 12, plateW, 12);
+        simCtx.fillRect(leftP, botY, plateW, 12);
+
+        const nCh = Math.max(2, Math.min(14, Math.round((cp.Q * 1e9) * 1.2)));
+        for (let i = 0; i < nCh; i++) {
+          const qx = leftP + ((i + 0.5) * plateW) / nCh;
+          simCtx.fillStyle = "#dc2626"; simCtx.font = "bold 12px sans-serif"; simCtx.fillText("+", qx, topY - 2);
+          simCtx.fillStyle = "#2563eb"; simCtx.fillText("−", qx, botY + 10);
+        }
+
+        // Medidor de Energía Almacenada U a la derecha
+        const barX = w - 48, barY = 58, barH = h - 116;
+        simCtx.fillStyle = "#f1f5f9";
+        simCtx.strokeStyle = "#cbd5e1";
+        simCtx.fillRect(barX, barY, 22, barH);
+        simCtx.strokeRect(barX, barY, 22, barH);
+        const uFill = Math.min(1, (cp.U * 1e9) / 150) * barH;
+        simCtx.fillStyle = "#d97706";
+        simCtx.fillRect(barX + 1, barY + barH - uFill, 20, uFill);
+        simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 10.5px sans-serif";
+        simCtx.fillText("U (nJ)", barX + 11, barY - 8);
+        simCtx.restore();
+      }
+
+      /* =========================================================
+         GRÁFICA ANALÍTICA INFERIOR (PESTAÑA 1)
+         ========================================================= */
+      function drawAnalysisChart() {
+        const w = chartWrapper.clientWidth, h = chartWrapper.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const pad = { left: 54, right: 20, top: 20, bottom: 28 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        if (state.station === "charge") {
+          chartTitle.textContent = "Conservación de la Carga Eléctrica (Cuerpo A, Cuerpo B y Total ΣQ)";
+          const s = state.s1;
+          let qa = 0, qb = 0;
+          if (s.sub === "rub") { qa = s.transferred; qb = -s.transferred; }
+          else if (s.sub === "contact") { qa = s.qA; qb = s.qB; }
+          else { qa = s.sphereNetQ; qb = -s.sphereNetQ; }
+          const items = [
+            { l: "Cuerpo A", v: qa, c: qa >= 0 ? "#dc2626" : "#2563eb" },
+            { l: "Cuerpo B", v: qb, c: qb >= 0 ? "#dc2626" : "#2563eb" },
+            { l: "Total ΣQ", v: qa + qb, c: "#059669" }
+          ];
+          const midY = pad.top + plotH / 2;
+          const maxV = Math.max(10, Math.abs(qa), Math.abs(qb), Math.abs(qa + qb)) * 1.15;
+          chartCtx.strokeStyle = "#cbd5e1";
+          chartCtx.beginPath(); chartCtx.moveTo(pad.left, midY); chartCtx.lineTo(w - pad.right, midY); chartCtx.stroke();
+
+          items.forEach((it, i) => {
+            const cx = pad.left + ((i + 0.5) * plotW) / 3;
+            const bh = (it.v / maxV) * (plotH / 2 - 14);
+            chartCtx.fillStyle = it.c;
+            chartCtx.fillRect(cx - 24, bh >= 0 ? midY - bh : midY, 48, Math.abs(bh));
+            chartCtx.fillStyle = "#0f172a"; chartCtx.font = "bold 11px sans-serif"; chartCtx.textAlign = "center";
+            chartCtx.fillText(`${it.v >= 0 ? "+" : ""}${it.v.toFixed(1)}`, cx, bh >= 0 ? midY - bh - 6 : midY - bh + 12);
+            chartCtx.fillText(it.l, cx, h - 10);
+          });
+        } else if (state.station === "coulomb") {
+          chartTitle.textContent = "Perfil de |E(x)| (verde) y Potencial V(x) (azul) sobre el eje X (y = 0)";
+          const midY = pad.top + plotH / 2;
+          chartCtx.strokeStyle = "#e2e8f0";
+          chartCtx.beginPath(); chartCtx.moveTo(pad.left, midY); chartCtx.lineTo(w - pad.right, midY); chartCtx.stroke();
+
+          const mapX = (x) => pad.left + ((x + 4) / 8) * plotW;
+          chartCtx.strokeStyle = "#2563eb"; chartCtx.lineWidth = 2;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 160; i++) {
+            const xm = -4 + (8 * i) / 160;
+            const { V } = evalFieldAndPotential(state.s2.charges, xm, 0);
+            const py = midY - Math.tanh(V / 60000) * (plotH / 2 - 8);
+            if (i === 0) chartCtx.moveTo(mapX(xm), py); else chartCtx.lineTo(mapX(xm), py);
+          }
+          chartCtx.stroke();
+
+          chartCtx.strokeStyle = "#059669"; chartCtx.lineWidth = 2;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 160; i++) {
+            const xm = -4 + (8 * i) / 160;
+            const { Emag } = evalFieldAndPotential(state.s2.charges, xm, 0);
+            const py = h - pad.bottom - Math.tanh(Emag / 60000) * (plotH - 12);
+            if (i === 0) chartCtx.moveTo(mapX(xm), py); else chartCtx.lineTo(mapX(xm), py);
+          }
+          chartCtx.stroke();
+        } else if (state.station === "gauss") {
+          chartTitle.textContent = "Flujo Eléctrico Φ(R) vs. Radio R de la Superficie Gaussiana (Saltos escalonados)";
+          const g = state.s3;
+          const midY = pad.top + plotH / 2;
+          chartCtx.strokeStyle = "#e2e8f0";
+          chartCtx.beginPath(); chartCtx.moveTo(pad.left, midY); chartCtx.lineTo(w - pad.right, midY); chartCtx.stroke();
+
+          const mapX = (r) => pad.left + ((r - 0.2) / 2.2) * plotW;
+          const mapY = (qSum) => midY - (Math.max(-15, Math.min(15, qSum)) / 15) * (plotH / 2 - 10);
+
+          chartCtx.strokeStyle = "#059669"; chartCtx.lineWidth = 2.4;
+          chartCtx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const r = 0.2 + (2.2 * i) / 120;
+            let qSum = 0;
+            for (const c of g.charges) {
+              if (Math.hypot(c.x - g.gx, c.y - g.gy) <= r) qSum += c.q;
+            }
+            if (i === 0) chartCtx.moveTo(mapX(r), mapY(qSum)); else chartCtx.lineTo(mapX(r), mapY(qSum));
+          }
+          chartCtx.stroke();
+
+          const gm = computeGaussMetrics();
+          chartCtx.beginPath(); chartCtx.arc(mapX(g.R), mapY(gm.qEnc), 6, 0, Math.PI * 2);
+          chartCtx.fillStyle = "#dc2626"; chartCtx.fill();
+        } else {
+          chartTitle.textContent = "Capacitancia C (azul) y Energía U (ámbar) vs. % Inserción del Dieléctrico";
+          const c = state.s4;
+          const mat = DIELECTRICS[c.mat];
+          const Am2 = c.A * 1e-4, dm = c.d * 1e-3;
+          const cMax = (mat.k * EPS_0 * Am2) / dm;
+          const uBase = 0.5 * ((EPS_0 * Am2) / dm) * c.V0 * c.V0;
+          const uMax = c.connected ? uBase * mat.k : uBase;
+
+          const mapX = (pct) => pad.left + (pct / 100) * plotW;
+          chartCtx.strokeStyle = "#2563eb"; chartCtx.lineWidth = 2.2;
+          chartCtx.beginPath();
+          for (let p = 0; p <= 100; p += 2) {
+            const kE = (1 - p / 100) + (p / 100) * mat.k;
+            const C = (kE * EPS_0 * Am2) / dm;
+            const py = h - pad.bottom - (C / Math.max(1e-15, cMax)) * (plotH - 12);
+            if (p === 0) chartCtx.moveTo(mapX(p), py); else chartCtx.lineTo(mapX(p), py);
+          }
+          chartCtx.stroke();
+
+          chartCtx.strokeStyle = "#d97706"; chartCtx.lineWidth = 2.2;
+          chartCtx.beginPath();
+          for (let p = 0; p <= 100; p += 2) {
+            const kE = (1 - p / 100) + (p / 100) * mat.k;
+            const U = c.connected ? uBase * kE : uBase / kE;
+            const py = h - pad.bottom - (U / Math.max(1e-15, uMax)) * (plotH - 12);
+            if (p === 0) chartCtx.moveTo(mapX(p), py); else chartCtx.lineTo(mapX(p), py);
+          }
+          chartCtx.stroke();
+        }
+      }
+
+      /* =========================================================
+         TELEMETRÍA EN VIVO
+         ========================================================= */
+      function renderTelemetry() {
+        if (state.station === "charge") {
+          const s = state.s1;
+          if (s.sub === "rub") {
+            const qCloth = s.transferred, qRod = -s.transferred;
+            telemetryGrid.innerHTML = `
+              <div class="tel-card"><span class="tel-label">Carga Paño</span><span class="tel-val" style="color:${qCloth >= 0 ? "var(--pos)" : "var(--neg)"};">${qCloth >= 0 ? "+" : ""}${qCloth} e</span></div>
+              <div class="tel-card"><span class="tel-label">Carga Varilla</span><span class="tel-val" style="color:${qRod >= 0 ? "var(--pos)" : "var(--neg)"};">${qRod >= 0 ? "+" : ""}${qRod} e</span></div>
+              <div class="tel-card"><span class="tel-label">Protones / e⁻ Varilla</span><span class="tel-val">8 p⁺ / ${8 + s.transferred} e⁻</span></div>
+              <div class="tel-card"><span class="tel-label">Conservación ΣQ</span><span class="tel-val" style="color:var(--field);">0 e (Constante)</span></div>
+            `;
+          } else if (s.sub === "contact") {
+            telemetryGrid.innerHTML = `
+              <div class="tel-card"><span class="tel-label">Carga Esfera A</span><span class="tel-val">${s.qA >= 0 ? "+" : ""}${s.qA.toFixed(1)}<span class="tel-unit">μC</span></span></div>
+              <div class="tel-card"><span class="tel-label">Carga Esfera B</span><span class="tel-val">${s.qB >= 0 ? "+" : ""}${s.qB.toFixed(1)}<span class="tel-unit">μC</span></span></div>
+              <div class="tel-card"><span class="tel-label">Conservación ΣQ</span><span class="tel-val" style="color:var(--field);">${(s.qA + s.qB) >= 0 ? "+" : ""}${(s.qA + s.qB).toFixed(1)}<span class="tel-unit">μC</span></span></div>
+            `;
+          } else {
+            telemetryGrid.innerHTML = `
+              <div class="tel-card"><span class="tel-label">Carga Neta Esfera</span><span class="tel-val" style="color:${s.sphereNetQ > 0 ? "var(--pos)" : s.sphereNetQ < 0 ? "var(--neg)" : "var(--muted)"};">${s.sphereNetQ > 0 ? "+" : ""}${s.sphereNetQ} e</span></div>
+              <div class="tel-card"><span class="tel-label">Conexión a Tierra</span><span class="tel-val">${s.grounded ? "Conectada (Gnd)" : "Aislada"}</span></div>
+              <div class="tel-card"><span class="tel-label">Barra Inductora</span><span class="tel-val">${s.rodSign < 0 ? "Negativa (−)" : "Positiva (+)"}</span></div>
+            `;
+          }
+        } else if (state.station === "coulomb") {
+          const s = state.s2;
+          const pf = evalFieldAndPotential(s.charges, s.probe.x, s.probe.y);
+          let fPair = 0;
+          if (s.charges.length >= 2) {
+            const r = Math.max(0.1, Math.hypot(s.charges[1].x - s.charges[0].x, s.charges[1].y - s.charges[0].y));
+            fPair = (K_COULOMB * Math.abs(s.charges[0].q * 1e-6 * s.charges[1].q * 1e-6)) / (r * r);
+          }
+          const W_mJ = 1e-6 * (pf.V - s.refA.V) * 1000;
+          const U_mJ = 1e-6 * pf.V * 1000;
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Fuerza Par (q₁,q₂)</span><span class="tel-val" style="color:var(--energy);">${fPair.toFixed(3)}<span class="tel-unit">N</span></span></div>
+            <div class="tel-card"><span class="tel-label">|E| en Sonda</span><span class="tel-val" style="color:var(--field);">${(pf.Emag / 1000).toFixed(2)}<span class="tel-unit">kN/C</span></span></div>
+            <div class="tel-card"><span class="tel-label">Potencial V</span><span class="tel-val" style="color:var(--primary);">${(pf.V / 1000).toFixed(2)}<span class="tel-unit">kV</span></span></div>
+            <div class="tel-card"><span class="tel-label">Energía U = q₀V</span><span class="tel-val">${U_mJ.toFixed(2)}<span class="tel-unit">mJ</span></span></div>
+            <div class="tel-card"><span class="tel-label">Trabajo W_AB</span><span class="tel-val">${W_mJ.toFixed(2)}<span class="tel-unit">mJ</span></span></div>
+          `;
+        } else if (state.station === "gauss") {
+          const gm = computeGaussMetrics();
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Q_encerrada</span><span class="tel-val" style="color:${gm.qEnc >= 0 ? "var(--pos)" : "var(--neg)"};">${gm.qEnc >= 0 ? "+" : ""}${gm.qEnc.toFixed(1)}<span class="tel-unit">μC</span></span></div>
+            <div class="tel-card"><span class="tel-label">Φ Teórico (Q/ε₀)</span><span class="tel-val" style="color:var(--field);">${gm.phiTheo.toExponential(2)}<span class="tel-unit">N·m²/C</span></span></div>
+            <div class="tel-card"><span class="tel-label">Φ Numérico</span><span class="tel-val">${gm.phiNum.toExponential(2)}<span class="tel-unit">N·m²/C</span></span></div>
+            <div class="tel-card"><span class="tel-label">Estado del Flujo</span><span class="tel-val">${gm.status}</span></div>
+          `;
+        } else {
+          const cp = getCapPhysics();
+          const cStr = cp.C >= 1e-9 ? `${(cp.C * 1e9).toFixed(2)} nF` : `${(cp.C * 1e12).toFixed(1)} pF`;
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Capacitancia (C)</span><span class="tel-val" style="color:var(--primary);">${cStr}</span></div>
+            <div class="tel-card"><span class="tel-label">Carga (Q)</span><span class="tel-val">${(cp.Q * 1e9).toFixed(2)}<span class="tel-unit">nC</span></span></div>
+            <div class="tel-card"><span class="tel-label">Voltaje (V)</span><span class="tel-val">${cp.V.toFixed(2)}<span class="tel-unit">V</span></span></div>
+            <div class="tel-card"><span class="tel-label">Campo (E)</span><span class="tel-val" style="color:var(--field);">${(cp.E / 1000).toFixed(2)}<span class="tel-unit">kV/m</span></span></div>
+            <div class="tel-card"><span class="tel-label">Energía (U)</span><span class="tel-val" style="color:var(--energy);">${(cp.U * 1e9).toFixed(2)}<span class="tel-unit">nJ</span></span></div>
+            <div class="tel-card"><span class="tel-label">κ Efectivo</span><span class="tel-val">${cp.kEff.toFixed(2)}</span></div>
+          `;
+        }
+      }
+
+      /* =========================================================
+         BUCLE PRINCIPAL DE ANIMACIÓN
+         ========================================================= */
+      let lastTs = null;
+      function loop(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        state.time += dt;
+
+        // Animación frotamiento automático
+        if (state.s1.autoRubTimer > 0) {
+          state.s1.autoRubTimer = Math.max(0, state.s1.autoRubTimer - dt);
+          state.s1.rodX = 0.28 + Math.sin(state.time * 14) * 0.08;
+          state.s1.rodY = 0.50 + Math.cos(state.time * 14) * 0.06;
+          const targetT = state.s1.pair === "ebonite" ? 6 : -6;
+          if (Math.abs(state.s1.transferred) < 6 && Math.random() < dt * 8) {
+            state.s1.transferred += Math.sign(targetT);
+          }
+          if (state.s1.autoRubTimer === 0) state.s1.rodX = 0.68;
+        }
+        if (state.s1.sparkTimer > 0) state.s1.sparkTimer = Math.max(0, state.s1.sparkTimer - dt);
+
+        const w = simWrapper.clientWidth, h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        if (state.station === "charge") drawChargeStation(w, h);
+        else if (state.station === "coulomb") drawCoulombStation(w, h);
+        else if (state.station === "gauss") drawGaussStation(w, h);
+        else drawCapStation(w, h);
+
+        renderTelemetry();
+        drawAnalysisChart();
+        requestAnimationFrame(loop);
+      }
+
+      /* =========================================================
+         INTERACCIÓN CON POINTER EVENTS (MOUSE + TÁCTIL)
+         ========================================================= */
+      simCanvas.addEventListener("pointerdown", (e) => {
+        simCanvas.setPointerCapture(e.pointerId);
+        const rect = simCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left, py = e.clientY - rect.top;
+        const w = simWrapper.clientWidth, h = simWrapper.clientHeight;
+
+        if (state.station === "charge") {
+          if (state.s1.sub === "rub") {
+            if (Math.hypot(px - state.s1.rodX * w, py - state.s1.rodY * h) < 90) state.s1.draggingRod = true;
+          } else if (state.s1.sub === "contact") {
+            if (Math.hypot(px - state.s1.sphAX * w, py - h * 0.48) < 65) state.s1.draggingSphA = true;
+          } else {
+            if (Math.hypot(px - state.s1.indRodX * w, py - h * 0.48) < 65) state.s1.draggingIndRod = true;
+          }
+        } else if (state.station === "coulomb") {
+          const proj = getWorldProj(w, h);
+          const wx = proj.toWorldX(px), wy = proj.toWorldY(py);
+          if (state.s2.showProbe && Math.hypot(wx - state.s2.probe.x, wy - state.s2.probe.y) < 0.35) {
+            state.s2.dragging = { type: "probe" };
+            return;
+          }
+          for (let i = 0; i < state.s2.charges.length; i++) {
+            const c = state.s2.charges[i];
+            if (Math.hypot(wx - c.x, wy - c.y) < 0.35) {
+              state.s2.selectedIdx = i;
+              state.s2.dragging = { type: "charge", idx: i };
+              syncS2UI();
+              return;
+            }
+          }
+        } else if (state.station === "gauss") {
+          const proj = getWorldProj(w, h);
+          const wx = proj.toWorldX(px), wy = proj.toWorldY(py);
+          for (let i = 0; i < state.s3.charges.length; i++) {
+            const c = state.s3.charges[i];
+            if (Math.hypot(wx - c.x, wy - c.y) < 0.35) {
+              state.s3.selectedIdx = i;
+              if (state.mode !== "challenge") state.s3.dragging = { type: "charge", idx: i };
+              syncS3UI();
+              return;
+            }
+          }
+          state.s3.dragging = { type: "gauss" };
+        }
+      });
+
+      simCanvas.addEventListener("pointermove", (e) => {
+        const rect = simCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left, py = e.clientY - rect.top;
+        const w = simWrapper.clientWidth, h = simWrapper.clientHeight;
+
+        if (state.s1.draggingRod) {
+          state.s1.rodX = Math.max(0.16, Math.min(0.84, px / w));
+          state.s1.rodY = Math.max(0.20, Math.min(0.80, py / h));
+          if (state.s1.rodX < 0.42 && Math.random() < 0.25) {
+            const dir = state.s1.pair === "ebonite" ? 1 : -1;
+            state.s1.transferred = Math.max(-7, Math.min(7, state.s1.transferred + dir));
+          }
+        } else if (state.s1.draggingSphA) {
+          state.s1.sphAX = Math.max(0.15, Math.min(state.s1.sphBX - 0.14, px / w));
+          if (Math.abs(state.s1.sphAX - (state.s1.sphBX - 0.14)) < 0.02) {
+            const avg = (state.s1.qA + state.s1.qB) / 2;
+            if (Math.abs(state.s1.qA - state.s1.qB) > 0.05) state.s1.sparkTimer = 0.6;
+            state.s1.qA = avg; state.s1.qB = avg;
+            syncS1UI();
+          }
+        } else if (state.s1.draggingIndRod) {
+          state.s1.indRodX = Math.max(0.12, Math.min(0.45, px / w));
+        } else if (state.s2.dragging) {
+          const proj = getWorldProj(w, h);
+          const wx = Math.max(-3.8, Math.min(3.8, proj.toWorldX(px)));
+          const wy = Math.max(-2.3, Math.min(2.3, proj.toWorldY(py)));
+          if (state.s2.dragging.type === "probe") {
+            state.s2.probe.x = wx; state.s2.probe.y = wy;
+          } else {
+            state.s2.charges[state.s2.dragging.idx].x = wx;
+            state.s2.charges[state.s2.dragging.idx].y = wy;
+          }
+        } else if (state.s3.dragging) {
+          const proj = getWorldProj(w, h);
+          const wx = Math.max(-3.6, Math.min(3.6, proj.toWorldX(px)));
+          const wy = Math.max(-2.2, Math.min(2.2, proj.toWorldY(py)));
+          if (state.s3.dragging.type === "gauss") {
+            state.s3.gx = wx; state.s3.gy = wy;
+          } else {
+            state.s3.charges[state.s3.dragging.idx].x = wx;
+            state.s3.charges[state.s3.dragging.idx].y = wy;
+          }
+        }
+      });
+
+      simCanvas.addEventListener("pointerup", () => {
+        state.s1.draggingRod = false;
+        state.s1.draggingSphA = false;
+        state.s1.draggingIndRod = false;
+        state.s2.dragging = null;
+        state.s3.dragging = null;
+      });
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS EVALUABLES)
+         ========================================================= */
+      function updateScoreUI() {
+        chHits.textContent = state.hits;
+        chAttempts.textContent = state.attempts;
+        hdrScore.textContent = `${state.hits}/${state.attempts}`;
+      }
+
+      function generateChallenge(type = state.chType) {
+        state.chType = type;
+        chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+        chFeedback.className = "ch-feedback";
+
+        if (type === 1) {
+          setStation("coulomb");
+          const pair = Math.random() < 0.5 ? [4, 1] : [9, 4];
+          state.s2.charges = [
+            { x: -1.8, y: 0, q: pair[0] },
+            { x: 1.8, y: 0, q: pair[1] }
+          ];
+          state.s2.showProbe = true;
+          state.s2.probe = { x: 0, y: 1.2 };
+          syncS2UI();
+
+          state.challenge = { type: 1, resolved: false };
+          chBadge.textContent = "Punto de Equilibrio (Coulomb)";
+          chPrompt.textContent = `Dadas q₁ = +${pair[0]} μC y q₂ = +${pair[1]} μC, arrastra la Sonda de Prueba (q₀) al punto exacto donde el campo eléctrico neto es cero (|E| < 1.5 kN/C).`;
+          chFeedback.textContent = "El punto de equilibrio está sobre la línea que une ambas cargas, más cerca de la carga menor.";
+        } else if (type === 2) {
+          setStation("gauss");
+          state.s3.charges = [
+            { x: -1.8, y: 0.7, q: 4 },
+            { x: 1.6, y: 0.8, q: -2 },
+            { x: -1.2, y: -0.9, q: 2 },
+            { x: 1.8, y: -0.8, q: 6 }
+          ];
+          state.s3.gx = 0; state.s3.gy = 0; state.s3.R = 0.7;
+          syncS3UI();
+
+          const targetQ = [4, 6, 2, -2][Math.floor(Math.random() * 4)];
+          const targetPhi = (targetQ * 1e-6) / EPS_0;
+          state.challenge = { type: 2, targetQ, targetPhi, resolved: false };
+          chBadge.textContent = "Flujo de Gauss Objetivo";
+          chPrompt.textContent = `Mueve y ajusta el radio de la Superficie Gaussiana para lograr un flujo de Φ = ${targetPhi.toExponential(2)} N·m²/C (Q_enc = ${targetQ > 0 ? "+" : ""}${targetQ} μC).`;
+          chFeedback.textContent = "Arrastra el centro de la superficie gaussiana y ajusta su radio R.";
+        } else {
+          setStation("cap");
+          state.s4.connected = true;
+          state.s4.V0 = [10, 12, 16][Math.floor(Math.random() * 3)];
+          state.s4.A = 100; state.s4.d = 10; state.s4.mat = "vacuum"; state.s4.ins = 0;
+          syncS4UI();
+
+          const targetU = [15, 25, 40, 60][Math.floor(Math.random() * 4)]; // nJ
+          state.challenge = { type: 3, targetU, resolved: false };
+          chBadge.textContent = "Ingeniero de Capacitores";
+          chPrompt.textContent = `Con la batería conectada a ${state.s4.V0} V, ajusta Área A, Separación d y Dieléctrico para almacenar U = ${targetU} nJ (±8%).`;
+          chFeedback.textContent = "Recuerda: U = ½ C V² con C = κ ε₀ A / d.";
+        }
+      }
+
+      function verifyChallenge() {
+        if (!state.challenge || state.challenge.resolved) return;
+        state.attempts++;
+
+        if (state.challenge.type === 1) {
+          const pf = evalFieldAndPotential(state.s2.charges, state.s2.probe.x, state.s2.probe.y);
+          if (pf.Emag / 1000 < 1.5) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Excelente! Encontraste el punto de equilibrio (|E| = ${(pf.Emag / 1000).toFixed(2)} kN/C).`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Actualmente |E| = ${(pf.Emag / 1000).toFixed(2)} kN/C. Acerca la sonda al eje X entre ambas cargas.`;
+          }
+        } else if (state.challenge.type === 2) {
+          const gm = computeGaussMetrics();
+          if (Math.abs(gm.qEnc - state.challenge.targetQ) < 0.1) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Correcto! Encerraste Q_enc = ${gm.qEnc} μC logrando el flujo objetivo.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Actualmente Q_enc = ${gm.qEnc} μC (necesitas ${state.challenge.targetQ} μC). Ajusta posición y radio R.`;
+          }
+        } else {
+          const curUnJ = getCapPhysics().U * 1e9;
+          const err = Math.abs(curUnJ - state.challenge.targetU) / state.challenge.targetU;
+          if (err <= 0.08) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Diseño aprobado! Almacenaste U = ${curUnJ.toFixed(2)} nJ (objetivo: ${state.challenge.targetU} nJ).`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Energía actual: ${curUnJ.toFixed(2)} nJ (objetivo: ${state.challenge.targetU} nJ). Ajusta A, d o el dieléctrico.`;
+          }
+        }
+        updateScoreUI();
+      }
+
+      /* =========================================================
+         REGISTRO DE ENSAYOS Y EXPORTACIÓN CSV (BOM UTF-8)
+         ========================================================= */
+      function addLogRow() {
+        let row = null;
+        if (state.station === "charge") {
+          const s = state.s1;
+          row = {
+            st: `Electrización (${s.sub})`,
+            cfg: s.sub === "rub" ? s.pair : s.sub === "contact" ? `qA=${s.qA}, qB=${s.qB}` : `Barra ${s.rodSign > 0 ? "+" : "-"}`,
+            med: s.sub === "rub" ? `Δe=${s.transferred}` : s.sub === "contact" ? `ΣQ=${(s.qA + s.qB).toFixed(1)} μC` : `Q_esfera=${s.sphereNetQ} e`,
+            res: "Carga conservada"
+          };
+        } else if (state.station === "coulomb") {
+          const pf = evalFieldAndPotential(state.s2.charges, state.s2.probe.x, state.s2.probe.y);
+          row = {
+            st: "Coulomb / Campo",
+            cfg: `${state.s2.charges.length} cargas`,
+            med: `|E|=${(pf.Emag / 1000).toFixed(2)} kN/C | V=${(pf.V / 1000).toFixed(2)} kV`,
+            res: `Sonda (${state.s2.probe.x.toFixed(1)}, ${state.s2.probe.y.toFixed(1)}) m`
+          };
+        } else if (state.station === "gauss") {
+          const gm = computeGaussMetrics();
+          row = {
+            st: "Ley de Gauss",
+            cfg: `${state.s3.shape}, R=${state.s3.R.toFixed(2)}m`,
+            med: `Q_enc=${gm.qEnc.toFixed(1)} μC`,
+            res: `Φ=${gm.phiTheo.toExponential(2)} N·m²/C`
+          };
+        } else {
+          const cp = getCapPhysics();
+          row = {
+            st: "Capacitor",
+            cfg: `A=${state.s4.A}cm², d=${state.s4.d}mm, ${cp.mat.name} (${state.s4.ins}%)`,
+            med: `C=${(cp.C * 1e12).toFixed(1)} pF | V=${cp.V.toFixed(1)} V`,
+            res: `Q=${(cp.Q * 1e9).toFixed(2)} nC | U=${(cp.U * 1e9).toFixed(2)} nJ`
+          };
+        }
+        state.logs.push(row);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML = '<tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar estado actual" para guardar datos.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.st}</strong></td><td>${r.cfg}</td><td>${r.med}</td><td>${r.res}</td></tr>`)
+          .join("");
+      }
+
+      function exportCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Estacion,Configuracion,Medicion Principal,Resultado\n";
+        const body = state.logs.map((r, i) => `${i + 1},"${r.st}","${r.cfg}","${r.med}","${r.res}"`).join("\n");
+        const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "registro_electrostatica.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE UI Y CAMBIO DE ESTACIONES
+         ========================================================= */
+      function setStation(st) {
+        state.station = st;
+        stationBtns.forEach((b) => {
+          const active = b.dataset.station === st;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+
+        ctrlCharge.classList.toggle("visible", st === "charge");
+        ctrlCoulomb.classList.toggle("visible", st === "coulomb");
+        ctrlGauss.classList.toggle("visible", st === "gauss");
+        ctrlCap.classList.toggle("visible", st === "cap");
+
+        if (st === "charge") {
+          controlsHeading.textContent = "Controles · Electrización y Materia";
+          stageTitle.textContent = state.s1.sub === "rub" ? "Estación 1A · Frotamiento (Triboelectricidad)" : state.s1.sub === "contact" ? "Estación 1B · Electrización por Contacto" : "Estación 1C · Inducción y Conexión a Tierra";
+          stageHint.textContent = state.s1.sub === "rub" ? "Arrastra la varilla sobre el paño o pulsa Frotar" : state.s1.sub === "contact" ? "Arrastra la Esfera A hasta tocar la Esfera B" : "Acerca la barra, conecta a tierra y luego desconecta";
+        } else if (st === "coulomb") {
+          controlsHeading.textContent = "Controles · Coulomb, Campo y Potencial";
+          stageTitle.textContent = "Estación 2 · Ley de Coulomb, Campo Eléctrico y Equipotenciales";
+          stageHint.textContent = "Arrastra las cargas o la Sonda de Prueba verde (q₀)";
+        } else if (st === "gauss") {
+          controlsHeading.textContent = "Controles · Ley de Gauss y Flujo";
+          stageTitle.textContent = "Estación 3 · Superficie Gaussiana y Flujo Eléctrico";
+          stageHint.textContent = "Arrastra la superficie gaussiana o las cargas puntuales";
+        } else {
+          controlsHeading.textContent = "Controles · Capacitancia y Dieléctricos";
+          stageTitle.textContent = "Estación 4 · Condensador de Placas Paralelas y Dieléctricos";
+          stageHint.textContent = "Alterna Batería Conectada/Desconectada al deslizar el dieléctrico";
+        }
+      }
+
+      function syncS1UI() {
+        const s = state.s1;
+        c1SubBtns.forEach((b) => b.classList.toggle("active", b.dataset.c1sub === s.sub));
+        subRub.style.display = s.sub === "rub" ? "flex" : "none";
+        subContact.style.display = s.sub === "contact" ? "flex" : "none";
+        subInduct.style.display = s.sub === "induct" ? "flex" : "none";
+        c1Pair.value = s.pair;
+        c1Qa.value = s.qA; c1QaVal.textContent = `${s.qA >= 0 ? "+" : ""}${s.qA.toFixed(1)} μC`;
+        c1Qb.value = s.qB; c1QbVal.textContent = `${s.qB >= 0 ? "+" : ""}${s.qB.toFixed(1)} μC`;
+        rodBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.rod, 10) === s.rodSign));
+        btnGround.textContent = s.grounded ? "Desconectar Tierra (Gnd)" : "Conectar a Tierra (Gnd)";
+        if (state.station === "charge") setStation("charge");
+      }
+
+      function syncS2UI() {
+        const s = state.s2;
+        if (s.selectedIdx >= s.charges.length) s.selectedIdx = 0;
+        const c = s.charges[s.selectedIdx];
+        c2SelLabel.textContent = `Carga seleccionada: q${s.selectedIdx + 1}`;
+        c2Q.value = c.q;
+        c2QVal.textContent = `${c.q >= 0 ? "+" : ""}${c.q.toFixed(1)} μC`;
+        c2QVal.className = "control-value " + (c.q > 0 ? "pos" : c.q < 0 ? "neg" : "");
+        c2ChkForce.checked = s.showForce;
+        c2ChkLines.checked = s.showLines;
+        c2ChkPot.checked = s.showPot;
+        c2ChkProbe.checked = s.showProbe;
+      }
+
+      function syncS3UI() {
+        const g = state.s3;
+        gShapeBtns.forEach((b) => b.classList.toggle("active", b.dataset.gshape === g.shape));
+        gRad.value = g.R; gRadVal.textContent = `${g.R.toFixed(2)} m`;
+        if (g.selectedIdx >= g.charges.length) g.selectedIdx = 0;
+        const c = g.charges[g.selectedIdx];
+        gSelLabel.textContent = `Carga seleccionada: q${g.selectedIdx + 1}`;
+        gQ.value = c.q; gQVal.textContent = `${c.q >= 0 ? "+" : ""}${c.q.toFixed(1)} μC`;
+      }
+
+      function syncS4UI() {
+        const c = state.s4;
+        btnBatConn.classList.toggle("active", c.connected);
+        btnBatDisc.classList.toggle("active", !c.connected);
+        kV.value = c.V0; kVVal.textContent = `${c.V0.toFixed(1)} V`;
+        kA.value = c.A; kAVal.textContent = `${c.A} cm²`;
+        kD.value = c.d; kDVal.textContent = `${c.d.toFixed(1)} mm`;
+        kMat.value = c.mat;
+        kIns.value = c.ins; kInsVal.textContent = `${c.ins}%`;
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => {
+        state.mode = "free";
+        tabFree.classList.add("active");
+        tabChallenge.classList.remove("active");
+        challengeCard.classList.remove("visible");
+      });
+
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengeCard.classList.add("visible");
+        generateChallenge(state.chType);
+      });
+
+      chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+      btnChVerify.addEventListener("click", verifyChallenge);
+      btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+      stationBtns.forEach((b) => b.addEventListener("click", () => setStation(b.dataset.station)));
+
+      // Estación 1
+      c1SubBtns.forEach((b) => b.addEventListener("click", () => { state.s1.sub = b.dataset.c1sub; syncS1UI(); }));
+      c1Pair.addEventListener("change", () => { state.s1.pair = c1Pair.value; state.s1.transferred = 0; });
+      btnRubAuto.addEventListener("click", () => { state.s1.autoRubTimer = 1.6; });
+      btnRubReset.addEventListener("click", () => { state.s1.transferred = 0; state.s1.rodX = 0.68; state.s1.rodY = 0.50; });
+      c1Qa.addEventListener("input", () => { state.s1.qA = parseFloat(c1Qa.value); syncS1UI(); });
+      c1Qb.addEventListener("input", () => { state.s1.qB = parseFloat(c1Qb.value); syncS1UI(); });
+      btnContactGo.addEventListener("click", () => {
+        const avg = (state.s1.qA + state.s1.qB) / 2;
+        state.s1.qA = avg; state.s1.qB = avg; state.s1.sparkTimer = 0.6;
+        syncS1UI();
+      });
+      btnContactReset.addEventListener("click", () => { state.s1.sphAX = 0.30; state.s1.qA = 8; state.s1.qB = -2; syncS1UI(); });
+      rodBtns.forEach((b) => b.addEventListener("click", () => { state.s1.rodSign = parseInt(b.dataset.rod, 10); syncS1UI(); }));
+      btnGround.addEventListener("click", () => {
+        state.s1.grounded = !state.s1.grounded;
+        if (state.s1.grounded) {
+          // Si barra está cerca, drena o aporta electrones para neutralizar el lado lejano
+          const close = state.s1.indRodX > 0.25;
+          state.s1.sphereNetQ = close ? -state.s1.rodSign * 4 : 0;
+        }
+        syncS1UI();
+      });
+      btnInductReset.addEventListener("click", () => { state.s1.grounded = false; state.s1.sphereNetQ = 0; state.s1.indRodX = 0.22; syncS1UI(); });
+
+      // Estación 2
+      c2PreBtns.forEach((b) => b.addEventListener("click", () => {
+        const k = b.dataset.c2pre;
+        c2PreBtns.forEach((x) => x.classList.toggle("active", x === b));
+        if (k === "pair") state.s2.charges = [{ x: -1.6, y: 0, q: 4 }, { x: 1.6, y: 0, q: -4 }];
+        else if (k === "dipole") state.s2.charges = [{ x: -1.0, y: 0, q: 5 }, { x: 1.0, y: 0, q: -5 }];
+        else if (k === "same") state.s2.charges = [{ x: -1.5, y: 0, q: 5 }, { x: 1.5, y: 0, q: 5 }];
+        else if (k === "quad") state.s2.charges = [{ x: -1.2, y: 1.0, q: 4 }, { x: 1.2, y: 1.0, q: -4 }, { x: -1.2, y: -1.0, q: -4 }, { x: 1.2, y: -1.0, q: 4 }];
+        else state.s2.charges = [{ x: -1.6, y: 1.0, q: 3 }, { x: -1.6, y: 0, q: 3 }, { x: -1.6, y: -1.0, q: 3 }, { x: 1.6, y: 1.0, q: -3 }, { x: 1.6, y: 0, q: -3 }, { x: 1.6, y: -1.0, q: -3 }];
+        state.s2.selectedIdx = 0;
+        syncS2UI();
+      }));
+      c2Q.addEventListener("input", () => { state.s2.charges[state.s2.selectedIdx].q = parseFloat(c2Q.value); syncS2UI(); });
+      btnC2Add.addEventListener("click", () => {
+        if (state.s2.charges.length < 6) {
+          state.s2.charges.push({ x: (Math.random() - 0.5) * 4, y: (Math.random() - 0.5) * 2.5, q: 3 });
+          state.s2.selectedIdx = state.s2.charges.length - 1;
+          syncS2UI();
+        }
+      });
+      btnC2Del.addEventListener("click", () => {
+        if (state.s2.charges.length > 1) { state.s2.charges.pop(); syncS2UI(); }
+      });
+      c2ChkForce.addEventListener("change", () => { state.s2.showForce = c2ChkForce.checked; });
+      c2ChkLines.addEventListener("change", () => { state.s2.showLines = c2ChkLines.checked; });
+      c2ChkPot.addEventListener("change", () => { state.s2.showPot = c2ChkPot.checked; });
+      c2ChkProbe.addEventListener("change", () => { state.s2.showProbe = c2ChkProbe.checked; });
+      btnFixA.addEventListener("click", () => {
+        const pf = evalFieldAndPotential(state.s2.charges, state.s2.probe.x, state.s2.probe.y);
+        state.s2.refA = { x: state.s2.probe.x, y: state.s2.probe.y, V: pf.V };
+      });
+      btnC2Reset.addEventListener("click", () => {
+        state.s2.charges = [{ x: -1.6, y: 0, q: 4 }, { x: 1.6, y: 0, q: -4 }];
+        state.s2.probe = { x: 0, y: 1.0 };
+        syncS2UI();
+      });
+
+      // Estación 3
+      gPreBtns.forEach((b) => b.addEventListener("click", () => {
+        const k = b.dataset.gpre;
+        gPreBtns.forEach((x) => x.classList.toggle("active", x === b));
+        state.s3.gx = 0; state.s3.gy = 0; state.s3.R = 1.4;
+        if (k === "center") state.s3.charges = [{ x: 0, y: 0, q: 4 }];
+        else if (k === "offset") state.s3.charges = [{ x: 0.7, y: 0.4, q: 4 }];
+        else if (k === "dipole") state.s3.charges = [{ x: -0.5, y: 0, q: 4 }, { x: 0.5, y: 0, q: -4 }];
+        else if (k === "outside") state.s3.charges = [{ x: -2.4, y: 0, q: 6 }];
+        else state.s3.charges = [{ x: -0.6, y: 0.3, q: 5 }, { x: 0.5, y: -0.4, q: -2 }, { x: 2.3, y: 0.6, q: 4 }];
+        state.s3.selectedIdx = 0;
+        syncS3UI();
+      }));
+      gShapeBtns.forEach((b) => b.addEventListener("click", () => { state.s3.shape = b.dataset.gshape; syncS3UI(); }));
+      gRad.addEventListener("input", () => { state.s3.R = parseFloat(gRad.value); syncS3UI(); });
+      gQ.addEventListener("input", () => { state.s3.charges[state.s3.selectedIdx].q = parseFloat(gQ.value); syncS3UI(); });
+
+      // Estación 4
+      btnBatConn.addEventListener("click", () => { state.s4.connected = true; syncS4UI(); });
+      btnBatDisc.addEventListener("click", () => { state.s4.connected = false; syncS4UI(); });
+      kV.addEventListener("input", () => { state.s4.V0 = parseFloat(kV.value); syncS4UI(); });
+      kA.addEventListener("input", () => { state.s4.A = parseInt(kA.value, 10); syncS4UI(); });
+      kD.addEventListener("input", () => { state.s4.d = parseFloat(kD.value); syncS4UI(); });
+      kMat.addEventListener("change", () => { state.s4.mat = kMat.value; });
+      kIns.addEventListener("input", () => { state.s4.ins = parseInt(kIns.value, 10); syncS4UI(); });
+
+      // Panel inferior
+      bottomTabs.forEach((t) => t.addEventListener("click", () => {
+        const key = t.dataset.btab;
+        bottomTabs.forEach((x) => {
+          const active = x === t;
+          x.classList.toggle("active", active);
+          x.setAttribute("aria-selected", String(active));
+        });
+        ["graph", "history", "equations", "log"].forEach((p) => {
+          document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+        });
+        if (key === "graph") resizeCanvases();
+      }));
+
+      // Padres de la Electrostática
+      document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+        const h = btn.dataset.hist;
+        if (h === "tales") { setStation("charge"); state.s1.sub = "rub"; state.s1.pair = "ebonite"; state.s1.autoRubTimer = 1.6; syncS1UI(); }
+        else if (h === "coulomb") { setStation("coulomb"); state.s2.charges = [{ x: -1.5, y: 0, q: 5 }, { x: 1.5, y: 0, q: -5 }]; syncS2UI(); }
+        else if (h === "faraday") { setStation("cap"); state.s4.connected = true; state.s4.mat = "pyrex"; state.s4.ins = 80; syncS4UI(); }
+        else if (h === "gauss") { setStation("gauss"); state.s3.charges = [{ x: -0.5, y: 0, q: 4 }, { x: 0.5, y: 0, q: -4 }]; state.s3.R = 1.4; syncS3UI(); }
+        else if (h === "volta") { setStation("cap"); state.s4.connected = true; state.s4.V0 = 24; state.s4.ins = 100; syncS4UI(); }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      // Registro
+      btnQuickLog.addEventListener("click", addLogRow);
+      btnLogAdd.addEventListener("click", addLogRow);
+      btnLogCsv.addEventListener("click", exportCSV);
+      btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        syncS1UI();
+        syncS2UI();
+        syncS3UI();
+        syncS4UI();
+        setStation("charge");
+        resizeCanvases();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

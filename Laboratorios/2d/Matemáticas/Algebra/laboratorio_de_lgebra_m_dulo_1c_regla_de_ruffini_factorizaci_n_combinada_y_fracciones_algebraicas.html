@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Álgebra — Módulo 1C: Regla de Ruffini, Factorización Combinada y Fracciones Algebraicas</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (sin auto-render, 100% katex.render) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono División Sintética / Árbol y Fracciones -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16M17 10l3 2-3 2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Álgebra y Pensamiento Variacional • Grados 8°–11°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Álgebra — Módulo 1C
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Regla de Ruffini, Factorización Combinada (Multietapa) y Fracciones Algebraicas con Dominio
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Reto Saber, Marcador y Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">Aciertos: 0 / 0</span>
+            </div>
+            <button id="btnNewSaberChallenge" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="ruffini" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Regla de Ruffini y Teorema del Residuo
+        </button>
+        <button type="button" data-tab="combined" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Factorización Combinada (Multietapa)
+        </button>
+        <button type="button" data-tab="fractions" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Fracciones Algebraicas y Dominio
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER (BLOQUEA RESULTADO HASTA RESPONDER) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Tipo Saber — <span id="saberTopicTag">Álgebra</span>
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado oculto hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnCloseSaberCard" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración Libre
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <p id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></p>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: REGLA DE RUFFINI Y TEOREMA DEL RESIDUO                     -->
+    <!-- ===================================================================== -->
+    <div id="panelRuffini" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Polinomio y Raíz Candidata
+          </h2>
+          <span id="ruffiniBadge" class="text-xs font-bold bg-blue-50 text-blue-900 px-2.5 py-1 rounded-full border border-blue-200"></span>
+        </div>
+
+        <!-- Selector de 5 Polinomios -->
+        <div class="space-y-1.5">
+          <label for="ruffiniPresetSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500">
+            Polinomio P(x)
+          </label>
+          <select id="ruffiniPresetSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="0">1) x³ − 6x² + 11x − 6 (raíces 1, 2, 3)</option>
+            <option value="1">2) x³ − 2x² − 5x + 6 (raíces −2, 1, 3)</option>
+            <option value="2">3) x³ + 2x² − 5x − 6 (raíces −3, −1, 2)</option>
+            <option value="3">4) 2x³ − 3x² − 8x − 3 (raíces −1, 3, −½)</option>
+            <option value="4">5) Personalizado (ax³ + bx² + cx + d)</option>
+          </select>
+        </div>
+
+        <!-- Sliders Personalizados (ocultos salvo preset 4) -->
+        <div id="ruffiniCustomSliders" class="hidden bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+          <span class="block text-xs font-bold uppercase text-slate-600">Coeficientes de ax³ + bx² + cx + d</span>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <div class="flex justify-between font-semibold"><span>a (1 a 2):</span><span id="valRufA" class="font-extrabold text-blue-900">1</span></div>
+              <input id="sliderRufA" type="range" min="1" max="2" step="1" value="1" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>b (−12 a 12):</span><span id="valRufB" class="font-extrabold text-blue-900">-2</span></div>
+              <input id="sliderRufB" type="range" min="-12" max="12" step="1" value="-2" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>c (−12 a 12):</span><span id="valRufC" class="font-extrabold text-blue-900">-5</span></div>
+              <input id="sliderRufC" type="range" min="-12" max="12" step="1" value="-5" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold"><span>d (−12 a 12):</span><span id="valRufD" class="font-extrabold text-blue-900">6</span></div>
+              <input id="sliderRufD" type="range" min="-12" max="12" step="1" value="6" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Divisores enteros de d (Raíces Candidatas) -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-extrabold text-blue-950 uppercase">Candidatos Enteros (Divisores de d)</span>
+          </div>
+          <div id="ruffiniDivisorsPills" class="flex flex-wrap gap-1.5"></div>
+
+          <!-- Slider de r en [-6, 6] paso 0.5 -->
+          <div class="pt-2 border-t border-blue-200/70 space-y-1">
+            <div class="flex justify-between items-center text-xs font-bold text-blue-950">
+              <label for="sliderRufR">Valor de prueba r:</label>
+              <span id="valRufR" class="bg-white px-2.5 py-0.5 rounded-lg border border-blue-300 font-extrabold text-blue-900">r = 2</span>
+            </div>
+            <input id="sliderRufR" type="range" min="-6" max="6" step="0.5" value="2" class="w-full accent-blue-700 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Controles de Animación Paso a Paso -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-bold text-slate-700 uppercase">Ejecución de Ruffini</span>
+            <span id="rufStepBadge" class="font-bold text-blue-800">Completo</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnRufStep" type="button" class="py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+              Paso a paso →
+            </button>
+            <button id="btnRufFull" type="button" class="py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold rounded-xl transition cursor-pointer">
+              Mostrar completo
+            </button>
+          </div>
+          <button id="btnRufFullFactor" type="button" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+            Factorización Completa
+          </button>
+        </div>
+      </aside>
+
+      <!-- Visualizaciones SVG (Izquierda: Ruffini | Derecha: Gráfica) + Panel KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- LEFT SVG: Tabla Sintética de Ruffini -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800">División Sintética (Ruffini)</h3>
+              <span id="ruffiniRemStatus" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300"></span>
+            </div>
+            <div class="p-3 flex-1 flex items-center justify-center bg-slate-50/40">
+              <svg id="ruffiniGridSvg" viewBox="0 0 420 270" class="w-full h-auto max-h-[285px] select-none" role="img" aria-label="Tabla interactiva de la Regla de Ruffini"></svg>
+            </div>
+          </div>
+
+          <!-- RIGHT SVG: Gráfica Cartesiana y = P(x) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800">Gráfica y = P(x) y Altura P(r)</h3>
+              <span class="text-[11px] font-semibold text-slate-500">Teorema del Residuo</span>
+            </div>
+            <div class="p-3 flex-1 flex items-center justify-center bg-slate-50/40">
+              <svg id="ruffiniGraphSvg" viewBox="0 0 420 270" class="w-full h-auto max-h-[285px] select-none" role="img" aria-label="Gráfica cartesiana del polinomio P(x)"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel KaTeX Paso a Paso -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+            Algoritmo de la División y Teorema del Residuo
+          </h3>
+          <div class="grid grid-cols-1 gap-2.5">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500 uppercase shrink-0">1. Polinomio P(x):</span>
+              <div id="rufKatexPoly" class="text-slate-900 overflow-x-auto"></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500 uppercase shrink-0">2. Teorema del Residuo:</span>
+              <div id="rufKatexRem" class="text-blue-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-blue-900 uppercase shrink-0">3. Algoritmo de División:</span>
+              <div id="rufKatexAlgo" class="text-blue-950 overflow-x-auto"></div>
+            </div>
+            <div id="rufFullFactorBox" class="hidden bg-emerald-50/80 rounded-xl border border-emerald-300 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-emerald-900 uppercase shrink-0">4. Factorización Completa:</span>
+              <div id="rufKatexFullFact" class="text-emerald-950 overflow-x-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: FACTORIZACIÓN COMBINADA (MULTIETAPA)                       -->
+    <!-- ===================================================================== -->
+    <div id="panelCombined" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            Polinomios Multietapa
+          </h2>
+          <span id="combStagePill" class="text-xs font-bold bg-blue-50 text-blue-900 px-2.5 py-1 rounded-full border border-blue-200">Etapa 2</span>
+        </div>
+
+        <!-- Selector de 7 Polinomios Clásicos -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Selecciona un caso combinado</span>
+          <div id="combinedPresetList" class="grid grid-cols-1 gap-1.5"></div>
+        </div>
+
+        <!-- Controles Interactivos de Etapa -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2.5">
+          <span class="block text-xs font-extrabold text-blue-950 uppercase">Progreso de Factorización</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-stage="0" class="comb-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-blue-200 transition cursor-pointer">
+              Etapa 0<br><span class="font-normal text-[10px]">Original</span>
+            </button>
+            <button type="button" data-stage="1" class="comb-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-blue-200 transition cursor-pointer">
+              Etapa 1<br><span class="font-normal text-[10px]">1er Paso</span>
+            </button>
+            <button type="button" data-stage="2" class="comb-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+              Etapa 2<br><span class="font-normal text-[10px]">Completa</span>
+            </button>
+          </div>
+          <button id="btnCombNextStage" type="button" class="w-full py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+            Siguiente Etapa →
+          </button>
+        </div>
+
+        <!-- Advertencia Pedagógica -->
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-950 leading-relaxed">
+          <strong class="block text-amber-900 mb-1">⚠ Regla de Oro en Pruebas Saber</strong>
+          Nunca te detengas tras el primer paso. Verifica siempre si alguno de los factores resultantes (en <span class="font-bold text-amber-700">ámbar</span>) puede seguir factorizándose hasta obtener solo factores <span class="font-bold text-emerald-700">irreducibles en ℝ</span>.
+        </div>
+      </aside>
+
+      <!-- Árbol SVG de Factorización + Panel KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Árbol de Factorización Prima de Polinomios
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Cada rama descompone los factores reducibles (ámbar) hasta llegar a hojas irreducibles (esmeralda)
+              </p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-bold">
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">Factorizable</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300">Irreducible en ℝ</span>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="combinedTreeSvg" viewBox="0 0 740 310" class="w-full h-auto max-h-[325px] select-none" role="img" aria-label="Árbol de factorización combinada"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel KaTeX de Transformaciones -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-4 text-center overflow-x-auto text-blue-950">
+            <div id="combMainKatex"></div>
+          </div>
+          <div id="combRuleExplanation" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-xs text-slate-700 leading-relaxed"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: FRACCIONES ALGEBRAICAS Y DOMINIO                           -->
+    <!-- ===================================================================== -->
+    <div id="panelFractions" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+            Fracción Racional P(x)/Q(x)
+          </h2>
+          <span id="fracDomainPill" class="text-[11px] font-bold bg-rose-50 text-rose-900 px-2.5 py-1 rounded-full border border-rose-200"></span>
+        </div>
+
+        <!-- Selector de 5 Expresiones Racionales -->
+        <div class="space-y-1.5">
+          <label for="fracPresetSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500">
+            Selecciona una expresión racional
+          </label>
+          <select id="fracPresetSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="0">1) (x² − 9) / (x² − 5x + 6)</option>
+            <option value="1">2) (x² + 4x + 4) / (x² − 4)</option>
+            <option value="2">3) (2x² − 8) / (x³ − 8)</option>
+            <option value="3">4) (x³ − x) / (x² + x)</option>
+            <option value="4">5) (x² − 1) / (x² − 2x + 1)</option>
+          </select>
+        </div>
+
+        <!-- Pasos de Simplificación -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2">
+          <span class="block text-xs font-extrabold text-blue-950 uppercase">Etapa de Simplificación</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-fstep="0" class="frac-step-btn py-2 px-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-blue-200 transition cursor-pointer">1. Original</button>
+            <button type="button" data-fstep="1" class="frac-step-btn py-2 px-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-blue-200 transition cursor-pointer">2. Factorizar</button>
+            <button type="button" data-fstep="2" class="frac-step-btn py-2 px-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">3. Cancelar</button>
+          </div>
+        </div>
+
+        <!-- Sonda Interactiva x en [-5, 5] paso 0.5 -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex justify-between items-center text-xs font-bold text-slate-800">
+            <label for="sliderFracX">Sonda de Evaluación (x):</label>
+            <span id="valFracX" class="bg-white px-2.5 py-0.5 rounded-lg border border-slate-300 font-extrabold text-blue-900">x = 3.0</span>
+          </div>
+          <input id="sliderFracX" type="range" min="-5" max="5" step="0.5" value="3" class="w-full accent-blue-700 cursor-pointer" />
+          <div id="fracProbeOutput" class="bg-white rounded-lg border border-slate-200 p-2.5 text-xs space-y-1.5"></div>
+        </div>
+
+        <!-- Advertencia: Cancelación Ilegal -->
+        <div class="bg-rose-50/90 border border-rose-200 rounded-xl p-3.5 text-xs text-rose-950 space-y-1.5 leading-relaxed">
+          <strong class="block text-rose-900">🚫 ¡Error Clásico: Cancelar Sumandos!</strong>
+          <div id="illegalCancelKatex" class="bg-white/80 rounded-lg p-2 text-center border border-rose-200"></div>
+          <p class="text-[11px] text-rose-800">
+            Solo se pueden cancelar <strong>factores</strong> que multiplican a todo el numerador y a todo el denominador, nunca términos en una suma.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Visualizaciones: Cancelación de Factores (Izq) + Gráfica Cartesiana (Der) (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- LEFT: Cancelación Interactiva de Factores y KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between space-y-4">
+            <div class="border-b border-slate-100 pb-2">
+              <h3 class="text-sm font-bold text-slate-800">Cancelación de Factores Comunes</h3>
+              <p class="text-[11px] text-slate-500">Los factores tachados generan huecos (discontinuidades evitables)</p>
+            </div>
+
+            <!-- Chips de Factores Numerador / Denominador -->
+            <div id="fracChipsVisual" class="bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col items-center justify-center gap-2.5 min-h-[140px]"></div>
+
+            <!-- Paso a paso en KaTeX -->
+            <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3 text-center overflow-x-auto text-blue-950">
+              <div id="fracStepKatex"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT SVG: Gráfica Cartesiana con Asíntotas y Huecos -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-800">Gráfica de f(x) = P(x)/Q(x)</h3>
+              <div class="flex items-center gap-2 text-[10px] font-bold">
+                <span class="text-amber-700">○ Hueco</span>
+                <span class="text-rose-600">┆ Asíntota</span>
+              </div>
+            </div>
+            <div class="p-3 flex-1 flex items-center justify-center bg-slate-50/40">
+              <svg id="fracGraphSvg" viewBox="0 0 420 290" class="w-full h-auto max-h-[300px] select-none" role="img" aria-label="Gráfica de función racional con huecos y asíntotas"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Dominio y Restricciones -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <span class="text-xs font-extrabold uppercase text-blue-900">Dominio de la Expresión Original</span>
+            <p id="fracDomainExplanation" class="text-xs text-slate-600"></p>
+          </div>
+          <div id="fracDomainKatex" class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 text-blue-950 shrink-0"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE EXPERIMENTACIÓN Y RETOS SABER -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Laboratorio y Retos Tipo Saber
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático de intentos y exploraciones para exportar en formato .CSV</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnRecordFinding" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+            + Guardar Hallazgo Actual
+          </button>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[240px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Pestaña</th>
+              <th class="py-2.5 px-4 font-semibold">Actividad / ID</th>
+              <th class="py-2.5 px-4 font-semibold">Selección / Expresión</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-400">
+                Explora los módulos o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 8°–11° — Módulo 1C: Regla de Ruffini, Factorización Combinada y Fracciones Algebraicas
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES GENERALES Y RENDERIZADO KATEX PURO (CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    function renderMath(el, latex, displayMode = false) {
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === "function") {
+        try {
+          window.katex.render(latex, el, { displayMode, throwOnError: false });
+        } catch (err) {
+          el.textContent = latex;
+        }
+      } else {
+        el.textContent = latex;
+      }
+    }
+
+    function formatPolyTex(coeffs) {
+      // coeffs = [a, b, c, d] para grado 3, o [q2, q1, q0] para grado 2
+      const deg = coeffs.length - 1;
+      let parts = [];
+      for (let i = 0; i < coeffs.length; i++) {
+        const val = coeffs[i];
+        if (Math.abs(val) < 1e-9) continue;
+        const p = deg - i;
+        const absV = Math.abs(val);
+        const sign = val < 0 ? "-" : "+";
+        let term = "";
+        if (p === 0) term = fmtNum(absV, 2);
+        else if (p === 1) term = (Math.abs(absV - 1) < 1e-9 ? "" : fmtNum(absV, 2)) + "x";
+        else term = (Math.abs(absV - 1) < 1e-9 ? "" : fmtNum(absV, 2)) + `x^${p}`;
+
+        if (parts.length === 0) {
+          parts.push(val < 0 ? `-${term}` : term);
+        } else {
+          parts.push(` ${sign} ${term}`);
+        }
+      }
+      return parts.length > 0 ? parts.join("") : "0";
+    }
+
+    function formatFactorXMinusR(r) {
+      if (Math.abs(r) < 1e-9) return "x";
+      return r > 0 ? `(x - ${fmtNum(r, 2)})` : `(x + ${fmtNum(Math.abs(r), 2)})`;
+    }
+
+    function getIntegerDivisors(d) {
+      const absD = Math.abs(Math.round(d));
+      if (absD === 0) return [0, 1, -1, 2, -2];
+      const divs = [];
+      for (let i = 1; i <= absD; i++) {
+        if (absD % i === 0 && i <= 6) {
+          divs.push(i, -i);
+        }
+      }
+      return divs.sort((a, b) => a - b);
+    }
+
+    // =========================================================================
+    // DATOS DE LOS 3 MÓDULOS
+    // =========================================================================
+    const RUFFINI_PRESETS = [
+      { coeffs: [1, -6, 11, -6], roots: [1, 2, 3], fullFactTex: "(x - 1)(x - 2)(x - 3)" },
+      { coeffs: [1, -2, -5, 6], roots: [-2, 1, 3], fullFactTex: "(x + 2)(x - 1)(x - 3)" },
+      { coeffs: [1, 2, -5, -6], roots: [-3, -1, 2], fullFactTex: "(x + 3)(x + 1)(x - 2)" },
+      { coeffs: [2, -3, -8, -3], roots: [-1, -0.5, 3], fullFactTex: "(x + 1)(x - 3)(2x + 1)" },
+      { coeffs: [1, -2, -5, 6], roots: [], fullFactTex: null, custom: true }
+    ];
+
+    const COMBINED_PRESETS = [
+      {
+        title: "2x³ − 8x",
+        rootTex: "2x^3 - 8x",
+        stage1Tex: "2x(x^2 - 4)",
+        stage2Tex: "2x(x - 2)(x + 2)",
+        rule1: "Factor común monomio (2x)",
+        rule2: "Diferencia de cuadrados en (x² − 4)",
+        whyNotStop: "Detenerse en 2x(x² − 4) es incompleto porque el binomio x² − 4 es una diferencia de cuadrados reducible.",
+        tree: {
+          root: "2x³ − 8x",
+          stage1: [
+            { label: "2x", irred: true },
+            { label: "x² − 4", irred: false, children: [{ label: "x − 2", irred: true }, { label: "x + 2", irred: true }] }
+          ]
+        }
+      },
+      {
+        title: "3x² − 12x + 12",
+        rootTex: "3x^2 - 12x + 12",
+        stage1Tex: "3(x^2 - 4x + 4)",
+        stage2Tex: "3(x - 2)^2",
+        rule1: "Factor común numérico (3)",
+        rule2: "Trinomio Cuadrado Perfecto (TCP) en (x² − 4x + 4)",
+        whyNotStop: "El trinomio x² − 4x + 4 tiene raíces x y 2 con doble producto 4x, por lo que se comprime en (x − 2)².",
+        tree: {
+          root: "3x² − 12x + 12",
+          stage1: [
+            { label: "3", irred: true },
+            { label: "x² − 4x + 4", irred: false, children: [{ label: "x − 2", irred: true }, { label: "x − 2", irred: true }] }
+          ]
+        }
+      },
+      {
+        title: "x⁴ − 16",
+        rootTex: "x^4 - 16",
+        stage1Tex: "(x^2 - 4)(x^2 + 4)",
+        stage2Tex: "(x - 2)(x + 2)(x^2 + 4)",
+        rule1: "Primera diferencia de cuadrados: (x²)² − 4²",
+        rule2: "Segunda diferencia de cuadrados en (x² − 4); (x² + 4) es irreducible en ℝ",
+        whyNotStop: "x² − 4 sigue siendo factorizable en (x − 2)(x + 2), mientras que x² + 4 (suma de cuadrados) ya es irreducible en los reales.",
+        tree: {
+          root: "x⁴ − 16",
+          stage1: [
+            { label: "x² − 4", irred: false, children: [{ label: "x − 2", irred: true }, { label: "x + 2", irred: true }] },
+            { label: "x² + 4", irred: true }
+          ]
+        }
+      },
+      {
+        title: "2x³ + 16",
+        rootTex: "2x^3 + 16",
+        stage1Tex: "2(x^3 + 8)",
+        stage2Tex: "2(x + 2)(x^2 - 2x + 4)",
+        rule1: "Factor común numérico (2)",
+        rule2: "Suma de cubos en (x³ + 2³); el trinomio (x² − 2x + 4) es irreducible en ℝ",
+        whyNotStop: "Tras sacar el 2 aparece una suma de cubos x³ + 8; recuerda que el factor cuadrático x² − 2x + 4 tiene Δ = −12 < 0 (irreducible).",
+        tree: {
+          root: "2x³ + 16",
+          stage1: [
+            { label: "2", irred: true },
+            { label: "x³ + 8", irred: false, children: [{ label: "x + 2", irred: true }, { label: "x² − 2x + 4", irred: true }] }
+          ]
+        }
+      },
+      {
+        title: "x⁴ − 5x² + 4",
+        rootTex: "x^4 - 5x^2 + 4",
+        stage1Tex: "(x^2 - 4)(x^2 - 1)",
+        stage2Tex: "(x - 2)(x + 2)(x - 1)(x + 1)",
+        rule1: "Trinomio bicuadrático (dos números que suman −5 y multiplican 4: −4 y −1)",
+        rule2: "Doble diferencia de cuadrados en (x² − 4) y (x² − 1)",
+        whyNotStop: "Ambos factores cuadráticos de la Etapa 1 son diferencias de cuadrados que se descomponen en 4 factores lineales.",
+        tree: {
+          root: "x⁴ − 5x² + 4",
+          stage1: [
+            { label: "x² − 4", irred: false, children: [{ label: "x − 2", irred: true }, { label: "x + 2", irred: true }] },
+            { label: "x² − 1", irred: false, children: [{ label: "x − 1", irred: true }, { label: "x + 1", irred: true }] }
+          ]
+        }
+      },
+      {
+        title: "x³ + 3x² − 4x − 12",
+        rootTex: "x^3 + 3x^2 - 4x - 12",
+        stage1Tex: "(x^2 - 4)(x + 3)",
+        stage2Tex: "(x - 2)(x + 2)(x + 3)",
+        rule1: "Factor común por agrupación: x²(x + 3) − 4(x + 3)",
+        rule2: "Diferencia de cuadrados en (x² − 4)",
+        whyNotStop: "Después de agrupar surge el factor cuadrático (x² − 4), que debe factorizarse en (x − 2)(x + 2).",
+        tree: {
+          root: "x³ + 3x² − 4x − 12",
+          stage1: [
+            { label: "x² − 4", irred: false, children: [{ label: "x − 2", irred: true }, { label: "x + 2", irred: true }] },
+            { label: "x + 3", irred: true }
+          ]
+        }
+      },
+      {
+        title: "5x³ − 15x² − 20x",
+        rootTex: "5x^3 - 15x^2 - 20x",
+        stage1Tex: "5x(x^2 - 3x - 4)",
+        stage2Tex: "5x(x - 4)(x + 1)",
+        rule1: "Factor común monomio (5x)",
+        rule2: "Trinomio x² + bx + c (números −4 y +1)",
+        whyNotStop: "El trinomio interior x² − 3x − 4 tiene raíces enteras 4 y −1, completando la factorización en 3 factores.",
+        tree: {
+          root: "5x³ − 15x² − 20x",
+          stage1: [
+            { label: "5x", irred: true },
+            { label: "x² − 3x − 4", irred: false, children: [{ label: "x − 4", irred: true }, { label: "x + 1", irred: true }] }
+          ]
+        }
+      }
+    ];
+
+    const FRACTION_PRESETS = [
+      {
+        origTex: "\\frac{x^2 - 9}{x^2 - 5x + 6}",
+        factTex: "\\frac{(x - 3)(x + 3)}{(x - 3)(x - 2)}",
+        simpTex: "\\frac{x + 3}{x - 2}",
+        numFactors: [{ text: "x − 3", canceled: true }, { text: "x + 3", canceled: false }],
+        denFactors: [{ text: "x − 3", canceled: true }, { text: "x − 2", canceled: false }],
+        evalNum: (x) => x * x - 9,
+        evalDen: (x) => x * x - 5 * x + 6,
+        evalSimp: (x) => (x + 3) / (x - 2),
+        holes: [{ x: 3, y: 6 }],
+        asymptotes: [2],
+        domainTex: "D = \\mathbb{R} \\setminus \\{2,\\, 3\\}",
+        domainNote: "x = 3 produce 0/0 (hueco removible en (3, 6)); x = 2 anula el denominador simplificado (asíntota vertical)."
+      },
+      {
+        origTex: "\\frac{x^2 + 4x + 4}{x^2 - 4}",
+        factTex: "\\frac{(x + 2)(x + 2)}{(x + 2)(x - 2)}",
+        simpTex: "\\frac{x + 2}{x - 2}",
+        numFactors: [{ text: "x + 2", canceled: true }, { text: "x + 2", canceled: false }],
+        denFactors: [{ text: "x + 2", canceled: true }, { text: "x − 2", canceled: false }],
+        evalNum: (x) => x * x + 4 * x + 4,
+        evalDen: (x) => x * x - 4,
+        evalSimp: (x) => (x + 2) / (x - 2),
+        holes: [{ x: -2, y: 0 }],
+        asymptotes: [2],
+        domainTex: "D = \\mathbb{R} \\setminus \\{-2,\\, 2\\}",
+        domainNote: "x = −2 se cancela dejando un hueco en (−2, 0); x = 2 genera una asíntota vertical."
+      },
+      {
+        origTex: "\\frac{2x^2 - 8}{x^3 - 8}",
+        factTex: "\\frac{2(x - 2)(x + 2)}{(x - 2)(x^2 + 2x + 4)}",
+        simpTex: "\\frac{2(x + 2)}{x^2 + 2x + 4}",
+        numFactors: [{ text: "2", canceled: false }, { text: "x − 2", canceled: true }, { text: "x + 2", canceled: false }],
+        denFactors: [{ text: "x − 2", canceled: true }, { text: "x² + 2x + 4", canceled: false }],
+        evalNum: (x) => 2 * x * x - 8,
+        evalDen: (x) => x * x * x - 8,
+        evalSimp: (x) => (2 * (x + 2)) / (x * x + 2 * x + 4),
+        holes: [{ x: 2, y: 2 / 3 }],
+        asymptotes: [],
+        domainTex: "D = \\mathbb{R} \\setminus \\{2\\}",
+        domainNote: "x = 2 produce un hueco en (2, 0.67). El denominador x² + 2x + 4 nunca es cero en ℝ (no hay asíntotas verticales)."
+      },
+      {
+        origTex: "\\frac{x^3 - x}{x^2 + x}",
+        factTex: "\\frac{x(x + 1)(x - 1)}{x(x + 1)}",
+        simpTex: "x - 1",
+        numFactors: [{ text: "x", canceled: true }, { text: "x + 1", canceled: true }, { text: "x − 1", canceled: false }],
+        denFactors: [{ text: "x", canceled: true }, { text: "x + 1", canceled: true }],
+        evalNum: (x) => x * x * x - x,
+        evalDen: (x) => x * x + x,
+        evalSimp: (x) => x - 1,
+        holes: [{ x: 0, y: -1 }, { x: -1, y: -2 }],
+        asymptotes: [],
+        domainTex: "D = \\mathbb{R} \\setminus \\{-1,\\, 0\\}",
+        domainNote: "Aunque simplifica a la recta y = x − 1, la función original conserva DOS huecos en x = 0 y x = −1."
+      },
+      {
+        origTex: "\\frac{x^2 - 1}{x^2 - 2x + 1}",
+        factTex: "\\frac{(x - 1)(x + 1)}{(x - 1)(x - 1)}",
+        simpTex: "\\frac{x + 1}{x - 1}",
+        numFactors: [{ text: "x − 1", canceled: true }, { text: "x + 1", canceled: false }],
+        denFactors: [{ text: "x − 1", canceled: true }, { text: "x − 1", canceled: false }],
+        evalNum: (x) => x * x - 1,
+        evalDen: (x) => x * x - 2 * x + 1,
+        evalSimp: (x) => (x + 1) / (x - 1),
+        holes: [],
+        asymptotes: [1],
+        domainTex: "D = \\mathbb{R} \\setminus \\{1\\}",
+        domainNote: "Se cancela un factor (x − 1), pero persiste otro (x − 1) en el denominador, generando una asíntota vertical en x = 1."
+      }
+    ];
+
+    // =========================================================================
+    // BANCO DE 8 RETOS TIPO SABER (RESPUESTAS ROTADAS: 2xA, 2xB, 2xC, 2xD)
+    // =========================================================================
+    const SABER_CHALLENGES = [
+      {
+        id: "S1",
+        tab: "ruffini",
+        topicTag: "Teorema del Residuo",
+        statement: "Al dividir el polinomio P(x) = x³ − 2x² − 5x + 6 entre (x − 2) usando la Regla de Ruffini, ¿cuál es el residuo R = P(2) y qué indica esto sobre el binomio (x − 2)?",
+        setup: () => {
+          state.ruffiniPresetIdx = 1;
+          state.rufR = 2;
+          state.rufStep = 4;
+          state.rufShowFullFactor = false;
+        },
+        options: [
+          "R = −4; como R ≠ 0, (x − 2) NO es factor de P(x)",
+          "R = 0; por lo tanto (x − 2) es un factor exacto",
+          "R = 4; por lo tanto P(2) corta el eje x en 4",
+          "R = −6; es el término independiente del polinomio"
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! P(2) = 2³ − 2(2²) − 5(2) + 6 = 8 − 8 − 10 + 6 = −4. Como el residuo es distinto de 0, (x − 2) no es factor.",
+          "Error: 2 no es raíz de P(x); las raíces exactas de este polinomio son −2, 1 y 3.",
+          "Error de signo: −10 + 6 = −4, no +4.",
+          "Confusión: el término independiente 6 corresponde a P(0), no a P(2)."
+        ]
+      },
+      {
+        id: "S2",
+        tab: "ruffini",
+        topicTag: "Relación Gráfica-Factor en Cúbica",
+        statement: "Observa la gráfica de P(x) = x³ − 6x² + 11x − 6. Si la curva corta exactamente al eje horizontal x en los puntos x = 1, x = 2 y x = 3, ¿cuál es la factorización completa de P(x)?",
+        setup: () => {
+          state.ruffiniPresetIdx = 0;
+          state.rufR = 1;
+          state.rufStep = 4;
+          state.rufShowFullFactor = true;
+        },
+        options: [
+          "(x + 1)(x + 2)(x + 3)",
+          "(x − 1)(x − 2)(x − 3)",
+          "(x − 6)(x + 11)(x − 6)",
+          "x(x − 1)(x − 2)"
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Error de signo clásico: si r es raíz (corte en el eje x), el factor correspondiente es (x − r), no (x + r).",
+          "¡Correcto! Por el Teorema del Factor, los cortes en x = 1, 2 y 3 corresponden a los factores (x − 1)(x − 2)(x − 3).",
+          "Error conceptual: usaste los coeficientes del polinomio como si fueran sus raíces.",
+          "Error: x = 0 no es corte con el eje x (P(0) = −6)."
+        ]
+      },
+      {
+        id: "S3",
+        tab: "ruffini",
+        topicTag: "Ruffini en Contexto Geométrico (Volumen)",
+        statement: "El volumen de una caja rectangular está dado por V(x) = x³ + 2x² − 5x − 6. Si la altura de la caja es h(x) = x − 2, al aplicar la Regla de Ruffini con r = 2, ¿qué polinomio representa el área de la base Q(x) = V(x)/(x − 2)?",
+        setup: () => {
+          state.ruffiniPresetIdx = 2;
+          state.rufR = 2;
+          state.rufStep = 4;
+          state.rufShowFullFactor = false;
+        },
+        options: [
+          "x² + 4x + 3 (con residuo R = 0)",
+          "x² − 4x + 3 (con residuo R = 0)",
+          "x² + 2x − 5 (sin usar Ruffini)",
+          "x² + 4x − 3 (con residuo R = −12)"
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! Ruffini con r = 2 sobre [1, 2, −5, −6] arroja cociente [1, 4, 3] y residuo 0, es decir, base x² + 4x + 3.",
+          "Error de signo en la suma intermedia: 2 + 1(2) = +4, no −4.",
+          "Error: simplemente bajaste los coeficientes sin realizar las multiplicaciones por r = 2.",
+          "Error aritmético: −5 + 8 = +3 y −6 + 6 = 0."
+        ]
+      },
+      {
+        id: "S4",
+        tab: "combined",
+        topicTag: "Factorización Combinada Incompleta",
+        statement: "En un examen, un estudiante factorizó el polinomio 2x³ − 8x y escribió como respuesta final 2x(x² − 4). ¿Por qué su respuesta se considera INCOMPLETA?",
+        setup: () => {
+          state.combPresetIdx = 0;
+          state.combStage = 1;
+        },
+        options: [
+          "Porque el factor común correcto era 2x².",
+          "Porque x² − 4 es irreducible en los reales.",
+          "Porque x² − 4 aún es factorizable como diferencia de cuadrados: 2x(x − 2)(x + 2).",
+          "Porque olvidó sumar el término 4x."
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Incorrecto: 8x solo tiene x¹, por lo que el factor común máximo es 2x.",
+          "Falso: x² + 4 es irreducible, pero x² − 4 es una diferencia de cuadrados.",
+          "¡Correcto! Siempre se debe continuar hasta factores irreducibles: 2x(x² − 4) = 2x(x − 2)(x + 2).",
+          "Incorrecto: al expandir 2x(x² − 4) se recupera exactamente 2x³ − 8x."
+        ]
+      },
+      {
+        id: "S5",
+        tab: "combined",
+        topicTag: "Factorización Completa de x⁴ − 16",
+        statement: "Al factorizar completamente el binomio x⁴ − 16 en los números reales ℝ, ¿cuál es su descomposición final en factores irreducibles?",
+        setup: () => {
+          state.combPresetIdx = 2;
+          state.combStage = 1;
+        },
+        options: [
+          "(x − 2)⁴",
+          "(x − 2)(x + 2)(x − 2)(x + 2)",
+          "(x² − 4)(x² − 4)",
+          "(x − 2)(x + 2)(x² + 4)"
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Error clásico: (x − 2)⁴ desarrolla 5 términos, no x⁴ − 16.",
+          "Error grave: factorizaste x² + 4 como si fuera diferencia de cuadrados.",
+          "Error de signo: (x² − 4)² = x⁴ − 8x² + 16.",
+          "¡Correcto! x⁴ − 16 = (x² − 4)(x² + 4) = (x − 2)(x + 2)(x² + 4), donde x² + 4 es irreducible en ℝ."
+        ]
+      },
+      {
+        id: "S6",
+        tab: "combined",
+        topicTag: "Agrupación + Diferencia de Cuadrados",
+        statement: "El polinomio de 4 términos x³ + 3x² − 4x − 12 se factoriza primero por agrupación obteniendo (x² − 4)(x + 3). ¿Cuál es su factorización completa?",
+        setup: () => {
+          state.combPresetIdx = 5;
+          state.combStage = 1;
+        },
+        options: [
+          "(x − 4)(x + 1)(x + 3)",
+          "(x − 2)(x + 2)(x + 3)",
+          "(x − 2)²(x + 3)",
+          "(x² − 4)(x + 3) ya es irreducible"
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Error: (x − 4)(x + 1) = x² − 3x − 4, no x² − 4.",
+          "¡Correcto! Al descomponer la diferencia de cuadrados x² − 4 se obtiene (x − 2)(x + 2)(x + 3).",
+          "Error de signo: (x − 2)² = x² − 4x + 4.",
+          "Incompleto: x² − 4 todavía puede factorizarse."
+        ]
+      },
+      {
+        id: "S7",
+        tab: "fractions",
+        topicTag: "Simplificación en Contexto Geométrico",
+        statement: "Un terreno rectangular tiene un área A(x) = x² − 9 y una altura h(x) = x² − 5x + 6. ¿Qué expresión simplificada representa la base b(x) = A(x)/h(x) y qué valores de x están prohibidos en el dominio original?",
+        setup: () => {
+          state.fracPresetIdx = 0;
+          state.fracStep = 0;
+          state.fracX = 3;
+        },
+        options: [
+          "(x − 3)/(x − 2), con x ≠ 2",
+          "(x + 3)/(x + 2), con x ≠ −2",
+          "(x + 3)/(x − 2), con x ≠ 2 y x ≠ 3",
+          "−9/(−5x + 6), cancelando x²"
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Error: cancelaste el factor equivocado y olvidaste la restricción del hueco x ≠ 3.",
+          "Error de signos al factorizar x² − 5x + 6 = (x − 3)(x − 2).",
+          "¡Correcto! [(x−3)(x+3)] / [(x−3)(x−2)] = (x+3)/(x−2), manteniendo x ≠ 3 (hueco) y x ≠ 2 (asíntota).",
+          "Error clásico ilegal: jamás se puede cancelar x² cuando está restando como sumando."
+        ]
+      },
+      {
+        id: "S8",
+        tab: "fractions",
+        topicTag: "Dominio y Huecos en Fracciones Algebraicas",
+        statement: "Al simplificar f(x) = (x³ − x)/(x² + x) se obtiene la expresión lineal x − 1. Si evaluamos la función original en x = 0 y en x = −1, ¿cuál afirmación es verdadera?",
+        setup: () => {
+          state.fracPresetIdx = 3;
+          state.fracStep = 0;
+          state.fracX = 0;
+        },
+        options: [
+          "f(0) = −1 y f(−1) = −2 porque la expresión simplificada es x − 1.",
+          "La función tiene dos asíntotas verticales en x = 0 y x = −1.",
+          "El dominio son todos los reales ℝ sin ninguna restricción.",
+          "f(0) y f(−1) son indeterminaciones 0/0 (dos huecos), por lo que el dominio excluye x = 0 y x = −1."
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Trampa clásica de Prueba Saber: la simplificación solo coincide con f(x) fuera de los ceros del denominador original.",
+          "Error: como ambos factores x y (x + 1) se cancelan completamente, generan huecos (0/0), no asíntotas verticales.",
+          "Falso: el denominador original x² + x se anula en 0 y −1.",
+          "¡Correcto! La función simplifica a x − 1 para todo x ∈ ℝ \\ {−1, 0}, presentando dos huecos en (0, −1) y (−1, −2)."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const state = {
+      activeTab: "ruffini", // 'ruffini' | 'combined' | 'fractions'
+
+      // Tab 1: Ruffini
+      ruffiniPresetIdx: 0,
+      customCoeffs: [1, -2, -5, 6],
+      rufR: 2,
+      rufStep: 4, // 0..4 (4 = completo)
+      rufShowFullFactor: false,
+
+      // Tab 2: Factorización Combinada
+      combPresetIdx: 0,
+      combStage: 2, // 0, 1, 2
+
+      // Tab 3: Fracciones Algebraicas
+      fracPresetIdx: 0,
+      fracStep: 2, // 0, 1, 2
+      fracX: 3.0,
+
+      // Reto Tipo Saber
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN PRINCIPAL
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelRuffini").classList.toggle("hidden", tabName !== "ruffini");
+      document.getElementById("panelCombined").classList.toggle("hidden", tabName !== "combined");
+      document.getElementById("panelFractions").classList.toggle("hidden", tabName !== "fractions");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: REGLA DE RUFFINI Y TEOREMA DEL RESIDUO
+    // =========================================================================
+    function getActiveRuffiniCoeffs() {
+      const preset = RUFFINI_PRESETS[state.ruffiniPresetIdx];
+      return preset.custom ? state.customCoeffs : preset.coeffs;
+    }
+
+    function computeRuffini(coeffs, r) {
+      const top = coeffs;
+      const mult = [null];
+      const bot = [top[0]];
+      for (let i = 1; i < top.length; i++) {
+        const m = bot[i - 1] * r;
+        mult.push(m);
+        bot.push(top[i] + m);
+      }
+      return { top, mult, bot, quotient: bot.slice(0, -1), remainder: bot[bot.length - 1] };
+    }
+
+    function renderRuffiniTab() {
+      const preset = RUFFINI_PRESETS[state.ruffiniPresetIdx];
+      const coeffs = getActiveRuffiniCoeffs();
+      const r = state.rufR;
+      const locked = state.resultLocked;
+      const res = computeRuffini(coeffs, r);
+
+      document.getElementById("ruffiniCustomSliders").classList.toggle("hidden", !preset.custom);
+      document.getElementById("valRufR").textContent = `r = ${fmtNum(r, 1)}`;
+      renderMath(document.getElementById("ruffiniBadge"), `r = ${fmtNum(r, 1)}`, false);
+
+      // Divisores enteros de d
+      const divs = getIntegerDivisors(coeffs[3]);
+      const pillsEl = document.getElementById("ruffiniDivisorsPills");
+      pillsEl.innerHTML = divs.map(d => `
+        <button type="button" data-divr="${d}" class="ruf-div-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${Math.abs(r - d) < 1e-6 ? 'bg-blue-700 text-white shadow-2xs' : 'bg-white hover:bg-blue-100 text-blue-900 border border-blue-200'}">
+          ${d > 0 ? "+" + d : d}
+        </button>
+      `).join("");
+      pillsEl.querySelectorAll(".ruf-div-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.rufR = Number(btn.getAttribute("data-divr"));
+          document.getElementById("sliderRufR").value = state.rufR;
+          state.rufStep = 4;
+          renderRuffiniTab();
+        });
+      });
+
+      document.getElementById("rufStepBadge").textContent = state.rufStep >= 4 ? "Completo" : `Paso ${state.rufStep} / 4`;
+
+      // Estado del residuo
+      const isRoot = Math.abs(res.remainder) < 1e-6;
+      const remBadge = document.getElementById("ruffiniRemStatus");
+      if (locked) {
+        remBadge.textContent = "🔒 Residuo oculto";
+        remBadge.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+      } else if (isRoot) {
+        remBadge.textContent = `✓ ¡Raíz exacta! ${formatFactorXMinusR(r)} es factor`;
+        remBadge.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+      } else {
+        remBadge.textContent = `Residuo R = ${fmtNum(res.remainder, 2)} ≠ 0`;
+        remBadge.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+      }
+
+      // Panel KaTeX
+      const polyTex = formatPolyTex(coeffs);
+      renderMath(document.getElementById("rufKatexPoly"), `P(x) = ${polyTex}`, false);
+
+      if (locked) {
+        renderMath(document.getElementById("rufKatexRem"), `P(${fmtNum(r, 1)}) = R = ?`, false);
+        renderMath(document.getElementById("rufKatexAlgo"), `P(x) = ${formatFactorXMinusR(r)} \\cdot Q(x) + R = ?`, false);
+        document.getElementById("rufFullFactorBox").classList.add("hidden");
+      } else {
+        renderMath(document.getElementById("rufKatexRem"), `P(${fmtNum(r, 1)}) = ${fmtNum(res.remainder, 2)}`, false);
+        const qTex = formatPolyTex(res.quotient);
+        const remPart = isRoot ? "" : (res.remainder > 0 ? ` + ${fmtNum(res.remainder, 2)}` : ` - ${fmtNum(Math.abs(res.remainder), 2)}`);
+        renderMath(document.getElementById("rufKatexAlgo"), `P(x) = ${formatFactorXMinusR(r)}(${qTex})${remPart}`, false);
+
+        const fullBox = document.getElementById("rufFullFactorBox");
+        if (state.rufShowFullFactor) {
+          fullBox.classList.remove("hidden");
+          if (preset.fullFactTex) {
+            renderMath(document.getElementById("rufKatexFullFact"), `P(x) = ${preset.fullFactTex}`, false);
+          } else {
+            renderMath(document.getElementById("rufKatexFullFact"), isRoot ? `P(x) = ${formatFactorXMinusR(r)}(${qTex})` : `\\text{Busca una raíz exacta } (R = 0) \\text{ primero}`, false);
+          }
+        } else {
+          fullBox.classList.add("hidden");
+        }
+      }
+
+      drawRuffiniGridSvg(res, r, state.rufStep, locked);
+      drawRuffiniGraphSvg(coeffs, r, res.remainder, preset.roots, locked);
+    }
+
+    function drawRuffiniGridSvg(res, r, step, locked) {
+      const svg = document.getElementById("ruffiniGridSvg");
+      const colX = [132, 206, 280, 354];
+      const yTop = 62, yMid = 128, yLine = 152, yBot = 192;
+      const isRoot = Math.abs(res.remainder) < 1e-6;
+
+      let out = `
+        <!-- Ejes de la caja de Ruffini -->
+        <line x1="90" y1="36" x2="90" y2="${yLine}" stroke="#1e293b" stroke-width="2.5" />
+        <line x1="28" y1="${yLine}" x2="395" y2="${yLine}" stroke="#1e293b" stroke-width="2.5" />
+
+        <!-- Caja izquierda para r -->
+        <rect x="26" y="106" width="54" height="34" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+        <text x="53" y="128" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="800">${fmtNum(r, 1)}</text>
+        <text x="53" y="96" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">r</text>
+
+        <!-- Etiquetas de grado -->
+        <text x="${colX[0]}" y="34" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">x³</text>
+        <text x="${colX[1]}" y="34" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">x²</text>
+        <text x="${colX[2]}" y="34" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">x</text>
+        <text x="${colX[3]}" y="34" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">indep.</text>
+      `;
+
+      // Fila superior (coeficientes)
+      for (let i = 0; i < 4; i++) {
+        out += `<text x="${colX[i]}" y="${yTop}" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">${fmtNum(res.top[i], 2)}</text>`;
+      }
+
+      if (locked) {
+        out += `
+          <rect x="115" y="166" width="265" height="44" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="247" y="193" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">🔒 Cociente y Residuo ocultos</text>
+        `;
+        svg.innerHTML = out;
+        return;
+      }
+
+      // Columna 0: baja directo en step >= 1
+      if (step >= 1) {
+        out += `
+          <line x1="${colX[0]}" y1="74" x2="${colX[0]}" y2="168" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3" />
+          <text x="${colX[0]}" y="${yBot}" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">${fmtNum(res.bot[0], 2)}</text>
+        `;
+      }
+
+      // Columnas 1, 2, 3 según step >= i + 1
+      for (let i = 1; i < 4; i++) {
+        if (step >= i + 1) {
+          // Flecha curva desde bot[i-1] hacia mult[i]
+          const x1 = colX[i - 1] + 12, y1 = yBot - 14;
+          const x2 = colX[i] - 14, y2 = yMid + 4;
+          out += `
+            <path d="M ${x1} ${y1} Q ${(x1 + x2) / 2} ${y1 - 24} ${x2} ${y2}" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="3 2" />
+            <text x="${colX[i]}" y="${yMid}" text-anchor="middle" fill="#2563eb" font-size="13.5" font-weight="700">${fmtNum(res.mult[i], 2)}</text>
+          `;
+          if (i < 3) {
+            out += `<text x="${colX[i]}" y="${yBot}" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">${fmtNum(res.bot[i], 2)}</text>`;
+          } else {
+            // Caja de residuo R
+            const rFill = isRoot ? "#d1fae5" : "#fef3c7";
+            const rStroke = isRoot ? "#059669" : "#d97706";
+            const rText = isRoot ? "#065f46" : "#92400e";
+            out += `
+              <rect x="${colX[3] - 32}" y="${yBot - 22}" width="64" height="32" rx="8" fill="${rFill}" stroke="${rStroke}" stroke-width="2" />
+              <text x="${colX[3]}" y="${yBot}" text-anchor="middle" fill="${rText}" font-size="15" font-weight="800">${fmtNum(res.remainder, 2)}</text>
+              <text x="${colX[3]}" y="${yBot + 26}" text-anchor="middle" fill="${rText}" font-size="10" font-weight="800">R = P(r)</text>
+            `;
+          }
+        }
+      }
+
+      // Etiqueta cociente Q(x)
+      if (step >= 3) {
+        out += `<text x="${colX[1]}" y="232" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">Coeficientes de Q(x)</text>`;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function drawRuffiniGraphSvg(coeffs, r, rem, knownRoots, locked) {
+      const svg = document.getElementById("ruffiniGraphSvg");
+      const W = 420, H = 270;
+      const pad = 34;
+      const xMin = -5, xMax = 5, yMin = -15, yMax = 15;
+      const mapX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+      const evalP = (x) => coeffs[0] * x * x * x + coeffs[1] * x * x + coeffs[2] * x + coeffs[3];
+
+      let out = "";
+      // Cuadrícula suave
+      for (let gx = -4; gx <= 4; gx++) {
+        const px = mapX(gx);
+        out += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      for (let gy = -12; gy <= 12; gy += 4) {
+        const py = mapY(gy);
+        out += `<line x1="${pad}" y1="${py}" x2="${W - pad}" y2="${py}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+
+      // Ejes coordenados
+      const ox = mapX(0), oy = mapY(0);
+      out += `
+        <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#475569" stroke-width="1.6" />
+        <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#475569" stroke-width="1.6" />
+        <text x="${W - pad + 6}" y="${oy + 4}" fill="#334155" font-size="10" font-weight="700">x</text>
+        <text x="${ox + 6}" y="${pad - 6}" fill="#334155" font-size="10" font-weight="700">y</text>
+      `;
+
+      // Etiquetas eje X
+      for (let gx = -4; gx <= 4; gx += 2) {
+        if (gx === 0) continue;
+        out += `<text x="${mapX(gx)}" y="${oy + 14}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${gx}</text>`;
+      }
+
+      // Curva y = P(x)
+      let pathD = "";
+      let drawing = false;
+      for (let i = 0; i <= 160; i++) {
+        const x = xMin + (i / 160) * (xMax - xMin);
+        const y = evalP(x);
+        if (y >= yMin - 2 && y <= yMax + 2) {
+          const px = mapX(x).toFixed(1);
+          const py = Math.max(pad, Math.min(H - pad, mapY(y))).toFixed(1);
+          pathD += drawing ? ` L ${px} ${py}` : `M ${px} ${py}`;
+          drawing = true;
+        } else {
+          drawing = false;
+        }
+      }
+      out += `<path d="${pathD}" fill="none" stroke="#2563eb" stroke-width="2.4" />`;
+
+      // Puntos de corte con el eje x (raíces conocidas)
+      knownRoots.forEach(rt => {
+        if (rt >= xMin && rt <= xMax) {
+          out += `<circle cx="${mapX(rt)}" cy="${oy}" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.4" />`;
+        }
+      });
+
+      // Segmento vertical en x = r hacia (r, P(r))
+      if (!locked && r >= xMin && r <= xMax) {
+        const prx = mapX(r);
+        const clampedY = Math.max(yMin, Math.min(yMax, rem));
+        const pry = mapY(clampedY);
+        const isRoot = Math.abs(rem) < 1e-6;
+        const col = isRoot ? "#059669" : "#d97706";
+        out += `
+          <line x1="${prx}" y1="${oy}" x2="${prx}" y2="${pry}" stroke="${col}" stroke-width="2.2" stroke-dasharray="4 3" />
+          <circle cx="${prx}" cy="${pry}" r="5.5" fill="${col}" stroke="#ffffff" stroke-width="1.6" />
+          <rect x="${Math.min(W - 115, Math.max(pad, prx - 42))}" y="${Math.max(pad, pry - 26)}" width="94" height="20" rx="6" fill="${col}" />
+          <text x="${Math.min(W - 68, Math.max(pad + 47, prx + 5))}" y="${Math.max(pad + 14, pry - 12)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">
+            P(${fmtNum(r, 1)}) = ${fmtNum(rem, 1)}
+          </text>
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 2: FACTORIZACIÓN COMBINADA (MULTIETAPA)
+    // =========================================================================
+    function renderCombinedTab() {
+      const p = COMBINED_PRESETS[state.combPresetIdx];
+      const stage = state.combStage;
+      const locked = state.resultLocked;
+
+      // Lista de 7 presets
+      const listEl = document.getElementById("combinedPresetList");
+      listEl.innerHTML = COMBINED_PRESETS.map((item, idx) => `
+        <button type="button" data-cidx="${idx}" class="comb-preset-btn text-left px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${idx === state.combPresetIdx ? 'bg-blue-700 text-white shadow-xs' : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border border-slate-200'}">
+          ${idx + 1}. ${escapeHtml(item.title)}
+        </button>
+      `).join("");
+      listEl.querySelectorAll(".comb-preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.combPresetIdx = Number(btn.getAttribute("data-cidx"));
+          state.combStage = 2;
+          renderCombinedTab();
+        });
+      });
+
+      document.getElementById("combStagePill").textContent = `Etapa ${stage} / 2`;
+      document.querySelectorAll(".comb-stage-btn").forEach(btn => {
+        const s = Number(btn.getAttribute("data-stage"));
+        btn.className = s === stage
+          ? "comb-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          : "comb-stage-btn py-2 px-1.5 rounded-lg text-[11px] font-bold bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 transition cursor-pointer";
+      });
+
+      // KaTeX principal y explicación
+      const mainEl = document.getElementById("combMainKatex");
+      const ruleEl = document.getElementById("combRuleExplanation");
+
+      if (locked) {
+        renderMath(mainEl, `${p.rootTex} = ${p.stage1Tex} = ?`, true);
+        ruleEl.textContent = "Analiza la Etapa 1 y responde el Reto Tipo Saber en el panel superior para desbloquear la factorización completa.";
+      } else if (stage === 0) {
+        renderMath(mainEl, p.rootTex, true);
+        ruleEl.innerHTML = `<strong>Etapa 0 (Original):</strong> Polinomio sin factorizar. Presiona <em>Siguiente Etapa</em> para aplicar el primer paso (${escapeHtml(p.rule1)}).`;
+      } else if (stage === 1) {
+        renderMath(mainEl, `${p.rootTex} = ${p.stage1Tex}`, true);
+        ruleEl.innerHTML = `<strong>Etapa 1 (${escapeHtml(p.rule1)}):</strong> ${escapeHtml(p.whyNotStop)}`;
+      } else {
+        renderMath(mainEl, `${p.rootTex} = ${p.stage1Tex} = ${p.stage2Tex}`, true);
+        ruleEl.innerHTML = `<strong>Etapa 2 — Factorización Completa (${escapeHtml(p.rule2)}):</strong> Todos los factores finales son irreducibles en los números reales ℝ.`;
+      }
+
+      drawCombinedTreeSvg(p.tree, locked ? 1 : stage, locked);
+    }
+
+    function drawCombinedTreeSvg(tree, stage, locked) {
+      const svg = document.getElementById("combinedTreeSvg");
+      const rootX = 370, rootY = 46;
+      const lvl1Y = 148, lvl2Y = 252;
+
+      const drawNode = (cx, cy, w, text, styleType) => {
+        const styles = {
+          root: { fill: "#1e3a8a", stroke: "#0f172a", text: "#ffffff" },
+          reducible: { fill: "#fef3c7", stroke: "#d97706", text: "#92400e" },
+          irreducible: { fill: "#d1fae5", stroke: "#059669", text: "#065f46" },
+          locked: { fill: "#f1f5f9", stroke: "#94a3b8", text: "#475569" }
+        };
+        const st = styles[styleType];
+        return `
+          <rect x="${cx - w / 2}" y="${cy - 20}" width="${w}" height="40" rx="10" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2" />
+          <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="${st.text}" font-size="13" font-weight="800">${escapeHtml(text)}</text>
+        `;
+      };
+
+      let out = drawNode(rootX, rootY, 190, tree.root, "root");
+
+      if (stage >= 1) {
+        const s1 = tree.stage1;
+        const xPositions1 = s1.length === 2 ? [210, 530] : [370];
+
+        s1.forEach((node, idx) => {
+          const nx = xPositions1[idx];
+          out += `<line x1="${rootX}" y1="${rootY + 20}" x2="${nx}" y2="${lvl1Y - 20}" stroke="#64748b" stroke-width="2" />`;
+          out += drawNode(nx, lvl1Y, 140, node.label, node.irred ? "irreducible" : "reducible");
+
+          if (stage >= 2 && node.children) {
+            const cCount = node.children.length;
+            const spread = 155;
+            node.children.forEach((ch, cIdx) => {
+              const cx = nx + (cIdx === 0 ? -spread / 2 : spread / 2);
+              out += `<line x1="${nx}" y1="${lvl1Y + 20}" x2="${cx}" y2="${lvl2Y - 20}" stroke="#059669" stroke-width="2" />`;
+              out += drawNode(cx, lvl2Y, 118, ch.label, "irreducible");
+            });
+          } else if (locked && !node.irred) {
+            out += `<line x1="${nx}" y1="${lvl1Y + 20}" x2="${nx}" y2="${lvl2Y - 20}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" />`;
+            out += drawNode(nx, lvl2Y, 130, "🔒 ?", "locked");
+          }
+        });
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 3: FRACCIONES ALGEBRAICAS Y DOMINIO
+    // =========================================================================
+    function renderFractionsTab() {
+      const f = FRACTION_PRESETS[state.fracPresetIdx];
+      const step = state.fracStep;
+      const xVal = state.fracX;
+      const locked = state.resultLocked;
+
+      document.getElementById("valFracX").textContent = `x = ${xVal.toFixed(1)}`;
+      document.getElementById("fracDomainPill").textContent = locked ? "Dominio: ?" : `${f.holes.length} hueco(s) · ${f.asymptotes.length} asíntota(s)`;
+
+      document.querySelectorAll(".frac-step-btn").forEach(btn => {
+        const s = Number(btn.getAttribute("data-fstep"));
+        btn.className = s === step
+          ? "frac-step-btn py-2 px-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          : "frac-step-btn py-2 px-1 rounded-lg text-[11px] font-bold bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 transition cursor-pointer";
+      });
+
+      // Advertencia de cancelación ilegal
+      renderMath(document.getElementById("illegalCancelKatex"), "\\frac{x^2 - 9}{x^2 - 5x + 6} \\neq \\frac{-9}{-5x + 6}", false);
+
+      // Chips de factores y KaTeX paso a paso
+      const chipsEl = document.getElementById("fracChipsVisual");
+      const stepKatexEl = document.getElementById("fracStepKatex");
+
+      if (locked) {
+        chipsEl.innerHTML = `<div class="text-xs font-bold text-amber-900 bg-amber-100 px-4 py-3 rounded-xl border border-amber-300">🔒 Responde el Reto Tipo Saber para ver la cancelación</div>`;
+        renderMath(stepKatexEl, `${f.origTex} = ?`, true);
+        renderMath(document.getElementById("fracDomainKatex"), "D = ?", false);
+        document.getElementById("fracDomainExplanation").textContent = "El dominio y las restricciones se revelarán al responder el reto.";
+      } else {
+        const renderChip = (item, isCanceledStep) => {
+          const strike = isCanceledStep && item.canceled;
+          const cls = strike
+            ? "bg-amber-100 text-amber-900 border-amber-400 line-through opacity-75"
+            : "bg-blue-100 text-blue-950 border-blue-300";
+          return `<span class="px-2.5 py-1 rounded-lg border font-bold text-xs ${cls}">(${escapeHtml(item.text)})</span>`;
+        };
+
+        if (step === 0) {
+          chipsEl.innerHTML = `<div class="text-xs text-slate-500 font-semibold">Presiona <strong>2. Factorizar</strong> para descomponer P(x) y Q(x) en factores.</div>`;
+          renderMath(stepKatexEl, f.origTex, true);
+        } else {
+          const isCancel = step === 2;
+          chipsEl.innerHTML = `
+            <div class="flex flex-wrap justify-center gap-1.5">${f.numFactors.map(it => renderChip(it, isCancel)).join("")}</div>
+            <div class="w-4/5 h-0.5 bg-slate-800 rounded"></div>
+            <div class="flex flex-wrap justify-center gap-1.5">${f.denFactors.map(it => renderChip(it, isCancel)).join("")}</div>
+          `;
+          renderMath(stepKatexEl, isCancel ? `${f.origTex} = ${f.factTex} = ${f.simpTex}` : `${f.origTex} = ${f.factTex}`, true);
+        }
+
+        renderMath(document.getElementById("fracDomainKatex"), f.domainTex, false);
+        document.getElementById("fracDomainExplanation").textContent = f.domainNote;
+      }
+
+      // Sonda de evaluación en x = xVal
+      const numV = f.evalNum(xVal);
+      const denV = f.evalDen(xVal);
+      const isHole = f.holes.some(h => Math.abs(h.x - xVal) < 1e-6);
+      const isAsym = f.asymptotes.some(a => Math.abs(a - xVal) < 1e-6);
+      const probeEl = document.getElementById("fracProbeOutput");
+
+      if (isHole) {
+        const hObj = f.holes.find(h => Math.abs(h.x - xVal) < 1e-6);
+        probeEl.innerHTML = `
+          <div class="text-amber-800 font-extrabold">Original: 0 / 0 (Indeterminado — Hueco)</div>
+          <div class="text-slate-600">Límite / Simplificada: <strong>${fmtNum(hObj.y, 2)}</strong> (punto vacío)</div>
+        `;
+      } else if (isAsym) {
+        probeEl.innerHTML = `
+          <div class="text-rose-700 font-extrabold">Original: ${fmtNum(numV, 2)} / 0 (Indefinido — Asíntota Vertical)</div>
+          <div class="text-slate-600">La función tiende a ±∞ al acercarse a x = ${fmtNum(xVal, 1)}</div>
+        `;
+      } else {
+        const val = f.evalSimp(xVal);
+        probeEl.innerHTML = `
+          <div class="text-blue-900 font-bold">Original P(x)/Q(x): ${fmtNum(numV, 2)} / ${fmtNum(denV, 2)} = <strong>${fmtNum(val, 2)}</strong></div>
+          <div class="text-emerald-700 font-bold">Simplificada: <strong>${fmtNum(val, 2)}</strong> ✓ Coincide</div>
+        `;
+      }
+
+      drawFractionGraphSvg(f, xVal, locked);
+    }
+
+    function drawFractionGraphSvg(f, xVal, locked) {
+      const svg = document.getElementById("fracGraphSvg");
+      const W = 420, H = 290, pad = 34;
+      const xMin = -5, xMax = 5, yMin = -8, yMax = 8;
+      const mapX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+
+      let out = "";
+      for (let gx = -4; gx <= 4; gx++) {
+        out += `<line x1="${mapX(gx)}" y1="${pad}" x2="${mapX(gx)}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      for (let gy = -6; gy <= 6; gy += 2) {
+        out += `<line x1="${pad}" y1="${mapY(gy)}" x2="${W - pad}" y2="${mapY(gy)}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+
+      const ox = mapX(0), oy = mapY(0);
+      out += `
+        <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#475569" stroke-width="1.6" />
+        <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#475569" stroke-width="1.6" />
+      `;
+      for (let gx = -4; gx <= 4; gx += 2) {
+        if (gx === 0) continue;
+        out += `<text x="${mapX(gx)}" y="${oy + 14}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${gx}</text>`;
+      }
+
+      // Asíntotas verticales (línea roja punteada)
+      if (!locked) {
+        f.asymptotes.forEach(ax => {
+          const px = mapX(ax);
+          out += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${H - pad}" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 4" />`;
+        });
+      }
+
+      // Curva de la función racional (cortando en asíntotas)
+      let pathD = "";
+      let drawing = false;
+      for (let i = 0; i <= 200; i++) {
+        const x = xMin + (i / 200) * (xMax - xMin);
+        const nearAsym = f.asymptotes.some(a => Math.abs(x - a) < 0.08);
+        if (nearAsym) { drawing = false; continue; }
+        const y = f.evalSimp(x);
+        if (Number.isFinite(y) && y >= yMin && y <= yMax) {
+          const px = mapX(x).toFixed(1), py = mapY(y).toFixed(1);
+          pathD += drawing ? ` L ${px} ${py}` : `M ${px} ${py}`;
+          drawing = true;
+        } else {
+          drawing = false;
+        }
+      }
+      out += `<path d="${pathD}" fill="none" stroke="#2563eb" stroke-width="2.4" />`;
+
+      // Huecos (círculos blancos con borde ámbar)
+      if (!locked) {
+        f.holes.forEach(h => {
+          if (h.x >= xMin && h.x <= xMax && h.y >= yMin && h.y <= yMax) {
+            out += `<circle cx="${mapX(h.x)}" cy="${mapY(h.y)}" r="5.5" fill="#ffffff" stroke="#d97706" stroke-width="2.5" />`;
+          }
+        });
+      }
+
+      // Sonda móvil en x = xVal
+      const isAsym = f.asymptotes.some(a => Math.abs(a - xVal) < 1e-6);
+      const isHole = f.holes.some(h => Math.abs(h.x - xVal) < 1e-6);
+      if (!isAsym && !isHole) {
+        const yv = f.evalSimp(xVal);
+        if (yv >= yMin && yv <= yMax) {
+          out += `<circle cx="${mapX(xVal)}" cy="${mapY(yv)}" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.6" />`;
+        }
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (BLOQUEO PEDAGÓGICO Y DESBLOQUEO)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllInputsFromState();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultado oculto hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").textContent = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) state.saberScore += 1;
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore} / ${state.saberTotal}`;
+
+          state.resultLocked = false;
+          if (q.tab === "combined") state.combStage = 2;
+          if (q.tab === "fractions") state.fracStep = 2;
+
+          document.getElementById("saberLockBadge").textContent = "🔓 Resultado desbloqueado en el simulador";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `<strong>${isCorrect ? "¡Excelente!" : "Analicemos el distractor:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}`;
+
+          addLogEntry(q.tab.toUpperCase(), `Reto ${q.id}`, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(tab, actId, selected, correctOpt, result) {
+      const ts = new Date().toLocaleTimeString("es-CO", { hour12: false });
+      state.logEntries.push({ ts, tab, actId, selected, correctOpt, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Explora los módulos o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${r.ts}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.tab)}</td>
+          <td class="py-2 px-4 text-slate-700">${escapeHtml(r.actId)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.selected)} (Clave: ${escapeHtml(r.correctOpt)})</td>
+          <td class="py-2 px-4 font-semibold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-slate-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = ["Timestamp,Modulo,Tab,Actividad_ID,Opcion_Seleccionada,Opcion_Correcta,Resultado"];
+      state.logEntries.forEach(r => {
+        const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+        lines.push([esc(r.ts), esc("Modulo 1C"), esc(r.tab), esc(r.actId), esc(r.selected), esc(r.correctOpt), esc(r.result)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_algebra_modulo1c.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_algebra_modulo1c.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllInputsFromState() {
+      document.getElementById("ruffiniPresetSelect").value = String(state.ruffiniPresetIdx);
+      document.getElementById("sliderRufR").value = state.rufR;
+      document.getElementById("fracPresetSelect").value = String(state.fracPresetIdx);
+      document.getElementById("sliderFracX").value = state.fracX;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "ruffini") renderRuffiniTab();
+      if (state.activeTab === "combined") renderCombinedTab();
+      if (state.activeTab === "fractions") renderFractionsTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.getElementById("ruffiniPresetSelect").addEventListener("change", (e) => {
+      state.ruffiniPresetIdx = Number(e.target.value);
+      state.rufStep = 4;
+      state.rufShowFullFactor = false;
+      renderRuffiniTab();
+    });
+
+    ["sliderRufA", "sliderRufB", "sliderRufC", "sliderRufD"].forEach((id, idx) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        state.customCoeffs[idx] = v;
+        document.getElementById(["valRufA", "valRufB", "valRufC", "valRufD"][idx]).textContent = v;
+        renderRuffiniTab();
+      });
+    });
+
+    document.getElementById("sliderRufR").addEventListener("input", (e) => {
+      state.rufR = Number(e.target.value);
+      state.rufStep = 4;
+      renderRuffiniTab();
+    });
+
+    document.getElementById("btnRufStep").addEventListener("click", () => {
+      state.rufStep = state.rufStep >= 4 ? 1 : state.rufStep + 1;
+      renderRuffiniTab();
+    });
+
+    document.getElementById("btnRufFull").addEventListener("click", () => {
+      state.rufStep = 4;
+      renderRuffiniTab();
+    });
+
+    document.getElementById("btnRufFullFactor").addEventListener("click", () => {
+      if (state.resultLocked) { showToast("Responde primero el Reto Tipo Saber."); return; }
+      state.rufShowFullFactor = !state.rufShowFullFactor;
+      renderRuffiniTab();
+    });
+
+    // Tab 2 Listeners
+    document.querySelectorAll(".comb-stage-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.combStage = Number(btn.getAttribute("data-stage"));
+        renderCombinedTab();
+      });
+    });
+
+    document.getElementById("btnCombNextStage").addEventListener("click", () => {
+      state.combStage = (state.combStage + 1) % 3;
+      renderCombinedTab();
+    });
+
+    // Tab 3 Listeners
+    document.getElementById("fracPresetSelect").addEventListener("change", (e) => {
+      state.fracPresetIdx = Number(e.target.value);
+      renderFractionsTab();
+    });
+
+    document.querySelectorAll(".frac-step-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.fracStep = Number(btn.getAttribute("data-fstep"));
+        renderFractionsTab();
+      });
+    });
+
+    document.getElementById("sliderFracX").addEventListener("input", (e) => {
+      state.fracX = Number(e.target.value);
+      renderFractionsTab();
+    });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnNewSaberChallenge").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnCloseSaberCard").addEventListener("click", () => {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    });
+
+    document.getElementById("btnRecordFinding").addEventListener("click", () => {
+      if (state.resultLocked) { showToast("Responde primero el reto activo antes de guardar."); return; }
+      if (state.activeTab === "ruffini") {
+        addLogEntry("RUFFINI", "Exploración", `r=${state.rufR}`, "-", "Registrado");
+      } else if (state.activeTab === "combined") {
+        addLogEntry("COMBINADA", "Exploración", COMBINED_PRESETS[state.combPresetIdx].title, "-", "Registrado");
+      } else {
+        addLogEntry("FRACCIONES", "Exploración", `Preset ${state.fracPresetIdx + 1}, x=${state.fracX}`, "-", "Registrado");
+      }
+      showToast("Hallazgo guardado en la bitácora.");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      syncAllInputsFromState();
+      switchTab("ruffini");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Aritmética — Módulo 1: Números Enteros (ℤ) y Operaciones</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX para fórmulas matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes chipPopIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      75% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .chip-animate {
+      animation: chipPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Tooltip flotante -->
+  <div id="chartTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-xl px-3 py-2 shadow-xl border border-slate-700 backdrop-blur-sm max-w-xs"></div>
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Recta Numérica Vectorial -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="3" y1="15" x2="21" y2="15" stroke-linecap="round" />
+              <line x1="12" y1="12" x2="12" y2="18" stroke-linecap="round" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10h6m0 0l-2-2m2 2l-2 2" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6H7m0 0l2-2M7 6l2 2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Laboratorio de Matemáticas · Grado 7° — Módulo 1: Números Enteros ($\mathbb{Z}$)
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Aritmética y Pensamiento Numérico</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Aritmética — Números Enteros ($\mathbb{Z}$) y Operaciones
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Escenarios Sincronizados, Recta Vectorial, Fichas Bicolores y Retos Tipo Saber
+            </p>
+          </div>
+        </div>
+
+        <!-- Marcador de Puntos Modo Reto Saber -->
+        <div class="flex items-center gap-2.5 self-start lg:self-center">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">0 / 0 aciertos</span>
+            </div>
+            <button id="btnOpenChallengeModal" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de 5 Escenarios Rápidos Contextualizados -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200 mr-1">Escenarios:</span>
+        <button type="button" data-preset="termometro" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer">
+          1. Termómetro (°C)
+        </button>
+        <button type="button" data-preset="submarino" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Submarino y Montaña (m)
+        </button>
+        <button type="button" data-preset="ascensor" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Ascensor (piso)
+        </button>
+        <button type="button" data-preset="finanzas" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          4. Balance Bancario ($ mil)
+        </button>
+        <button type="button" data-preset="abstracto" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          5. Modo Abstracto (u)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA INTERACTIVA PREGUNTA TIPO SABER (SINCRONIZADA CON EL LIENZO) -->
+    <section id="saberChallengeCard" class="bg-blue-50/90 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Modo Reto Tipo Saber
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado oculto hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnFreeExploreMode" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración Libre
+          </button>
+          <button id="btnNextSaberQuestion" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto Saber →
+          </button>
+        </div>
+      </div>
+
+      <p id="saberQuestionStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+        <!-- Enunciado narrativo ICFES Saber -->
+      </p>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <!-- Botones A, B, C, D -->
+      </div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border">
+        <!-- Retroalimentación pedagógica y análisis de distractores -->
+      </div>
+    </section>
+
+    <!-- FILA SUPERIOR: PANEL DE CONTROLES (4 COL) + DUAL VISUAL WORKSPACE (8 COL) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- =================================================================== -->
+      <!-- PANEL IZQUIERDO: CONSTRUCTOR DE OPERACIONES Y ANIMACIÓN (4 COL)     -->
+      <!-- =================================================================== -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            1. Parámetros del Modelo
+          </h2>
+          <span id="contextTagBadge" class="text-[11px] font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+            Temperatura (°C)
+          </span>
+        </div>
+
+        <!-- Operando a -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputOperandA" class="text-xs font-bold text-slate-700">
+              Valor inicial ($a$) <span id="unitHintA" class="text-blue-700 font-extrabold">[°C]</span>:
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input id="inputOperandA" type="number" min="-12" max="12" step="1" value="-4" class="w-16 text-center text-sm font-extrabold rounded-lg border border-slate-300 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button id="btnFlipA" type="button" class="px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-800 border border-slate-300 hover:border-blue-400 rounded-lg text-xs font-bold transition cursor-pointer" title="Cambiar signo (a ↔ -a)">
+                $a \leftrightarrow -a$
+              </button>
+            </div>
+          </div>
+          <input id="sliderOperandA" type="range" min="-12" max="12" step="1" value="-4" class="w-full accent-blue-700 cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-semibold text-slate-500">
+            <span id="sliderMinALabel" class="text-rose-600">−12 °C</span>
+            <span id="sliderZeroALabel">0 °C</span>
+            <span id="sliderMaxALabel" class="text-blue-700">+12 °C</span>
+          </div>
+        </div>
+
+        <!-- Selector de Operador (+, -, ×, ÷) -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
+            Operación en $\mathbb{Z}$
+          </label>
+          <div class="grid grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button type="button" data-op="add" class="op-btn py-2 rounded-lg text-sm font-extrabold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+              $+$<span class="block text-[10px] font-semibold">Suma</span>
+            </button>
+            <button type="button" data-op="sub" class="op-btn py-2 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white/70 transition cursor-pointer">
+              $-$<span class="block text-[10px] font-semibold">Resta</span>
+            </button>
+            <button type="button" data-op="mul" class="op-btn py-2 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white/70 transition cursor-pointer">
+              $\times$<span class="block text-[10px] font-semibold">Mult.</span>
+            </button>
+            <button type="button" data-op="div" class="op-btn py-2 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white/70 transition cursor-pointer">
+              $\div$<span class="block text-[10px] font-semibold">Div.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Operando b -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputOperandB" class="text-xs font-bold text-slate-700">
+              Segundo entero ($b$) <span id="unitHintB" class="text-blue-700 font-extrabold">[°C]</span>:
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input id="inputOperandB" type="number" min="-12" max="12" step="1" value="7" class="w-16 text-center text-sm font-extrabold rounded-lg border border-slate-300 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button id="btnFlipB" type="button" class="px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-800 border border-slate-300 hover:border-blue-400 rounded-lg text-xs font-bold transition cursor-pointer" title="Cambiar signo (b ↔ -b)">
+                $b \leftrightarrow -b$
+              </button>
+            </div>
+          </div>
+          <input id="sliderOperandB" type="range" min="-12" max="12" step="1" value="7" class="w-full accent-blue-700 cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-semibold text-slate-500">
+            <span id="sliderMinBLabel" class="text-rose-600">−12 °C</span>
+            <span>0</span>
+            <span id="sliderMaxBLabel" class="text-blue-700">+12 °C</span>
+          </div>
+        </div>
+
+        <!-- Controles de Animación Pedagógica Paso a Paso -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-950 uppercase tracking-wide">Animación en 3 Fases</span>
+            <span id="phaseBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-blue-700 text-white">
+              Fase 3: Completo
+            </span>
+          </div>
+
+          <button id="btnPlaySteps" type="button" class="w-full py-2.5 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+            </svg>
+            Ejecutar Paso a Paso
+          </button>
+
+          <!-- Botones manuales de fase -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-phase="1" class="phase-btn py-1.5 px-1 bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 rounded-lg text-[11px] font-bold transition cursor-pointer">
+              1. Ubicar $a$
+            </button>
+            <button type="button" data-phase="2" class="phase-btn py-1.5 px-1 bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 rounded-lg text-[11px] font-bold transition cursor-pointer">
+              2. Operar $b$
+            </button>
+            <button type="button" data-phase="3" class="phase-btn py-1.5 px-1 bg-blue-700 text-white border border-blue-700 rounded-lg text-[11px] font-bold transition cursor-pointer">
+              3. Resultado
+            </button>
+          </div>
+
+          <!-- Interruptores visuales de Valor Absoluto y Opuestos -->
+          <div class="pt-2 border-t border-blue-200/80 space-y-2">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none">
+              <input id="chkShowAbs" type="checkbox" class="accent-blue-700 rounded w-4 h-4" />
+              <span>Mostrar Valor Absoluto $|a|$ y $|b|$</span>
+            </label>
+
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none">
+              <input id="chkShowOpposites" type="checkbox" class="accent-indigo-600 rounded w-4 h-4" />
+              <span>Mostrar Opuestos Simétricos ($-a, -b$)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Bitácora de Experimentación -->
+        <div class="flex items-center gap-2">
+          <button id="btnLogOperation" type="button" class="flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer">
+            + Registrar en Bitácora
+          </button>
+          <button id="btnExportCsv" type="button" class="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer" title="Descargar bitácora en CSV">
+            Exportar (.CSV)
+          </button>
+        </div>
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- PANEL CENTRAL: RESULTADO + ESCENA TEMÁTICA + RECTA + FICHAS (8 COL) -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- Tarjeta Principal de Ecuación y Narrativa Contextual -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span id="scenarioContextTitle" class="text-xs font-extrabold uppercase tracking-wider text-blue-800">
+                Escenario: Termómetro (Variación de Temperatura)
+              </span>
+            </div>
+            <p id="plainRuleExplanation" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Partimos en <strong>$-4^\circ\text{C}$</strong> y la temperatura sube <strong>$7^\circ\text{C}$</strong> hacia la derecha, alcanzando <strong>$+3^\circ\text{C}$</strong>.
+            </p>
+          </div>
+
+          <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl text-center shrink-0 shadow-sm border border-slate-800">
+            <span class="block text-[10px] uppercase tracking-wider text-blue-300 font-semibold">Expresión y Resultado</span>
+            <div id="bigEquationDisplay" class="text-xl sm:text-2xl font-extrabold font-mono mt-0.5 tracking-tight">
+              (−4) + (+7) = +3 °C
+            </div>
+          </div>
+        </div>
+
+        <!-- VISUALIZACIÓN 1: ESCENA TEMÁTICA (IZQ) + RECTA VECTORIAL DINÁMICA (DER) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                1. Representación Contextualizada y Recta Numérica Vectorial ($\mathbb{Z}$)
+              </h2>
+              <p id="numberLineSubtitle" class="text-[11px] text-slate-500">
+                Sincronización en vivo entre el fenómeno físico/financiero y el desplazamiento vectorial
+              </p>
+            </div>
+
+            <!-- Toggle de equivalencia en resta a - b = a + (-b) -->
+            <div id="subEquivWrapper" class="hidden">
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200 cursor-pointer select-none">
+                <input id="chkShowSubEquiv" type="checkbox" checked class="accent-indigo-600 rounded" />
+                <span>Mostrar inversión $a - b = a + (-b)$</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+              <!-- ESCENA TEMÁTICA DINÁMICA (5 COLUMNAS) -->
+              <div class="md:col-span-5 bg-slate-50/80 rounded-xl border border-slate-200/90 p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span id="thematicSceneLabel" class="text-xs font-extrabold text-blue-950">Termómetro (°C)</span>
+                  <span id="thematicStatePill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+                    Inicial: −4 °C
+                  </span>
+                </div>
+                <div class="flex-1 flex items-center justify-center py-1">
+                  <svg id="thematicSceneSvg" viewBox="0 0 280 270" class="w-full h-auto max-h-[275px] select-none overflow-visible" role="img" aria-label="Escenario visual contextualizado"></svg>
+                </div>
+              </div>
+
+              <!-- RECTA NUMÉRICA VECTORIAL (7 COLUMNAS) -->
+              <div class="md:col-span-7 bg-slate-50/80 rounded-xl border border-slate-200/90 p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span class="text-xs font-extrabold text-slate-800">Recta Numérica Vectorial</span>
+                  <span id="vectorUnitPill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                    Unidad: °C
+                  </span>
+                </div>
+                <div class="flex-1 flex items-center justify-center py-1">
+                  <svg id="numberLineSvg" viewBox="0 0 540 270" class="w-full h-auto max-h-[275px] select-none overflow-visible" role="img" aria-label="Recta numérica vectorial de números enteros"></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Leyenda de vectores -->
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-4 h-1 bg-blue-600 inline-block rounded"></span> Vector Positivo ($+$)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-4 h-1 bg-rose-600 inline-block rounded"></span> Vector Negativo ($-$)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Posición / Resultado Final
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-full border-2 border-dashed border-indigo-500 inline-block"></span> Opuesto Simétrico
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- VISUALIZACIÓN 2: TABLERO DE FICHAS BICOLORES Y PARES CERO -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                2. Tablero de Fichas Bicolores y Pares Cero ($(+1) + (-1) = 0$)
+              </h2>
+              <p id="chipsSubtitle" class="text-[11px] text-slate-500">
+                Cada pareja de ficha azul ($+1$) y ficha roja ($-1$) forma un Par Cero neutro que se anula
+              </p>
+            </div>
+
+            <!-- Botón interactivo para agregar Pares Cero en restas -->
+            <div id="zeroPairActionWrapper" class="hidden flex items-center gap-2">
+              <button id="btnAddZeroPair" type="button" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+                + Agregar Par Cero Neutro (+1 y −1)
+              </button>
+              <button id="btnResetZeroPairs" type="button" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-semibold rounded-xl transition cursor-pointer">
+                Reiniciar
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5">
+            <div id="chipsBoardContainer" class="min-h-[155px] bg-slate-50/70 rounded-xl border border-slate-200/80 p-4 flex flex-col justify-center">
+              <!-- Contenido dinámico de fichas bicolores -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FILA INFERIOR: DESGLOSE ALGEBRAICO KATEX (5C) + BITÁCORA (7C)         -->
+    <!-- ===================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- DESGLOSE ALGEBRAICO PASO A PASO EN KATEX (5 COLUMNAS) -->
+      <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            3. Análisis Matemático y Propiedades
+          </h2>
+          <p class="text-xs text-slate-500">Valor absoluto, ley de signos y propiedad estructural</p>
+        </div>
+
+        <div id="algebraicBreakdownBody" class="p-5 space-y-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <!-- Renderizado dinámico con KaTeX -->
+        </div>
+      </section>
+
+      <!-- BITÁCORA DE REGISTRO DE OPERACIONES Y RETOS (7 COLUMNAS) -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              4. Bitácora de Experimentación y Retos Saber
+            </h2>
+            <p class="text-xs text-slate-500">Registra tus operaciones y retos resueltos para exportar evidencia en .CSV</p>
+          </div>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar bitácora
+          </button>
+        </div>
+
+        <div class="overflow-x-auto max-h-[300px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0">
+              <tr class="bg-slate-900 text-white uppercase tracking-wider">
+                <th class="py-2.5 px-3 font-semibold">#</th>
+                <th class="py-2.5 px-3 font-semibold">Operación</th>
+                <th class="py-2.5 px-3 font-semibold">Resultado</th>
+                <th class="py-2.5 px-3 font-semibold">Regla / Propiedad</th>
+                <th class="py-2.5 px-3 font-semibold">Escenario</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+              <tr>
+                <td colspan="5" class="py-6 text-center text-slate-400">
+                  Presiona <strong>"+ Registrar en Bitácora"</strong> o resuelve un <strong>Reto Tipo Saber</strong> para guardar tu evidencia.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Grado 7° — Módulo 1: Números Enteros ($\mathbb{Z}$) y Operaciones
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ESCENARIOS TEMÁTICOS Y BANCO DE PREGUNTAS TIPO SABER (100% SINCRONIZADOS)
+    // =========================================================================
+    const PRESETS = {
+      termometro: {
+        badge: "Temperatura (°C)",
+        unit: "°C",
+        sceneTitle: "Termómetro (°C)",
+        title: "Termómetro (Variación de Temperatura)",
+        a: -4,
+        op: "add",
+        b: 7
+      },
+      submarino: {
+        badge: "Altitud (m)",
+        unit: "m",
+        sceneTitle: "Submarino y Montaña (m)",
+        title: "Submarino y Montaña (Altitud y Profundidad)",
+        a: -8,
+        op: "add",
+        b: 5
+      },
+      ascensor: {
+        badge: "Ascensor (piso)",
+        unit: "piso",
+        sceneTitle: "Corte de Edificio (pisos)",
+        title: "Ascensor (Desplazamiento entre Pisos y Sótanos)",
+        a: 5,
+        op: "add",
+        b: -8
+      },
+      finanzas: {
+        badge: "Finanzas ($ mil)",
+        unit: "$ mil",
+        sceneTitle: "Balance Bancario ($ mil)",
+        title: "Balance Bancario (Ingresos y Deudas)",
+        a: -3,
+        op: "mul",
+        b: -2
+      },
+      abstracto: {
+        badge: "Recta Pura (u)",
+        unit: "u",
+        sceneTitle: "Magnitud y Simetría (u)",
+        title: "Modo Abstracto (Recta Numérica Pura)",
+        a: -5,
+        op: "sub",
+        b: -8
+      }
+    };
+
+    const SABER_QUESTIONS = [
+      {
+        preset: "termometro",
+        statement: "En una estación meteorológica del páramo de Sumapaz, Mariana registró una temperatura inicial de −4 °C a las 5:00 a. m. Al salir el sol, la temperatura aumentó 7 °C. ¿Cuál es la temperatura final que marca el termómetro?",
+        a: -4, op: "add", b: 7,
+        options: ["−11 °C", "+3 °C", "−3 °C", "+11 °C"],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error común: sumar los valores absolutos (4 + 7 = 11) y conservar el signo negativo de −4 °C.",
+          "¡Correcto! Partiendo de −4 °C y subiendo +7 °C hacia arriba/derecha, se neutralizan 4 °C negativos y quedan +3 °C.",
+          "Error de signo: restaste correctamente 7 − 4 = 3, pero asignaste el signo negativo del número menor en valor absoluto.",
+          "Error de signo: ignoraste el signo negativo de la temperatura inicial (−4 °C) y sumaste 4 + 7."
+        ]
+      },
+      {
+        preset: "submarino",
+        statement: "Un submarino de exploración oceanográfica desciende a −9 metros bajo el nivel del mar (0 m) y luego realiza una maniobra de ascenso de +6 metros para evitar un arrecife. ¿A qué profundidad queda ubicado finalmente el submarino?",
+        a: -9, op: "add", b: 6,
+        options: ["−15 m", "−3 m", "+3 m", "+15 m"],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error de dirección: sumaste el ascenso como si fuera un descenso adicional (−9 − 6 = −15 m).",
+          "¡Correcto! Desde −9 m bajo el nivel del mar, ascender +6 m lo acerca a la superficie dejándolo en −3 m.",
+          "Error de signo: el ascenso de 6 m no alcanza a superar los 9 m de profundidad, por lo que sigue bajo el nivel del mar.",
+          "Error conceptual: sumaste las magnitudes sin tener en cuenta que el submarino inició bajo el nivel del mar (0 m)."
+        ]
+      },
+      {
+        preset: "ascensor",
+        statement: "Andrés ingresa al ascensor de un centro comercial en el piso +4 y presiona el botón para bajar 7 pisos hasta el sótano de parqueaderos. ¿En qué nivel del edificio se detiene la cabina?",
+        a: 4, op: "add", b: -7,
+        options: ["Sótano −3", "Piso +3", "Sótano −11", "Piso +11"],
+        correctIndex: 0,
+        distractorNotes: [
+          "¡Correcto! Al bajar 7 pisos desde el nivel +4: (+4) + (−7) = −3 (tercer sótano bajo la planta baja 0).",
+          "Error de signo: calculaste la diferencia |4 − 7| = 3, pero olvidaste que bajar 7 pisos desde el +4 cruza por debajo del nivel 0.",
+          "Error de operación: sumaste 4 + 7 = 11 y le pusiste signo negativo.",
+          "Error de dirección: desplazaste la cabina hacia arriba en lugar de hacia abajo."
+        ]
+      },
+      {
+        preset: "finanzas",
+        statement: "En la cuenta bancaria de Mateo figura una deuda automática mensual de $2 mil (representada como −2). Si el banco detecta un cobro doble y decide anular (−3) tres de esos cargos negativos, ¿cuál es el cambio neto en el saldo de Mateo?",
+        a: -3, op: "mul", b: -2,
+        options: ["Disminuye en $6 mil (−6)", "Aumenta en $6 mil (+6)", "Disminuye en $5 mil (−5)", "Aumenta en $5 mil (+5)"],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error en ley de signos: anular (−3) una deuda (−2) equivale a (−3) × (−2) = +6, lo cual favorece el saldo.",
+          "¡Correcto! Eliminar 3 deudas de $2 mil cada una se modela como (−3) × (−2) = +6 mil (superávit en la cuenta).",
+          "Error de operación: sumaste (−3) + (−2) = −5 en lugar de multiplicar los 3 cargos anulados.",
+          "Error doble: sumaste 3 + 2 = 5 en lugar de multiplicar el número de cargos por su valor."
+        ]
+      },
+      {
+        preset: "submarino",
+        statement: "La profesora Elena plantea el siguiente reto: un dron submarino está a −3 metros de profundidad y un sensor en el fondo marino está a −10 metros. La diferencia de nivel entre el dron y el sensor es (−3) − (−10). ¿Cuál es el resultado?",
+        a: -3, op: "sub", b: -10,
+        options: ["−13 m", "−7 m", "+7 m", "+13 m"],
+        correctIndex: 2,
+        distractorNotes: [
+          "Error común: operaste (−3) + (−10) = −13 sin invertir el signo del sustraendo negativo.",
+          "Error de signo: restaste 10 − 3 = 7, pero dejaste el signo negativo.",
+          "¡Correcto! Restar un negativo equivale a sumar su opuesto: (−3) − (−10) = (−3) + (+10) = +7 m.",
+          "Error de magnitud: sumaste 3 + 10 = 13 ignorando que el dron está en −3 m."
+        ]
+      },
+      {
+        preset: "termometro",
+        statement: "Durante un experimento de enfriamiento controlado en el laboratorio, la temperatura de una sustancia desciende a razón de −3 °C por minuto. Si el proceso dura 4 minutos partiendo desde 0 °C, ¿qué temperatura alcanza la muestra?",
+        a: 4, op: "mul", b: -3,
+        options: ["+12 °C", "−12 °C", "−1 °C", "+7 °C"],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error de signo: 4 minutos de descenso (−3 °C/min) producen una temperatura bajo cero, no positiva.",
+          "¡Correcto! Repetir 4 veces un descenso de −3 °C equivale a (+4) × (−3) = −12 °C.",
+          "Error de operación: operaste 4 + (−3) = +1 o 3 − 4 = −1 en lugar de multiplicar.",
+          "Error conceptual: sumaste 4 + 3 = 7 ignorando el descenso térmico."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL DEL SIMULADOR
+    // =========================================================================
+    const state = {
+      presetKey: "termometro",
+      contextTitle: "Termómetro (Variación de Temperatura)",
+      contextBadge: "Temperatura (°C)",
+      unit: "°C",
+      sceneTitle: "Termómetro (°C)",
+      a: -4,
+      op: "add",               // 'add' | 'sub' | 'mul' | 'div'
+      b: 7,
+      phase: 3,                // 1: Ubicar a | 2: Operar b | 3: Resultado final
+      showAbs: false,
+      showOpposites: false,
+      showSubEquiv: true,
+      extraZeroPairs: 0,
+      animTimerId: null,
+
+      // Modo Reto Saber con bloqueo de resultado
+      challengeActive: true,   // Inicia en modo Reto Tipo Saber sincronizado
+      resultLocked: true,      // Oculta el resultado hasta que el estudiante responda
+      saberIdx: 0,
+      saberAnswered: false,
+      saberCorrectCount: 0,
+      saberTotalAnswered: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // Referencias DOM
+    const dom = {
+      presetBtns: document.querySelectorAll(".preset-btn"),
+      contextTagBadge: document.getElementById("contextTagBadge"),
+      unitHintA: document.getElementById("unitHintA"),
+      unitHintB: document.getElementById("unitHintB"),
+      sliderMinALabel: document.getElementById("sliderMinALabel"),
+      sliderZeroALabel: document.getElementById("sliderZeroALabel"),
+      sliderMaxALabel: document.getElementById("sliderMaxALabel"),
+      sliderMinBLabel: document.getElementById("sliderMinBLabel"),
+      sliderMaxBLabel: document.getElementById("sliderMaxBLabel"),
+
+      inputOperandA: document.getElementById("inputOperandA"),
+      sliderOperandA: document.getElementById("sliderOperandA"),
+      btnFlipA: document.getElementById("btnFlipA"),
+      opBtns: document.querySelectorAll(".op-btn"),
+      inputOperandB: document.getElementById("inputOperandB"),
+      sliderOperandB: document.getElementById("sliderOperandB"),
+      btnFlipB: document.getElementById("btnFlipB"),
+
+      // Fases y toggles
+      phaseBadge: document.getElementById("phaseBadge"),
+      btnPlaySteps: document.getElementById("btnPlaySteps"),
+      phaseBtns: document.querySelectorAll(".phase-btn"),
+      chkShowAbs: document.getElementById("chkShowAbs"),
+      chkShowOpposites: document.getElementById("chkShowOpposites"),
+
+      // Bitácora
+      btnLogOperation: document.getElementById("btnLogOperation"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      btnClearLog: document.getElementById("btnClearLog"),
+      logTableBody: document.getElementById("logTableBody"),
+
+      // Tarjeta Principal y Escenas SVG
+      scenarioContextTitle: document.getElementById("scenarioContextTitle"),
+      plainRuleExplanation: document.getElementById("plainRuleExplanation"),
+      bigEquationDisplay: document.getElementById("bigEquationDisplay"),
+      thematicSceneLabel: document.getElementById("thematicSceneLabel"),
+      thematicStatePill: document.getElementById("thematicStatePill"),
+      thematicSceneSvg: document.getElementById("thematicSceneSvg"),
+      vectorUnitPill: document.getElementById("vectorUnitPill"),
+      subEquivWrapper: document.getElementById("subEquivWrapper"),
+      chkShowSubEquiv: document.getElementById("chkShowSubEquiv"),
+      numberLineSvg: document.getElementById("numberLineSvg"),
+
+      // Fichas Bicolores
+      zeroPairActionWrapper: document.getElementById("zeroPairActionWrapper"),
+      btnAddZeroPair: document.getElementById("btnAddZeroPair"),
+      btnResetZeroPairs: document.getElementById("btnResetZeroPairs"),
+      chipsBoardContainer: document.getElementById("chipsBoardContainer"),
+
+      // Desglose y Saber
+      algebraicBreakdownBody: document.getElementById("algebraicBreakdownBody"),
+      headerScoreDisplay: document.getElementById("headerScoreDisplay"),
+      btnOpenChallengeModal: document.getElementById("btnOpenChallengeModal"),
+      saberChallengeCard: document.getElementById("saberChallengeCard"),
+      saberLockBadge: document.getElementById("saberLockBadge"),
+      btnFreeExploreMode: document.getElementById("btnFreeExploreMode"),
+      btnNextSaberQuestion: document.getElementById("btnNextSaberQuestion"),
+      saberQuestionStatement: document.getElementById("saberQuestionStatement"),
+      saberOptionsGrid: document.getElementById("saberOptionsGrid"),
+      saberFeedbackBox: document.getElementById("saberFeedbackBox"),
+
+      // Toast
+      toastMessage: document.getElementById("toastMessage"),
+      toastText: document.getElementById("toastText")
+    };
+
+    // =========================================================================
+    // UTILIDADES Y FORMATO DE ENTEROS CON UNIDADES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toastText.textContent = msg;
+      dom.toastMessage.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => dom.toastMessage.classList.add("hidden"), 2800);
+    }
+
+    function fmtSigned(n) {
+      if (n > 0) return `+${n}`;
+      if (n < 0) return `−${Math.abs(n)}`;
+      return "0";
+    }
+
+    function fmtParen(n) {
+      if (n > 0) return `(+${n})`;
+      if (n < 0) return `(−${Math.abs(n)})`;
+      return "0";
+    }
+
+    function fmtWithUnit(n) {
+      return `${fmtSigned(n)} ${state.unit}`;
+    }
+
+    function triggerMathRender(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // MOTOR MATEMÁTICO DE OPERACIONES EN Z
+    // =========================================================================
+    function evaluateOperation() {
+      const a = state.a;
+      const b = state.b;
+      const op = state.op;
+      const u = state.unit;
+
+      if (op === "add") {
+        const res = a + b;
+        return {
+          valid: true,
+          opSymbol: "+",
+          result: res,
+          equationText: `${fmtParen(a)} + ${fmtParen(b)} = ${fmtSigned(res)} ${u}`,
+          lockedEquationText: `${fmtParen(a)} + ${fmtParen(b)} = ? ${u}`,
+          ruleName: a === 0 || b === 0
+            ? "Elemento neutro aditivo (a + 0 = a)"
+            : (Math.sign(a) === Math.sign(b)
+              ? "Suma de igual signo: se suman valores absolutos y se conserva el signo"
+              : "Suma de distinto signo: se restan valores absolutos y domina el de mayor |x|"),
+          narrative: b >= 0
+            ? `Partimos desde <strong>${fmtWithUnit(a)}</strong> y avanzamos <strong>+${b} ${u}</strong> hacia la derecha, alcanzando <strong>${fmtWithUnit(res)}</strong>.`
+            : `Partimos desde <strong>${fmtWithUnit(a)}</strong> y retrocedemos <strong>${Math.abs(b)} ${u}</strong> hacia la izquierda, alcanzando <strong>${fmtWithUnit(res)}</strong>.`
+        };
+      }
+
+      if (op === "sub") {
+        const res = a - b;
+        return {
+          valid: true,
+          opSymbol: "−",
+          result: res,
+          equationText: `${fmtParen(a)} − ${fmtParen(b)} = ${fmtSigned(res)} ${u}`,
+          lockedEquationText: `${fmtParen(a)} − ${fmtParen(b)} = ? ${u}`,
+          ruleName: "Sustracción en ℤ: restar b equivale a sumar su opuesto (−b)",
+          narrative: b < 0
+            ? `Restar un negativo <strong>${fmtParen(b)}</strong> equivale a <strong>sumar su opuesto (${fmtSigned(-b)} ${u})</strong>: partimos en <strong>${fmtWithUnit(a)}</strong> y avanzamos ${Math.abs(b)} ${u} hasta <strong>${fmtWithUnit(res)}</strong>.`
+            : `Restar <strong>${fmtParen(b)}</strong> equivale a sumar su opuesto <strong>(${fmtSigned(-b)} ${u})</strong>: partimos en <strong>${fmtWithUnit(a)}</strong> y retrocedemos ${b} ${u} hasta <strong>${fmtWithUnit(res)}</strong>.`
+        };
+      }
+
+      if (op === "mul") {
+        const res = a * b;
+        const sameSign = (a > 0 && b > 0) || (a < 0 && b < 0);
+        const signRule = (a === 0 || b === 0)
+          ? "Propiedad absorbente del cero: a × 0 = 0"
+          : (sameSign
+            ? "Ley de signos: producto de factores con igual signo es POSITIVO (+)"
+            : "Ley de signos: producto de factores con distinto signo es NEGATIVO (−)");
+
+        let narrative = "";
+        if (a === 0 || b === 0) {
+          narrative = `Todo número entero multiplicado por cero da <strong>0 ${u}</strong>.`;
+        } else if (a > 0) {
+          narrative = `Repetimos <strong>${a} veces</strong> el desplazamiento <strong>${fmtWithUnit(b)}</strong> desde 0, alcanzando <strong>${fmtWithUnit(res)}</strong>.`;
+        } else {
+          narrative = `El factor negativo <strong>${fmtParen(a)}</strong> toma ${Math.abs(a)} grupos de <strong>${fmtWithUnit(b)}</strong> e <strong>invierte su sentido</strong> respecto a 0, resultando <strong>${fmtWithUnit(res)}</strong>.`;
+        }
+
+        return {
+          valid: true,
+          opSymbol: "×",
+          result: res,
+          equationText: `${fmtParen(a)} × ${fmtParen(b)} = ${fmtSigned(res)} ${u}`,
+          lockedEquationText: `${fmtParen(a)} × ${fmtParen(b)} = ? ${u}`,
+          ruleName: signRule,
+          narrative
+        };
+      }
+
+      if (b === 0) {
+        return {
+          valid: false,
+          opSymbol: "÷",
+          result: null,
+          equationText: `${fmtParen(a)} ÷ 0 = Indefinido`,
+          lockedEquationText: `${fmtParen(a)} ÷ 0 = Indefinido`,
+          ruleName: "División por cero no definida en ℤ",
+          narrative: "La división entre <strong>0</strong> no está definida en los números enteros ni reales."
+        };
+      }
+
+      const quotient = Math.trunc(a / b);
+      const remainder = a - quotient * b;
+      const isExact = remainder === 0;
+      const sameSign = (a > 0 && b > 0) || (a < 0 && b < 0);
+
+      return {
+        valid: true,
+        opSymbol: "÷",
+        result: quotient,
+        remainder,
+        isExact,
+        equationText: isExact
+          ? `${fmtParen(a)} ÷ ${fmtParen(b)} = ${fmtSigned(quotient)} ${u}`
+          : `${fmtParen(a)} ÷ ${fmtParen(b)} = ${fmtSigned(quotient)} ${u} (Residuo: ${fmtSigned(remainder)})`,
+        lockedEquationText: `${fmtParen(a)} ÷ ${fmtParen(b)} = ? ${u}`,
+        ruleName: a === 0
+          ? "Cero dividido entre cualquier entero no nulo es 0"
+          : (sameSign
+            ? "Ley de signos: cociente de enteros con igual signo es POSITIVO (+)"
+            : "Ley de signos: cociente de enteros con distinto signo es NEGATIVO (−)"),
+        narrative: isExact
+          ? `División exacta en $\\mathbb{Z}$: repartir <strong>${fmtWithUnit(a)}</strong> en grupos de <strong>${fmtSigned(b)}</strong> produce <strong>${fmtWithUnit(quotient)}</strong>.`
+          : `División entera con residuo: ${fmtParen(a)} = ${fmtParen(b)} × ${fmtParen(quotient)} + ${fmtParen(remainder)}.`
+      };
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN GLOBAL DE UI Y VISUALIZACIONES
+    // =========================================================================
+    function updateAll() {
+      const ev = evaluateOperation();
+      const locked = state.resultLocked;
+
+      dom.contextTagBadge.textContent = state.contextBadge;
+      dom.unitHintA.textContent = `[${state.unit}]`;
+      dom.unitHintB.textContent = `[${state.unit}]`;
+      dom.sliderMinALabel.textContent = `−12 ${state.unit}`;
+      dom.sliderZeroALabel.textContent = `0 ${state.unit}`;
+      dom.sliderMaxALabel.textContent = `+12 ${state.unit}`;
+      dom.sliderMinBLabel.textContent = `−12 ${state.unit}`;
+      dom.sliderMaxBLabel.textContent = `+12 ${state.unit}`;
+
+      dom.scenarioContextTitle.textContent = `Escenario: ${state.contextTitle}`;
+      dom.thematicSceneLabel.textContent = state.sceneTitle;
+      dom.vectorUnitPill.textContent = `Unidad: ${state.unit}`;
+
+      if (locked) {
+        dom.plainRuleExplanation.innerHTML = `
+          <span class="text-amber-800 font-semibold">Reto Tipo Saber activo:</span> El estado inicial está ubicado en <strong>${fmtWithUnit(state.a)}</strong>. Analiza el enunciado superior y selecciona la respuesta correcta (<strong>A, B, C o D</strong>) para revelar el desplazamiento y el resultado final.
+        `;
+        dom.bigEquationDisplay.textContent = ev.lockedEquationText;
+        dom.thematicStatePill.textContent = `Inicial: ${fmtWithUnit(state.a)} → Final: ?`;
+        dom.thematicStatePill.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900";
+      } else {
+        dom.plainRuleExplanation.innerHTML = ev.narrative;
+        dom.bigEquationDisplay.textContent = ev.equationText;
+        dom.thematicStatePill.textContent = ev.valid
+          ? `Inicial: ${fmtWithUnit(state.a)} → Final: ${fmtWithUnit(ev.result)}`
+          : `Inicial: ${fmtWithUnit(state.a)}`;
+        dom.thematicStatePill.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900";
+      }
+
+      const isSub = state.op === "sub";
+      dom.subEquivWrapper.classList.toggle("hidden", !isSub);
+      dom.zeroPairActionWrapper.classList.toggle("hidden", !isSub || locked);
+
+      updatePhaseButtonsUI();
+      renderThematicSceneSvg(ev);
+      renderNumberLineSvg(ev);
+      renderChipsBoard(ev);
+      renderAlgebraicBreakdown(ev);
+      triggerMathRender(document.body);
+    }
+
+    function updatePhaseButtonsUI() {
+      const labels = {
+        1: "Fase 1: Ubicar a",
+        2: "Fase 2: Operar b",
+        3: state.resultLocked ? "Fase 1: Bloqueado" : "Fase 3: Completo"
+      };
+      dom.phaseBadge.textContent = labels[state.phase];
+
+      dom.phaseBtns.forEach(btn => {
+        const p = Number(btn.getAttribute("data-phase"));
+        btn.className = p === state.phase
+          ? "phase-btn py-1.5 px-1 bg-blue-700 text-white border border-blue-700 rounded-lg text-[11px] font-bold transition cursor-pointer"
+          : "phase-btn py-1.5 px-1 bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 rounded-lg text-[11px] font-bold transition cursor-pointer";
+      });
+    }
+
+    // =========================================================================
+    // VISUALIZACIÓN TEMÁTICA SINCRONIZADA (TERMÓMETRO, SUBMARINO, ASCENSOR, FINANZAS)
+    // =========================================================================
+    function renderThematicSceneSvg(ev) {
+      const svg = dom.thematicSceneSvg;
+      const a = state.a;
+      const b = state.b;
+      const locked = state.resultLocked;
+      const res = (ev.valid && ev.result !== null) ? ev.result : a;
+      // Si el resultado está bloqueado o estamos en Fase 1, mostrar solo el estado inicial a
+      const displayTarget = (locked || state.phase === 1) ? a : res;
+
+      const vals = [0, a, b, res];
+      const maxAbs = Math.max(...vals.map(v => Math.abs(v)));
+      const bound = maxAbs > 20 ? 50 : (maxAbs > 12 ? 20 : 12);
+      const step = bound === 50 ? 10 : (bound === 20 ? 5 : 3);
+
+      // -----------------------------------------------------------------------
+      // 1. ESCENA TERMÓMETRO (TEMPERATURA °C)
+      // -----------------------------------------------------------------------
+      if (state.presetKey === "termometro") {
+        const topY = 26, botY = 205;
+        const mapY = (v) => {
+          const clamped = Math.max(-bound, Math.min(bound, v));
+          return botY - ((clamped + bound) / (2 * bound)) * (botY - topY);
+        };
+        const yZero = mapY(0);
+        const yInit = mapY(a);
+        const yCurr = mapY(displayTarget);
+        const liquidColor = displayTarget >= 0 ? "#2563eb" : "#e11d48";
+
+        let out = `
+          <!-- Zonas térmica cálida vs bajo cero -->
+          <rect x="14" y="${topY}" width="252" height="${yZero - topY}" fill="#eff6ff" rx="6" />
+          <rect x="14" y="${yZero}" width="252" height="${botY - yZero + 16}" fill="#fef2f2" rx="6" />
+          <line x1="18" y1="${yZero}" x2="262" y2="${yZero}" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="4 3" />
+          <text x="258" y="${yZero - 4}" text-anchor="end" fill="#0369a1" font-size="9" font-weight="700">0 °C (Congelación)</text>
+
+          <!-- Tubo y bulbo del termómetro -->
+          <rect x="74" y="${topY - 6}" width="22" height="${botY - topY + 26}" rx="11" fill="#ffffff" stroke="#334155" stroke-width="2.2" />
+          <circle cx="85" cy="236" r="21" fill="${liquidColor}" stroke="#334155" stroke-width="2.2" />
+
+          <!-- Columna de mercurio/alcohol hasta displayTarget -->
+          <rect x="79" y="${yCurr}" width="12" height="${236 - yCurr}" rx="5" fill="${liquidColor}" />
+        `;
+
+        // Escala graduada en °C
+        for (let v = -bound; v <= bound; v += step) {
+          const ty = mapY(v);
+          out += `
+            <line x1="58" y1="${ty}" x2="72" y2="${ty}" stroke="#475569" stroke-width="1.3" />
+            <text x="53" y="${ty + 3.5}" text-anchor="end" fill="${v < 0 ? '#be123c' : '#1e3a8a'}" font-size="9.5" font-weight="700">${v > 0 ? '+' + v : v}°</text>
+          `;
+        }
+
+        // Marcador temperatura inicial (a)
+        out += `
+          <line x1="98" y1="${yInit}" x2="152" y2="${yInit}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 2" />
+          <rect x="154" y="${yInit - 9}" width="98" height="18" rx="5" fill="#ffffff" stroke="#64748b" />
+          <text x="203" y="${yInit + 3}" text-anchor="middle" fill="#334155" font-size="9.5" font-weight="700">Inicial: ${fmtSigned(a)} °C</text>
+        `;
+
+        // Si está desbloqueado y fase >= 2, mostrar cambio y temperatura final
+        if (!locked && state.phase >= 2 && displayTarget !== a) {
+          const arrowCol = displayTarget > a ? "#2563eb" : "#dc2626";
+          out += `
+            <line x1="124" y1="${yInit}" x2="124" y2="${yCurr}" stroke="${arrowCol}" stroke-width="2.6" />
+            <circle cx="124" cy="${yCurr}" r="4.5" fill="${arrowCol}" />
+            <rect x="154" y="${yCurr - 10}" width="98" height="20" rx="6" fill="#059669" />
+            <text x="203" y="${yCurr + 3.5}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">Final: ${fmtSigned(displayTarget)} °C</text>
+          `;
+        } else if (locked) {
+          out += `
+            <rect x="154" y="34" width="98" height="22" rx="6" fill="#fef3c7" stroke="#f59e0b" />
+            <text x="203" y="48" text-anchor="middle" fill="#92400e" font-size="10" font-weight="800">Final: ? °C</text>
+          `;
+        }
+
+        svg.innerHTML = out;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. ESCENA SUBMARINO Y MONTAÑA (ALTITUD / PROFUNDIDAD m)
+      // -----------------------------------------------------------------------
+      if (state.presetKey === "submarino") {
+        const topY = 22, botY = 248;
+        const mapY = (v) => {
+          const clamped = Math.max(-bound, Math.min(bound, v));
+          return botY - ((clamped + bound) / (2 * bound)) * (botY - topY);
+        };
+        const ySea = mapY(0);
+        const yInit = mapY(a);
+        const yCurr = mapY(displayTarget);
+
+        let out = `
+          <!-- Cielo y Montaña (+m) -->
+          <rect x="12" y="${topY}" width="256" height="${ySea - topY}" fill="#e0f2fe" rx="6" />
+          <polygon points="18,${ySea} 62,${topY + 14} 108,${ySea}" fill="#94a3b8" opacity="0.55" />
+          <polygon points="48,${topY + 34} 62,${topY + 14} 76,${topY + 34}" fill="#ffffff" opacity="0.85" />
+
+          <!-- Océano y Fondo Marino (-m) -->
+          <rect x="12" y="${ySea}" width="256" height="${botY - ySea}" fill="#1e3a8a" fill-opacity="0.16" rx="6" />
+          <line x1="12" y1="${ySea}" x2="268" y2="${ySea}" stroke="#0284c7" stroke-width="2.2" />
+          <text x="262" y="${ySea - 5}" text-anchor="end" fill="#0369a1" font-size="9.5" font-weight="800">Nivel del mar (0 m)</text>
+        `;
+
+        // Regla vertical de altitud en m
+        for (let v = -bound; v <= bound; v += step) {
+          const ty = mapY(v);
+          out += `
+            <line x1="36" y1="${ty}" x2="46" y2="${ty}" stroke="#334155" stroke-width="1.2" />
+            <text x="32" y="${ty + 3.5}" text-anchor="end" fill="${v < 0 ? '#1e3a8a' : '#0f172a'}" font-size="9" font-weight="700">${v > 0 ? '+' + v : v}m</text>
+          `;
+        }
+
+        // Fantasma de posición inicial a
+        if (!locked && state.phase >= 2 && displayTarget !== a) {
+          out += `
+            <line x1="48" y1="${yInit}" x2="165" y2="${yInit}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="3 2" />
+            <text x="170" y="${yInit + 3}" fill="#475569" font-size="9" font-weight="700">Inicio: ${fmtSigned(a)} m</text>
+            <line x1="112" y1="${yInit}" x2="112" y2="${yCurr}" stroke="${displayTarget > a ? '#059669' : '#dc2626'}" stroke-width="2.5" />
+          `;
+        }
+
+        // Icono SVG del Submarino (si displayTarget <= 0) o Dron/Alpinista (si > 0)
+        const subX = 112;
+        if (displayTarget <= 0) {
+          out += `
+            <g transform="translate(${subX}, ${yCurr})">
+              <!-- Torreta -->
+              <rect x="-8" y="-13" width="14" height="7" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1.3" />
+              <line x1="-1" y1="-13" x2="-1" y2="-18" stroke="#78350f" stroke-width="1.8" />
+              <!-- Casco submarino -->
+              <rect x="-24" y="-7" width="48" height="15" rx="7.5" fill="#fbbf24" stroke="#78350f" stroke-width="1.6" />
+              <!-- Hélice -->
+              <line x1="-28" y1="-5" x2="-28" y2="6" stroke="#334155" stroke-width="2" />
+              <!-- Ventanas -->
+              <circle cx="-8" cy="0.5" r="2.3" fill="#e0f2fe" stroke="#78350f" stroke-width="1" />
+              <circle cx="3" cy="0.5" r="2.3" fill="#e0f2fe" stroke="#78350f" stroke-width="1" />
+              <circle cx="14" cy="0.5" r="2.3" fill="#e0f2fe" stroke="#78350f" stroke-width="1" />
+            </g>
+          `;
+        } else {
+          out += `
+            <g transform="translate(${subX}, ${yCurr})">
+              <circle cx="0" cy="0" r="9" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">▲</text>
+            </g>
+          `;
+        }
+
+        // Etiqueta de posición actual o bloqueada
+        out += `
+          <rect x="166" y="${yCurr - 10}" width="92" height="20" rx="6" fill="${locked ? '#fef3c7' : '#059669'}" stroke="${locked ? '#f59e0b' : 'none'}" />
+          <text x="212" y="${yCurr + 3.5}" text-anchor="middle" fill="${locked ? '#92400e' : '#ffffff'}" font-size="9.5" font-weight="800">
+            ${locked ? `Inicio: ${fmtSigned(a)} m` : `Nivel: ${fmtSigned(displayTarget)} m`}
+          </text>
+        `;
+
+        svg.innerHTML = out;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. ESCENA ASCENSOR (EDIFICIO CON PISOS SUPERIORES Y SÓTANOS)
+      // -----------------------------------------------------------------------
+      if (state.presetKey === "ascensor") {
+        const topY = 22, botY = 248;
+        const mapY = (v) => {
+          const clamped = Math.max(-bound, Math.min(bound, v));
+          return botY - ((clamped + bound) / (2 * bound)) * (botY - topY);
+        };
+        const yLobby = mapY(0);
+        const yInit = mapY(a);
+        const yCurr = mapY(displayTarget);
+
+        let out = `
+          <!-- Estructura del edificio -->
+          <rect x="52" y="${topY - 4}" width="124" height="${botY - topY + 12}" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+          <!-- Zona subterránea (Sótanos) -->
+          <rect x="54" y="${yLobby}" width="120" height="${botY - yLobby + 6}" fill="#fee2e2" fill-opacity="0.45" />
+          <!-- Nivel Calle / Planta Baja (0) -->
+          <line x1="16" y1="${yLobby}" x2="264" y2="${yLobby}" stroke="#0f172a" stroke-width="2" />
+          <text x="260" y="${yLobby - 4}" text-anchor="end" fill="#0f172a" font-size="9" font-weight="800">Planta Baja (0)</text>
+
+          <!-- Hueco del ascensor y cable -->
+          <rect x="94" y="${topY}" width="40" height="${botY - topY + 4}" fill="#e2e8f0" stroke="#94a3b8" />
+          <line x1="114" y1="${topY}" x2="114" y2="${yCurr - 10}" stroke="#475569" stroke-width="1.8" />
+        `;
+
+        for (let v = -bound; v <= bound; v += step) {
+          const ty = mapY(v);
+          const lbl = v === 0 ? "0" : (v > 0 ? `P+${v}` : `S${v}`);
+          out += `
+            <line x1="54" y1="${ty}" x2="92" y2="${ty}" stroke="#cbd5e1" stroke-width="1" />
+            <text x="46" y="${ty + 3.5}" text-anchor="end" fill="${v < 0 ? '#be123c' : '#1e3a8a'}" font-size="9" font-weight="700">${lbl}</text>
+          `;
+        }
+
+        if (!locked && state.phase >= 2 && displayTarget !== a) {
+          out += `
+            <rect x="98" y="${yInit - 9}" width="32" height="18" rx="3" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 2" />
+          `;
+        }
+
+        // Cabina del ascensor
+        out += `
+          <rect x="98" y="${yCurr - 10}" width="32" height="20" rx="4" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.8" />
+          <line x1="114" y1="${yCurr - 10}" x2="114" y2="${yCurr + 10}" stroke="#93c5fd" stroke-width="1.2" />
+
+          <rect x="182" y="${yCurr - 10}" width="84" height="20" rx="6" fill="${locked ? '#fef3c7' : '#059669'}" stroke="${locked ? '#f59e0b' : 'none'}" />
+          <text x="224" y="${yCurr + 3.5}" text-anchor="middle" fill="${locked ? '#92400e' : '#ffffff'}" font-size="9.5" font-weight="800">
+            ${locked ? `Piso: ${fmtSigned(a)}` : `Piso: ${fmtSigned(displayTarget)}`}
+          </text>
+        `;
+
+        svg.innerHTML = out;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. ESCENA BALANCE BANCARIO (FINANZAS $ MIL)
+      // -----------------------------------------------------------------------
+      if (state.presetKey === "finanzas") {
+        const leftX = 24, rightX = 256;
+        const barY = 126, barH = 34;
+        const mapX = (v) => {
+          const clamped = Math.max(-bound, Math.min(bound, v));
+          return leftX + ((clamped + bound) / (2 * bound)) * (rightX - leftX);
+        };
+        const xZero = mapX(0);
+        const xInit = mapX(a);
+        const xCurr = mapX(displayTarget);
+
+        let out = `
+          <!-- Tarjeta de Cuenta Bancaria -->
+          <rect x="14" y="20" width="252" height="226" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="28" y="44" fill="#0f172a" font-size="11.5" font-weight="800">Estado de Cuenta ($ miles)</text>
+          <text x="28" y="60" fill="#64748b" font-size="9.5">Izquierda: Deuda (−$) · Derecha: Saldo a favor (+$)</text>
+
+          <!-- Barra de saldo -->
+          <rect x="${leftX}" y="${barY}" width="${xZero - leftX}" height="${barH}" fill="#fee2e2" rx="6" />
+          <rect x="${xZero}" y="${barY}" width="${rightX - xZero}" height="${barH}" fill="#dbeafe" rx="6" />
+          <rect x="${leftX}" y="${barY}" width="${rightX - leftX}" height="${barH}" fill="none" stroke="#475569" stroke-width="1.5" rx="6" />
+
+          <!-- Relleno activo desde 0 hasta displayTarget -->
+          ${displayTarget >= 0
+            ? `<rect x="${xZero}" y="${barY + 3}" width="${Math.max(2, xCurr - xZero)}" height="${barH - 6}" fill="#2563eb" rx="4" />`
+            : `<rect x="${xCurr}" y="${barY + 3}" width="${Math.max(2, xZero - xCurr)}" height="${barH - 6}" fill="#e11d48" rx="4" />`
+          }
+
+          <!-- Línea de equilibrio $0 -->
+          <line x1="${xZero}" y1="${barY - 12}" x2="${xZero}" y2="${barY + barH + 14}" stroke="#0f172a" stroke-width="2" />
+          <text x="${xZero}" y="${barY - 16}" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">$0</text>
+          <text x="${leftX}" y="${barY + barH + 16}" fill="#be123c" font-size="9.5" font-weight="700">−${bound}k</text>
+          <text x="${rightX}" y="${barY + barH + 16}" text-anchor="end" fill="#1d4ed8" font-size="9.5" font-weight="700">+${bound}k</text>
+
+          <!-- Resumen inferior -->
+          <rect x="24" y="192" width="232" height="38" rx="9" fill="${locked ? '#fef3c7' : (displayTarget >= 0 ? '#eff6ff' : '#fef2f2')}" stroke="${locked ? '#f59e0b' : '#cbd5e1'}" />
+          <text x="140" y="215" text-anchor="middle" fill="${locked ? '#92400e' : (displayTarget >= 0 ? '#1e3a8a' : '#9f1239')}" font-size="11.5" font-weight="800">
+            ${locked ? `Saldo inicial: ${fmtSigned(a)} mil · Final: ?` : `Saldo actual: ${fmtSigned(displayTarget)} mil`}
+          </text>
+        `;
+
+        svg.innerHTML = out;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. MODO ABSTRACTO: MAGNITUD |x| Y SIMETRÍA EN Z
+      // -----------------------------------------------------------------------
+      const cx = 140, cy = 135;
+      const absA = Math.abs(a);
+      const absB = Math.abs(b);
+      const scaleR = 85 / Math.max(bound, 1);
+
+      svg.innerHTML = `
+        <rect x="14" y="18" width="252" height="232" rx="14" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="140" y="40" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">Magnitud |x| y Distancia al Origen</text>
+        <circle cx="${cx}" cy="${cy}" r="${Math.max(10, absA * scaleR)}" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2" />
+        <circle cx="${cx}" cy="${cy}" r="${Math.max(8, absB * scaleR)}" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 3" />
+        <circle cx="${cx}" cy="${cy}" r="4" fill="#0f172a" />
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">Origen (0)</text>
+        <text x="140" y="236" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">
+          |a| = ${absA} u  ·  |b| = ${absB} u
+        </text>
+      `;
+    }
+
+    // =========================================================================
+    // VISUALIZACIÓN 1B: RECTA NUMÉRICA VECTORIAL DINÁMICA (SVG)
+    // =========================================================================
+    function renderNumberLineSvg(ev) {
+      const svg = dom.numberLineSvg;
+      const W = 540, H = 270;
+      const pad = { left: 28, right: 28 };
+      const plotW = W - pad.left - pad.right;
+      const axisY = 182;
+      const locked = state.resultLocked;
+
+      const valsToCover = [0, state.a, state.b, -state.a, -state.b];
+      if (!locked && ev.valid && ev.result !== null) valsToCover.push(ev.result);
+      const maxAbs = Math.max(...valsToCover.map(v => Math.abs(v)));
+
+      let bound = 15;
+      let majorStep = 3;
+      let minorStep = 1;
+      if (maxAbs > 50) {
+        bound = 100;
+        majorStep = 20;
+        minorStep = 5;
+      } else if (maxAbs > 15) {
+        bound = 40;
+        majorStep = 10;
+        minorStep = 2;
+      }
+
+      const mapX = (val) => pad.left + ((val + bound) / (2 * bound)) * plotW;
+
+      let out = `
+        <defs>
+          <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+          </marker>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626" />
+          </marker>
+          <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4f46e5" />
+          </marker>
+        </defs>
+      `;
+
+      const xZero = mapX(0);
+      out += `
+        <rect x="${pad.left}" y="22" width="${xZero - pad.left}" height="${axisY - 22}" fill="#fef2f2" fill-opacity="0.45" rx="6" />
+        <rect x="${xZero}" y="22" width="${W - pad.right - xZero}" height="${axisY - 22}" fill="#eff6ff" fill-opacity="0.45" rx="6" />
+        <text x="${pad.left + 8}" y="37" fill="#dc2626" font-size="9.5" font-weight="700" opacity="0.8">← Negativos (ℤ⁻)</text>
+        <text x="${W - pad.right - 8}" y="37" text-anchor="end" fill="#1d4ed8" font-size="9.5" font-weight="700" opacity="0.8">Positivos (ℤ⁺) →</text>
+
+        <line x1="${pad.left - 8}" y1="${axisY}" x2="${W - pad.right + 8}" y2="${axisY}" stroke="#1e293b" stroke-width="2" />
+      `;
+
+      for (let v = -bound; v <= bound; v += minorStep) {
+        const px = mapX(v);
+        const isZero = v === 0;
+        const isMajor = v % majorStep === 0;
+        const tickH = isZero ? 11 : (isMajor ? 7 : 3.5);
+        out += `<line x1="${px}" y1="${axisY - tickH}" x2="${px}" y2="${axisY + tickH}" stroke="${isZero ? '#0f172a' : '#64748b'}" stroke-width="${isZero ? 2.4 : 1.2}" />`;
+        if (isMajor) {
+          out += `
+            <text x="${px}" y="${axisY + 22}" text-anchor="middle" fill="${isZero ? '#0f172a' : (v < 0 ? '#b91c1c' : '#1e3a8a')}" font-size="${isZero ? 11.5 : 10}" font-weight="${isZero ? 800 : 600}">
+              ${v > 0 ? "+" + v : v}
+            </text>
+          `;
+        }
+      }
+
+      function drawVectorArrow(fromVal, toVal, yPos, colorHex, markerId, labelText, isDashed = false) {
+        const x1 = mapX(fromVal);
+        const x2 = mapX(toVal);
+        if (Math.abs(x2 - x1) < 2) {
+          return `<circle cx="${x1}" cy="${yPos}" r="4.5" fill="${colorHex}" />`;
+        }
+        const midX = (x1 + x2) / 2;
+        return `
+          <line x1="${x1}" y1="${yPos}" x2="${x2}" y2="${yPos}" stroke="${colorHex}" stroke-width="2.8" ${isDashed ? 'stroke-dasharray="5 3"' : ''} marker-end="url(#${markerId})" />
+          <line x1="${x1}" y1="${yPos - 4}" x2="${x1}" y2="${axisY}" stroke="${colorHex}" stroke-width="1" stroke-dasharray="2 2" opacity="0.6" />
+          <rect x="${midX - 27}" y="${yPos - 20}" width="54" height="15" rx="5" fill="#ffffff" stroke="${colorHex}" stroke-width="1.2" />
+          <text x="${midX}" y="${yPos - 9.5}" text-anchor="middle" fill="${colorHex}" font-size="9.5" font-weight="800">${labelText}</text>
+        `;
+      }
+
+      if (state.showOpposites) {
+        if (state.a !== 0) {
+          const xOppA = mapX(-state.a);
+          out += `
+            <circle cx="${xOppA}" cy="${axisY}" r="5.5" fill="none" stroke="#4f46e5" stroke-width="2" stroke-dasharray="3 2" />
+            <text x="${xOppA}" y="${axisY + 38}" text-anchor="middle" fill="#4f46e5" font-size="9.5" font-weight="700">−a=${fmtSigned(-state.a)}</text>
+          `;
+        }
+        if (state.b !== 0) {
+          const xOppB = mapX(-state.b);
+          out += `
+            <circle cx="${xOppB}" cy="${axisY}" r="5.5" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 2" />
+            <text x="${xOppB}" y="${axisY + 50}" text-anchor="middle" fill="#7c3aed" font-size="9.5" font-weight="700">−b=${fmtSigned(-state.b)}</text>
+          `;
+        }
+      }
+
+      if (state.showAbs) {
+        if (state.a !== 0) {
+          const xa = mapX(state.a);
+          const midA = (xZero + xa) / 2;
+          out += `
+            <path d="M ${xZero} ${axisY} Q ${midA} ${axisY + 34} ${xa} ${axisY}" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="4 2" />
+            <text x="${midA}" y="${axisY + 35}" text-anchor="middle" fill="#0369a1" font-size="9.5" font-weight="800">|a|=${Math.abs(state.a)}</text>
+          `;
+        }
+      }
+
+      const a = state.a;
+      const b = state.b;
+
+      // Vector inicial a (siempre visible en Fase >= 1)
+      const colA = a >= 0 ? "#2563eb" : "#dc2626";
+      const mkA = a >= 0 ? "arrowBlue" : "arrowRed";
+
+      if (state.op === "add" || state.op === "sub") {
+        out += drawVectorArrow(0, a, 132, colA, mkA, `a = ${fmtSigned(a)}`);
+      } else if (state.op === "mul" && a !== 0 && b !== 0) {
+        const colBase = b >= 0 ? "#2563eb" : "#dc2626";
+        const mkBase = b >= 0 ? "arrowBlue" : "arrowRed";
+        if (locked || state.phase === 1) {
+          out += drawVectorArrow(0, b, 118, colBase, mkBase, `Paso b=${fmtSigned(b)}`, a < 0);
+        }
+      } else if (state.op === "div" && ev.valid) {
+        out += drawVectorArrow(0, a, 132, colA, mkA, `a = ${fmtSigned(a)}`);
+      }
+
+      // Si está bloqueado (Reto Saber sin responder), mostrar signo de interrogación en el lienzo
+      if (locked) {
+        out += `
+          <rect x="${W / 2 - 96}" y="48" width="192" height="24" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4" />
+          <text x="${W / 2}" y="64" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="800">
+            🔒 Selecciona A, B, C o D para ver el final
+          </text>
+        `;
+        svg.innerHTML = out;
+        return;
+      }
+
+      // Desplazamiento Fase >= 2 (solo si no está bloqueado)
+      if (state.phase >= 2) {
+        if (state.op === "add") {
+          const colB = b >= 0 ? "#2563eb" : "#dc2626";
+          const mkB = b >= 0 ? "arrowBlue" : "arrowRed";
+          out += drawVectorArrow(a, a + b, 94, colB, mkB, `b = ${fmtSigned(b)}`);
+        } else if (state.op === "sub") {
+          if (state.showSubEquiv && b !== 0) {
+            out += drawVectorArrow(0, b, 62, "#94a3b8", "arrowIndigo", `b = ${fmtSigned(b)}`, true);
+          }
+          const oppB = -b;
+          const colOpp = oppB >= 0 ? "#2563eb" : "#dc2626";
+          const mkOpp = oppB >= 0 ? "arrowBlue" : "arrowRed";
+          out += drawVectorArrow(a, a + oppB, 96, colOpp, mkOpp, `−b = ${fmtSigned(oppB)}`);
+        } else if (state.op === "mul") {
+          const count = Math.abs(a);
+          const jumpDir = a >= 0 ? b : -b;
+          const colJump = jumpDir >= 0 ? "#2563eb" : "#dc2626";
+          const mkJump = jumpDir >= 0 ? "arrowBlue" : "arrowRed";
+          let curr = 0;
+          for (let i = 0; i < count; i++) {
+            const next = curr + jumpDir;
+            const x1 = mapX(curr);
+            const x2 = mapX(next);
+            const mid = (x1 + x2) / 2;
+            const yArc = 104 - (i % 2) * 18;
+            out += `
+              <path d="M ${x1} ${axisY - 4} Q ${mid} ${yArc - 22} ${x2} ${axisY - 6}" fill="none" stroke="${colJump}" stroke-width="2.2" marker-end="url(#${mkJump})" />
+            `;
+            curr = next;
+          }
+        } else if (state.op === "div" && ev.valid && ev.result !== 0) {
+          const steps = Math.abs(ev.result);
+          const stepSize = a >= 0 ? Math.abs(b) : -Math.abs(b);
+          let curr = 0;
+          for (let i = 0; i < steps; i++) {
+            const next = curr + stepSize;
+            const x1 = mapX(curr);
+            const x2 = mapX(next);
+            const mid = (x1 + x2) / 2;
+            out += `
+              <path d="M ${x1} ${axisY - 4} Q ${mid} 74 ${x2} ${axisY - 6}" fill="none" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrowIndigo)" />
+            `;
+            curr = next;
+          }
+        }
+      }
+
+      // Fase 3: Resultado Final
+      if (state.phase === 3 && ev.valid && ev.result !== null) {
+        const xRes = mapX(ev.result);
+        out += `
+          <line x1="${xRes}" y1="48" x2="${xRes}" y2="${axisY}" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" />
+          <circle cx="${xRes}" cy="${axisY}" r="7.5" fill="#059669" stroke="#ffffff" stroke-width="2.2" />
+          <rect x="${xRes - 36}" y="42" width="72" height="20" rx="7" fill="#059669" />
+          <text x="${xRes}" y="56" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">
+            ${fmtSigned(ev.result)} ${state.unit}
+          </text>
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // VISUALIZACIÓN 2: TABLERO DE FICHAS BICOLORES Y PARES CERO
+    // =========================================================================
+    function renderChipHtml(sign, isGhost = false, isCrossed = false) {
+      const isPos = sign > 0;
+      const baseClasses = isPos
+        ? "bg-blue-600 text-white border-blue-800"
+        : "bg-rose-600 text-white border-rose-800";
+      const opacityClass = isGhost ? "opacity-35 scale-90" : "chip-animate";
+      const crossOverlay = isCrossed
+        ? `<span class="absolute inset-0 flex items-center justify-center text-slate-950 font-black text-base pointer-events-none">✕</span>`
+        : "";
+
+      return `
+        <span class="relative inline-flex items-center justify-center w-7 h-7 rounded-full border-2 font-extrabold text-xs shadow-2xs select-none ${baseClasses} ${opacityClass}">
+          ${isPos ? "+1" : "−1"}
+          ${crossOverlay}
+        </span>
+      `;
+    }
+
+    function renderChipsBoard(ev) {
+      const container = dom.chipsBoardContainer;
+      const a = state.a;
+      const b = state.b;
+
+      // Si el resultado está bloqueado en Reto Saber, mostrar solo las fichas iniciales de a
+      if (state.resultLocked) {
+        const chipsA = Array.from({ length: Math.abs(a) }, () => renderChipHtml(a >= 0 ? 1 : -1)).join("");
+        container.innerHTML = `
+          <div class="space-y-2">
+            <span class="text-xs font-bold text-slate-700">
+              Estado inicial en fichas ($a = ${fmtSigned(a)}$) — El saldo final se revelará al responder el reto:
+            </span>
+            <div class="flex flex-wrap gap-1.5 items-center">
+              ${chipsA || '<span class="text-xs text-slate-400">0 fichas iniciales (neutro 0)</span>'}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (!ev.valid) {
+        container.innerHTML = `<p class="text-center text-xs text-rose-700 font-semibold">La división entre 0 no puede representarse con fichas.</p>`;
+        return;
+      }
+
+      if (state.op === "mul" && Math.abs(a * b) > 48) {
+        container.innerHTML = `
+          <div class="text-center space-y-1.5 py-3">
+            <p class="text-xs sm:text-sm font-bold text-slate-800">
+              Arreglo matricial de ${Math.abs(a)} filas × ${Math.abs(b)} columnas = <strong>${Math.abs(a * b)} fichas</strong>
+            </p>
+            <p class="text-xs text-slate-500">
+              Para visualizar cada ficha individualmente en el tablero, utiliza factores con producto menor o igual a 48.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.op === "add") {
+        const posCount = (a > 0 ? a : 0) + (b > 0 ? b : 0);
+        const negCount = (a < 0 ? Math.abs(a) : 0) + (b < 0 ? Math.abs(b) : 0);
+        const zeroPairsCount = Math.min(posCount, negCount);
+        const netPos = posCount - zeroPairsCount;
+        const netNeg = negCount - zeroPairsCount;
+
+        if (state.phase === 1) {
+          const chipsA = Array.from({ length: Math.abs(a) }, () => renderChipHtml(a >= 0 ? 1 : -1)).join("");
+          container.innerHTML = `
+            <div class="space-y-2">
+              <span class="text-xs font-bold text-slate-600">Paso 1 — Fichas del primer sumando ($a = ${fmtSigned(a)}$):</span>
+              <div class="flex flex-wrap gap-1.5">${chipsA || '<span class="text-xs text-slate-400">0 fichas (conjunto vacío)</span>'}</div>
+            </div>
+          `;
+          return;
+        }
+
+        let pairsHtml = "";
+        for (let i = 0; i < zeroPairsCount; i++) {
+          pairsHtml += `
+            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-dashed border-slate-400 bg-slate-200/60" title="Par Cero: (+1) + (−1) = 0">
+              ${renderChipHtml(1, state.phase === 3)}
+              ${renderChipHtml(-1, state.phase === 3)}
+              <span class="text-[10px] font-bold text-slate-500 pr-1">=0</span>
+            </div>
+          `;
+        }
+
+        const netChipsHtml = [
+          ...Array.from({ length: netPos }, () => renderChipHtml(1)),
+          ...Array.from({ length: netNeg }, () => renderChipHtml(-1))
+        ].join("");
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div class="space-y-1.5">
+              <span class="block text-xs font-bold text-slate-600">
+                Pares Cero anulados (${zeroPairsCount} ${zeroPairsCount === 1 ? "pareja" : "parejas"}):
+              </span>
+              <div class="flex flex-wrap gap-2 min-h-[38px] items-center">
+                ${pairsHtml || '<span class="text-xs text-slate-400">No hay fichas de signos opuestos para anular.</span>'}
+              </div>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+              <span class="block text-xs font-bold text-emerald-800">
+                Saldo Neto Resultante (${fmtWithUnit(ev.result)}):
+              </span>
+              <div class="flex flex-wrap gap-1.5 min-h-[34px] items-center">
+                ${netChipsHtml || '<span class="text-xs font-bold text-slate-500">0 fichas (Resultado = 0)</span>'}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.op === "sub") {
+        let initPos = (a > 0 ? a : 0) + state.extraZeroPairs;
+        let initNeg = (a < 0 ? Math.abs(a) : 0) + state.extraZeroPairs;
+
+        const neededPos = b > 0 ? b : 0;
+        const neededNeg = b < 0 ? Math.abs(b) : 0;
+        const missingPos = Math.max(0, neededPos - initPos);
+        const missingNeg = Math.max(0, neededNeg - initNeg);
+        const missingTotal = missingPos + missingNeg;
+
+        if (missingTotal > 0) {
+          const currentPosHtml = Array.from({ length: initPos }, () => renderChipHtml(1)).join("");
+          const currentNegHtml = Array.from({ length: initNeg }, () => renderChipHtml(-1)).join("");
+
+          container.innerHTML = `
+            <div class="space-y-3">
+              <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <strong>¡Necesitas retirar ${fmtParen(b)}!</strong> Tienes <strong>${initPos}</strong> fichas azules ($+1$) y <strong>${initNeg}</strong> rojas ($-1$). Te faltan <strong>${missingTotal}</strong> fichas de ${b > 0 ? "signo positivo (+1)" : "signo negativo (−1)"}.
+                </div>
+                <span class="font-bold text-amber-800 shrink-0">Presiona "+ Agregar Par Cero" ↑</span>
+              </div>
+              <div class="flex flex-wrap gap-2 items-center">
+                ${currentPosHtml}${currentNegHtml}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const remPos = initPos - neededPos;
+        const remNeg = initNeg - neededNeg;
+
+        const keptPosHtml = Array.from({ length: remPos }, () => renderChipHtml(1)).join("");
+        const keptNegHtml = Array.from({ length: remNeg }, () => renderChipHtml(-1)).join("");
+        const removedHtml = [
+          ...Array.from({ length: neededPos }, () => renderChipHtml(1, true, true)),
+          ...Array.from({ length: neededNeg }, () => renderChipHtml(-1, true, true))
+        ].join("");
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div class="space-y-1.5">
+              <span class="block text-xs font-bold text-slate-600">
+                Fichas retiradas ($b = ${fmtSigned(b)}$):
+              </span>
+              <div class="flex flex-wrap gap-1.5 min-h-[34px] items-center">
+                ${removedHtml || '<span class="text-xs text-slate-400">Se retiran 0 fichas</span>'}
+              </div>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+              <span class="block text-xs font-bold text-emerald-800">
+                Fichas restantes (${fmtWithUnit(ev.result)}):
+              </span>
+              <div class="flex flex-wrap gap-1.5 min-h-[34px] items-center">
+                ${keptPosHtml}${keptNegHtml}
+                ${remPos + remNeg === 0 ? '<span class="text-xs font-bold text-slate-500">0 fichas (Resultado = 0)</span>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.op === "mul") {
+        if (a === 0 || b === 0) {
+          container.innerHTML = `<p class="text-center text-xs font-bold text-slate-500">0 grupos × ${fmtSigned(b)} = 0 fichas.</p>`;
+          return;
+        }
+
+        const rows = Math.abs(a);
+        const cols = Math.abs(b);
+        const chipSign = (state.phase >= 2 && a < 0) ? -Math.sign(b) : Math.sign(b);
+
+        let matrixHtml = `<div class="space-y-2">`;
+        matrixHtml += `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-700">
+              ${a < 0 && state.phase >= 2
+                ? `Inversión de ${rows} filas de ${cols} fichas (polaridad invertida a ${chipSign > 0 ? "+1" : "−1"}):`
+                : `Arreglo de ${rows} ${rows === 1 ? "fila" : "filas"} × ${cols} ${cols === 1 ? "ficha" : "fichas"} de (${fmtSigned(b)}):`}
+            </span>
+            <span class="font-extrabold text-emerald-800">Total: ${fmtWithUnit(ev.result)}</span>
+          </div>
+          <div class="space-y-1.5">
+        `;
+
+        for (let r = 0; r < rows; r++) {
+          const rowChips = Array.from({ length: cols }, () => renderChipHtml(chipSign)).join("");
+          matrixHtml += `
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold text-slate-400 w-12">Fila ${r + 1}:</span>
+              <div class="flex flex-wrap gap-1.5">${rowChips}</div>
+            </div>
+          `;
+        }
+        matrixHtml += `</div></div>`;
+        container.innerHTML = matrixHtml;
+        return;
+      }
+
+      // División
+      const totalChips = Math.abs(a);
+      const groupSize = Math.abs(b);
+      const numGroups = Math.abs(ev.result);
+      const chipSign = ev.result >= 0 ? 1 : -1;
+
+      if (totalChips === 0) {
+        container.innerHTML = `<p class="text-center text-xs font-bold text-slate-500">0 fichas repartidas entre ${fmtSigned(b)} = 0.</p>`;
+        return;
+      }
+
+      let groupsHtml = `<div class="flex flex-wrap gap-2.5">`;
+      for (let g = 0; g < numGroups; g++) {
+        const inside = Array.from({ length: groupSize }, () => renderChipHtml(chipSign)).join("");
+        groupsHtml += `
+          <div class="p-2 rounded-xl bg-white border border-slate-300 flex items-center gap-1">
+            ${inside}
+          </div>
+        `;
+      }
+      groupsHtml += `</div>`;
+
+      container.innerHTML = `
+        <div class="space-y-2">
+          <span class="block text-xs font-bold text-slate-700">
+            Reparto en ${numGroups} grupos iguales de ${groupSize} fichas (cociente: ${fmtWithUnit(ev.result)}):
+          </span>
+          ${groupsHtml}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // DESGLOSE ALGEBRAICO EN KATEX (CON BLOQUEO EN RETO SABER)
+    // =========================================================================
+    function renderAlgebraicBreakdown(ev) {
+      const a = state.a;
+      const b = state.b;
+
+      if (state.resultLocked) {
+        dom.algebraicBreakdownBody.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <span class="text-[11px] font-bold text-slate-500">Valor Absoluto de $a$</span>
+              <p class="font-mono font-extrabold text-blue-900 mt-0.5">$|${a}| = ${Math.abs(a)}$</p>
+              <p class="text-[11px] text-slate-500">Opuesto: $-a = ${fmtSigned(-a)}$</p>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <span class="text-[11px] font-bold text-slate-500">Valor Absoluto de $b$</span>
+              <p class="font-mono font-extrabold text-blue-900 mt-0.5">$|${b}| = ${Math.abs(b)}$</p>
+              <p class="text-[11px] text-slate-500">Opuesto: $-b = ${fmtSigned(-b)}$</p>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 text-center space-y-1">
+            <span class="block text-xs font-extrabold uppercase text-amber-900">🔒 Desarrollo Simbólico Bloqueado</span>
+            <p class="text-xs text-amber-900">
+              Responde la pregunta tipo Saber en el panel superior para desbloquear la fórmula paso a paso y verificar tu razonamiento.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      let stepTex = "";
+      if (!ev.valid) {
+        stepTex = `$$\\frac{${a}}{0} \\notin \\mathbb{Z} \\quad (\\text{Indefinido})$$`;
+      } else if (state.op === "add") {
+        stepTex = Math.sign(a) === Math.sign(b)
+          ? `$$|${a}| + |${b}| = ${Math.abs(a)} + ${Math.abs(b)} = ${Math.abs(ev.result)} \\implies ${fmtSigned(ev.result)}$$`
+          : `$$\\big||${a}| - |${b}|\\big| = |${Math.abs(a)} - ${Math.abs(b)}| = ${Math.abs(ev.result)} \\implies ${fmtSigned(ev.result)}$$`;
+      } else if (state.op === "sub") {
+        stepTex = `$$${fmtParen(a)} - ${fmtParen(b)} = ${fmtParen(a)} + ${fmtParen(-b)} = ${fmtSigned(ev.result)}$$`;
+      } else if (state.op === "mul") {
+        stepTex = `$$|${a}| \\times |${b}| = ${Math.abs(a)} \\times ${Math.abs(b)} = ${Math.abs(ev.result)} \\implies ${fmtSigned(ev.result)}$$`;
+      } else {
+        stepTex = `$$|${a}| \\div |${b}| = ${Math.abs(a)} \\div ${Math.abs(b)} = ${Math.abs(ev.result)} \\implies ${fmtSigned(ev.result)}$$`;
+      }
+
+      dom.algebraicBreakdownBody.innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="text-[11px] font-bold text-slate-500">Valor Absoluto de $a$</span>
+            <p class="font-mono font-extrabold text-blue-900 mt-0.5">$|${a}| = ${Math.abs(a)}$</p>
+            <p class="text-[11px] text-slate-500">Opuesto: $-a = ${fmtSigned(-a)}$</p>
+          </div>
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="text-[11px] font-bold text-slate-500">Valor Absoluto de $b$</span>
+            <p class="font-mono font-extrabold text-blue-900 mt-0.5">$|${b}| = ${Math.abs(b)}$</p>
+            <p class="text-[11px] text-slate-500">Opuesto: $-b = ${fmtSigned(-b)}$</p>
+          </div>
+        </div>
+
+        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3 text-center">
+          <span class="block text-[11px] font-bold uppercase text-blue-800 mb-1">Desarrollo Simbólico</span>
+          <div class="text-blue-950 text-xs sm:text-sm">${stepTex}</div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">
+          <strong>Regla aplicada:</strong> ${ev.ruleName}.
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ANIMACIÓN PASO A PASO EN 3 FASES
+    // =========================================================================
+    function playThreePhaseAnimation() {
+      if (state.resultLocked) {
+        showToast("Responde primero el Reto Tipo Saber para desbloquear la animación completa.");
+        return;
+      }
+      clearInterval(state.animTimerId);
+      state.phase = 1;
+      updateAll();
+
+      state.animTimerId = setInterval(() => {
+        if (state.phase < 3) {
+          state.phase += 1;
+          updateAll();
+        } else {
+          clearInterval(state.animTimerId);
+          state.animTimerId = null;
+        }
+      }, 900);
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (SINCRONIZADO CON ESCENA TEMÁTICA Y BLOQUEO)
+    // =========================================================================
+    function loadSaberQuestion(idx) {
+      const q = SABER_QUESTIONS[idx % SABER_QUESTIONS.length];
+      state.saberIdx = idx % SABER_QUESTIONS.length;
+      state.saberAnswered = false;
+      state.challengeActive = true;
+      state.resultLocked = true;
+
+      // Sincronizar automáticamente el escenario temático, operandos y fase inicial 1
+      applyPresetTheme(q.preset);
+      setOperationValues(q.a, q.op, q.b, false);
+      state.phase = 1;
+
+      dom.saberChallengeCard.classList.remove("hidden");
+      dom.saberLockBadge.innerHTML = "🔒 Resultado oculto hasta responder";
+      dom.saberLockBadge.className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      dom.saberQuestionStatement.textContent = q.statement;
+      dom.saberFeedbackBox.classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      dom.saberOptionsGrid.innerHTML = q.options.map((optText, optIdx) => `
+        <button type="button" data-opt-idx="${optIdx}" class="saber-opt-btn text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[optIdx]}</span>
+          <span>${optText}</span>
+        </button>
+      `).join("");
+
+      dom.saberOptionsGrid.querySelectorAll(".saber-opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-opt-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotalAnswered += 1;
+          if (isCorrect) state.saberCorrectCount += 1;
+          dom.headerScoreDisplay.textContent = `${state.saberCorrectCount} / ${state.saberTotalAnswered} aciertos`;
+
+          // Desbloquear el simulador y ejecutar la animación visual de validación
+          state.resultLocked = false;
+          dom.saberLockBadge.innerHTML = "🔓 Resultado desbloqueado en el lienzo";
+          dom.saberLockBadge.className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          dom.saberOptionsGrid.querySelectorAll(".saber-opt-btn").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt-btn text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt-btn text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt-btn text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const diagnosticMsg = q.distractorNotes[chosen] || "";
+          dom.saberFeedbackBox.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          dom.saberFeedbackBox.innerHTML = `
+            <strong>${isCorrect ? "¡Excelente!" : "Revisa el análisis:"}</strong> ${diagnosticMsg}
+          `;
+
+          // Registrar automáticamente en bitácora y animar en el escenario
+          addCurrentToLog(true);
+          playThreePhaseAnimation();
+        });
+      });
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // BITÁCORA DE EXPERIMENTACIÓN Y EXPORTACIÓN CSV
+    // =========================================================================
+    function addCurrentToLog(silent = false) {
+      if (state.resultLocked) {
+        showToast("Responde primero el reto activo para registrar el resultado.");
+        return;
+      }
+      const ev = evaluateOperation();
+      if (!ev.valid) {
+        if (!silent) showToast("No se puede registrar una operación indefinida.");
+        return;
+      }
+
+      state.logEntries.push({
+        num: state.logEntries.length + 1,
+        equation: ev.equationText,
+        result: fmtWithUnit(ev.result),
+        rule: ev.ruleName,
+        context: state.contextBadge
+      });
+
+      renderLogTable();
+      if (!silent) showToast("Operación registrada en la bitácora.");
+    }
+
+    function renderLogTable() {
+      if (state.logEntries.length === 0) {
+        dom.logTableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Presiona <strong>"+ Registrar en Bitácora"</strong> o resuelve un <strong>Reto Tipo Saber</strong> para guardar tu evidencia.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      dom.logTableBody.innerHTML = state.logEntries.map(row => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2.5 px-3 font-bold text-slate-400">${row.num}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${row.equation}</td>
+          <td class="py-2.5 px-3 font-mono font-extrabold text-emerald-700">${row.result}</td>
+          <td class="py-2.5 px-3 text-slate-600">${row.rule}</td>
+          <td class="py-2.5 px-3 text-slate-500">${row.context}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportLogCsv() {
+      if (state.logEntries.length === 0) {
+        addCurrentToLog(true);
+      }
+      const lines = [
+        "# Laboratorio de Aritmetica - Grado 7 - Modulo 1: Numeros Enteros (Z)",
+        `Retos_Saber_Aciertos,${state.saberCorrectCount}/${state.saberTotalAnswered}`,
+        "Numero,Operacion,Resultado,Regla_Aplicada,Escenario"
+      ];
+      state.logEntries.forEach(r => {
+        lines.push(`${r.num},"${r.equation}","${r.result}","${r.rule.replace(/"/g, '""')}","${r.context}"`);
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bitacora_numeros_enteros_Z.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada en formato CSV.");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function applyPresetTheme(key) {
+      const pr = PRESETS[key];
+      if (!pr) return;
+      state.presetKey = key;
+      state.contextBadge = pr.badge;
+      state.contextTitle = pr.title;
+      state.unit = pr.unit;
+      state.sceneTitle = pr.sceneTitle;
+
+      dom.presetBtns.forEach(b => {
+        const isCurr = b.getAttribute("data-preset") === key;
+        b.className = isCurr
+          ? "preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-xs transition cursor-pointer"
+          : "preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+    }
+
+    function setOperationValues(a, op, b, unlockResult = true) {
+      state.a = Math.max(-12, Math.min(12, Math.round(a)));
+      state.op = op;
+      state.b = Math.max(-12, Math.min(12, Math.round(b)));
+      state.extraZeroPairs = 0;
+
+      if (unlockResult) {
+        state.resultLocked = false;
+        state.phase = 3;
+      }
+
+      dom.inputOperandA.value = state.a;
+      dom.sliderOperandA.value = state.a;
+      dom.inputOperandB.value = state.b;
+      dom.sliderOperandB.value = state.b;
+
+      dom.opBtns.forEach(btn => {
+        const isCurrent = btn.getAttribute("data-op") === op;
+        btn.className = isCurrent
+          ? "op-btn py-2 rounded-lg text-sm font-extrabold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          : "op-btn py-2 rounded-lg text-sm font-extrabold text-slate-700 hover:bg-white/70 transition cursor-pointer";
+      });
+
+      updateAll();
+    }
+
+    // Escenarios rápidos en barra superior
+    dom.presetBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-preset");
+        const pr = PRESETS[key];
+        if (!pr) return;
+        applyPresetTheme(key);
+        setOperationValues(pr.a, pr.op, pr.b, true);
+        playThreePhaseAnimation();
+      });
+    });
+
+    // Operando A
+    dom.sliderOperandA.addEventListener("input", (e) => {
+      setOperationValues(Number(e.target.value), state.op, state.b, true);
+    });
+    dom.inputOperandA.addEventListener("input", (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (!Number.isNaN(val)) {
+        setOperationValues(val, state.op, state.b, true);
+      }
+    });
+    dom.btnFlipA.addEventListener("click", () => {
+      setOperationValues(-state.a, state.op, state.b, true);
+    });
+
+    // Operador
+    dom.opBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        setOperationValues(state.a, btn.getAttribute("data-op"), state.b, true);
+      });
+    });
+
+    // Operando B
+    dom.sliderOperandB.addEventListener("input", (e) => {
+      setOperationValues(state.a, state.op, Number(e.target.value), true);
+    });
+    dom.inputOperandB.addEventListener("input", (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (!Number.isNaN(val)) {
+        setOperationValues(state.a, state.op, val, true);
+      }
+    });
+    dom.btnFlipB.addEventListener("click", () => {
+      setOperationValues(state.a, state.op, -state.b, true);
+    });
+
+    // Fases y Toggles
+    dom.btnPlaySteps.addEventListener("click", playThreePhaseAnimation);
+    dom.phaseBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.resultLocked) {
+          showToast("Responde primero el Reto Tipo Saber para ver las fases siguientes.");
+          return;
+        }
+        clearInterval(state.animTimerId);
+        state.phase = Number(btn.getAttribute("data-phase"));
+        updateAll();
+      });
+    });
+
+    dom.chkShowAbs.addEventListener("change", (e) => {
+      state.showAbs = e.target.checked;
+      updateAll();
+    });
+
+    dom.chkShowOpposites.addEventListener("change", (e) => {
+      state.showOpposites = e.target.checked;
+      updateAll();
+    });
+
+    dom.chkShowSubEquiv.addEventListener("change", (e) => {
+      state.showSubEquiv = e.target.checked;
+      updateAll();
+    });
+
+    // Pares Cero en Resta
+    dom.btnAddZeroPair.addEventListener("click", () => {
+      if (state.extraZeroPairs >= 12) return;
+      state.extraZeroPairs += 1;
+      updateAll();
+    });
+
+    dom.btnResetZeroPairs.addEventListener("click", () => {
+      state.extraZeroPairs = 0;
+      updateAll();
+    });
+
+    // Bitácora
+    dom.btnLogOperation.addEventListener("click", () => addCurrentToLog(false));
+    dom.btnExportCsv.addEventListener("click", exportLogCsv);
+    dom.btnClearLog.addEventListener("click", () => {
+      state.logEntries = [];
+      renderLogTable();
+      showToast("Bitácora limpiada.");
+    });
+
+    // Modo Reto Saber y Exploración Libre
+    dom.btnNextSaberQuestion.addEventListener("click", () => {
+      loadSaberQuestion(state.saberIdx + 1);
+    });
+
+    dom.btnOpenChallengeModal.addEventListener("click", () => {
+      loadSaberQuestion(state.saberIdx + 1);
+      dom.saberChallengeCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    dom.btnFreeExploreMode.addEventListener("click", () => {
+      state.resultLocked = false;
+      state.phase = 3;
+      dom.saberLockBadge.innerHTML = "🔓 Modo Exploración Libre activo";
+      dom.saberLockBadge.className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-300";
+      updateAll();
+      showToast("Exploración libre activada: modifica cualquier parámetro.");
+    });
+
+    // Inicialización al cargar: inicia directamente con el Reto Saber #1 sincronizado con el Termómetro
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSaberQuestion(0);
+    });
+  </script>
+</body>
+</html>

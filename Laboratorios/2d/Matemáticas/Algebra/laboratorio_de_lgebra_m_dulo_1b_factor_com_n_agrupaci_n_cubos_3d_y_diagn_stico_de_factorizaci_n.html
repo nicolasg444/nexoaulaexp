@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Álgebra — Módulo 1B: Factor Común, Agrupación, Cubos 3D y Diagnóstico de Factorización</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (Renderizado matemático puro vía katex.render) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Cubo 3D y Factorización -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Álgebra y Pensamiento Variacional • Grados 8°–10°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Laboratorio Digital de Matemáticas</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Álgebra — Módulo 1B
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Factor Común, Agrupación, Productos y Factorización de Cubos 3D, TCP y Árbol Diagnóstico
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Reto Saber, Marcador y Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">Aciertos: 0 / 0</span>
+            </div>
+            <button id="btnNewSaberChallenge" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 4 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="common" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Factor Común y Agrupación
+        </button>
+        <button type="button" data-tab="cubes" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Cubos 3D: Binomio y Suma/Diferencia
+        </button>
+        <button type="button" data-tab="tcp" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. TCP y Completación de Cuadrados
+        </button>
+        <button type="button" data-tab="tree" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          4. Árbol Diagnóstico: ¿Qué Caso Es?
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER (BLOQUEA RESULTADO HASTA RESPONDER) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Tipo Saber — <span id="saberTopicTag">Álgebra</span>
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado oculto hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnCloseSaberCard" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración Libre
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <p id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></p>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: FACTOR COMÚN Y AGRUPACIÓN                                  -->
+    <!-- ===================================================================== -->
+    <div id="panelCommon" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Modo de Factor Común
+          </h2>
+          <span id="commonHeaderBadge" class="text-xs font-bold bg-blue-50 text-blue-900 px-2.5 py-1 rounded-full border border-blue-200"></span>
+        </div>
+
+        <!-- Selector Sub-Modo: Monomio vs Agrupación -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <button type="button" data-cmode="monomial" class="common-mode-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+            A. Factor Común Monomio
+          </button>
+          <button type="button" data-cmode="grouping" class="common-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">
+            B. Agrupación (4 Términos)
+          </button>
+        </div>
+
+        <!-- Controles A: Factor Común Monomio -->
+        <div id="commonMonomialControls" class="space-y-4">
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+            <div class="flex justify-between items-center">
+              <label for="sliderFcK" class="text-xs font-bold text-blue-950">Factor común k (1 a 6):</label>
+              <span id="valFcK" class="text-xs font-extrabold bg-white px-2 py-0.5 rounded border border-blue-200 text-blue-900">3</span>
+            </div>
+            <input id="sliderFcK" type="range" min="1" max="6" step="1" value="3" class="w-full accent-blue-700 cursor-pointer" />
+
+            <label class="flex items-center gap-2 text-xs font-semibold text-blue-950 cursor-pointer select-none pt-1">
+              <input id="chkFcVarX" type="checkbox" checked class="w-4 h-4 accent-blue-700 rounded" />
+              <span>Incluir factor literal común (kx)</span>
+            </label>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="sliderFcA">Término a (1 a 6):</label>
+                <span id="valFcA" class="font-extrabold text-blue-900">2</span>
+              </div>
+              <input id="sliderFcA" type="range" min="1" max="6" step="1" value="2" class="w-full accent-blue-600 cursor-pointer" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="sliderFcB">Término b (1 a 6):</label>
+                <span id="valFcB" class="font-extrabold text-teal-900">4</span>
+              </div>
+              <input id="sliderFcB" type="range" min="1" max="6" step="1" value="4" class="w-full accent-teal-600 cursor-pointer" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold text-slate-700">
+                <label for="sliderFcC">Término c (0 a 5, 0 = 2 términos):</label>
+                <span id="valFcC" class="font-extrabold text-indigo-900">3</span>
+              </div>
+              <input id="sliderFcC" type="range" min="0" max="5" step="1" value="3" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Animar Fusión de Rectángulos -->
+          <div class="bg-amber-50/80 rounded-xl border border-amber-200 p-3.5 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <label for="sliderFcMerge" class="text-xs font-bold text-amber-950">Fusión de Rectángulos:</label>
+              <span id="valFcMerge" class="text-xs font-extrabold text-amber-900">0%</span>
+            </div>
+            <input id="sliderFcMerge" type="range" min="0" max="100" step="2" value="0" class="w-full accent-amber-600 cursor-pointer" />
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnPlayFcMerge" type="button" class="py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+                ▶ Animar Fusión
+              </button>
+              <button id="btnResetFcMerge" type="button" class="py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold rounded-xl transition cursor-pointer">
+                Separar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles B: Factor Común por Agrupación (4 términos) -->
+        <div id="commonGroupingControls" class="hidden space-y-4">
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-blue-900">
+                  <label for="sliderGrpA">a (1 a 5):</label>
+                  <span id="valGrpA" class="font-extrabold">2</span>
+                </div>
+                <input id="sliderGrpA" type="range" min="1" max="5" step="1" value="2" class="w-full accent-blue-700 cursor-pointer" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-indigo-900">
+                  <label for="sliderGrpB">b (1 a 5):</label>
+                  <span id="valGrpB" class="font-extrabold">3</span>
+                </div>
+                <input id="sliderGrpB" type="range" min="1" max="5" step="1" value="3" class="w-full accent-indigo-700 cursor-pointer" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-teal-900">
+                  <label for="sliderGrpX">x (1 a 5):</label>
+                  <span id="valGrpX" class="font-extrabold">4</span>
+                </div>
+                <input id="sliderGrpX" type="range" min="1" max="5" step="1" value="4" class="w-full accent-teal-700 cursor-pointer" />
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-emerald-900">
+                  <label for="sliderGrpY">y (1 a 5):</label>
+                  <span id="valGrpY" class="font-extrabold">2</span>
+                </div>
+                <input id="sliderGrpY" type="range" min="1" max="5" step="1" value="2" class="w-full accent-emerald-700 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Toggles de signo en b o y -->
+            <div class="pt-2 border-t border-slate-200 flex flex-wrap gap-3">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-800 cursor-pointer select-none">
+                <input id="chkGrpNegB" type="checkbox" class="w-3.5 h-3.5 accent-rose-600 rounded" />
+                <span>Signo negativo en b (−b)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-800 cursor-pointer select-none">
+                <input id="chkGrpNegY" type="checkbox" class="w-3.5 h-3.5 accent-rose-600 rounded" />
+                <span>Signo negativo en y (−y)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Selector de Vista de Agrupación -->
+          <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2">
+            <span class="block text-xs font-bold uppercase text-blue-950">Estrategia de Agrupación</span>
+            <button type="button" data-gview="rows" class="grp-view-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+              1. Agrupar por Filas: a(x+y) + b(x+y)
+            </button>
+            <button type="button" data-gview="cols" class="grp-view-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 transition cursor-pointer">
+              2. Agrupar por Columnas: x(a+b) + y(a+b)
+            </button>
+            <button type="button" data-gview="merged" class="grp-view-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 transition cursor-pointer">
+              3. Rectángulo Unificado: (a+b)(x+y)
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Visualización SVG + Desglose KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 id="commonVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                Fusión Geométrica de Rectángulos con Altura Común k
+              </h2>
+              <p id="commonVizSub" class="text-[11px] text-slate-500">
+                Rectángulos que comparten la misma altura k pueden acoplarse en un único rectángulo
+              </p>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="commonSvg" viewBox="0 0 740 330" class="w-full h-auto max-h-[345px] select-none" role="img" aria-label="Visualización de factor común y agrupación"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose KaTeX Paso a Paso -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+            Procedimiento Algebraico Paso a Paso
+          </h3>
+          <div class="grid grid-cols-1 gap-2.5">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span id="commonStep1Label" class="text-xs font-bold text-slate-500 uppercase shrink-0">1. Expresión Expandida:</span>
+              <div id="commonStep1Katex" class="text-slate-900 overflow-x-auto"></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span id="commonStep2Label" class="text-xs font-bold text-slate-500 uppercase shrink-0">2. Identificación del MCD / Grupos:</span>
+              <div id="commonStep2Katex" class="text-indigo-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span id="commonStep3Label" class="text-xs font-extrabold text-blue-900 uppercase shrink-0">3. Forma Factorizada:</span>
+              <div id="commonStep3Katex" class="text-blue-950 overflow-x-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: CUBOS 3D — BINOMIO Y SUMA/DIFERENCIA DE CUBOS              -->
+    <!-- ===================================================================== -->
+    <div id="panelCubes" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            Modelos Volumétricos 3D
+          </h2>
+          <span id="cubeHeaderBadge" class="text-xs font-bold bg-indigo-50 text-indigo-900 px-2.5 py-1 rounded-full border border-indigo-200"></span>
+        </div>
+
+        <!-- Selector Sub-Modo: Cubo de un Binomio vs Suma/Diferencia de Cubos -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <button type="button" data-cubemode="binom" class="cube-mode-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+            A. Cubo de Binomio
+          </button>
+          <button type="button" data-cubemode="sumdiff" class="cube-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">
+            B. Suma / Dif. de Cubos
+          </button>
+        </div>
+
+        <!-- Toggle Signo (+ vs -) -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnCubeSignPlus" type="button" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+            Signo Positivo (+)
+          </button>
+          <button id="btnCubeSignMinus" type="button" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            Signo Negativo (−)
+          </button>
+        </div>
+
+        <!-- Sliders a y b -->
+        <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-blue-950">
+              <label for="sliderCubeA">Arista a:</label>
+              <span id="valCubeA" class="font-extrabold">4 u</span>
+            </div>
+            <input id="sliderCubeA" type="range" min="2" max="5" step="1" value="4" class="w-full accent-blue-700 cursor-pointer" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-amber-900">
+              <label for="sliderCubeB">Arista b:</label>
+              <span id="valCubeB" class="font-extrabold">2 u</span>
+            </div>
+            <input id="sliderCubeB" type="range" min="1" max="3" step="1" value="2" class="w-full accent-amber-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Control de Explosión 3D -->
+        <div id="cubeExplodeWrapper" class="bg-amber-50/80 rounded-xl border border-amber-200 p-3.5 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <label for="sliderCubeExplode" class="text-xs font-bold text-amber-950">Separación / Explosión 3D:</label>
+            <span id="valCubeExplode" class="text-xs font-extrabold text-amber-900">45%</span>
+          </div>
+          <input id="sliderCubeExplode" type="range" min="0" max="100" step="2" value="45" class="w-full accent-amber-600 cursor-pointer" />
+          <button id="btnToggleCubeExplode" type="button" class="w-full py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+            ▶ Explotar / Ensamblar 3D
+          </button>
+        </div>
+
+        <!-- Toggle Error Clásico (solo en Cubo de Binomio) -->
+        <div id="cubeClassicErrorBox" class="bg-rose-50/80 rounded-xl border border-rose-200 p-3.5 space-y-1.5">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input id="chkCubeClassicError" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
+            <span class="text-xs font-extrabold text-rose-900">Evidenciar error clásico: (a+b)³ ≠ a³ + b³</span>
+          </label>
+          <p class="text-[11px] text-rose-800 leading-snug">
+            Atenúa los 6 prismas intermedios (3a²b + 3ab²) para mostrar el volumen que se pierde.
+          </p>
+        </div>
+
+        <!-- Aviso Pedagógico Suma/Diferencia de Cubos (no es TCP) -->
+        <div id="cubeNotTcpWarning" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-950 leading-relaxed">
+          <strong class="block text-amber-900 mb-1">⚠ ¡Atención en Pruebas Saber!</strong>
+          El factor trinomio cuadrático lleva coeficiente <strong>1</strong> en el término medio (no lleva factor 2), por lo que <strong>NO</strong> es un Trinomio Cuadrado Perfecto.
+        </div>
+      </aside>
+
+      <!-- Visualización Isométrica 3D SVG + Tabla de Volúmenes KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 id="cubeVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                Descomposición Volumétrica 3D: 8 Piezas de (a + b)³
+              </h2>
+              <p id="cubeVizSub" class="text-[11px] text-slate-500">
+                Proyección isométrica con ordenamiento de profundidad (algoritmo del pintor)
+              </p>
+            </div>
+            <span id="cubeTotalVolBadge" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-blue-100 text-blue-900 border border-blue-200 shrink-0"></span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="cube3dSvg" viewBox="0 0 740 370" class="w-full h-auto max-h-[385px] select-none" role="img" aria-label="Proyección isométrica 3D de cubos algebraicos"></svg>
+            </div>
+
+            <!-- Leyenda de piezas volumétricas -->
+            <div id="cubePiecesLegend" class="mt-3 flex flex-wrap items-center justify-center gap-3 text-[11px] font-semibold text-slate-600"></div>
+          </div>
+        </div>
+
+        <!-- Fórmulas KaTeX y Verificación Numérica -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-4 text-center overflow-x-auto text-blue-950">
+            <div id="cubeFormulaKatex"></div>
+          </div>
+          <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3.5 text-center overflow-x-auto text-emerald-950">
+            <div id="cubeNumericKatex"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: TCP Y COMPLETACIÓN DE CUADRADOS                            -->
+    <!-- ===================================================================== -->
+    <div id="panelTcp" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Inspector de TCP
+          </h2>
+          <span id="tcpHeaderBadge" class="text-xs font-bold bg-emerald-50 text-emerald-900 px-2.5 py-1 rounded-full border border-emerald-200"></span>
+        </div>
+
+        <!-- Presets Pedagógicos -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Casos Preconfigurados</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-tpreset="exact" class="tcp-preset-btn py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-xl text-xs font-bold transition cursor-pointer">
+              TCP Exacto
+            </button>
+            <button type="button" data-tpreset="missing" class="tcp-preset-btn py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold transition cursor-pointer">
+              Falta área (Completar)
+            </button>
+            <button type="button" data-tpreset="excess" class="tcp-preset-btn py-1.5 px-2 bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 rounded-xl text-xs font-bold transition cursor-pointer">
+              Sobra área
+            </button>
+            <button type="button" data-tpreset="addsub" class="tcp-preset-btn py-1.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-xl text-xs font-bold transition cursor-pointer">
+              TCP Adic./Sustr. (x⁴+x²+1)
+            </button>
+          </div>
+        </div>
+
+        <!-- Coeficientes A, B, C -->
+        <div id="tcpStandardControls" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
+          <div>
+            <span class="block text-xs font-bold text-slate-700 mb-1.5">Coeficiente cuadrático A (cuadrado perfecto):</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-tcpa="1" class="tcp-a-btn py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer">A = 1</button>
+              <button type="button" data-tcpa="4" class="tcp-a-btn py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 transition cursor-pointer">A = 4</button>
+              <button type="button" data-tcpa="9" class="tcp-a-btn py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 transition cursor-pointer">A = 9</button>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-blue-950">
+              <label for="sliderTcpB">Coeficiente lineal B (−12 a 12):</label>
+              <span id="valTcpB" class="font-extrabold">+6</span>
+            </div>
+            <input id="sliderTcpB" type="range" min="-12" max="12" step="1" value="6" class="w-full accent-blue-700 cursor-pointer" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-emerald-950">
+              <label for="sliderTcpC">Constante C (1 a 25):</label>
+              <span id="valTcpC" class="font-extrabold">9</span>
+            </div>
+            <input id="sliderTcpC" type="range" min="1" max="25" step="1" value="9" class="w-full accent-emerald-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Diagnóstico Rápido de Raíces y Doble Producto -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2 text-xs">
+          <span class="block font-extrabold text-blue-950 uppercase">Diagnóstico del Doble Producto</span>
+          <div id="tcpDiagList" class="space-y-1.5 text-slate-700"></div>
+        </div>
+      </aside>
+
+      <!-- Visualización SVG de Completación de Cuadrados + KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 id="tcpVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                Construcción Geométrica del Cuadrado Perfecto
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Visualiza la esquina exacta que completa el cuadrado o el excedente sobrante
+              </p>
+            </div>
+            <span id="tcpStatusPill" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">
+              ✓ Es TCP Exacto
+            </span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="tcpSvg" viewBox="0 0 740 340" class="w-full h-auto max-h-[355px] select-none" role="img" aria-label="Construcción geométrica de TCP y completación de cuadrados"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Derivación KaTeX -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-4 text-center overflow-x-auto text-blue-950">
+            <div id="tcpFormulaKatex"></div>
+          </div>
+          <p id="tcpNoteText" class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 4: ÁRBOL DIAGNÓSTICO: ¿QUÉ CASO ES?                           -->
+    <!-- ===================================================================== -->
+    <div id="panelTree" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos: Banco de 10 Polinomios + Modo Práctica (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Estrategia de Clasificación
+          </h2>
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200 cursor-pointer select-none">
+            <input id="chkTreePracticeMode" type="checkbox" class="w-3.5 h-3.5 accent-indigo-700 rounded" />
+            <span>Modo Práctica</span>
+          </label>
+        </div>
+
+        <!-- Selector de 10 Polinomios Clásicos -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Banco de 10 Polinomios Clásicos</span>
+          <div id="treePolyBank" class="grid grid-cols-1 gap-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Zona de Práctica de Clasificación (visible en Modo Práctica) -->
+        <div id="treePracticeBox" class="hidden bg-amber-50/90 rounded-xl border border-amber-300 p-3.5 space-y-2.5">
+          <span class="block text-xs font-extrabold text-amber-950 uppercase">¿Qué caso / estrategia aplica primero?</span>
+          <div id="treePracticeOptions" class="grid grid-cols-1 gap-1.5"></div>
+          <div id="treePracticeFeedback" class="hidden text-xs font-semibold p-2 rounded-lg"></div>
+        </div>
+      </aside>
+
+      <!-- Diagrama de Flujo Interactivo + Factorización Completa (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Árbol de Decisión para Factorizar Polinomios
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                La ruta resaltada en azul indica el camino diagnóstico exacto para el polinomio seleccionado
+              </p>
+            </div>
+            <div id="treeSelectedPolyKatex" class="bg-blue-50 px-3.5 py-1.5 rounded-xl border border-blue-200 text-blue-950 shrink-0"></div>
+          </div>
+
+          <!-- Árbol de Decisión Estructurado (Nodos Interactivos) -->
+          <div class="space-y-3 text-xs">
+            <!-- Nivel 1: Factor Común -->
+            <div class="flex flex-col items-center">
+              <div id="nodeStep1" class="w-full max-w-md p-3 rounded-xl border-2 text-center font-bold transition-all">
+                Paso 1: ¿Existe Factor Común (numérico o literal)?
+              </div>
+              <div class="grid grid-cols-2 gap-4 w-full max-w-md mt-2">
+                <div id="nodeFcYes" class="p-2 rounded-lg border text-center font-semibold transition-all">
+                  SÍ → Extraer Factor Común primero
+                </div>
+                <div id="nodeFcNo" class="p-2 rounded-lg border text-center font-semibold transition-all">
+                  NO → Contar términos directamente
+                </div>
+              </div>
+            </div>
+
+            <!-- Nivel 2: Conteo de Términos -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+              <!-- Rama 2 Términos -->
+              <div class="space-y-2">
+                <div id="nodeTerms2" class="p-2.5 rounded-xl border-2 text-center font-extrabold transition-all">
+                  2 Términos (Binomio)
+                </div>
+                <div id="leafDiffSq" class="p-2 rounded-lg border text-center transition-all">Diferencia de Cuadrados</div>
+                <div id="leafSumDiffCube" class="p-2 rounded-lg border text-center transition-all">Suma / Diferencia de Cubos</div>
+                <div id="leafIrred" class="p-2 rounded-lg border text-center transition-all">Suma de Cuadrados (Irreducible en ℝ)</div>
+              </div>
+
+              <!-- Rama 3 Términos -->
+              <div class="space-y-2">
+                <div id="nodeTerms3" class="p-2.5 rounded-xl border-2 text-center font-extrabold transition-all">
+                  3 Términos (Trinomio)
+                </div>
+                <div id="leafTcp" class="p-2 rounded-lg border text-center transition-all">Trinomio Cuadrado Perfecto (TCP)</div>
+                <div id="leafTrinSimple" class="p-2 rounded-lg border text-center transition-all">Trinomio x² + bx + c</div>
+                <div id="leafTrinGeneral" class="p-2 rounded-lg border text-center transition-all">Trinomio ax² + bx + c (Método AC)</div>
+              </div>
+
+              <!-- Rama 4 Términos -->
+              <div class="space-y-2">
+                <div id="nodeTerms4" class="p-2.5 rounded-xl border-2 text-center font-extrabold transition-all">
+                  4 Términos (Polinomio)
+                </div>
+                <div id="leafGrouping" class="p-2 rounded-lg border text-center transition-all">Factor Común por Agrupación</div>
+                <div id="leafCubeBinom" class="p-2 rounded-lg border text-center transition-all">Cubo Perfecto de Binomio</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultado de Factorización Completa en KaTeX -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase text-blue-900">Factorización Completa Paso a Paso</span>
+            <span id="treeCasePill" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-200"></span>
+          </div>
+          <div id="treeFullFactKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-4 text-center overflow-x-auto text-blue-950"></div>
+          <p id="treeRationaleText" class="text-xs text-slate-700 leading-relaxed"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE EXPERIMENTACIÓN Y RETOS SABER -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Laboratorio y Retos Tipo Saber
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático de tus actividades y retos para exportar en formato .CSV</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnRecordFinding" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+            + Guardar Hallazgo Actual
+          </button>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[240px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Módulo / Pestaña</th>
+              <th class="py-2.5 px-4 font-semibold">Actividad</th>
+              <th class="py-2.5 px-4 font-semibold">Polinomio / Parámetros</th>
+              <th class="py-2.5 px-4 font-semibold">Respuesta / Estado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-400">
+                Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 8°–10° — Módulo 1B: Factor Común, Agrupación, Cubos 3D, TCP y Diagnóstico
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES GENERALES Y RENDERIZADO KATEX PURO (CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(val, dec = 2) {
+      if (!Number.isFinite(val)) return "-";
+      if (Number.isInteger(val)) return String(val);
+      return Number(val.toFixed(dec)).toString();
+    }
+
+    function renderMath(el, latex, displayMode = false) {
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === "function") {
+        try {
+          window.katex.render(latex, el, { displayMode, throwOnError: false });
+        } catch (err) {
+          el.textContent = latex;
+        }
+      } else {
+        el.textContent = latex;
+      }
+    }
+
+    // =========================================================================
+    // MOTOR ISOMÉTRICO 3D EN SVG CON ALGORITMO DEL PINTOR (Z-SORTING EXACTO)
+    // =========================================================================
+    function renderIsometricBoxes(svg, boxes, originX, originY, scale) {
+      const cos30 = Math.cos(Math.PI / 6);
+      const sin30 = 0.5;
+
+      const proj = (x, y, z) => ({
+        px: originX + (x - y) * cos30 * scale,
+        py: originY + (x + y) * sin30 * scale - z * scale
+      });
+
+      // Ordenamiento topológico exacto para cajas alineadas a los ejes (Painter's Algorithm)
+      // Una caja A debe dibujarse ANTES que B si A está detrás de B en al menos un eje
+      const n = boxes.length;
+      const inDeg = new Array(n).fill(0);
+      const adj = Array.from({ length: n }, () => []);
+      const eps = 1e-4;
+
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          const A = boxes[i];
+          const B = boxes[j];
+          const aBehindX = A.x + A.dx <= B.x + eps;
+          const aBehindY = A.y + A.dy <= B.y + eps;
+          const aBehindZ = A.z + A.dz <= B.z + eps;
+          const bBehindX = B.x + B.dx <= A.x + eps;
+          const bBehindY = B.y + B.dy <= A.y + eps;
+          const bBehindZ = B.z + B.dz <= A.z + eps;
+
+          if ((aBehindX || aBehindY || aBehindZ) && !(bBehindX || bBehindY || bBehindZ)) {
+            adj[i].push(j);
+            inDeg[j]++;
+          }
+        }
+      }
+
+      const queue = [];
+      for (let i = 0; i < n; i++) {
+        if (inDeg[i] === 0) queue.push(i);
+      }
+      const sortedIndices = [];
+      while (queue.length > 0) {
+        const u = queue.shift();
+        sortedIndices.push(u);
+        for (const v of adj[u]) {
+          inDeg[v]--;
+          if (inDeg[v] === 0) queue.push(v);
+        }
+      }
+      // Respaldo si hubiera cualquier ciclo numérico
+      if (sortedIndices.length < n) {
+        const remaining = [];
+        for (let i = 0; i < n; i++) {
+          if (!sortedIndices.includes(i)) remaining.push(i);
+        }
+        remaining.sort((i, j) => {
+          const di = (boxes[i].x + boxes[i].dx / 2) + (boxes[i].y + boxes[i].dy / 2) + (boxes[i].z + boxes[i].dz / 2);
+          const dj = (boxes[j].x + boxes[j].dx / 2) + (boxes[j].y + boxes[j].dy / 2) + (boxes[j].z + boxes[j].dz / 2);
+          return di - dj;
+        });
+        sortedIndices.push(...remaining);
+      }
+
+      let out = "";
+      for (const idx of sortedIndices) {
+        const b = boxes[idx];
+        const op = b.opacity !== undefined ? b.opacity : 0.94;
+        const dash = b.dashed ? 'stroke-dasharray="4 3"' : "";
+
+        // 8 vértices relevantes para las 3 caras visibles (+z arriba, +x derecha-abajo, +y izquierda-abajo)
+        const p001 = proj(b.x, b.y, b.z + b.dz);
+        const p101 = proj(b.x + b.dx, b.y, b.z + b.dz);
+        const p111 = proj(b.x + b.dx, b.y + b.dy, b.z + b.dz);
+        const p011 = proj(b.x, b.y + b.dy, b.z + b.dz);
+
+        const p100 = proj(b.x + b.dx, b.y, b.z);
+        const p110 = proj(b.x + b.dx, b.y + b.dy, b.z);
+        const p010 = proj(b.x, b.y + b.dy, b.z);
+
+        const ptsTop = `${p001.px.toFixed(1)},${p001.py.toFixed(1)} ${p101.px.toFixed(1)},${p101.py.toFixed(1)} ${p111.px.toFixed(1)},${p111.py.toFixed(1)} ${p011.px.toFixed(1)},${p011.py.toFixed(1)}`;
+        const ptsRight = `${p101.px.toFixed(1)},${p101.py.toFixed(1)} ${p111.px.toFixed(1)},${p111.py.toFixed(1)} ${p110.px.toFixed(1)},${p110.py.toFixed(1)} ${p100.px.toFixed(1)},${p100.py.toFixed(1)}`;
+        const ptsLeft = `${p011.px.toFixed(1)},${p011.py.toFixed(1)} ${p111.px.toFixed(1)},${p111.py.toFixed(1)} ${p110.px.toFixed(1)},${p110.py.toFixed(1)} ${p010.px.toFixed(1)},${p010.py.toFixed(1)}`;
+
+        out += `
+          <g opacity="${op}">
+            <polygon points="${ptsTop}" fill="${b.cTop}" stroke="${b.stroke}" stroke-width="1.3" stroke-linejoin="round" ${dash} />
+            <polygon points="${ptsLeft}" fill="${b.cLeft}" stroke="${b.stroke}" stroke-width="1.3" stroke-linejoin="round" ${dash} />
+            <polygon points="${ptsRight}" fill="${b.cRight}" stroke="${b.stroke}" stroke-width="1.3" stroke-linejoin="round" ${dash} />
+        `;
+        if (b.label) {
+          const topCenter = proj(b.x + b.dx / 2, b.y + b.dy / 2, b.z + b.dz);
+          out += `<text x="${topCenter.px.toFixed(1)}" y="${(topCenter.py + 3).toFixed(1)}" text-anchor="middle" fill="${b.labelColor || '#ffffff'}" font-size="10.5" font-weight="800">${b.label}</text>`;
+        }
+        out += `</g>`;
+      }
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // BANCO DE 10 POLINOMIOS CLÁSICOS PARA EL ÁRBOL DIAGNÓSTICO (PESTAÑA 4)
+    // =========================================================================
+    const TREE_POLYNOMIALS = [
+      {
+        id: "fc",
+        plain: "6x² + 9x",
+        tex: "6x^2 + 9x",
+        factTex: "6x^2 + 9x = 3x(2x + 3)",
+        caseLabel: "Factor Común Monomio",
+        hasFc: true,
+        termsAfterFc: 2,
+        leafId: null,
+        rationale: "El MCD de 6 y 9 es 3, y la variable común con menor exponente es x. Al extraer 3x queda el binomio lineal (2x + 3)."
+      },
+      {
+        id: "grp",
+        plain: "ax + ay + 2x + 2y",
+        tex: "ax + ay + 2x + 2y",
+        factTex: "ax + ay + 2x + 2y = a(x+y) + 2(x+y) = (a + 2)(x + y)",
+        caseLabel: "Factor Común por Agrupación",
+        hasFc: false,
+        termsAfterFc: 4,
+        leafId: "leafGrouping",
+        rationale: "No hay factor común en los 4 términos, pero al agrupar en parejas aparece el factor binomial común (x + y)."
+      },
+      {
+        id: "diffsq",
+        plain: "16x² − 25",
+        tex: "16x^2 - 25",
+        factTex: "16x^2 - 25 = (4x)^2 - 5^2 = (4x + 5)(4x - 5)",
+        caseLabel: "Diferencia de Cuadrados",
+        hasFc: false,
+        termsAfterFc: 2,
+        leafId: "leafDiffSq",
+        rationale: "Binomio con resta entre dos cuadrados perfectos: raíz de 16x² es 4x y raíz de 25 es 5."
+      },
+      {
+        id: "sumcube",
+        plain: "x³ + 8",
+        tex: "x^3 + 8",
+        factTex: "x^3 + 8 = x^3 + 2^3 = (x + 2)(x^2 - 2x + 4)",
+        caseLabel: "Suma de Cubos",
+        hasFc: false,
+        termsAfterFc: 2,
+        leafId: "leafSumDiffCube",
+        rationale: "Binomio con suma de cubos perfectos (x³ y 2³). Recuerda que el trinomio (x² − 2x + 4) no tiene factor 2."
+      },
+      {
+        id: "diffcube",
+        plain: "27x³ − 1",
+        tex: "27x^3 - 1",
+        factTex: "27x^3 - 1 = (3x)^3 - 1^3 = (3x - 1)(9x^2 + 3x + 1)",
+        caseLabel: "Diferencia de Cubos",
+        hasFc: false,
+        termsAfterFc: 2,
+        leafId: "leafSumDiffCube",
+        rationale: "Binomio con resta de cubos perfectos: (3x)³ − 1³."
+      },
+      {
+        id: "tcp",
+        plain: "x² + 10x + 25",
+        tex: "x^2 + 10x + 25",
+        factTex: "x^2 + 10x + 25 = (x + 5)^2",
+        caseLabel: "Trinomio Cuadrado Perfecto (TCP)",
+        hasFc: false,
+        termsAfterFc: 3,
+        leafId: "leafTcp",
+        rationale: "Las raíces de los extremos son x y 5, y su doble producto 2(x)(5) = 10x coincide exactamente con el término central."
+      },
+      {
+        id: "trinsimple",
+        plain: "x² + 7x + 12",
+        tex: "x^2 + 7x + 12",
+        factTex: "x^2 + 7x + 12 = (x + 3)(x + 4)",
+        caseLabel: "Trinomio x² + bx + c",
+        hasFc: false,
+        termsAfterFc: 3,
+        leafId: "leafTrinSimple",
+        rationale: "Coeficiente principal 1; buscamos dos números que sumen 7 y multipliquen 12: 3 y 4."
+      },
+      {
+        id: "tringeneral",
+        plain: "2x² + 7x + 3",
+        tex: "2x^2 + 7x + 3",
+        factTex: "2x^2 + 7x + 3 = (2x + 1)(x + 3)",
+        caseLabel: "Trinomio ax² + bx + c (Método AC)",
+        hasFc: false,
+        termsAfterFc: 3,
+        leafId: "leafTrinGeneral",
+        rationale: "Coeficiente principal A = 2 > 1. Multiplicamos A·C = 6 y partimos 7x en 6x + 1x para agrupar."
+      },
+      {
+        id: "combined",
+        plain: "2x³ − 18x",
+        tex: "2x^3 - 18x",
+        factTex: "2x^3 - 18x = 2x(x^2 - 9) = 2x(x + 3)(x - 3)",
+        caseLabel: "Caso Combinado (Factor Común + Dif. Cuadrados)",
+        hasFc: true,
+        termsAfterFc: 2,
+        leafId: "leafDiffSq",
+        rationale: "Primero se extrae el factor común 2x; el binomio resultante (x² − 9) se factoriza como diferencia de cuadrados."
+      },
+      {
+        id: "irred",
+        plain: "x² + 9",
+        tex: "x^2 + 9",
+        factTex: "x^2 + 9 \\; (\\text{Irreducible en } \\mathbb{R})",
+        caseLabel: "Irreducible en ℝ (Suma de Cuadrados)",
+        hasFc: false,
+        termsAfterFc: 2,
+        leafId: "leafIrred",
+        rationale: "Es una suma de cuadrados sin factor común; su discriminante es negativo (Δ = −36 < 0)."
+      }
+    ];
+
+    // =========================================================================
+    // BANCO DE 8 RETOS TIPO SABER (RESPUESTAS ROTADAS EQUITATIVAMENTE A, B, C, D)
+    // =========================================================================
+    const SABER_CHALLENGES = [
+      {
+        tab: "cubes",
+        topicTag: "Volumen de Caja Cúbica (a + b)³",
+        statement: "Una empresa de empaques amplía una caja cúbica de arista a = 4 dm agregando b = 2 dm en largo, ancho y alto. ¿Cuál es el volumen total de la nueva caja y cuántas piezas volumétricas conforman su descomposición (a + b)³?",
+        setup: () => {
+          state.cubeMode = "binom";
+          state.cubeSign = "plus";
+          state.cubeA = 4; state.cubeB = 2;
+          state.cubeExplode = 40;
+          state.cubeClassicError = false;
+        },
+        options: [
+          "216 dm³, formada por 8 piezas (a³ + 3a²b + 3ab² + b³)",
+          "72 dm³, formada por 2 piezas (a³ + b³)",
+          "120 dm³, formada por 4 piezas (a³ + a²b + ab² + b³)",
+          "192 dm³, formada por 6 piezas (3a²b + 3ab²)"
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! (4 + 2)³ = 6³ = 216 dm³, compuesto por 1 cubo a³ (64), 3 prismas a²b (96), 3 prismas ab² (48) y 1 cubo b³ (8).",
+          "Error clásico: calculaste a³ + b³ = 64 + 8 = 72 dm³, omitiendo los 6 prismas intermedios (144 dm³).",
+          "Error de conteo: olvidaste multiplicar por 3 los prismas a²b y ab².",
+          "Error parcial: 144 dm³ son solo los prismas intermedios; faltan a³ y b³."
+        ]
+      },
+      {
+        tab: "cubes",
+        topicTag: "Bloque de Concreto Hueco (a³ − b³)",
+        statement: "De un bloque cúbico macizo de concreto de arista a = 5 m se extrae en una esquina un cubo más pequeño de arista b = 2 m. Al factorizar el volumen restante a³ − b³, ¿qué expresión representa exactamente ese volumen?",
+        setup: () => {
+          state.cubeMode = "sumdiff";
+          state.cubeSign = "minus";
+          state.cubeA = 5; state.cubeB = 2;
+          state.cubeExplode = 50;
+        },
+        options: [
+          "(5 − 2)³ = 27 m³",
+          "(5 − 2)(5² + 5·2 + 2²) = 3 × 39 = 117 m³",
+          "(5 − 2)(5² + 2·5·2 + 2²) = 3 × 49 = 147 m³",
+          "(5 + 2)(5² − 5·2 + 2²) = 7 × 19 = 133 m³"
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Confusión: (a − b)³ no equivale a a³ − b³ (125 − 8 = 117 m³).",
+          "¡Correcto! Por diferencia de cubos: a³ − b³ = (a − b)(a² + ab + b²) = (3)(25 + 10 + 4) = 117 m³.",
+          "Error muy común: incluiste un factor 2 en el término medio (como si fuera un TCP).",
+          "Error de signo: aplicaste la fórmula de suma de cubos en lugar de diferencia de cubos."
+        ]
+      },
+      {
+        tab: "common",
+        topicTag: "Parcelas Modulares (Factor Común Monomio)",
+        statement: "Tres huertas rectangulares de un colegio comparten exactamente el mismo ancho de 3x metros y tienen largos de 2 m, 4 m y 3 m respectivamente (área total 6x + 12x + 9x). Al fusionarlas en una sola parcela rectangular, ¿cuál es su área factorizada?",
+        setup: () => {
+          state.commonMode = "monomial";
+          state.fcK = 3; state.fcVarX = true;
+          state.fcA = 2; state.fcB = 4; state.fcC = 3;
+          state.fcMerge = 0;
+        },
+        options: [
+          "3(2x + 4 + 3)",
+          "9x(2 + 4 + 3)",
+          "3x(2 + 4 + 3) = 27x m²",
+          "3x(2 · 4 · 3) = 72x m²"
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Factorización incompleta: faltó extraer la variable común x.",
+          "Error de MCD: el MCD de 6, 12 y 9 es 3, no 9.",
+          "¡Correcto! Al extraer el factor común 3x, los largos se suman: 3x(2 + 4 + 3) = 3x(9) = 27x m².",
+          "Error de operación: los largos de parcelas adyacentes se suman, no se multiplican."
+        ]
+      },
+      {
+        tab: "common",
+        topicTag: "Terreno en 4 Zonas (Agrupación)",
+        statement: "Un parque se divide en 4 zonas rectangulares con áreas ax + ay + bx + by donde a = 2, b = 3, x = 4, y = 2. Si se agrupa primero por filas y luego por columnas, ¿qué afirmación es verdadera?",
+        setup: () => {
+          state.commonMode = "grouping";
+          state.grpA = 2; state.grpB = 3; state.grpX = 4; state.grpY = 2;
+          state.grpNegB = false; state.grpNegY = false;
+          state.grpView = "rows";
+        },
+        options: [
+          "Agrupar por filas da un resultado diferente a agrupar por columnas.",
+          "Solo es factorizable si a = b.",
+          "El área factorizada es (a + x)(b + y).",
+          "Ambos caminos producen el mismo rectángulo unificado (a + b)(x + y) = 30 u²."
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Incorrecto: la multiplicación es conmutativa; ambos caminos llevan al mismo producto.",
+          "Falso: no se requiere que a y b sean iguales para agrupar.",
+          "Error de agrupación: mezclaste dimensiones de lados perpendiculares.",
+          "¡Correcto! Por filas: a(x+y)+b(x+y); por columnas: x(a+b)+y(a+b). Ambos dan (2+3)(4+2) = 5 × 6 = 30 u²."
+        ]
+      },
+      {
+        tab: "tcp",
+        topicTag: "Completación de Cuadrados en Patio",
+        statement: "Un arquitecto tiene un diseño con área x² + 6x + 5 y desea saber cuánto espacio falta agregar en la esquina para completar exactamente un Trinomio Cuadrado Perfecto de lado (x + 3). ¿Cuánto debe sumar y cuál es la forma completada?",
+        setup: () => {
+          state.tcpMode = "standard";
+          state.tcpA = 1; state.tcpB = 6; state.tcpC = 5;
+        },
+        options: [
+          "Faltan 4 unidades; equivale a (x + 3)² − 4",
+          "Faltan 3 unidades; equivale a (x + 3)² − 3",
+          "Sobran 4 unidades; equivale a (x + 3)² + 4",
+          "Ya es un TCP exacto porque 5 es impar"
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! El cuadrado perfecto (x + 3)² requiere constante 3² = 9. Como solo tenemos 5, faltan 4: x² + 6x + 5 = (x + 3)² − 4.",
+          "Error: 3 es la mitad de B, pero la esquina faltante mide (B/2)² − C = 9 − 5 = 4.",
+          "Error de signo: como 5 < 9, falta área (signo menos al compensar), no sobra.",
+          "Incorrecto: 5 no es cuadrado perfecto ni igual a 9."
+        ]
+      },
+      {
+        tab: "cubes",
+        topicTag: "Error Clásico en Cubo de un Binomio",
+        statement: "Para calcular (3 + 2)³, un estudiante escribe 3³ + 2³ = 27 + 8 = 35. ¿Cuál es el volumen faltante que olvidó incluir el estudiante?",
+        setup: () => {
+          state.cubeMode = "binom";
+          state.cubeSign = "plus";
+          state.cubeA = 3; state.cubeB = 2;
+          state.cubeExplode = 60;
+          state.cubeClassicError = true;
+        },
+        options: [
+          "Olvidó 30 unidades (a²b + ab²)",
+          "Olvidó 90 unidades (3a²b + 3ab² = 54 + 36)",
+          "Olvidó 60 unidades (2a²b + 2ab²)",
+          "No olvidó nada, (3 + 2)³ = 35"
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Error: 30 es solo un par de prismas (a²b + ab²), pero en 3D hay 3 de cada tipo.",
+          "¡Correcto! (3 + 2)³ = 125. El volumen omitido es 3(3²)(2) + 3(3)(2²) = 54 + 36 = 90 unidades.",
+          "Error de coeficiente: en el cubo de un binomio el coeficiente es 3 (Triángulo de Pascal: 1, 3, 3, 1), no 2.",
+          "Error clásico: (a + b)³ nunca equivale a a³ + b³ para a, b positivos."
+        ]
+      },
+      {
+        tab: "tree",
+        topicTag: "Estrategia Combinada (2x³ − 18x)",
+        statement: "Al factorizar completamente el polinomio 2x³ − 18x siguiendo el Árbol Diagnóstico, ¿cuál es el orden correcto de pasos y su resultado final?",
+        setup: () => {
+          state.treeSelectedIdx = 8; // 2x^3 - 18x
+          state.treePracticeMode = false;
+        },
+        options: [
+          "Es irreducible porque tiene exponente 3.",
+          "Aplicar diferencia de cubos directamente.",
+          "Primero extraer factor común 2x y luego diferencia de cuadrados: 2x(x + 3)(x − 3).",
+          "Extraer solo el 2 y dejar 2(x³ − 9x)."
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Falso: siempre se debe verificar si existe factor común primero.",
+          "Incorrecto: 18x no es un cubo perfecto.",
+          "¡Correcto! Paso 1: factor común 2x → 2x(x² − 9). Paso 2: diferencia de cuadrados → 2x(x + 3)(x − 3).",
+          "Factorización incompleta: falta extraer x y factorizar la diferencia de cuadrados."
+        ]
+      },
+      {
+        tab: "tcp",
+        topicTag: "Verificación de TCP con A > 1",
+        statement: "Un estudiante analiza el trinomio 4x² + 12x + 9 para verificar si corresponde a un Trinomio Cuadrado Perfecto (TCP). ¿Qué condición confirma que efectivamente es un TCP?",
+        setup: () => {
+          state.tcpMode = "standard";
+          state.tcpA = 4; state.tcpB = 12; state.tcpC = 9;
+        },
+        options: [
+          "Que 4 + 9 = 13 es cercano a 12.",
+          "Que 4 × 9 = 36 es divisible entre 12.",
+          "Que todos los coeficientes son positivos.",
+          "Que las raíces de los extremos son 2x y 3, y su doble producto 2(2x)(3) = 12x coincide con B."
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Criterio inválido: no se suman los coeficientes extremos.",
+          "Insuficiente: la divisibilidad no garantiza un cuadrado perfecto.",
+          "Insuficiente: por ejemplo 4x² + 5x + 9 tiene coeficientes positivos y no es TCP.",
+          "¡Correcto! √(4x²) = 2x, √9 = 3 y 2(2x)(3) = 12x, por lo que 4x² + 12x + 9 = (2x + 3)²."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      activeTab: "common", // 'common' | 'cubes' | 'tcp' | 'tree'
+
+      // Tab 1: Factor Común y Agrupación
+      commonMode: "monomial", // 'monomial' | 'grouping'
+      fcK: 3, fcVarX: true, fcA: 2, fcB: 4, fcC: 3, fcMerge: 0, fcTimer: null,
+      grpA: 2, grpB: 3, grpX: 4, grpY: 2, grpNegB: false, grpNegY: false, grpView: "rows",
+
+      // Tab 2: Cubos 3D
+      cubeMode: "binom", // 'binom' | 'sumdiff'
+      cubeSign: "plus",  // 'plus' | 'minus'
+      cubeA: 4, cubeB: 2, cubeExplode: 45, cubeTimer: null, cubeClassicError: false,
+
+      // Tab 3: TCP y Completación
+      tcpMode: "standard", // 'standard' | 'addsub'
+      tcpA: 1, tcpB: 6, tcpC: 9,
+
+      // Tab 4: Árbol Diagnóstico
+      treeSelectedIdx: 0,
+      treePracticeMode: false,
+      treePracticeRevealed: false,
+
+      // Reto Tipo Saber
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN PRINCIPAL
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      stopFcAnim();
+      stopCubeAnim();
+
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelCommon").classList.toggle("hidden", tabName !== "common");
+      document.getElementById("panelCubes").classList.toggle("hidden", tabName !== "cubes");
+      document.getElementById("panelTcp").classList.toggle("hidden", tabName !== "tcp");
+      document.getElementById("panelTree").classList.toggle("hidden", tabName !== "tree");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: FACTOR COMÚN MONOMIO Y AGRUPACIÓN
+    // =========================================================================
+    function stopFcAnim() {
+      if (state.fcTimer) { clearInterval(state.fcTimer); state.fcTimer = null; }
+    }
+
+    function renderCommonTab() {
+      const mode = state.commonMode;
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".common-mode-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-cmode") === mode;
+        btn.className = isCurr
+          ? "common-mode-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          : "common-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      document.getElementById("commonMonomialControls").classList.toggle("hidden", mode !== "monomial");
+      document.getElementById("commonGroupingControls").classList.toggle("hidden", mode !== "grouping");
+
+      const svg = document.getElementById("commonSvg");
+
+      if (mode === "monomial") {
+        const { fcK: k, fcVarX: hasX, fcA: a, fcB: b, fcC: c, fcMerge: mergePct } = state;
+        document.getElementById("valFcK").textContent = hasX ? `${k}x` : `${k}`;
+        document.getElementById("valFcA").textContent = a;
+        document.getElementById("valFcB").textContent = b;
+        document.getElementById("valFcC").textContent = c;
+        document.getElementById("valFcMerge").textContent = `${mergePct}%`;
+
+        const kTex = hasX ? (k === 1 ? "x" : `${k}x`) : `${k}`;
+        const kPlain = hasX ? (k === 1 ? "x" : `${k}x`) : `${k}`;
+        const terms = c > 0 ? [a, b, c] : [a, b];
+        const expandedTex = terms.map(t => `${k * t}${hasX ? "x" : ""}`).join(" + ");
+        const sumInside = terms.join(" + ");
+        const totalInside = terms.reduce((acc, v) => acc + v, 0);
+
+        renderMath(document.getElementById("commonHeaderBadge"), `${kTex}(${sumInside})`, false);
+        document.getElementById("commonVizTitle").textContent = "Fusión Geométrica de Rectángulos con Altura Común";
+        document.getElementById("commonVizSub").textContent = "Desliza para acoplar los rectángulos que comparten la misma altura k";
+
+        document.getElementById("commonStep1Label").textContent = "1. Polinomio Expandido:";
+        document.getElementById("commonStep2Label").textContent = "2. Factor Común (MCD y literal):";
+        document.getElementById("commonStep3Label").textContent = "3. Forma Factorizada:";
+
+        renderMath(document.getElementById("commonStep1Katex"), expandedTex, false);
+        renderMath(document.getElementById("commonStep2Katex"), `\\text{Factor común} = ${kTex}`, false);
+        renderMath(document.getElementById("commonStep3Katex"), locked ? "?" : `${kTex}(${sumInside}) = ${kTex}(${totalInside}) = ${k * totalInside}${hasX ? "x" : ""}`, false);
+
+        // Dibujo SVG de rectángulos que se fusionan (0% separados -> 100% unidos)
+        const t = mergePct / 100;
+        const gap = (1 - t) * 42;
+        const unitW = Math.min(36, 480 / Math.max(totalInside, 1));
+        const rectH = Math.min(165, 55 + k * 18);
+        const totalDrawW = totalInside * unitW + (terms.length - 1) * gap;
+        const startX = (740 - totalDrawW) / 2;
+        const startY = (330 - rectH) / 2 + 12;
+
+        const colors = [
+          { fill: "#2563eb", stroke: "#1e3a8a" },
+          { fill: "#0d9488", stroke: "#115e59" },
+          { fill: "#4f46e5", stroke: "#312e81" }
+        ];
+
+        let out = `
+          <!-- Cota altura común k -->
+          <line x1="${startX - 18}" y1="${startY}" x2="${startX - 18}" y2="${startY + rectH}" stroke="#1e3a8a" stroke-width="2" />
+          <text x="${startX - 28}" y="${startY + rectH / 2 + 4}" text-anchor="end" fill="#1e3a8a" font-size="13" font-weight="800">${kPlain}</text>
+        `;
+
+        let curX = startX;
+        terms.forEach((wVal, idx) => {
+          const rw = wVal * unitW;
+          const col = colors[idx];
+          out += `
+            <rect x="${curX.toFixed(1)}" y="${startY.toFixed(1)}" width="${rw.toFixed(1)}" height="${rectH.toFixed(1)}" rx="${t > 0.9 ? 2 : 6}" fill="${col.fill}" fill-opacity="0.85" stroke="${col.stroke}" stroke-width="2" />
+            <text x="${(curX + rw / 2).toFixed(1)}" y="${(startY - 10).toFixed(1)}" text-anchor="middle" fill="${col.stroke}" font-size="12" font-weight="800">${wVal}</text>
+            <text x="${(curX + rw / 2).toFixed(1)}" y="${(startY + rectH / 2 + 5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">${k * wVal}${hasX ? "x" : ""}</text>
+          `;
+          curX += rw + gap;
+        });
+
+        if (t > 0.85 && !locked) {
+          out += `
+            <line x1="${startX}" y1="${startY + rectH + 18}" x2="${startX + totalDrawW}" y2="${startY + rectH + 18}" stroke="#059669" stroke-width="2" />
+            <text x="${startX + totalDrawW / 2}" y="${startY + rectH + 36}" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">
+              Base unificada: (${sumInside}) = ${totalInside}  →  Área = ${kPlain}(${sumInside})
+            </text>
+          `;
+        }
+        svg.innerHTML = out;
+        return;
+      }
+
+      // Modo B: Agrupación (4 términos)
+      const a = state.grpA;
+      const b = state.grpNegB ? -state.grpB : state.grpB;
+      const x = state.grpX;
+      const y = state.grpNegY ? -state.grpY : state.grpY;
+      const view = state.grpView;
+
+      document.getElementById("valGrpA").textContent = a;
+      document.getElementById("valGrpB").textContent = b;
+      document.getElementById("valGrpX").textContent = x;
+      document.getElementById("valGrpY").textContent = y;
+
+      document.querySelectorAll(".grp-view-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-gview") === view;
+        btn.className = isCurr
+          ? "grp-view-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          : "grp-view-btn w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 transition cursor-pointer";
+      });
+
+      const bSign = b >= 0 ? "+" : "-";
+      const ySign = y >= 0 ? "+" : "-";
+      const absB = Math.abs(b), absY = Math.abs(y);
+
+      const abTex = `(${a} ${bSign} ${absB})`;
+      const xyTex = `(${x} ${ySign} ${absY})`;
+      renderMath(document.getElementById("commonHeaderBadge"), `${abTex}${xyTex}`, false);
+
+      const t1 = a * x, t2 = a * y, t3 = b * x, t4 = b * y;
+      const fmtTerm = (v, isFirst) => (isFirst ? `${v}` : (v >= 0 ? ` + ${v}` : ` - ${Math.abs(v)}`));
+      const expTex = `${fmtTerm(t1, true)}${fmtTerm(t2, false)}${fmtTerm(t3, false)}${fmtTerm(t4, false)}`;
+
+      document.getElementById("commonVizTitle").textContent = "Factor Común por Agrupación (Cuadrícula 2 × 2)";
+      document.getElementById("commonVizSub").textContent = "Alterna entre filas, columnas o rectángulo unificado para comprobar la equivalencia";
+
+      document.getElementById("commonStep1Label").textContent = "1. Polinomio de 4 Términos:";
+      document.getElementById("commonStep2Label").textContent = view === "rows" ? "2. Agrupando por Filas:" : (view === "cols" ? "2. Agrupando por Columnas:" : "2. Rectángulo Unificado:");
+      document.getElementById("commonStep3Label").textContent = "3. Factorización Final:";
+
+      renderMath(document.getElementById("commonStep1Katex"), `ax ${ySign} ay ${bSign} bx ${b * y >= 0 ? "+" : "-"} by \\quad (${expTex})`, false);
+
+      const step2Tex = view === "rows"
+        ? `a(x ${ySign} y) ${bSign} b(x ${ySign} y) = ${a}${xyTex} ${bSign} ${absB}${xyTex}`
+        : `x(a ${bSign} b) ${ySign} y(a ${bSign} b) = ${x}${abTex} ${ySign} ${absY}${abTex}`;
+      renderMath(document.getElementById("commonStep2Katex"), locked ? "?" : step2Tex, false);
+      renderMath(document.getElementById("commonStep3Katex"), locked ? "?" : `(a ${bSign} b)(x ${ySign} y) = ${abTex}${xyTex} = ${(a + b) * (x + y)}`, false);
+
+      // SVG 2x2 Grid
+      const gapX = view === "cols" ? 36 : 4;
+      const gapY = view === "rows" ? 32 : 4;
+      const wX = Math.max(70, x * 34);
+      const wY = Math.max(60, absY * 34);
+      const hA = Math.max(60, a * 26);
+      const hB = Math.max(55, absB * 26);
+
+      const totW = wX + wY + gapX;
+      const totH = hA + hB + gapY;
+      const ox = (740 - totW) / 2;
+      const oy = (330 - totH) / 2 + 10;
+
+      const cell = (cx, cy, cw, ch, val, lbl, fill, stroke) => `
+        <rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="6" fill="${fill}" fill-opacity="0.85" stroke="${stroke}" stroke-width="2" />
+        <text x="${cx + cw / 2}" y="${cy + ch / 2 - 4}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">${lbl}</text>
+        <text x="${cx + cw / 2}" y="${cy + ch / 2 + 13}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">(${val})</text>
+      `;
+
+      svg.innerHTML = `
+        <text x="${ox + wX / 2}" y="${oy - 12}" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="800">x = ${x}</text>
+        <text x="${ox + wX + gapX + wY / 2}" y="${oy - 12}" text-anchor="middle" fill="${y >= 0 ? '#065f46' : '#be123c'}" font-size="12" font-weight="800">y = ${y}</text>
+        <text x="${ox - 16}" y="${oy + hA / 2 + 4}" text-anchor="end" fill="#1e3a8a" font-size="12" font-weight="800">a = ${a}</text>
+        <text x="${ox - 16}" y="${oy + hA + gapY + hB / 2 + 4}" text-anchor="end" fill="${b >= 0 ? '#312e81' : '#be123c'}" font-size="12" font-weight="800">b = ${b}</text>
+
+        ${cell(ox, oy, wX, hA, t1, "ax", "#2563eb", "#1e3a8a")}
+        ${cell(ox + wX + gapX, oy, wY, hA, t2, y >= 0 ? "+ay" : "−ay", y >= 0 ? "#0ea5e9" : "#f43f5e", y >= 0 ? "#0369a1" : "#9f1239")}
+        ${cell(ox, oy + hA + gapY, wX, hB, t3, b >= 0 ? "+bx" : "−bx", b >= 0 ? "#4f46e5" : "#e11d48", b >= 0 ? "#312e81" : "#881337")}
+        ${cell(ox + wX + gapX, oy + hA + gapY, wY, hB, t4, b * y >= 0 ? "+by" : "−by", b * y >= 0 ? "#10b981" : "#dc2626", b * y >= 0 ? "#065f46" : "#7f1d1d")}
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: CUBOS 3D (BINOMIO AL CUBO + SUMA/DIFERENCIA DE CUBOS)
+    // =========================================================================
+    function stopCubeAnim() {
+      if (state.cubeTimer) { clearInterval(state.cubeTimer); state.cubeTimer = null; }
+    }
+
+    function renderCubesTab() {
+      const mode = state.cubeMode;
+      const sign = state.cubeSign;
+      const locked = state.resultLocked;
+
+      // Ajustar límites de sliders según sub-modo
+      const sA = document.getElementById("sliderCubeA");
+      const sB = document.getElementById("sliderCubeB");
+      if (mode === "binom") {
+        sA.min = 2; sA.max = 5; sB.min = 1; sB.max = sign === "minus" ? Math.max(1, state.cubeA - 1) : 3;
+      } else {
+        sA.min = 3; sA.max = 6; sB.min = 1; sB.max = sign === "minus" ? Math.max(1, state.cubeA - 1) : 4;
+      }
+      if (state.cubeA < Number(sA.min)) state.cubeA = Number(sA.min);
+      if (state.cubeB > Number(sB.max)) state.cubeB = Number(sB.max);
+      sA.value = state.cubeA;
+      sB.value = state.cubeB;
+
+      const a = state.cubeA;
+      const b = state.cubeB;
+      const expPct = state.cubeExplode;
+
+      document.getElementById("valCubeA").textContent = `${a} u`;
+      document.getElementById("valCubeB").textContent = `${b} u`;
+      document.getElementById("valCubeExplode").textContent = `${expPct}%`;
+
+      document.querySelectorAll(".cube-mode-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-cubemode") === mode;
+        btn.className = isCurr
+          ? "cube-mode-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          : "cube-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      document.getElementById("btnCubeSignPlus").className = sign === "plus"
+        ? "py-2 px-2.5 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+        : "py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer";
+      document.getElementById("btnCubeSignMinus").className = sign === "minus"
+        ? "py-2 px-2.5 rounded-xl text-xs font-bold bg-rose-700 text-white shadow-xs transition cursor-pointer"
+        : "py-2 px-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer";
+
+      document.getElementById("cubeClassicErrorBox").classList.toggle("hidden", mode !== "binom" || sign !== "plus");
+      document.getElementById("cubeNotTcpWarning").classList.toggle("hidden", mode !== "sumdiff");
+      document.getElementById("cubeExplodeWrapper").classList.toggle("hidden", mode === "sumdiff" && sign === "plus");
+
+      const svg = document.getElementById("cube3dSvg");
+      const formulaEl = document.getElementById("cubeFormulaKatex");
+      const numEl = document.getElementById("cubeNumericKatex");
+      const legendEl = document.getElementById("cubePiecesLegend");
+
+      // -----------------------------------------------------------------------
+      // A) CUBO DE UN BINOMIO (a + b)^3 y (a - b)^3
+      // -----------------------------------------------------------------------
+      if (mode === "binom") {
+        const isPlus = sign === "plus";
+        renderMath(document.getElementById("cubeHeaderBadge"), isPlus ? "(a + b)^3" : "(a - b)^3", false);
+
+        const totalVol = isPlus ? Math.pow(a + b, 3) : Math.pow(a - b, 3);
+        document.getElementById("cubeTotalVolBadge").textContent = locked ? "Volumen = ?" : `Volumen = ${totalVol} u³`;
+
+        if (isPlus) {
+          document.getElementById("cubeVizTitle").textContent = "Cubo de una Suma (a + b)³ — 8 Piezas Volumétricas";
+          renderMath(formulaEl, locked ? "(a + b)^3 = ?" : "(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3", true);
+          const v1 = a * a * a, v2 = 3 * a * a * b, v3 = 3 * a * b * b, v4 = b * b * b;
+          const missingVol = v2 + v3;
+          renderMath(numEl, locked
+            ? `(${a} + ${b})^3 = ?`
+            : (state.cubeClassicError
+              ? `\\text{Error clásico: } ${a}^3 + ${b}^3 = ${v1 + v4} \\neq ${totalVol} \\quad (\\text{Faltan } ${missingVol}\\text{ u}^3)`
+              : `(${a} + ${b})^3 = ${v1} + ${v2} + ${v3} + ${v4} = ${totalVol}`), true);
+
+          // 8 piezas en cuadrícula 2x2x2 con desplazamiento de explosión
+          const g = (expPct / 100) * 1.45;
+          const errDim = state.cubeClassicError ? 0.14 : 0.94;
+          const scale = 250 / ((a + b) * 2.1 + 2.5);
+
+          const P_A3 = { cTop: "#3b82f6", cLeft: "#1d4ed8", cRight: "#1e40af", stroke: "#0f172a" };
+          const P_A2B = { cTop: "#38bdf8", cLeft: "#0284c7", cRight: "#0369a1", stroke: "#0c4a6e" };
+          const P_AB2 = { cTop: "#818cf8", cLeft: "#4f46e5", cRight: "#3730a3", stroke: "#1e1b4b" };
+          const P_B3 = { cTop: "#fbbf24", cLeft: "#d97706", cRight: "#b45309", stroke: "#78350f" };
+
+          const boxes = [
+            // 1 cubo a^3
+            { x: 0, y: 0, z: 0, dx: a, dy: a, dz: a, ...P_A3, opacity: 0.96, label: "a³" },
+            // 3 prismas a^2 b
+            { x: a + g, y: 0, z: 0, dx: b, dy: a, dz: a, ...P_A2B, opacity: errDim, label: "a²b" },
+            { x: 0, y: a + g, z: 0, dx: a, dy: b, dz: a, ...P_A2B, opacity: errDim, label: "a²b" },
+            { x: 0, y: 0, z: a + g, dx: a, dy: a, dz: b, ...P_A2B, opacity: errDim, label: "a²b" },
+            // 3 prismas a b^2
+            { x: a + g, y: a + g, z: 0, dx: b, dy: b, dz: a, ...P_AB2, opacity: errDim, label: "ab²" },
+            { x: a + g, y: 0, z: a + g, dx: b, dy: a, dz: b, ...P_AB2, opacity: errDim, label: "ab²" },
+            { x: 0, y: a + g, z: a + g, dx: a, dy: b, dz: b, ...P_AB2, opacity: errDim, label: "ab²" },
+            // 1 cubo b^3
+            { x: a + g, y: a + g, z: a + g, dx: b, dy: b, dz: b, ...P_B3, opacity: 0.96, label: "b³" }
+          ];
+
+          renderIsometricBoxes(svg, boxes, 370, 225, scale);
+          legendEl.innerHTML = `
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-blue-600 inline-block"></span> 1 × a³ (${v1})</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-sky-500 inline-block"></span> 3 × a²b (${v2})</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-indigo-500 inline-block"></span> 3 × ab² (${v3})</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-500 inline-block"></span> 1 × b³ (${v4})</span>
+          `;
+        } else {
+          // (a - b)^3
+          const d = a - b;
+          document.getElementById("cubeVizTitle").textContent = "Cubo de una Diferencia (a − b)³ — Núcleo Remanente";
+          renderMath(formulaEl, locked ? "(a - b)^3 = ?" : "(a - b)^3 = a^3 - 3a^2b + 3ab^2 - b^3", true);
+          renderMath(numEl, locked
+            ? `(${a} - ${b})^3 = ?`
+            : `(${a} - ${b})^3 = ${a ** 3} - ${3 * a * a * b} + ${3 * a * b * b} - ${b ** 3} = ${d ** 3}`, true);
+
+          const g = (expPct / 100) * 1.25;
+          const scale = 250 / (a * 2.1 + 2.2);
+          const boxes = [
+            { x: 0, y: 0, z: 0, dx: d, dy: d, dz: d, cTop: "#3b82f6", cLeft: "#1d4ed8", cRight: "#1e40af", stroke: "#0f172a", opacity: 0.96, label: "(a−b)³" },
+            { x: d + g, y: 0, z: 0, dx: b, dy: d, dz: d, cTop: "#fda4af", cLeft: "#fb7185", cRight: "#e11d48", stroke: "#881337", opacity: 0.45, dashed: true },
+            { x: 0, y: d + g, z: 0, dx: d, dy: b, dz: d, cTop: "#fda4af", cLeft: "#fb7185", cRight: "#e11d48", stroke: "#881337", opacity: 0.45, dashed: true },
+            { x: 0, y: 0, z: d + g, dx: d, dy: d, dz: b, cTop: "#fda4af", cLeft: "#fb7185", cRight: "#e11d48", stroke: "#881337", opacity: 0.45, dashed: true },
+            { x: d + g, y: d + g, z: d + g, dx: b, dy: b, dz: b, cTop: "#fbbf24", cLeft: "#d97706", cRight: "#b45309", stroke: "#78350f", opacity: 0.65, label: "−b³" }
+          ];
+          renderIsometricBoxes(svg, boxes, 370, 225, scale);
+          legendEl.innerHTML = `
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-blue-600 inline-block"></span> Núcleo (a − b)³ = ${d ** 3} u³</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-rose-400 inline-block"></span> Capas restadas de grosor b</span>
+          `;
+        }
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // B) DIFERENCIA Y SUMA DE CUBOS (a^3 - b^3 y a^3 + b^3)
+      // -----------------------------------------------------------------------
+      const isDiff = sign === "minus";
+      renderMath(document.getElementById("cubeHeaderBadge"), isDiff ? "a^3 - b^3" : "a^3 + b^3", false);
+
+      if (isDiff) {
+        const d = a - b;
+        const vol = a ** 3 - b ** 3;
+        document.getElementById("cubeVizTitle").textContent = "Diferencia de Cubos (a³ − b³) — 3 Prismas de Grosor (a − b)";
+        document.getElementById("cubeTotalVolBadge").textContent = locked ? "Volumen = ?" : `a³ − b³ = ${vol} u³`;
+
+        renderMath(formulaEl, locked ? "a^3 - b^3 = ?" : "a^3 - b^3 = (a - b)(a^2 + ab + b^2)", true);
+        renderMath(numEl, locked
+          ? `${a}^3 - ${b}^3 = ?`
+          : `${a}^3 - ${b}^3 = (${a} - ${b})(${a}^2 + ${a}\\cdot${b} + ${b}^2) = (${d})(${a * a} + ${a * b} + ${b * b}) = ${d} \\times ${a * a + a * b + b * b} = ${vol}`, true);
+
+        const g = (expPct / 100) * 1.4;
+        const scale = 240 / (a * 2.1 + 2.4);
+
+        // 3 prismas exactos que componen a^3 - b^3 (cubo b^3 extraído en esquina superior +x, +y, +z)
+        const boxes = [
+          // Prisma 1: base a x a, altura (a - b) -> volumen (a - b) * a^2
+          { x: 0, y: 0, z: 0, dx: a, dy: a, dz: d, cTop: "#3b82f6", cLeft: "#1d4ed8", cRight: "#1e40af", stroke: "#0f172a", opacity: 0.95, label: "(a−b)·a²" },
+          // Prisma 2: base (a - b) x a, altura b -> volumen (a - b) * a * b
+          { x: 0, y: 0, z: d + g, dx: d, dy: a, dz: b, cTop: "#2dd4bf", cLeft: "#0d9488", cRight: "#0f766e", stroke: "#134e4a", opacity: 0.95, label: "(a−b)·ab" },
+          // Prisma 3: base b x (a - b), altura b -> volumen (a - b) * b^2
+          { x: d + g, y: 0, z: d + g, dx: b, dy: d, dz: b, cTop: "#818cf8", cLeft: "#4f46e5", cRight: "#3730a3", stroke: "#1e1b4b", opacity: 0.95, label: "(a−b)·b²" },
+          // Cubo extraído b^3 (fantasma flotando hacia afuera)
+          { x: d + g * 1.9, y: d + g * 1.9, z: d + g * 1.9, dx: b, dy: b, dz: b, cTop: "#fde68a", cLeft: "#fbbf24", cRight: "#f59e0b", stroke: "#b45309", opacity: 0.45, dashed: true, label: "−b³" }
+        ];
+        renderIsometricBoxes(svg, boxes, 370, 232, scale);
+        legendEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-blue-600 inline-block"></span> (a−b)·a² = ${d * a * a}</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-teal-500 inline-block"></span> (a−b)·ab = ${d * a * b}</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-indigo-500 inline-block"></span> (a−b)·b² = ${d * b * b}</span>
+        `;
+      } else {
+        // Suma de cubos a^3 + b^3
+        const vol = a ** 3 + b ** 3;
+        document.getElementById("cubeVizTitle").textContent = "Suma de Cubos (a³ + b³) — Dos Cubos Emparejados";
+        document.getElementById("cubeTotalVolBadge").textContent = locked ? "Volumen = ?" : `a³ + b³ = ${vol} u³`;
+
+        renderMath(formulaEl, locked ? "a^3 + b^3 = ?" : "a^3 + b^3 = (a + b)(a^2 - ab + b^2)", true);
+        renderMath(numEl, locked
+          ? `${a}^3 + ${b}^3 = ?`
+          : `(${a}+${b})(${a}^2-${a}\\cdot${b}+${b}^2) = ${a}^3 - ${a}^2${b} + ${a}${b}^2 + ${a}^2${b} - ${a}${b}^2 + ${b}^3 = ${a ** 3} + ${b ** 3} = ${vol}`, true);
+
+        const scale = 230 / ((a + b) * 1.8 + 1.5);
+        const boxes = [
+          { x: 0, y: 0, z: 0, dx: a, dy: a, dz: a, cTop: "#3b82f6", cLeft: "#1d4ed8", cRight: "#1e40af", stroke: "#0f172a", opacity: 0.96, label: `a³=${a ** 3}` },
+          { x: a + 0.8, y: 0, z: 0, dx: b, dy: b, dz: b, cTop: "#fbbf24", cLeft: "#d97706", cRight: "#b45309", stroke: "#78350f", opacity: 0.96, label: `b³=${b ** 3}` }
+        ];
+        renderIsometricBoxes(svg, boxes, 330, 235, scale);
+        legendEl.innerHTML = `
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-blue-600 inline-block"></span> Cubo a³ = ${a ** 3} u³</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-amber-500 inline-block"></span> Cubo b³ = ${b ** 3} u³</span>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // TAB 3: TCP Y COMPLETACIÓN DE CUADRADOS
+    // =========================================================================
+    function renderTcpTab() {
+      const locked = state.resultLocked;
+      const svg = document.getElementById("tcpSvg");
+      const formulaEl = document.getElementById("tcpFormulaKatex");
+      const noteEl = document.getElementById("tcpNoteText");
+      const diagEl = document.getElementById("tcpDiagList");
+      const statusPill = document.getElementById("tcpStatusPill");
+
+      document.getElementById("tcpStandardControls").classList.toggle("hidden", state.tcpMode === "addsub");
+
+      if (state.tcpMode === "addsub") {
+        renderMath(document.getElementById("tcpHeaderBadge"), "x^4 + x^2 + 1", false);
+        statusPill.textContent = "TCP por Adición y Sustracción";
+        statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-indigo-100 text-indigo-900 border border-indigo-300 shrink-0";
+
+        diagEl.innerHTML = `
+          <div>1. Raíz de x⁴ es <strong>x²</strong>; raíz de 1 es <strong>1</strong>.</div>
+          <div>2. Doble producto esperado: <strong>2x²</strong> (solo tenemos 1x²).</div>
+          <div>3. Sumamos y restamos <strong>x²</strong> para formar una diferencia de cuadrados.</div>
+        `;
+        renderMath(formulaEl, "x^4 + x^2 + 1 = (x^4 + 2x^2 + 1) - x^2 = (x^2 + 1)^2 - x^2 = (x^2 + x + 1)(x^2 - x + 1)", true);
+        noteEl.textContent = "Cuando falta un cuadrado perfecto (como x²) para completar el doble producto, se suma y se resta simultáneamente para generar una Diferencia de Cuadrados.";
+
+        svg.innerHTML = `
+          <rect x="70" y="55" width="230" height="230" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2" rx="6" />
+          <text x="185" y="160" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="800">Cuadrado Completado</text>
+          <text x="185" y="185" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="700">(x² + 1)² = x⁴ + 2x² + 1</text>
+
+          <rect x="335" y="110" width="90" height="90" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" rx="6" />
+          <text x="380" y="160" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="800">− x²</text>
+
+          <rect x="460" y="80" width="225" height="165" fill="#ecfdf5" stroke="#059669" stroke-width="2" rx="10" />
+          <text x="572" y="135" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">Diferencia de Cuadrados:</text>
+          <text x="572" y="165" text-anchor="middle" fill="#047857" font-size="12" font-weight="700">(x² + 1 + x)(x² + 1 − x)</text>
+          <text x="572" y="195" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">(x² + x + 1)(x² − x + 1)</text>
+        `;
+        return;
+      }
+
+      // Modo estándar: Ax^2 + Bx + C
+      const A = state.tcpA, B = state.tcpB, C = state.tcpC;
+      const rA = Math.sqrt(A); // 1, 2, o 3
+      const rC = Math.sqrt(C);
+      const halfTerm = B / (2 * rA); // término constante del binomio (rA x + halfTerm)^2
+      const neededC = halfTerm * halfTerm;
+      const diffC = C - neededC; // > 0 sobra área, < 0 falta área, == 0 TCP exacto
+      const isTcp = Math.abs(diffC) < 1e-9;
+
+      document.getElementById("valTcpB").textContent = B >= 0 ? `+${B}` : `−${Math.abs(B)}`;
+      document.getElementById("valTcpC").textContent = C;
+
+      document.querySelectorAll(".tcp-a-btn").forEach(btn => {
+        const isCurr = Number(btn.getAttribute("data-tcpa")) === A;
+        btn.className = isCurr
+          ? "tcp-a-btn py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "tcp-a-btn py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-blue-50 text-slate-700 border border-slate-300 transition cursor-pointer";
+      });
+
+      const aStr = A === 1 ? "x^2" : `${A}x^2`;
+      const bStr = B === 0 ? "" : (B > 0 ? ` + ${B}x` : ` - ${Math.abs(B)}x`);
+      const polyTex = `${aStr}${bStr} + ${C}`;
+      renderMath(document.getElementById("tcpHeaderBadge"), polyTex, false);
+
+      const expectedB = 2 * rA * rC;
+      diagEl.innerHTML = `
+        <div>• Raíz del primer término: <strong>${rA === 1 ? "x" : rA + "x"}</strong></div>
+        <div>• Raíz de C (${C}): <strong>${Number.isInteger(rC) ? rC : rC.toFixed(2)}</strong></div>
+        <div>• Doble producto 2·√A·√C: <strong>${fmtNum(expectedB, 2)}</strong> vs. |B| = <strong>${Math.abs(B)}</strong></div>
+        <div>• Constante necesaria (B / 2√A)²: <strong>${fmtNum(neededC, 2)}</strong></div>
+      `;
+
+      if (locked) {
+        statusPill.textContent = "🔒 Reto Saber activo";
+        statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0";
+        renderMath(formulaEl, `${polyTex} = ?`, true);
+        noteEl.textContent = "Responde el Reto Tipo Saber en el panel superior para revelar la completación del cuadrado.";
+      } else if (isTcp) {
+        statusPill.textContent = "✓ Es TCP Exacto";
+        statusPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0";
+        const signH = halfTerm >= 0 ? "+" : "-";
+        const rAStr = rA === 1 ? "x" : `${rA}x`;
+        renderMath(formulaEl, `${polyTex} = (${rAStr} ${signH} ${fmtNum(Math.abs(halfTerm), 2)})^2`, true);
+        noteEl.textContent = "Los tres términos forman exactamente un cuadrado perfecto sin áreas faltantes ni sobrantes.";
+      } else {
+        const isMissing = diffC < 0;
+        statusPill.textContent = isMissing ? `Falta área: ${fmtNum(Math.abs(diffC), 2)} u²` : `Sobra área: +${fmtNum(diffC, 2)} u²`;
+        statusPill.className = isMissing
+          ? "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0"
+          : "text-xs font-extrabold px-3 py-1 rounded-xl bg-rose-100 text-rose-900 border border-rose-300 shrink-0";
+
+        const signH = halfTerm >= 0 ? "+" : "-";
+        const signD = diffC >= 0 ? "+" : "-";
+        const rAStr = rA === 1 ? "x" : `${rA}x`;
+        renderMath(formulaEl, `${polyTex} = (${rAStr} ${signH} ${fmtNum(Math.abs(halfTerm), 2)})^2 ${signD} ${fmtNum(Math.abs(diffC), 2)}`, true);
+        noteEl.textContent = isMissing
+          ? `Para completar el cuadrado perfecto de lado (${rAStr} ${signH} ${fmtNum(Math.abs(halfTerm), 2)}) se necesita una esquina de área ${fmtNum(neededC, 2)}, pero solo tenemos ${C}. Faltan ${fmtNum(Math.abs(diffC), 2)} unidades.`
+          : `El cuadrado perfecto requiere ${fmtNum(neededC, 2)} en la esquina, y como tenemos ${C}, sobra un excedente de +${fmtNum(diffC, 2)} unidades.`;
+      }
+
+      // SVG geométrico del cuadrado completado
+      const sqA = 145;
+      const stripW = Math.min(72, Math.max(24, Math.abs(halfTerm) * 14));
+      const x0 = 165, y0 = 56;
+      const hLbl = `${halfTerm >= 0 ? "+" : "−"}${fmtNum(Math.abs(halfTerm), 1)}`;
+      const rAStr = rA === 1 ? "x" : `${rA}x`;
+
+      svg.innerHTML = `
+        <!-- Cuadrado principal Ax^2 -->
+        <rect x="${x0}" y="${y0}" width="${sqA}" height="${sqA}" fill="#2563eb" fill-opacity="0.85" stroke="#1e3a8a" stroke-width="2" />
+        <text x="${x0 + sqA / 2}" y="${y0 + sqA / 2 + 5}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">${A === 1 ? "x²" : A + "x²"}</text>
+
+        <!-- Dos mitades de Bx -->
+        <rect x="${x0 + sqA}" y="${y0}" width="${stripW}" height="${sqA}" fill="#0ea5e9" fill-opacity="0.8" stroke="#0369a1" stroke-width="1.8" />
+        <text x="${x0 + sqA + stripW / 2}" y="${y0 + sqA / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">${fmtNum(B / 2, 1)}x</text>
+
+        <rect x="${x0}" y="${y0 + sqA}" width="${sqA}" height="${stripW}" fill="#0ea5e9" fill-opacity="0.8" stroke="#0369a1" stroke-width="1.8" />
+        <text x="${x0 + sqA / 2}" y="${y0 + sqA + stripW / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">${fmtNum(B / 2, 1)}x</text>
+
+        <!-- Esquina necesaria (B / 2sqrt(A))^2 -->
+        <rect x="${x0 + sqA}" y="${y0 + sqA}" width="${stripW}" height="${stripW}" fill="${isTcp ? '#10b981' : (diffC < 0 ? '#d1fae5' : '#10b981')}" fill-opacity="0.9" stroke="#065f46" stroke-width="2" ${diffC < 0 ? 'stroke-dasharray="5 3"' : ''} />
+        <text x="${x0 + sqA + stripW / 2}" y="${y0 + sqA + stripW / 2 + 4}" text-anchor="middle" fill="${diffC < 0 ? '#065f46' : '#ffffff'}" font-size="11" font-weight="800">
+          ${locked ? "?" : fmtNum(neededC, 1)}
+        </text>
+
+        <!-- Cotas -->
+        <text x="${x0 + sqA / 2}" y="${y0 - 12}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">${rAStr}</text>
+        <text x="${x0 + sqA + stripW / 2}" y="${y0 - 12}" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="800">${hLbl}</text>
+
+        <!-- Tarjeta lateral de diferencia -->
+        <rect x="445" y="96" width="245" height="122" rx="14" fill="${isTcp ? '#ecfdf5' : (diffC < 0 ? '#fffbeb' : '#fef2f2')}" stroke="${isTcp ? '#10b981' : (diffC < 0 ? '#f59e0b' : '#f43f5e')}" stroke-width="1.8" />
+        <text x="567" y="128" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">Comparación de Esquina</text>
+        <text x="567" y="154" text-anchor="middle" fill="#334155" font-size="11.5">Necesaria: ${fmtNum(neededC, 2)} · Disponible (C): ${C}</text>
+        <text x="567" y="186" text-anchor="middle" fill="${isTcp ? '#047857' : (diffC < 0 ? '#b45309' : '#be123c')}" font-size="13" font-weight="800">
+          ${locked ? "Estado oculto" : (isTcp ? "✓ Ajuste exacto (0)" : (diffC < 0 ? `Falta: ${fmtNum(Math.abs(diffC), 2)} u²` : `Sobra: +${fmtNum(diffC, 2)} u²`))}
+        </text>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: ÁRBOL DIAGNÓSTICO INTERACTIVO
+    // =========================================================================
+    function renderTreeTab() {
+      const p = TREE_POLYNOMIALS[state.treeSelectedIdx];
+      const locked = state.resultLocked || (state.treePracticeMode && !state.treePracticeRevealed);
+
+      // Renderizar lista de 10 polinomios
+      const bankEl = document.getElementById("treePolyBank");
+      bankEl.innerHTML = TREE_POLYNOMIALS.map((item, idx) => `
+        <button type="button" data-tidx="${idx}" class="tree-poly-btn text-left px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-between ${idx === state.treeSelectedIdx ? 'bg-blue-700 text-white shadow-xs' : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border border-slate-200'}">
+          <span>${idx + 1}. ${escapeHtml(item.plain)}</span>
+          <span class="text-[10px] opacity-75">${state.treePracticeMode ? "?" : item.termsAfterFc + " térm."}</span>
+        </button>
+      `).join("");
+
+      bankEl.querySelectorAll(".tree-poly-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.treeSelectedIdx = Number(btn.getAttribute("data-tidx"));
+          state.treePracticeRevealed = false;
+          renderTreeTab();
+        });
+      });
+
+      renderMath(document.getElementById("treeSelectedPolyKatex"), p.tex, false);
+
+      // Modo práctica de clasificación
+      const practiceBox = document.getElementById("treePracticeBox");
+      practiceBox.classList.toggle("hidden", !state.treePracticeMode);
+      if (state.treePracticeMode) {
+        const choices = [
+          "Factor Común Monomio",
+          "Factor Común por Agrupación",
+          "Diferencia de Cuadrados",
+          "Suma / Diferencia de Cubos",
+          "Trinomio Cuadrado Perfecto (TCP)",
+          "Trinomio x² + bx + c / ax² + bx + c",
+          "Caso Combinado (Factor Común + Dif. Cuadrados)",
+          "Irreducible en ℝ (Suma de Cuadrados)"
+        ];
+        const optEl = document.getElementById("treePracticeOptions");
+        optEl.innerHTML = choices.map(ch => `
+          <button type="button" data-choice="${escapeHtml(ch)}" class="tree-prac-opt text-left px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-slate-800 transition cursor-pointer">
+            ${escapeHtml(ch)}
+          </button>
+        `).join("");
+
+        optEl.querySelectorAll(".tree-prac-opt").forEach(b => {
+          b.addEventListener("click", () => {
+            const chosen = b.getAttribute("data-choice");
+            const isMatch = p.caseLabel.includes(chosen) || chosen.includes(p.caseLabel) ||
+              (chosen.includes("Cubos") && p.caseLabel.includes("Cubos")) ||
+              (chosen.includes("Trinomio x²") && p.caseLabel.includes("Trinomio") && !p.caseLabel.includes("TCP"));
+            state.treePracticeRevealed = true;
+            const fb = document.getElementById("treePracticeFeedback");
+            fb.classList.remove("hidden");
+            fb.className = isMatch
+              ? "text-xs font-semibold p-2 rounded-lg bg-emerald-100 text-emerald-900"
+              : "text-xs font-semibold p-2 rounded-lg bg-rose-100 text-rose-900";
+            fb.textContent = isMatch ? `✓ ¡Correcto! Corresponde a: ${p.caseLabel}.` : `✕ Era: ${p.caseLabel}. Observa la ruta iluminada.`;
+            renderTreeNodes(p, false);
+            renderTreeResult(p, false);
+          });
+        });
+      }
+
+      renderTreeNodes(p, locked);
+      renderTreeResult(p, locked);
+    }
+
+    function renderTreeNodes(p, locked) {
+      const allIds = [
+        "nodeStep1", "nodeFcYes", "nodeFcNo",
+        "nodeTerms2", "nodeTerms3", "nodeTerms4",
+        "leafDiffSq", "leafSumDiffCube", "leafIrred",
+        "leafTcp", "leafTrinSimple", "leafTrinGeneral",
+        "leafGrouping", "leafCubeBinom"
+      ];
+      allIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = el.className.replace(/bg-blue-700 text-white border-blue-900 shadow-sm|bg-emerald-600 text-white border-emerald-800 shadow-sm/g, "") + " bg-slate-50 text-slate-500 border-slate-200";
+      });
+
+      const highlight = (id, isLeaf = false) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = el.className.replace(/bg-slate-50 text-slate-500 border-slate-200/g, "");
+        el.className += isLeaf
+          ? " bg-emerald-600 text-white border-emerald-800 shadow-sm"
+          : " bg-blue-700 text-white border-blue-900 shadow-sm";
+      };
+
+      highlight("nodeStep1");
+      if (locked) return;
+
+      highlight(p.hasFc ? "nodeFcYes" : "nodeFcNo", p.leafId === null);
+      if (p.leafId !== null) {
+        highlight(`nodeTerms${p.termsAfterFc}`);
+        highlight(p.leafId, true);
+      }
+    }
+
+    function renderTreeResult(p, locked) {
+      const pill = document.getElementById("treeCasePill");
+      const katexEl = document.getElementById("treeFullFactKatex");
+      const ratEl = document.getElementById("treeRationaleText");
+
+      if (locked) {
+        pill.textContent = "🔒 Selecciona la estrategia";
+        renderMath(katexEl, `${p.tex} = ?`, true);
+        ratEl.textContent = "Clasifica el polinomio para revelar el camino en el árbol y su factorización completa.";
+      } else {
+        pill.textContent = p.caseLabel;
+        renderMath(katexEl, p.factTex, true);
+        ratEl.textContent = p.rationale;
+      }
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (BLOQUEO PEDAGÓGICO Y RETROALIMENTACIÓN)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllInputsFromState();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultado oculto hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").textContent = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) state.saberScore += 1;
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore} / ${state.saberTotal}`;
+
+          state.resultLocked = false;
+          if (q.tab === "common" && state.commonMode === "monomial") {
+            state.fcMerge = 100;
+            document.getElementById("sliderFcMerge").value = 100;
+          }
+
+          document.getElementById("saberLockBadge").textContent = "🔓 Resultado desbloqueado en el simulador";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `<strong>${isCorrect ? "¡Excelente!" : "Analicemos el distractor:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}`;
+
+          addLogEntry(q.tab.toUpperCase(), "Reto Tipo Saber", q.topicTag, q.options[chosen], isCorrect ? "Correcto" : "Revisado");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(tab, type, params, response, status) {
+      const now = new Date();
+      const ts = now.toLocaleTimeString("es-CO", { hour12: false });
+      state.logEntries.push({ ts, tab, type, params, response, status });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${r.ts}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.tab)}</td>
+          <td class="py-2 px-4 text-slate-700">${escapeHtml(r.type)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.params)}</td>
+          <td class="py-2 px-4 font-semibold ${r.status === 'Correcto' ? 'text-emerald-700' : 'text-slate-700'}">${escapeHtml(r.response)} (${escapeHtml(r.status)})</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = [
+        "Timestamp,Modulo_Pestana,Tipo_Actividad,Polinomio_Parametros,Respuesta,Estado"
+      ];
+      state.logEntries.forEach(r => {
+        const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+        lines.push([esc(r.ts), esc(r.tab), esc(r.type), esc(r.params), esc(r.response), esc(r.status)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_algebra_modulo1b.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_algebra_modulo1b.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllInputsFromState() {
+      document.getElementById("sliderFcK").value = state.fcK;
+      document.getElementById("chkFcVarX").checked = state.fcVarX;
+      document.getElementById("sliderFcA").value = state.fcA;
+      document.getElementById("sliderFcB").value = state.fcB;
+      document.getElementById("sliderFcC").value = state.fcC;
+      document.getElementById("sliderFcMerge").value = state.fcMerge;
+
+      document.getElementById("sliderGrpA").value = state.grpA;
+      document.getElementById("sliderGrpB").value = state.grpB;
+      document.getElementById("sliderGrpX").value = state.grpX;
+      document.getElementById("sliderGrpY").value = state.grpY;
+      document.getElementById("chkGrpNegB").checked = state.grpNegB;
+      document.getElementById("chkGrpNegY").checked = state.grpNegY;
+
+      document.getElementById("sliderCubeA").value = state.cubeA;
+      document.getElementById("sliderCubeB").value = state.cubeB;
+      document.getElementById("sliderCubeExplode").value = state.cubeExplode;
+      document.getElementById("chkCubeClassicError").checked = state.cubeClassicError;
+
+      document.getElementById("sliderTcpB").value = state.tcpB;
+      document.getElementById("sliderTcpC").value = state.tcpC;
+      document.getElementById("chkTreePracticeMode").checked = state.treePracticeMode;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "common") renderCommonTab();
+      if (state.activeTab === "cubes") renderCubesTab();
+      if (state.activeTab === "tcp") renderTcpTab();
+      if (state.activeTab === "tree") renderTreeTab();
+    }
+
+    // Pestañas principales
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Listeners Tab 1
+    document.querySelectorAll(".common-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopFcAnim();
+        state.commonMode = btn.getAttribute("data-cmode");
+        renderCommonTab();
+      });
+    });
+
+    ["sliderFcK", "sliderFcA", "sliderFcB", "sliderFcC", "sliderFcMerge"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderFcK") state.fcK = v;
+        if (id === "sliderFcA") state.fcA = v;
+        if (id === "sliderFcB") state.fcB = v;
+        if (id === "sliderFcC") state.fcC = v;
+        if (id === "sliderFcMerge") { stopFcAnim(); state.fcMerge = v; }
+        renderCommonTab();
+      });
+    });
+
+    document.getElementById("chkFcVarX").addEventListener("change", (e) => {
+      state.fcVarX = e.target.checked;
+      renderCommonTab();
+    });
+
+    document.getElementById("btnPlayFcMerge").addEventListener("click", () => {
+      stopFcAnim();
+      state.fcMerge = state.fcMerge >= 100 ? 0 : state.fcMerge;
+      state.fcTimer = setInterval(() => {
+        if (state.fcMerge < 100) {
+          state.fcMerge = Math.min(100, state.fcMerge + 4);
+          document.getElementById("sliderFcMerge").value = state.fcMerge;
+          renderCommonTab();
+        } else { stopFcAnim(); }
+      }, 30);
+    });
+
+    document.getElementById("btnResetFcMerge").addEventListener("click", () => {
+      stopFcAnim();
+      state.fcMerge = 0;
+      document.getElementById("sliderFcMerge").value = 0;
+      renderCommonTab();
+    });
+
+    ["sliderGrpA", "sliderGrpB", "sliderGrpX", "sliderGrpY"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderGrpA") state.grpA = v;
+        if (id === "sliderGrpB") state.grpB = v;
+        if (id === "sliderGrpX") state.grpX = v;
+        if (id === "sliderGrpY") state.grpY = v;
+        renderCommonTab();
+      });
+    });
+
+    document.getElementById("chkGrpNegB").addEventListener("change", (e) => { state.grpNegB = e.target.checked; renderCommonTab(); });
+    document.getElementById("chkGrpNegY").addEventListener("change", (e) => { state.grpNegY = e.target.checked; renderCommonTab(); });
+
+    document.querySelectorAll(".grp-view-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.grpView = btn.getAttribute("data-gview");
+        renderCommonTab();
+      });
+    });
+
+    // Listeners Tab 2 (Cubos 3D)
+    document.querySelectorAll(".cube-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopCubeAnim();
+        state.cubeMode = btn.getAttribute("data-cubemode");
+        renderCubesTab();
+      });
+    });
+
+    document.getElementById("btnCubeSignPlus").addEventListener("click", () => { state.cubeSign = "plus"; renderCubesTab(); });
+    document.getElementById("btnCubeSignMinus").addEventListener("click", () => { state.cubeSign = "minus"; renderCubesTab(); });
+
+    document.getElementById("sliderCubeA").addEventListener("input", (e) => { state.cubeA = Number(e.target.value); renderCubesTab(); });
+    document.getElementById("sliderCubeB").addEventListener("input", (e) => { state.cubeB = Number(e.target.value); renderCubesTab(); });
+    document.getElementById("sliderCubeExplode").addEventListener("input", (e) => { stopCubeAnim(); state.cubeExplode = Number(e.target.value); renderCubesTab(); });
+
+    document.getElementById("btnToggleCubeExplode").addEventListener("click", () => {
+      stopCubeAnim();
+      const target = state.cubeExplode >= 50 ? 0 : 100;
+      const step = target > state.cubeExplode ? 4 : -4;
+      state.cubeTimer = setInterval(() => {
+        state.cubeExplode = Math.max(0, Math.min(100, state.cubeExplode + step));
+        document.getElementById("sliderCubeExplode").value = state.cubeExplode;
+        renderCubesTab();
+        if (state.cubeExplode === target) stopCubeAnim();
+      }, 28);
+    });
+
+    document.getElementById("chkCubeClassicError").addEventListener("change", (e) => {
+      state.cubeClassicError = e.target.checked;
+      renderCubesTab();
+    });
+
+    // Listeners Tab 3 (TCP)
+    document.querySelectorAll(".tcp-preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.getAttribute("data-tpreset");
+        if (p === "addsub") {
+          state.tcpMode = "addsub";
+        } else {
+          state.tcpMode = "standard";
+          if (p === "exact") { state.tcpA = 1; state.tcpB = 6; state.tcpC = 9; }
+          if (p === "missing") { state.tcpA = 1; state.tcpB = 6; state.tcpC = 5; }
+          if (p === "excess") { state.tcpA = 1; state.tcpB = 6; state.tcpC = 14; }
+          syncAllInputsFromState();
+        }
+        renderTcpTab();
+      });
+    });
+
+    document.querySelectorAll(".tcp-a-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.tcpMode = "standard";
+        state.tcpA = Number(btn.getAttribute("data-tcpa"));
+        renderTcpTab();
+      });
+    });
+
+    document.getElementById("sliderTcpB").addEventListener("input", (e) => { state.tcpB = Number(e.target.value); renderTcpTab(); });
+    document.getElementById("sliderTcpC").addEventListener("input", (e) => { state.tcpC = Number(e.target.value); renderTcpTab(); });
+
+    // Listeners Tab 4 (Árbol Diagnóstico)
+    document.getElementById("chkTreePracticeMode").addEventListener("change", (e) => {
+      state.treePracticeMode = e.target.checked;
+      state.treePracticeRevealed = false;
+      renderTreeTab();
+    });
+
+    // Listeners Retos Saber y Bitácora
+    document.getElementById("btnNewSaberChallenge").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnCloseSaberCard").addEventListener("click", () => {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    });
+
+    document.getElementById("btnRecordFinding").addEventListener("click", () => {
+      if (state.resultLocked) { showToast("Responde primero el reto activo antes de guardar."); return; }
+      if (state.activeTab === "common") {
+        addLogEntry("Tab 1: Factor Común", "Exploración", state.commonMode === "monomial" ? `k=${state.fcK}, a=${state.fcA}, b=${state.fcB}, c=${state.fcC}` : `Agrupación (${state.grpA},${state.grpB},${state.grpX},${state.grpY})`, "Registrado", "Completado");
+      } else if (state.activeTab === "cubes") {
+        addLogEntry("Tab 2: Cubos 3D", "Exploración", `${state.cubeMode} (${state.cubeSign}) a=${state.cubeA}, b=${state.cubeB}`, "Registrado", "Completado");
+      } else if (state.activeTab === "tcp") {
+        addLogEntry("Tab 3: TCP", "Exploración", state.tcpMode === "addsub" ? "x⁴+x²+1" : `${state.tcpA}x² + ${state.tcpB}x + ${state.tcpC}`, "Registrado", "Completado");
+      } else {
+        const p = TREE_POLYNOMIALS[state.treeSelectedIdx];
+        addLogEntry("Tab 4: Árbol", "Clasificación", p.plain, p.caseLabel, "Completado");
+      }
+      showToast("Hallazgo guardado en la bitácora.");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      syncAllInputsFromState();
+      switchTab("common");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,3058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 3D-05 · Laboratorio de Óptica Geométrica y Dispersión en 3D</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS INSTITUCIONALES (Azul / Blanco / Gris)
+       ========================================================= */
+    :root {
+      --navy-dark: #0f172a;
+      --navy: #1e3a8a;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warn: #f59e0b;
+      --warn-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR (Responsive con flex-wrap)
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy), var(--primary));
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1620px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-mod {
+      display: inline-block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      color: #dbeafe;
+      padding: 0.06rem 0.44rem;
+      border-radius: 999px;
+      margin-bottom: 0.1rem;
+    }
+
+    .brand h1 { font-size: 0.96rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
+
+    .station-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem;
+      background: rgba(15, 23, 42, 0.38);
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .station-btn {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.34rem 0.58rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .station-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .station-btn.active { background: #ffffff; color: var(--navy); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+
+    .hdr-right { display: flex; align-items: center; gap: 0.38rem; flex-shrink: 0; }
+
+    .hdr-btn {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.36rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .hdr-btn.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .hdr-btn.audio-on { background: var(--success); border-color: #a7f3d0; color: #ffffff; }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL 3 COLUMNAS EN DESKTOP
+       ========================================================= */
+    .workspace {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: 315px minmax(0, 1fr) 275px;
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-left, .sidebar-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: calc(100vh - 82px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .sidebar-left::-webkit-scrollbar, .sidebar-right::-webkit-scrollbar { width: 5px; }
+    .sidebar-left::-webkit-scrollbar-thumb, .sidebar-right::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    .ctrl-section {
+      padding: 0.82rem 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .ctrl-section h2 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: 0.36rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.38rem 0.3rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover { border-color: var(--primary-bright); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary-bright); color: #ffffff; border-color: var(--primary-bright); }
+
+    .control-group { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .val-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .lambda-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--primary-bright);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.77rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-row input { width: 15px; height: 15px; accent-color: var(--primary-bright); cursor: pointer; }
+
+    .station-ctrl-group { display: none; flex-direction: column; gap: 0.6rem; }
+    .station-ctrl-group.visible { display: flex; }
+
+    /* Telemetría en Panel Derecho */
+    .state-banner {
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-align: center;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px solid var(--primary-border);
+    }
+    .state-banner.tir { background: var(--danger-bg); color: #991b1b; border-color: #fecaca; }
+    .state-banner.guided { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+
+    .tel-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+
+    .tel-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.4rem 0.48rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.05rem;
+    }
+
+    .tel-box.full { grid-column: 1 / -1; }
+    .tel-lbl { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .tel-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Panel Modo Reto */
+    .challenge-box {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary-bright);
+      padding: 0.8rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .challenge-box.visible { display: flex; }
+
+    .ch-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .ch-prompt { font-size: 0.77rem; color: var(--text); font-weight: 500; }
+
+    .ch-hint {
+      display: none;
+      font-size: 0.73rem;
+      padding: 0.4rem 0.52rem;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px dashed var(--primary-bright);
+    }
+    .ch-hint.visible { display: block; }
+
+    .ch-feedback {
+      font-size: 0.74rem;
+      padding: 0.44rem 0.56rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .ch-feedback.hit { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS
+       ========================================================= */
+    .center-stage { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+    .viewport-card { overflow: hidden; }
+
+    #viewport-3d {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      min-height: 460px;
+      background: #090d16;
+      touch-action: none;
+      overflow: hidden;
+      cursor: grab;
+    }
+    #viewport-3d:active { cursor: grabbing; }
+    #viewport-3d canvas { display: block; width: 100%; height: 100%; }
+
+    /* Etiquetas HTML proyectadas sobre elementos ópticos 3D */
+    .opt-label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #ffffff;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      z-index: 8;
+      display: none;
+    }
+
+    .hud-top-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .regime-pill {
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .orbit-hint {
+      background: rgba(15, 23, 42, 0.78);
+      color: #cbd5e1;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Barra flotante de 5 cámaras rápidas */
+    .cam-floating-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(6px);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 12;
+      max-width: 96%;
+    }
+
+    .cam-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 0.34rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .cam-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .cam-btn.active { background: var(--primary-bright); color: #ffffff; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.58rem 0.88rem;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary { background: var(--primary-bright); color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary-bright); }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 0 0.5rem;
+      gap: 0.2rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .bottom-tab:hover { color: var(--navy); }
+    .bottom-tab.active { color: var(--primary-bright); border-bottom-color: var(--primary-bright); background: #ffffff; }
+
+    .tab-pane { display: none; padding: 0.95rem; }
+    .tab-pane.visible { display: block; }
+
+    .charts-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .chart-box { border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; overflow: hidden; }
+    .chart-box-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 0.35rem 0.65rem;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-wrap { width: 100%; height: 225px; }
+    .chart-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .eq-grid, .hist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .eq-box, .hist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+    .eq-box h4 { font-size: 0.74rem; color: var(--primary-bright); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.35rem; }
+    .eq-formula { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 0.97rem; color: var(--navy); margin: 0.16rem 0; }
+    .eq-note { font-size: 0.74rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .hist-card { display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+    .hist-era { font-size: 0.69rem; font-weight: 700; color: var(--primary-bright); text-transform: uppercase; }
+    .hist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .hist-desc { font-size: 0.79rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    .chart-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; padding: 0.5rem 0.62rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 0.48rem 0.62rem; border-bottom: 1px solid #f1f5f9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.15rem; }
+
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 310px minmax(0, 1fr); }
+      .sidebar-right { grid-column: 1 / -1; max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar-left { max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(2, 1fr); }
+      #viewport-3d { height: 460px; }
+    }
+    @media (max-width: 680px) {
+      .charts-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12,3 3,20 21,20" stroke="#93c5fd" />
+            <line x1="2" y1="12" x2="8.5" y2="12" stroke="#f8fafc" />
+            <line x1="15.5" y1="11.5" x2="22" y2="9.5" stroke="#ef4444" />
+            <line x1="15.8" y1="12.5" x2="22" y2="12.5" stroke="#10b981" />
+            <line x1="16" y1="13.5" x2="22" y2="15.5" stroke="#8b5cf6" />
+          </svg>
+        </div>
+        <div>
+          <span class="badge-mod">MÓDULO 3D-05</span>
+          <h1>Laboratorio de Óptica Geométrica y Dispersión en 3D</h1>
+        </div>
+      </div>
+
+      <!-- Selector de 4 Estaciones Ópticas -->
+      <nav class="station-bar" aria-label="Estaciones de óptica">
+        <button class="station-btn active" data-station="snell">1. Snell y Reflexión Total</button>
+        <button class="station-btn" data-station="prism">2. Prisma Dispersivo</button>
+        <button class="station-btn" data-station="lens">3. Lentes Esféricas 3D</button>
+        <button class="station-btn" data-station="fiber">4. Fibra Óptica Curva</button>
+      </nav>
+
+      <div class="hdr-right">
+        <button id="btn-audio" class="hdr-btn" aria-pressed="false">🔇 Audio</button>
+        <button id="btn-mode-challenge" class="hdr-btn">🎯 Modo Reto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL LATERAL IZQUIERDO -->
+    <aside class="sidebar-left">
+      <!-- Modo Reto -->
+      <section id="challenge-box" class="card challenge-box" aria-live="polite">
+        <div class="ch-stats">
+          <span>🎯 MODO RETO</span>
+          <span>Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-att">0</strong></span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="seg-btn active" data-chtype="1">1. Reflex. Total</button>
+          <button class="seg-btn" data-chtype="2">2. Prisma δ_mín</button>
+          <button class="seg-btn" data-chtype="3">3. Foco f=2.0m</button>
+        </div>
+        <p id="ch-prompt" class="ch-prompt"></p>
+        <div id="ch-hint" class="ch-hint"></div>
+        <div class="btn-grid-3">
+          <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+          <button id="btn-ch-hint" class="btn btn-outline">Pista</button>
+          <button id="btn-ch-new" class="btn btn-secondary">Nuevo</button>
+        </div>
+        <div id="ch-feedback" class="ch-feedback">Configura los parámetros y pulsa "Verificar".</div>
+      </section>
+
+      <!-- Presets Rápidos por Estación -->
+      <section class="card ctrl-section">
+        <h2>Presets Rápidos</h2>
+        <div id="presets-container" class="btn-grid-2"></div>
+      </section>
+
+      <!-- Parámetros Ópticos -->
+      <section class="card ctrl-section">
+        <h2>Parámetros Ópticos</h2>
+
+        <div id="grp-wavelength" class="control-group">
+          <div class="control-label-row">
+            <label for="sl-lambda">Longitud de onda (λ)</label>
+            <span id="val-lambda" class="val-pill"><span id="lambda-dot" class="lambda-swatch"></span>633 nm</span>
+          </div>
+          <input id="sl-lambda" type="range" min="380" max="750" step="1" value="633" />
+        </div>
+
+        <div id="grp-angle" class="control-group">
+          <div class="control-label-row"><label id="lbl-angle-name" for="sl-angle">Ángulo de incidencia (θᵢ)</label><span id="val-angle" class="val-pill">35.0°</span></div>
+          <input id="sl-angle" type="range" min="0" max="85" step="0.5" value="35.0" />
+        </div>
+
+        <!-- Estación 1: Snell -->
+        <div id="ctrl-snell" class="station-ctrl-group visible">
+          <div class="control-group">
+            <label for="sel-m1" class="control-label-row">Medio 1 (incidente)</label>
+            <select id="sel-m1" class="ctrl-select">
+              <option value="air" selected>Aire (n₀ ≈ 1.000)</option>
+              <option value="water">Agua (n₀ ≈ 1.333)</option>
+              <option value="bk7">Vidrio Crown BK7 (n₀ ≈ 1.517)</option>
+              <option value="sf10">Vidrio Flint SF10 (n₀ ≈ 1.728)</option>
+              <option value="diamond">Diamante (n₀ ≈ 2.417)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="sel-m2" class="control-label-row">Medio 2 (bloque óptico)</label>
+            <select id="sel-m2" class="ctrl-select">
+              <option value="air">Aire (n₀ ≈ 1.000)</option>
+              <option value="water">Agua (n₀ ≈ 1.333)</option>
+              <option value="bk7" selected>Vidrio Crown BK7 (n₀ ≈ 1.517)</option>
+              <option value="sf10">Vidrio Flint SF10 (n₀ ≈ 1.728)</option>
+              <option value="diamond">Diamante (n₀ ≈ 2.417)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Estación 2: Prisma Dispersivo -->
+        <div id="ctrl-prism" class="station-ctrl-group">
+          <div class="control-group">
+            <label class="control-label-row">Fuente luminosa</label>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-psrc="mono">Láser Mono (λ)</button>
+              <button class="seg-btn" data-psrc="white">Luz Blanca (13 rayos)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="sel-prism-mat" class="control-label-row">Material del prisma (A = 60°)</label>
+            <select id="sel-prism-mat" class="ctrl-select">
+              <option value="bk7">Vidrio Crown BK7 (baja dispersión)</option>
+              <option value="sf10" selected>Vidrio Flint SF10 (alta dispersión)</option>
+              <option value="diamond">Diamante (dispersión extrema)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-prism-rot">Rotación del prisma (φ)</label><span id="val-prism-rot" class="val-pill">0.0°</span></div>
+            <input id="sl-prism-rot" type="range" min="-25" max="25" step="0.5" value="0" />
+          </div>
+        </div>
+
+        <!-- Estación 3: Lentes Esféricas -->
+        <div id="ctrl-lens" class="station-ctrl-group">
+          <div class="control-group">
+            <label class="control-label-row">Tipo de lente esférica</label>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-ltype="convex">Biconvexa (+)</button>
+              <button class="seg-btn" data-ltype="concave">Bicóncava (−)</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label for="sel-lens-mat" class="control-label-row">Vidrio de la lente</label>
+            <select id="sel-lens-mat" class="ctrl-select">
+              <option value="bk7" selected>Vidrio Crown BK7 (n ≈ 1.517)</option>
+              <option value="sf10">Vidrio Flint SF10 (n ≈ 1.728)</option>
+              <option value="water">Cápsula de Agua (n ≈ 1.333)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-lens-R">Radio de curvatura |R|</label><span id="val-lens-R" class="val-pill">2.07 m</span></div>
+            <input id="sl-lens-R" type="range" min="1.20" max="4.00" step="0.01" value="2.07" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-lens-spread">Separación de rayos (Δy)</label><span id="val-lens-spread" class="val-pill">0.16 m</span></div>
+            <input id="sl-lens-spread" type="range" min="0.08" max="0.34" step="0.02" value="0.16" />
+          </div>
+          <label class="chk-row">
+            <input id="chk-aberr" type="checkbox" checked />
+            <span>Aberración Esférica (Snell exacto)</span>
+          </label>
+        </div>
+
+        <!-- Estación 4: Fibra Óptica Curva -->
+        <div id="ctrl-fiber" class="station-ctrl-group">
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-ncore">Índice del núcleo (n_core)</label><span id="val-ncore" class="val-pill">1.520</span></div>
+            <input id="sl-ncore" type="range" min="1.44" max="1.80" step="0.01" value="1.52" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-nclad">Índice revestimiento (n_clad)</label><span id="val-nclad" class="val-pill">1.400</span></div>
+            <input id="sl-nclad" type="range" min="1.00" max="1.50" step="0.01" value="1.40" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-bend">Curvatura de la fibra</label><span id="val-bend" class="val-pill">0.55 m</span></div>
+            <input id="sl-bend" type="range" min="0.00" max="1.15" step="0.05" value="0.55" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Capas Visuales 3D -->
+      <section class="card ctrl-section">
+        <h2>Capas Visuales 3D</h2>
+        <label class="chk-row"><input id="chk-labels" type="checkbox" checked /><span>Etiquetas 3D flotantes</span></label>
+        <label class="chk-row"><input id="chk-normals" type="checkbox" checked /><span>Línea normal punteada y guías</span></label>
+        <label class="chk-row"><input id="chk-arcs" type="checkbox" checked /><span>Arcos angulares 3D (θᵢ, θᵣ, θₜ)</span></label>
+        <label class="chk-row"><input id="chk-screen" type="checkbox" checked /><span>Pantalla detectora graduada</span></label>
+        <label class="chk-row"><input id="chk-grid" type="checkbox" checked /><span>Cuadrícula métrica y roscas M6</span></label>
+      </section>
+    </aside>
+
+    <!-- COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS -->
+    <section class="center-stage">
+      <div class="card viewport-card">
+        <div id="viewport-3d">
+          <!-- Etiquetas HTML proyectadas sobre puntos ópticos 3D -->
+          <div id="lbl-1" class="opt-label-3d" style="background:#2563eb;">θᵢ</div>
+          <div id="lbl-2" class="opt-label-3d" style="background:#10b981;">θₜ</div>
+          <div id="lbl-3" class="opt-label-3d" style="background:#f59e0b;">F'</div>
+          <div id="lbl-4" class="opt-label-3d" style="background:#8b5cf6;">F</div>
+
+          <div class="hud-top-badge">
+            <span id="hud-regime" class="regime-pill">Estación 1 · Ley de Snell y Reflexión Interna Total</span>
+            <span class="orbit-hint">Arrastra: Rotar · Shift/Der: Pan · Rueda: Zoom</span>
+          </div>
+
+          <!-- Barra flotante de 5 cámaras rápidas -->
+          <div class="cam-floating-bar" role="toolbar" aria-label="Cámaras rápidas">
+            <button class="cam-btn active" data-cam="orbital">Orbital 3/4</button>
+            <button class="cam-btn" data-cam="top">Superior XZ</button>
+            <button class="cam-btn" data-cam="lateral">Lateral XY</button>
+            <button class="cam-btn" data-cam="laser">Desde Láser</button>
+            <button class="cam-btn" data-cam="detail">Detalle Óptico</button>
+          </div>
+        </div>
+
+        <!-- Barra de acciones -->
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="btn-pulse" class="btn btn-primary">⚡ Pulso Fotónico</button>
+            <button id="btn-reset" class="btn btn-secondary">Restablecer Estación</button>
+          </div>
+          <div class="action-group">
+            <span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Brillo Haz:</span>
+            <button class="seg-btn" data-glow="0.7">Suave</button>
+            <button class="seg-btn active" data-glow="1.0">Estándar</button>
+            <button class="seg-btn" data-glow="1.45">Intenso</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel inferior con 4 pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graphs">1. Gráfica y Análisis</button>
+          <button class="bottom-tab" data-btab="equations">2. Ecuaciones y Modelos</button>
+          <button class="bottom-tab" data-btab="history">3. Padres de la Óptica</button>
+          <button class="bottom-tab" data-btab="log">4. Registro de Ensayos (CSV)</button>
+        </div>
+
+        <!-- Pestaña 1: Gráfica y Análisis -->
+        <div id="pane-graphs" class="tab-pane visible">
+          <div class="charts-split">
+            <div class="chart-box">
+              <div class="chart-box-title">Dispersión de Cauchy n(λ) · Medio Activo (380 nm – 750 nm)</div>
+              <div id="wrap-cauchy" class="chart-wrap"><canvas id="chart-cauchy"></canvas></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-box-title">Coeficientes de Fresnel: Reflectancia R(θᵢ) (rojo) y Transmitancia T(θᵢ) (azul)</div>
+              <div id="wrap-fresnel" class="chart-wrap"><canvas id="chart-fresnel"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Ecuaciones y Modelos -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="eq-grid">
+            <div class="eq-box">
+              <h4>Ley de Snell-Descartes y Ángulo Crítico</h4>
+              <p class="eq-formula">n₁ · sen(θᵢ) = n₂ · sen(θₜ) &nbsp;|&nbsp; θᵣ = θᵢ</p>
+              <p class="eq-formula">θ<sub>c</sub> = arcsen(n₂ / n₁) &nbsp;(válido si n₁ &gt; n₂)</p>
+              <p class="eq-note">Si θᵢ ≥ θ<sub>c</sub> ocurre Reflexión Interna Total (R = 100%, T = 0%).</p>
+            </div>
+            <div class="eq-box">
+              <h4>Ecuación de Dispersión de Cauchy y Prisma</h4>
+              <p class="eq-formula">n(λ) = A + B / λ²</p>
+              <p class="eq-formula">δ = θᵢ₁ + θₜ₂ − A &nbsp;|&nbsp; n = sen[(A + δ<sub>mín</sub>)/2] / sen(A/2)</p>
+              <p class="eq-note">La luz violeta (λ = 400 nm) tiene mayor índice n y sufre mayor desviación que la roja.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Ecuación del Fabricante de Lentes</h4>
+              <p class="eq-formula">1 / f = (n<sub>lente</sub> − 1) · (1 / R₁ − 1 / R₂)</p>
+              <p class="eq-formula">Biconvexa simétrica: f = R / [2 · (n − 1)]</p>
+              <p class="eq-note">Con aberración esférica activa, los rayos marginales enfocan más cerca que los paraxiales.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Fibra Óptica y Coeficientes de Fresnel</h4>
+              <p class="eq-formula">NA = n<sub>aire</sub> · sen(θ<sub>acc</sub>) = √(n<sub>core</sub>² − n<sub>clad</sub>²)</p>
+              <p class="eq-formula">R = ½ · (R<sub>s</sub> + R<sub>p</sub>) &nbsp;|&nbsp; T = 1 − R</p>
+              <p class="eq-note">La luz queda confinada en el núcleo mediante múltiples reflexiones internas totales.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Padres de la Óptica -->
+        <div id="pane-history" class="tab-pane">
+          <div class="hist-grid">
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1021 · Kitab al-Manazir (Libro de Óptica)</div>
+                <h4 class="hist-name">Ibn al-Haytham (Alhacén)</h4>
+                <p class="hist-desc">Fundó el método experimental en óptica, demostrando que la luz viaja en línea recta desde los objetos hacia el ojo y estudiando la refracción en esferas y cilindros.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="alhazen">Probar Incidencia Normal (0°)</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1621–1637 · Ley de la Refracción</div>
+                <h4 class="hist-name">Willebrord Snellius y René Descartes</h4>
+                <p class="hist-desc">Formularon la relación exacta de los senos n₁·sen(θᵢ) = n₂·sen(θₜ), base del diseño de telescopios, microscopios y fibras ópticas.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="snell">Probar Reflexión Total (Agua → Aire)</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1666–1704 · Opticks</div>
+                <h4 class="hist-name">Isaac Newton</h4>
+                <p class="hist-desc">Demostró con un prisma triangular de vidrio que la luz blanca es una mezcla de colores puros con distintos índices de refracción (dispersión cromática).</p>
+              </div>
+              <button class="btn btn-outline" data-hist="newton">Probar Dispersión de Luz Blanca</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Registro de Ensayos (CSV) -->
+        <div id="pane-log" class="tab-pane">
+          <div class="chart-toolbar">
+            <span style="font-size:0.82rem;font-weight:700;color:var(--navy);">Historial de mediciones ópticas de la sesión</span>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button id="btn-log-add" class="btn btn-primary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">+ Registrar Ensayo</button>
+              <button id="btn-log-csv" class="btn btn-outline" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Estación</th>
+                  <th>λ (nm)</th>
+                  <th>n₁(λ)</th>
+                  <th>n₂(λ)</th>
+                  <th>Ángulo Entrada</th>
+                  <th>Ángulo Salida</th>
+                  <th>Magnitud Clave</th>
+                  <th>Fresnel R (%)</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="9">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: TELEMETRÍA EN VIVO -->
+    <aside class="sidebar-right">
+      <section class="card ctrl-section">
+        <h2>Telemetría en Vivo</h2>
+        <div id="state-banner" class="state-banner">Refracción + Reflexión Parcial</div>
+
+        <div class="tel-list">
+          <div class="tel-box"><span class="tel-lbl">Índice n₁(λ)</span><span id="tel-n1" class="tel-val">1.0003</span></div>
+          <div class="tel-box"><span class="tel-lbl">Índice n₂(λ)</span><span id="tel-n2" class="tel-val">1.5151</span></div>
+          <div class="tel-box"><span class="tel-lbl">Ángulo Incid. θᵢ</span><span id="tel-ti" class="tel-val">35.0°</span></div>
+          <div class="tel-box"><span class="tel-lbl">Ángulo Reflej. θᵣ</span><span id="tel-tr" class="tel-val">35.0°</span></div>
+          <div class="tel-box"><span id="tel-tt-lbl" class="tel-lbl">Ángulo Refract. θₜ</span><span id="tel-tt" class="tel-val" style="color:var(--primary-bright);">22.2°</span></div>
+          <div class="tel-box"><span class="tel-lbl">Ángulo Crítico θc</span><span id="tel-tc" class="tel-val">No aplica</span></div>
+          <div class="tel-box"><span id="tel-extra-lbl" class="tel-lbl">Desviación / Foco</span><span id="tel-extra" class="tel-val">12.8°</span></div>
+          <div class="tel-box"><span class="tel-lbl">Reflectancia R</span><span id="tel-R" class="tel-val">4.6 %</span></div>
+          <div class="tel-box full"><span class="tel-lbl">Transmitancia T = 100% − R</span><span id="tel-T" class="tel-val" style="color:var(--success);">95.4 %</span></div>
+        </div>
+
+        <button id="btn-right-log" class="btn btn-primary" style="width:100%;">+ Registrar Ensayo en Tabla</button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Carga principal de Three.js r128 con fallback automático a unpkg -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      function bootWhenReady() {
+        if (typeof window.THREE !== "undefined") {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp, { once: true });
+          } else {
+            initApp();
+          }
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/three@0.128.0/build/three.min.js";
+        s.onload = function () {
+          if (typeof window.THREE !== "undefined") initApp();
+          else showFatalError("No se pudo cargar Three.js r128 desde CDN.");
+        };
+        s.onerror = function () {
+          showFatalError("No se pudo cargar Three.js r128. Verifica tu conexión a internet.");
+        };
+        document.head.appendChild(s);
+      }
+
+      function showFatalError(msg) {
+        const vp = document.getElementById("viewport-3d");
+        if (vp) {
+          vp.innerHTML =
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:2rem;color:#0f172a;background:#f8fafc;text-align:center;font-weight:700;">' +
+            msg + "</div>";
+        }
+      }
+
+      function initApp() {
+        const viewportEl = document.getElementById("viewport-3d");
+        const BEAM_Y = 0.72; // Altura óptica del eje láser sobre la mesa
+
+        /* =========================================================
+           MODELOS DE DISPERSIÓN DE CAUCHY n(λ) = A + B / λ² (λ en µm)
+           ========================================================= */
+        const OPTICAL_MEDIA = {
+          air:     { key: "air",     name: "Aire",              A: 1.00027, B: 0.00002, tint: 0xe0f2fe },
+          water:   { key: "water",   name: "Agua",              A: 1.3240,  B: 0.0031,  tint: 0x38bdf8 },
+          bk7:     { key: "bk7",     name: "Vidrio Crown BK7",  A: 1.5046,  B: 0.0042,  tint: 0xbae6fd },
+          sf10:    { key: "sf10",    name: "Vidrio Flint SF10", A: 1.6930,  B: 0.0138,  tint: 0x93c5fd },
+          diamond: { key: "diamond", name: "Diamante",          A: 2.3780,  B: 0.0155,  tint: 0xe0e7ff }
+        };
+
+        function getRefractiveIndex(matKey, lambdaNm) {
+          const M = OPTICAL_MEDIA[matKey] || OPTICAL_MEDIA.bk7;
+          const lamUm = lambdaNm / 1000;
+          return M.A + M.B / (lamUm * lamUm);
+        }
+
+        // Conversión física exacta de longitud de onda λ (380..750 nm) a color RGB
+        function wavelengthToRGB(wl) {
+          let r = 0, g = 0, b = 0;
+          if (wl >= 380 && wl < 440) {
+            r = -(wl - 440) / (440 - 380); g = 0; b = 1;
+          } else if (wl >= 440 && wl < 490) {
+            r = 0; g = (wl - 440) / (490 - 440); b = 1;
+          } else if (wl >= 490 && wl < 510) {
+            r = 0; g = 1; b = -(wl - 510) / (510 - 490);
+          } else if (wl >= 510 && wl < 580) {
+            r = (wl - 510) / (580 - 510); g = 1; b = 0;
+          } else if (wl >= 580 && wl < 645) {
+            r = 1; g = -(wl - 645) / (645 - 580); b = 0;
+          } else if (wl >= 645 && wl <= 750) {
+            r = 1; g = 0; b = 0;
+          }
+          let factor = 1.0;
+          if (wl >= 380 && wl < 420) factor = 0.35 + 0.65 * (wl - 380) / (420 - 380);
+          else if (wl > 700 && wl <= 750) factor = 0.35 + 0.65 * (750 - wl) / (750 - 700);
+          const gamma = 0.82;
+          const R = Math.round(255 * Math.pow(r * factor, gamma));
+          const G = Math.round(255 * Math.pow(g * factor, gamma));
+          const B = Math.round(255 * Math.pow(b * factor, gamma));
+          return {
+            r: R, g: G, b: B,
+            hexInt: (R << 16) | (G << 8) | B,
+            css: `rgb(${R},${G},${B})`
+          };
+        }
+
+        // Reflectancia no polarizada de Fresnel R = 0.5 * (Rs + Rp)
+        function computeFresnelR(n1, n2, thetaI) {
+          const sinT = (n1 / n2) * Math.sin(thetaI);
+          if (Math.abs(sinT) >= 1.0) return 1.0;
+          const cosI = Math.cos(thetaI);
+          const cosT = Math.sqrt(Math.max(0, 1 - sinT * sinT));
+          const rs = (n1 * cosI - n2 * cosT) / Math.max(1e-6, n1 * cosI + n2 * cosT);
+          const rp = (n2 * cosI - n1 * cosT) / Math.max(1e-6, n2 * cosI + n1 * cosT);
+          return Math.min(1, Math.max(0, 0.5 * (rs * rs + rp * rp)));
+        }
+
+        /* =========================================================
+           ESTADO GLOBAL DE LA SIMULACIÓN
+           ========================================================= */
+        const state = {
+          station: "snell",  // "snell" | "prism" | "lens" | "fiber"
+          lambda: 633,       // 380..750 nm
+          angleDeg: 35.0,    // Ángulo de incidencia / lanzamiento
+          glowScale: 1.0,
+          audioOn: false,
+
+          // Estación 1: Snell
+          m1: "air",
+          m2: "bk7",
+
+          // Estación 2: Prisma Dispersivo
+          prismSrc: "mono",  // "mono" | "white"
+          prismMat: "sf10",
+          prismRotDeg: 0.0,
+
+          // Estación 3: Lentes Esféricas
+          lensType: "convex",// "convex" | "concave"
+          lensMat: "bk7",
+          lensR: 2.07,       // Radio curvatura R (m)
+          lensSpread: 0.16,  // Separación de rayos (m)
+          aberrationOn: true,// Snell exacto en ambas caras vs aproximación paraxial
+
+          // Estación 4: Fibra Óptica Curva
+          nCore: 1.52,
+          nClad: 1.40,
+          fiberBend: 0.55,
+
+          // Capas visuales
+          showLabels: true,
+          showNormals: true,
+          showArcs: true,
+          showScreen: true,
+          showGrid: true,
+
+          // Pulso fotónico animado
+          pulseActive: false,
+          pulseProgress: 0,
+
+          // Telemetría calculada actual
+          lastMetrics: {},
+          logs: [],
+
+          // Modo Reto
+          challengeMode: false,
+          chType: 1,
+          challenge: null,
+          hits: 0,
+          attempts: 0
+        };
+
+        /* =========================================================
+           REFERENCIAS AL DOM
+           ========================================================= */
+        const stationBtns = document.querySelectorAll(".station-btn");
+        const presetsContainer = document.getElementById("presets-container");
+        const btnAudio = document.getElementById("btn-audio");
+        const btnModeChallenge = document.getElementById("btn-mode-challenge");
+
+        const grpWavelength = document.getElementById("grp-wavelength");
+        const slLambda = document.getElementById("sl-lambda"), valLambda = document.getElementById("val-lambda");
+        const grpAngle = document.getElementById("grp-angle");
+        const lblAngleName = document.getElementById("lbl-angle-name");
+        const slAngle = document.getElementById("sl-angle"), valAngle = document.getElementById("val-angle");
+
+        const ctrlSnell = document.getElementById("ctrl-snell");
+        const ctrlPrism = document.getElementById("ctrl-prism");
+        const ctrlLens  = document.getElementById("ctrl-lens");
+        const ctrlFiber = document.getElementById("ctrl-fiber");
+
+        const selM1 = document.getElementById("sel-m1");
+        const selM2 = document.getElementById("sel-m2");
+
+        const pSrcBtns = document.querySelectorAll("[data-psrc]");
+        const selPrismMat = document.getElementById("sel-prism-mat");
+        const slPrismRot = document.getElementById("sl-prism-rot"), valPrismRot = document.getElementById("val-prism-rot");
+
+        const lTypeBtns = document.querySelectorAll("[data-ltype]");
+        const selLensMat = document.getElementById("sel-lens-mat");
+        const slLensR = document.getElementById("sl-lens-R"), valLensR = document.getElementById("val-lens-R");
+        const slLensSpread = document.getElementById("sl-lens-spread"), valLensSpread = document.getElementById("val-lens-spread");
+        const chkAberr = document.getElementById("chk-aberr");
+
+        const slNcore = document.getElementById("sl-ncore"), valNcore = document.getElementById("val-ncore");
+        const slNclad = document.getElementById("sl-nclad"), valNclad = document.getElementById("val-nclad");
+        const slBend  = document.getElementById("sl-bend"),  valBend  = document.getElementById("val-bend");
+
+        const chkLabels = document.getElementById("chk-labels");
+        const chkNormals = document.getElementById("chk-normals");
+        const chkArcs = document.getElementById("chk-arcs");
+        const chkScreen = document.getElementById("chk-screen");
+        const chkGrid = document.getElementById("chk-grid");
+
+        const lbl1 = document.getElementById("lbl-1");
+        const lbl2 = document.getElementById("lbl-2");
+        const lbl3 = document.getElementById("lbl-3");
+        const lbl4 = document.getElementById("lbl-4");
+        const hudRegime = document.getElementById("hud-regime");
+
+        const stateBanner = document.getElementById("state-banner");
+        const telN1 = document.getElementById("tel-n1");
+        const telN2 = document.getElementById("tel-n2");
+        const telTi = document.getElementById("tel-ti");
+        const telTr = document.getElementById("tel-tr");
+        const telTtLbl = document.getElementById("tel-tt-lbl");
+        const telTt = document.getElementById("tel-tt");
+        const telTc = document.getElementById("tel-tc");
+        const telExtraLbl = document.getElementById("tel-extra-lbl");
+        const telExtra = document.getElementById("tel-extra");
+        const telR = document.getElementById("tel-R");
+        const telT = document.getElementById("tel-T");
+
+        const camBtns = document.querySelectorAll(".cam-btn");
+        const glowBtns = document.querySelectorAll("[data-glow]");
+        const btnPulse = document.getElementById("btn-pulse");
+        const btnReset = document.getElementById("btn-reset");
+
+        const challengeBox = document.getElementById("challenge-box");
+        const chHits = document.getElementById("ch-hits");
+        const chAtt = document.getElementById("ch-att");
+        const chTypeBtns = document.querySelectorAll("[data-chtype]");
+        const chPrompt = document.getElementById("ch-prompt");
+        const chHint = document.getElementById("ch-hint");
+        const chFeedback = document.getElementById("ch-feedback");
+        const btnChVerify = document.getElementById("btn-ch-verify");
+        const btnChHint = document.getElementById("btn-ch-hint");
+        const btnChNew = document.getElementById("btn-ch-new");
+
+        const bottomTabs = document.querySelectorAll(".bottom-tab");
+        const logTbody = document.getElementById("log-tbody");
+        const btnLogAdd = document.getElementById("btn-log-add");
+        const btnRightLog = document.getElementById("btn-right-log");
+        const btnCsv = document.getElementById("btn-log-csv");
+        const btnLogClear = document.getElementById("btn-log-clear");
+
+        const cCauchy = document.getElementById("chart-cauchy"), ctxCauchy = cCauchy.getContext("2d");
+        const wrapCauchy = document.getElementById("wrap-cauchy");
+        const cFresnel = document.getElementById("chart-fresnel"), ctxFresnel = cFresnel.getContext("2d");
+        const wrapFresnel = document.getElementById("wrap-fresnel");
+
+        /* =========================================================
+           WEB AUDIO API (TONO ARMÓNICO DE LONGITUD DE ONDA + PULSOS)
+           ========================================================= */
+        let audioCtx = null;
+        let lastToneTime = 0;
+
+        function playWavelengthTone(wl, isTir = false) {
+          if (!state.audioOn) return;
+          try {
+            if (!audioCtx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AC();
+            }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const now = audioCtx.currentTime;
+            if (now - lastToneTime < 0.08) return;
+            lastToneTime = now;
+
+            const norm = Math.max(0, Math.min(1, (750 - wl) / 370));
+            const freq = 330 + norm * 330;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = isTir ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            if (isTir) osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.14);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          } catch (e) {}
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN THREE.JS r128 (ILUMINACIÓN ESTÁNDAR ESTABLE)
+           ========================================================= */
+        let scene, camera, renderer, ambientLight, hemiLight, dirLight, pointLight1, pointLight2;
+        try {
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0x090d16);
+          scene.fog = new THREE.FogExp2(0x090d16, 0.032);
+
+          const initW = Math.max(320, viewportEl.clientWidth || 800);
+          const initH = Math.max(460, viewportEl.clientHeight || 540);
+
+          camera = new THREE.PerspectiveCamera(42, initW / initH, 0.08, 120);
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(initW, initH);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          viewportEl.appendChild(renderer.domElement);
+
+          ambientLight = new THREE.AmbientLight(0xdbeafe, 0.45);
+          scene.add(ambientLight);
+
+          hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.65);
+          scene.add(hemiLight);
+
+          dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+          dirLight.position.set(4.5, 8.5, 5.5);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.width = 1024;
+          dirLight.shadow.mapSize.height = 1024;
+          dirLight.shadow.camera.near = 1;
+          dirLight.shadow.camera.far = 25;
+          const dS = 5.2;
+          dirLight.shadow.camera.left = -dS;
+          dirLight.shadow.camera.right = dS;
+          dirLight.shadow.camera.top = dS;
+          dirLight.shadow.camera.bottom = -dS;
+          scene.add(dirLight);
+
+          pointLight1 = new THREE.PointLight(0xef4444, 1.1, 4.5);
+          pointLight1.position.set(0, BEAM_Y + 0.1, 0);
+          pointLight2 = new THREE.PointLight(0x38bdf8, 0.8, 4.0);
+          pointLight2.position.set(2.5, BEAM_Y + 0.1, 0);
+          scene.add(pointLight1, pointLight2);
+        } catch (err) {
+          showFatalError("No se pudo inicializar WebGL 3D: " + err.message);
+          return;
+        }
+
+        /* =========================================================
+           CONTROLADOR ORBITAL NATIVO SUAVE (SIN DEPENDENCIAS)
+           ========================================================= */
+        const orbit = {
+          target: new THREE.Vector3(0.2, 0.65, 0),
+          targetGoal: new THREE.Vector3(0.2, 0.65, 0),
+          spherical: { radius: 6.2, theta: 0.42, phi: 1.05 },
+          goal: { radius: 6.2, theta: 0.42, phi: 1.05 },
+          dragging: false,
+          panning: false,
+          lastX: 0,
+          lastY: 0,
+          pinchDist: 0,
+
+          setFromVectors(camPos, lookVec) {
+            this.targetGoal.copy(lookVec);
+            const off = camPos.clone().sub(lookVec);
+            const r = Math.max(1.2, Math.min(18, off.length()));
+            const phi = Math.max(0.06, Math.min(Math.PI / 2 - 0.03, Math.acos(Math.max(-1, Math.min(1, off.y / r)))));
+            const theta = Math.atan2(off.x, off.z);
+            this.goal.radius = r;
+            this.goal.phi = phi;
+            this.goal.theta = theta;
+          },
+
+          snapNow() {
+            this.target.copy(this.targetGoal);
+            this.spherical.radius = this.goal.radius;
+            this.spherical.theta = this.goal.theta;
+            this.spherical.phi = this.goal.phi;
+            this.apply();
+          },
+
+          update() {
+            const d = 0.16;
+            this.target.lerp(this.targetGoal, d);
+            this.spherical.radius += (this.goal.radius - this.spherical.radius) * d;
+            this.spherical.theta += (this.goal.theta - this.spherical.theta) * d;
+            this.spherical.phi += (this.goal.phi - this.spherical.phi) * d;
+            this.apply();
+          },
+
+          apply() {
+            const { radius, theta, phi } = this.spherical;
+            const sinP = Math.sin(phi);
+            camera.position.set(
+              this.target.x + radius * sinP * Math.sin(theta),
+              Math.max(0.18, this.target.y + radius * Math.cos(phi)),
+              this.target.z + radius * sinP * Math.cos(theta)
+            );
+            camera.lookAt(this.target);
+          }
+        };
+
+        const domEl = renderer.domElement;
+        domEl.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        domEl.addEventListener("pointerdown", (e) => {
+          domEl.setPointerCapture(e.pointerId);
+          orbit.dragging = true;
+          orbit.panning = (e.button === 2 || e.shiftKey);
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+        });
+
+        domEl.addEventListener("pointermove", (e) => {
+          if (!orbit.dragging) return;
+          const dx = e.clientX - orbit.lastX;
+          const dy = e.clientY - orbit.lastY;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+
+          if (orbit.panning) {
+            const sc = orbit.goal.radius * 0.0014;
+            const right = new THREE.Vector3();
+            camera.getWorldDirection(right);
+            right.cross(new THREE.Vector3(0, 1, 0)).normalize();
+            orbit.targetGoal.addScaledVector(right, -dx * sc);
+            orbit.targetGoal.y = Math.max(0.1, Math.min(3.5, orbit.targetGoal.y + dy * sc));
+          } else {
+            orbit.goal.theta -= dx * 0.007;
+            orbit.goal.phi = Math.max(0.06, Math.min(Math.PI / 2 - 0.03, orbit.goal.phi - dy * 0.007));
+          }
+        });
+
+        domEl.addEventListener("pointerup", () => {
+          orbit.dragging = false;
+          orbit.panning = false;
+        });
+
+        domEl.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          orbit.goal.radius = Math.max(1.4, Math.min(16, orbit.goal.radius * (e.deltaY > 0 ? 1.09 : 0.91)));
+        }, { passive: false });
+
+        domEl.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 2) {
+            orbit.dragging = false;
+            orbit.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        domEl.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 2 && orbit.pinchDist > 0) {
+            const d = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            orbit.goal.radius = Math.max(1.4, Math.min(16, orbit.goal.radius * (orbit.pinchDist / Math.max(10, d))));
+            orbit.pinchDist = d;
+          }
+        }, { passive: true });
+
+        /* =========================================================
+           TEXTURAS PROCEDURALES DEL BANCO ÓPTICO (CanvasTexture)
+           ========================================================= */
+        function createOpticalBreadboardTexture() {
+          const size = 1024;
+          const c = document.createElement("canvas");
+          c.width = c.height = size;
+          const ctx = c.getContext("2d");
+
+          ctx.fillStyle = "#111827";
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+          ctx.lineWidth = 1.5;
+          const step = 64;
+          for (let i = 0; i <= size; i += step) {
+            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+          }
+
+          for (let y = step / 2; y < size; y += step) {
+            for (let x = step / 2; x < size; x += step) {
+              ctx.fillStyle = "#475569";
+              ctx.beginPath(); ctx.arc(x, y, 6.2, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#030712";
+              ctx.beginPath(); ctx.arc(x, y, 4.0, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(3, 2);
+          tex.anisotropy = 4;
+          return tex;
+        }
+
+        function createProtractor360Texture() {
+          const size = 1024;
+          const c = document.createElement("canvas");
+          c.width = c.height = size;
+          const ctx = c.getContext("2d");
+          const cx = size / 2, cy = size / 2, r = size * 0.45;
+
+          ctx.fillStyle = "rgba(180, 83, 9, 0.24)";
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(cx, cy, r * 0.80, 0, Math.PI * 2); ctx.stroke();
+
+          ctx.font = "bold 19px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          for (let deg = 0; deg < 360; deg += 5) {
+            const rad = (deg * Math.PI) / 180;
+            const major = deg % 15 === 0;
+            const rIn = major ? r * 0.84 : r * 0.91;
+            ctx.strokeStyle = major ? "#fef08a" : "#fbbf24";
+            ctx.lineWidth = major ? 2.5 : 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(rad) * rIn, cy + Math.sin(rad) * rIn);
+            ctx.lineTo(cx + Math.cos(rad) * r, cy + Math.sin(rad) * r);
+            ctx.stroke();
+
+            if (deg % 30 === 0) {
+              ctx.fillStyle = "#fef3c7";
+              ctx.fillText(`${deg}°`, cx + Math.cos(rad) * (r * 0.70), cy + Math.sin(rad) * (r * 0.70));
+            }
+          }
+
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy);
+          ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+          ctx.stroke();
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.anisotropy = 4;
+          return tex;
+        }
+
+        function createDetectorScreenTexture() {
+          const w = 512, h = 256;
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+
+          ctx.fillStyle = "rgba(15, 23, 42, 0.76)";
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          ctx.lineWidth = 1.5;
+          for (let x = 32; x < w; x += 32) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+          for (let y = 32; y < h; y += 32) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(2, 2, w - 4, h - 4);
+          ctx.beginPath();
+          ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+          ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "#93c5fd";
+          ctx.font = "bold 15px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("PANTALLA DETECTORA GRADUADA", w / 2, 20);
+
+          return new THREE.CanvasTexture(c);
+        }
+
+        /* =========================================================
+           CONSTRUCCIÓN DEL BANCO ÓPTICO Y ELEMENTOS 3D
+           ========================================================= */
+        const breadboardTex = createOpticalBreadboardTexture();
+        const tableMat = new THREE.MeshStandardMaterial({
+          map: breadboardTex,
+          roughness: 0.42,
+          metalness: 0.48
+        });
+        const tableMesh = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.24, 5.6), tableMat);
+        tableMesh.position.y = -0.12;
+        tableMesh.receiveShadow = true;
+        scene.add(tableMesh);
+
+        const tableFrame = new THREE.Mesh(
+          new THREE.BoxGeometry(8.76, 0.08, 5.76),
+          new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.28 })
+        );
+        tableFrame.position.y = -0.26;
+        scene.add(tableFrame);
+
+        const aluMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.84, roughness: 0.22 });
+        const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.20 });
+
+        const mainRail = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.08, 0.34), aluMat);
+        mainRail.position.set(0, 0.04, 0);
+        mainRail.receiveShadow = true;
+        scene.add(mainRail);
+
+        const protractorMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.75, 1.75, 0.014, 64),
+          new THREE.MeshBasicMaterial({ map: createProtractor360Texture(), transparent: true })
+        );
+        protractorMesh.position.set(0, 0.088, 0);
+        scene.add(protractorMesh);
+
+        // Pantalla detectora graduada semitransparente
+        const screenGroup = new THREE.Group();
+        screenGroup.position.set(3.55, 0.82, 0);
+        scene.add(screenGroup);
+
+        const screenPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.6, 1.35),
+          new THREE.MeshBasicMaterial({ map: createDetectorScreenTexture(), transparent: true, side: THREE.DoubleSide })
+        );
+        screenPlane.rotation.y = -Math.PI / 2;
+        screenGroup.add(screenPlane);
+
+        const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.42, 2.68), aluMat);
+        screenFrame.position.x = 0.04;
+        screenGroup.add(screenFrame);
+
+        [-1.1, 1.1].forEach((zFoot) => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.82, 16), aluMat);
+          post.position.set(0.04, -0.41, zFoot);
+          screenGroup.add(post);
+        });
+
+        // Soporte láser torneado con LatheGeometry
+        const laserEmitterGroup = new THREE.Group();
+        scene.add(laserEmitterGroup);
+
+        const laserStandProfile = [
+          new THREE.Vector2(0.00, 0.00),
+          new THREE.Vector2(0.24, 0.00),
+          new THREE.Vector2(0.24, 0.05),
+          new THREE.Vector2(0.14, 0.10),
+          new THREE.Vector2(0.06, 0.14),
+          new THREE.Vector2(0.05, BEAM_Y - 0.08),
+          new THREE.Vector2(0.00, BEAM_Y - 0.08)
+        ];
+        const laserStand = new THREE.Mesh(new THREE.LatheGeometry(laserStandProfile, 32), aluMat);
+        laserEmitterGroup.add(laserStand);
+
+        const laserHeadGroup = new THREE.Group();
+        laserHeadGroup.position.y = BEAM_Y;
+        laserEmitterGroup.add(laserHeadGroup);
+
+        const laserBody = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.085, 0.095, 0.56, 32),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.80, roughness: 0.24 })
+        );
+        laserBody.rotation.z = -Math.PI / 2;
+        laserBody.castShadow = true;
+        laserHeadGroup.add(laserBody);
+
+        const laserRing = new THREE.Mesh(new THREE.TorusGeometry(0.092, 0.015, 14, 32), brassMat);
+        laserRing.rotation.y = Math.PI / 2;
+        laserRing.position.x = 0.22;
+        laserHeadGroup.add(laserRing);
+
+        const laserApertureMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        const laserAperture = new THREE.Mesh(new THREE.CircleGeometry(0.042, 24), laserApertureMat);
+        laserAperture.rotation.y = Math.PI / 2;
+        laserAperture.position.x = 0.285;
+        laserHeadGroup.add(laserAperture);
+
+        /* =========================================================
+           GRUPOS DE ELEMENTOS ÓPTICOS POR ESTACIÓN
+           ========================================================= */
+        // --- ESTACIÓN 1: BLOQUE SEMICILÍNDRICO + ARCOS ANGULARES 3D ---
+        const snellGroup = new THREE.Group();
+        scene.add(snellGroup);
+
+        const semiShape = new THREE.Shape();
+        const semiR = 1.42;
+        semiShape.moveTo(0, -semiR);
+        semiShape.lineTo(0, semiR);
+        semiShape.absarc(0, 0, semiR, Math.PI / 2, -Math.PI / 2, true);
+        semiShape.closePath();
+
+        const semiGeo = new THREE.ExtrudeGeometry(semiShape, {
+          depth: 0.44,
+          bevelEnabled: true,
+          bevelThickness: 0.02,
+          bevelSize: 0.02,
+          bevelSegments: 4,
+          curveSegments: 64
+        });
+        semiGeo.rotateX(Math.PI / 2);
+
+        const snellBlockMat = new THREE.MeshPhysicalMaterial({
+          color: 0xbae6fd,
+          transparent: true,
+          opacity: 0.46,
+          roughness: 0.08,
+          metalness: 0.05,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const snellBlock = new THREE.Mesh(semiGeo, snellBlockMat);
+        snellBlock.position.y = BEAM_Y + 0.22;
+        snellGroup.add(snellBlock);
+
+        const normalLineGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-1.9, BEAM_Y, 0),
+          new THREE.Vector3(1.9, BEAM_Y, 0)
+        ]);
+        const normalLine = new THREE.Line(
+          normalLineGeo,
+          new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.10, gapSize: 0.06 })
+        );
+        normalLine.computeLineDistances();
+        snellGroup.add(normalLine);
+
+        // Arcos angulares 3D para θi (azul), θr (ámbar) y θt (verde)
+        const arcIncLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+        const arcRefLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xf59e0b }));
+        const arcTraLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x10b981 }));
+        snellGroup.add(arcIncLine, arcRefLine, arcTraLine);
+
+        function updateAngleArc(lineObj, startAng, endAng, radius) {
+          const pts = [];
+          const steps = 24;
+          for (let i = 0; i <= steps; i++) {
+            const a = startAng + (endAng - startAng) * (i / steps);
+            pts.push(new THREE.Vector3(Math.cos(a) * radius, BEAM_Y + 0.015, Math.sin(a) * radius));
+          }
+          lineObj.geometry.dispose();
+          lineObj.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+        }
+
+        // --- ESTACIÓN 2: PRISMA EQUILÁTERO ROTABLE (ExtrudeGeometry biselado) ---
+        const prismGroup = new THREE.Group();
+        prismGroup.visible = false;
+        scene.add(prismGroup);
+
+        const prismSide = 1.75;
+        const prismH = (Math.sqrt(3) / 2) * prismSide;
+        const pShape = new THREE.Shape();
+        const vTop = new THREE.Vector2(0, (2 / 3) * prismH);
+        const vLeft = new THREE.Vector2(-prismSide / 2, -(1 / 3) * prismH);
+        const vRight = new THREE.Vector2(prismSide / 2, -(1 / 3) * prismH);
+        pShape.moveTo(vTop.x, vTop.y);
+        pShape.lineTo(vLeft.x, vLeft.y);
+        pShape.lineTo(vRight.x, vRight.y);
+        pShape.closePath();
+
+        const prismGeo = new THREE.ExtrudeGeometry(pShape, {
+          depth: 0.56,
+          bevelEnabled: true,
+          bevelThickness: 0.025,
+          bevelSize: 0.025,
+          bevelSegments: 4
+        });
+        prismGeo.rotateX(Math.PI / 2);
+
+        const prismMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe0f2fe,
+          transparent: true,
+          opacity: 0.44,
+          roughness: 0.06,
+          metalness: 0.06,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const prismMesh = new THREE.Mesh(prismGeo, prismMat);
+        prismMesh.position.y = BEAM_Y + 0.28;
+        prismGroup.add(prismMesh);
+
+        // --- ESTACIÓN 3: LENTES ESFÉRICAS TORNEADAS (LatheGeometry) ---
+        const lensGroup = new THREE.Group();
+        lensGroup.visible = false;
+        scene.add(lensGroup);
+
+        const lensGlassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xbae6fd,
+          transparent: true,
+          opacity: 0.48,
+          roughness: 0.06,
+          metalness: 0.05,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const lensMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.2, 48), lensGlassMat);
+        lensMesh.rotation.z = Math.PI / 2;
+        lensMesh.position.y = BEAM_Y;
+        lensGroup.add(lensMesh);
+
+        const lensRim = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.045, 18, 64), aluMat);
+        lensRim.rotation.y = Math.PI / 2;
+        lensRim.position.y = BEAM_Y;
+        lensGroup.add(lensRim);
+
+        const lensPost = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, BEAM_Y, 16), aluMat);
+        lensPost.position.set(0, 0.12, 0);
+        lensGroup.add(lensPost);
+
+        const focusMarker1 = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 20), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+        const focusMarker2 = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 20), new THREE.MeshBasicMaterial({ color: 0x8b5cf6 }));
+        lensGroup.add(focusMarker1, focusMarker2);
+
+        function rebuildLensGeometry() {
+          const apR = 0.86;
+          const Rvis = Math.max(1.05, state.lensR * 0.72);
+          const sag = Rvis - Math.sqrt(Math.max(0.01, Rvis * Rvis - apR * apR));
+          const pts = [];
+          const steps = 28;
+          if (state.lensType === "convex") {
+            const halfThick = sag + 0.04;
+            for (let i = 0; i <= steps; i++) {
+              const r = (i / steps) * apR;
+              const y = halfThick - (Rvis - Math.sqrt(Rvis * Rvis - r * r));
+              pts.push(new THREE.Vector2(r, y));
+            }
+            for (let i = steps; i >= 0; i--) {
+              const r = (i / steps) * apR;
+              const y = -halfThick + (Rvis - Math.sqrt(Rvis * Rvis - r * r));
+              pts.push(new THREE.Vector2(r, y));
+            }
+          } else {
+            const centerHalf = 0.045;
+            for (let i = 0; i <= steps; i++) {
+              const r = (i / steps) * apR;
+              const y = centerHalf + (Rvis - Math.sqrt(Rvis * Rvis - r * r));
+              pts.push(new THREE.Vector2(r, y));
+            }
+            for (let i = steps; i >= 0; i--) {
+              const r = (i / steps) * apR;
+              const y = -centerHalf - (Rvis - Math.sqrt(Rvis * Rvis - r * r));
+              pts.push(new THREE.Vector2(r, y));
+            }
+          }
+          lensMesh.geometry.dispose();
+          lensMesh.geometry = new THREE.LatheGeometry(pts, 56);
+        }
+
+        // --- ESTACIÓN 4: FIBRA ÓPTICA CURVA (CatmullRomCurve3 + TubeGeometry 64x32) ---
+        const fiberGroup = new THREE.Group();
+        fiberGroup.visible = false;
+        scene.add(fiberGroup);
+
+        const fiberCoreMat = new THREE.MeshPhysicalMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.42,
+          roughness: 0.08,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const fiberCladMat = new THREE.MeshPhysicalMaterial({
+          color: 0x94a3b8,
+          transparent: true,
+          opacity: 0.18,
+          roughness: 0.25,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+
+        const fiberCoreMesh = new THREE.Mesh(new THREE.BufferGeometry(), fiberCoreMat);
+        const fiberCladMesh = new THREE.Mesh(new THREE.BufferGeometry(), fiberCladMat);
+        fiberGroup.add(fiberCoreMesh, fiberCladMesh);
+
+        let fiberCurve = null;
+        const FIBER_CORE_R = 0.26;
+        const FIBER_CLAD_R = 0.36;
+
+        function rebuildFiberGeometry() {
+          const b = state.fiberBend;
+          fiberCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-2.35, BEAM_Y, 0.0),
+            new THREE.Vector3(-1.05, BEAM_Y, b * 0.45),
+            new THREE.Vector3(0.35,  BEAM_Y, -b * 0.55),
+            new THREE.Vector3(1.65,  BEAM_Y, b * 0.35),
+            new THREE.Vector3(2.85,  BEAM_Y, 0.0)
+          ]);
+          fiberCoreMesh.geometry.dispose();
+          fiberCoreMesh.geometry = new THREE.TubeGeometry(fiberCurve, 64, FIBER_CORE_R, 32, false);
+          fiberCladMesh.geometry.dispose();
+          fiberCladMesh.geometry = new THREE.TubeGeometry(fiberCurve, 64, FIBER_CLAD_R, 32, false);
+        }
+
+        /* =========================================================
+           SISTEMA DE HACES LÁSER VOLUMÉTRICOS (NÚCLEO + HALO ADITIVO)
+           ========================================================= */
+        const beamsGroup = new THREE.Group();
+        scene.add(beamsGroup);
+
+        const unitCylGeo = new THREE.CylinderGeometry(1, 1, 1, 16, 1, true);
+        const unitSpotGeo = new THREE.SphereGeometry(1, 16, 16);
+        const UP_VEC = new THREE.Vector3(0, 1, 0);
+
+        const BEAM_POOL_SIZE = 80;
+        const beamPool = [];
+        for (let i = 0; i < BEAM_POOL_SIZE; i++) {
+          const coreMat = new THREE.MeshBasicMaterial({ color: 0xff0000, transparent: true, opacity: 0.95 });
+          const haloMat = new THREE.MeshBasicMaterial({
+            color: 0xff0000,
+            transparent: true,
+            opacity: 0.32,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          const core = new THREE.Mesh(unitCylGeo, coreMat);
+          const halo = new THREE.Mesh(unitCylGeo, haloMat);
+          core.visible = false;
+          halo.visible = false;
+          beamsGroup.add(core, halo);
+          beamPool.push({ core, halo, coreMat, haloMat });
+        }
+
+        const SPOT_POOL_SIZE = 48;
+        const spotPool = [];
+        for (let i = 0; i < SPOT_POOL_SIZE; i++) {
+          const mat = new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.9,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          const mesh = new THREE.Mesh(unitSpotGeo, mat);
+          mesh.visible = false;
+          beamsGroup.add(mesh);
+          spotPool.push({ mesh, mat });
+        }
+
+        const pulseSphereMat = new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.95,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const pulseSphere = new THREE.Mesh(new THREE.SphereGeometry(0.065, 20, 20), pulseSphereMat);
+        pulseSphere.visible = false;
+        scene.add(pulseSphere);
+
+        let activePulsePath = [];
+        let beamCursor = 0;
+        let spotCursor = 0;
+
+        function beginBeamFrame() {
+          beamCursor = 0;
+          spotCursor = 0;
+          for (let i = 0; i < BEAM_POOL_SIZE; i++) {
+            beamPool[i].core.visible = false;
+            beamPool[i].halo.visible = false;
+          }
+          for (let i = 0; i < SPOT_POOL_SIZE; i++) {
+            spotPool[i].mesh.visible = false;
+          }
+        }
+
+        function addLaserSegment(p1, p2, colorHex, intensity01 = 1.0, radiusScale = 1.0) {
+          if (beamCursor >= BEAM_POOL_SIZE || intensity01 <= 0.015) return;
+          const diff = p2.clone().sub(p1);
+          const len = diff.length();
+          if (!Number.isFinite(len) || len < 1e-4) return;
+
+          const item = beamPool[beamCursor++];
+          const mid = p1.clone().addScaledVector(diff, 0.5);
+          const quat = new THREE.Quaternion().setFromUnitVectors(UP_VEC, diff.divideScalar(len));
+          const rCore = 0.013 * radiusScale * state.glowScale;
+          const rHalo = 0.044 * radiusScale * state.glowScale;
+
+          item.coreMat.color.setHex(colorHex);
+          item.coreMat.opacity = Math.min(1, 0.35 + intensity01 * 0.65);
+          item.core.position.copy(mid);
+          item.core.quaternion.copy(quat);
+          item.core.scale.set(rCore, len, rCore);
+          item.core.visible = true;
+
+          item.haloMat.color.setHex(colorHex);
+          item.haloMat.opacity = Math.min(0.75, intensity01 * 0.38 * state.glowScale);
+          item.halo.position.copy(mid);
+          item.halo.quaternion.copy(quat);
+          item.halo.scale.set(rHalo, len, rHalo);
+          item.halo.visible = true;
+        }
+
+        function addImpactSpot(pos, colorHex, intensity01 = 1.0, size = 0.055) {
+          if (spotCursor >= SPOT_POOL_SIZE || intensity01 <= 0.02) return;
+          const sp = spotPool[spotCursor++];
+          sp.mat.color.setHex(colorHex);
+          sp.mat.opacity = Math.min(1, 0.35 + intensity01 * 0.65);
+          sp.mesh.position.copy(pos);
+          sp.mesh.scale.setScalar(size * state.glowScale);
+          sp.mesh.visible = true;
+        }
+
+        /* =========================================================
+           TRAZADO DE RAYOS VECTORIAL 3D POR ESTACIÓN
+           ========================================================= */
+        function intersectSegment2D(ox, oz, dx, dz, ax, az, bx, bz) {
+          const vx = bx - ax, vz = bz - az;
+          const denom = dx * vz - dz * vx;
+          if (Math.abs(denom) < 1e-8) return null;
+          const qpx = ax - ox, qpz = az - oz;
+          const t = (qpx * vz - qpz * vx) / denom;
+          const u = (qpx * dz - qpz * dx) / denom;
+          if (t > 1e-4 && u >= -1e-4 && u <= 1 + 1e-4) {
+            const nLen = Math.hypot(vz, -vx);
+            return { t, x: ox + t * dx, z: oz + t * dz, nx: -vz / nLen, nz: vx / nLen };
+          }
+          return null;
+        }
+
+        function refract2D(dx, dz, nx, nz, n1, n2) {
+          let cosI = -(dx * nx + dz * nz);
+          let rx = nx, rz = nz;
+          if (cosI < 0) {
+            cosI = -cosI;
+            rx = -nx; rz = -nz;
+          }
+          const eta = n1 / n2;
+          const k = 1 - eta * eta * (1 - cosI * cosI);
+          const reflX = dx + 2 * cosI * rx;
+          const reflZ = dz + 2 * cosI * rz;
+          if (k < 0) {
+            return { tir: true, rx: reflX, rz: reflZ, tx: 0, tz: 0, cosI };
+          }
+          const factor = eta * cosI - Math.sqrt(k);
+          const tx = eta * dx + factor * rx;
+          const tz = eta * dz + factor * rz;
+          const tLen = Math.hypot(tx, tz) || 1;
+          return { tir: false, rx: reflX, rz: reflZ, tx: tx / tLen, tz: tz / tLen, cosI };
+        }
+
+        function traceStation1Snell() {
+          const rgb = wavelengthToRGB(state.lambda);
+          const n1 = getRefractiveIndex(state.m1, state.lambda);
+          const n2 = getRefractiveIndex(state.m2, state.lambda);
+          const thI = (state.angleDeg * Math.PI) / 180;
+
+          snellBlockMat.color.setHex(OPTICAL_MEDIA[state.m2].tint);
+          normalLine.visible = state.showNormals;
+
+          const srcDist = 2.65;
+          const sx = -Math.cos(thI) * srcDist;
+          const sz = Math.sin(thI) * srcDist;
+          laserEmitterGroup.position.set(sx, 0, sz);
+          laserHeadGroup.rotation.set(0, thI, 0);
+          laserApertureMat.color.setHex(rgb.hexInt);
+
+          const pSrc = new THREE.Vector3(sx + Math.cos(thI) * 0.28, BEAM_Y, sz - Math.sin(thI) * 0.28);
+          const pHit = new THREE.Vector3(0, BEAM_Y, 0);
+
+          addLaserSegment(pSrc, pHit, rgb.hexInt, 1.0);
+          addImpactSpot(pHit, rgb.hexInt, 1.0, 0.065);
+          pointLight1.position.set(0, BEAM_Y + 0.12, 0);
+          pointLight1.color.setHex(rgb.hexInt);
+
+          const R_fresnel = computeFresnelR(n1, n2, thI);
+          const T_fresnel = 1 - R_fresnel;
+
+          const refLen = 3.2;
+          const pRef = new THREE.Vector3(-Math.cos(thI) * refLen, BEAM_Y, -Math.sin(thI) * refLen);
+          addLaserSegment(pHit, pRef, rgb.hexInt, Math.max(0.14, R_fresnel));
+
+          const sinT = (n1 / n2) * Math.sin(thI);
+          const isTIR = Math.abs(sinT) >= 1.0 - 1e-6;
+          let thTdeg = null;
+          let deltaDeg = 0;
+
+          // Actualizar arcos angulares 3D
+          const showArcsNow = state.showArcs && state.angleDeg > 1.5;
+          arcIncLine.visible = showArcsNow;
+          arcRefLine.visible = showArcsNow;
+          arcTraLine.visible = showArcsNow && !isTIR;
+          if (showArcsNow) {
+            updateAngleArc(arcIncLine, Math.PI - thI, Math.PI, 0.56);
+            updateAngleArc(arcRefLine, Math.PI, Math.PI + thI, 0.64);
+          }
+
+          if (!isTIR) {
+            const thT = Math.asin(sinT);
+            thTdeg = (thT * 180) / Math.PI;
+            deltaDeg = Math.abs(state.angleDeg - thTdeg);
+            const pTrans = new THREE.Vector3(Math.cos(thT) * 3.55, BEAM_Y, -Math.sin(thT) * 3.55);
+            addLaserSegment(pHit, pTrans, rgb.hexInt, T_fresnel);
+            addImpactSpot(new THREE.Vector3(Math.cos(thT) * semiR, BEAM_Y, -Math.sin(thT) * semiR), rgb.hexInt, T_fresnel, 0.045);
+            if (showArcsNow) updateAngleArc(arcTraLine, -thT, 0, 0.60);
+            activePulsePath = [pSrc, pHit, pTrans];
+          } else {
+            deltaDeg = 180 - 2 * state.angleDeg;
+            activePulsePath = [pSrc, pHit, pRef];
+          }
+
+          const thetaCdeg = n1 > n2 ? (Math.asin(n2 / n1) * 180) / Math.PI : null;
+
+          projectLabel(new THREE.Vector3(-0.75 * Math.cos(thI * 0.5), BEAM_Y + 0.14, 0.75 * Math.sin(thI * 0.5)), lbl1, `θᵢ = ${state.angleDeg.toFixed(1)}°`, state.showLabels);
+          if (!isTIR) {
+            const thT = (thTdeg * Math.PI) / 180;
+            projectLabel(new THREE.Vector3(0.85 * Math.cos(thT * 0.5), BEAM_Y + 0.14, -0.85 * Math.sin(thT * 0.5)), lbl2, `θₜ = ${thTdeg.toFixed(1)}°`, state.showLabels);
+          } else {
+            projectLabel(new THREE.Vector3(-0.85 * Math.cos(thI * 0.5), BEAM_Y + 0.14, -0.85 * Math.sin(thI * 0.5)), lbl2, `TIR (θᵣ = ${state.angleDeg.toFixed(1)}°)`, state.showLabels);
+          }
+          lbl3.style.display = "none";
+          lbl4.style.display = "none";
+
+          hudRegime.textContent = isTIR
+            ? `¡REFLEXIÓN INTERNA TOTAL! (θᵢ = ${state.angleDeg.toFixed(1)}° ≥ θc = ${thetaCdeg.toFixed(1)}°)`
+            : `Snell: ${OPTICAL_MEDIA[state.m1].name} → ${OPTICAL_MEDIA[state.m2].name}`;
+
+          stateBanner.textContent = isTIR ? "REFLEXIÓN INTERNA TOTAL (100%)" : "Refracción + Reflexión Parcial";
+          stateBanner.className = "state-banner" + (isTIR ? " tir" : "");
+
+          telN1.textContent = n1.toFixed(4);
+          telN2.textContent = n2.toFixed(4);
+          telTi.textContent = `${state.angleDeg.toFixed(1)}°`;
+          telTr.textContent = `${state.angleDeg.toFixed(1)}°`;
+          telTtLbl.textContent = "Ángulo Refract. θₜ";
+          telTt.textContent = isTIR ? "Reflexión Total" : `${thTdeg.toFixed(1)}°`;
+          telTc.textContent = thetaCdeg !== null ? `${thetaCdeg.toFixed(2)}°` : "No aplica (n₁ ≤ n₂)";
+          telExtraLbl.textContent = "Desviación δ";
+          telExtra.textContent = `${deltaDeg.toFixed(1)}°`;
+          telR.textContent = `${(R_fresnel * 100).toFixed(1)} %`;
+          telT.textContent = `${(T_fresnel * 100).toFixed(1)} %`;
+
+          state.lastMetrics = {
+            station: "Snell / TIR",
+            lambda: `${state.lambda} nm`,
+            n1: n1.toFixed(4),
+            n2: n2.toFixed(4),
+            angIn: `${state.angleDeg.toFixed(1)}°`,
+            angOut: isTIR ? "TIR 100%" : `${thTdeg.toFixed(1)}°`,
+            extra: `δ=${deltaDeg.toFixed(1)}°`,
+            R: `${(R_fresnel * 100).toFixed(1)}%`,
+            isTIR,
+            thetaCdeg
+          };
+        }
+
+        function traceStation2Prism() {
+          // Rotación del prisma alrededor de Y según prismRotDeg
+          const rotRad = (state.prismRotDeg * Math.PI) / 180;
+          prismMesh.rotation.y = rotRad;
+
+          const rotPt = (x, z) => ({
+            x: x * Math.cos(rotRad) + z * Math.sin(rotRad),
+            z: -x * Math.sin(rotRad) + z * Math.cos(rotRad)
+          });
+
+          const h = (Math.sqrt(3) / 2) * prismSide;
+          const pA = rotPt(0, -(2 / 3) * h);
+          const pB = rotPt(-prismSide / 2, (1 / 3) * h);
+          const pC = rotPt(prismSide / 2, (1 / 3) * h);
+
+          // Cara izquierda AB (de pA a pB)
+          const hit1X = (pA.x + pB.x) * 0.5;
+          const hit1Z = (pA.z + pB.z) * 0.5;
+          const abDx = pB.x - pA.x, abDz = pB.z - pA.z;
+          const abLen = Math.hypot(abDx, abDz) || 1;
+          // Normal saliente de AB hacia afuera
+          const n1x = -abDz / abLen;
+          const n1z = abDx / abLen;
+
+          // Ángulo de incidencia thI1 respecto a -n1
+          const thI1 = (state.angleDeg * Math.PI) / 180;
+          const baseAng = Math.atan2(-n1z, -n1x);
+          const incDirX = Math.cos(baseAng - thI1);
+          const incDirZ = Math.sin(baseAng - thI1);
+
+          const srcDist = 2.4;
+          const sx = hit1X - incDirX * srcDist;
+          const sz = hit1Z - incDirZ * srcDist;
+          laserEmitterGroup.position.set(sx, 0, sz);
+          laserHeadGroup.rotation.set(0, -Math.atan2(incDirZ, incDirX), 0);
+
+          const pSrc = new THREE.Vector3(sx + incDirX * 0.28, BEAM_Y, sz + incDirZ * 0.28);
+          const pHit1 = new THREE.Vector3(hit1X, BEAM_Y, hit1Z);
+
+          const isWhite = state.prismSrc === "white";
+          const mainRgb = isWhite ? { hexInt: 0xffffff } : wavelengthToRGB(state.lambda);
+          laserApertureMat.color.setHex(mainRgb.hexInt);
+          addLaserSegment(pSrc, pHit1, mainRgb.hexInt, 1.0, isWhite ? 1.25 : 1.0);
+          addImpactSpot(pHit1, mainRgb.hexInt, 1.0, 0.06);
+          pointLight1.position.set(hit1X, BEAM_Y + 0.15, hit1Z);
+          pointLight1.color.setHex(mainRgb.hexInt);
+
+          const bands = isWhite
+            ? [700, 665, 635, 610, 585, 560, 535, 510, 485, 465, 445, 425, 405]
+            : [state.lambda];
+
+          let summaryDelta = 0, summaryN2 = 1.5, summaryR = 0.05, anyTIR = false;
+
+          bands.forEach((wl, idx) => {
+            const col = wavelengthToRGB(wl).hexInt;
+            const nAir = 1.00027;
+            const nGlass = getRefractiveIndex(state.prismMat, wl);
+            const r1 = refract2D(incDirX, incDirZ, n1x, n1z, nAir, nGlass);
+            if (r1.tir) return;
+
+            let hit2 = intersectSegment2D(hit1X, hit1Z, r1.tx, r1.tz, pA.x, pA.z, pC.x, pC.z);
+            if (!hit2) hit2 = intersectSegment2D(hit1X, hit1Z, r1.tx, r1.tz, pB.x, pB.z, pC.x, pC.z);
+            if (!hit2) return;
+
+            const pHit2 = new THREE.Vector3(hit2.x, BEAM_Y, hit2.z);
+            const bandAlpha = isWhite ? 0.55 : 0.95;
+            addLaserSegment(pHit1, pHit2, col, bandAlpha, isWhite ? 0.85 : 1.0);
+
+            const r2 = refract2D(r1.tx, r1.tz, hit2.nx, hit2.nz, nGlass, nAir);
+            const rFresnelTotal = 1 - (1 - computeFresnelR(nAir, nGlass, thI1)) * (1 - computeFresnelR(nGlass, nAir, Math.acos(Math.min(1, r2.cosI))));
+
+            if (r2.tir) {
+              const pIntRefl = new THREE.Vector3(hit2.x + r2.rx * 1.4, BEAM_Y, hit2.z + r2.rz * 1.4);
+              addLaserSegment(pHit2, pIntRefl, col, bandAlpha, 0.85);
+              if (!isWhite || idx === 6) { anyTIR = true; summaryN2 = nGlass; summaryR = 1.0; }
+            } else {
+              const tScreen = (3.52 - hit2.x) / Math.max(0.15, r2.tx);
+              const pOut = new THREE.Vector3(hit2.x + r2.tx * tScreen, BEAM_Y, hit2.z + r2.tz * tScreen);
+              addLaserSegment(pHit2, pOut, col, bandAlpha, isWhite ? 0.9 : 1.0);
+              addImpactSpot(pOut, col, 0.95, isWhite ? 0.055 : 0.068);
+
+              if (!isWhite || idx === 6) {
+                const angInc = Math.atan2(incDirZ, incDirX);
+                const angOut = Math.atan2(r2.tz, r2.tx);
+                summaryDelta = ((angOut - angInc) * 180) / Math.PI;
+                summaryN2 = nGlass;
+                summaryR = rFresnelTotal;
+                pointLight2.position.set(pOut.x - 0.15, BEAM_Y, pOut.z);
+                pointLight2.color.setHex(col);
+                activePulsePath = [pSrc, pHit1, pHit2, pOut];
+              }
+            }
+          });
+
+          const sinArg = Math.min(1, summaryN2 * 0.5);
+          const deltaMinDeg = (2 * Math.asin(sinArg) * 180) / Math.PI - 60;
+
+          projectLabel(new THREE.Vector3(hit1X - 0.35, BEAM_Y + 0.25, hit1Z), lbl1, `θᵢ₁ = ${state.angleDeg.toFixed(1)}°`, state.showLabels);
+          projectLabel(new THREE.Vector3(2.3, BEAM_Y + 0.25, 0.45), lbl2, isWhite ? "Espectro 400–700 nm" : `δ = ${summaryDelta.toFixed(1)}°`, state.showLabels);
+          lbl3.style.display = "none";
+          lbl4.style.display = "none";
+
+          hudRegime.textContent = isWhite
+            ? `Dispersión Policromática en ${OPTICAL_MEDIA[state.prismMat].name} (δ_mín ≈ ${deltaMinDeg.toFixed(1)}°)`
+            : `Prisma ${OPTICAL_MEDIA[state.prismMat].name} · Desviación δ = ${summaryDelta.toFixed(1)}° (δ_mín = ${deltaMinDeg.toFixed(1)}°)`;
+
+          stateBanner.textContent = anyTIR ? "Reflexión Interna en 2ª Cara" : isWhite ? "Espectro Continuo Proyectado" : "Doble Refracción en Prisma";
+          stateBanner.className = "state-banner" + (anyTIR ? " tir" : " guided");
+
+          telN1.textContent = "1.0003";
+          telN2.textContent = summaryN2.toFixed(4);
+          telTi.textContent = `${state.angleDeg.toFixed(1)}°`;
+          telTr.textContent = `${state.angleDeg.toFixed(1)}°`;
+          telTtLbl.textContent = "Desviación Total δ";
+          telTt.textContent = anyTIR ? "TIR Interna" : `${summaryDelta.toFixed(1)}°`;
+          telTc.textContent = `${((Math.asin(1 / summaryN2) * 180) / Math.PI).toFixed(2)}°`;
+          telExtraLbl.textContent = "Desv. Mínima δ_mín";
+          telExtra.textContent = `${deltaMinDeg.toFixed(2)}°`;
+          telR.textContent = `${(summaryR * 100).toFixed(1)} %`;
+          telT.textContent = `${((1 - summaryR) * 100).toFixed(1)} %`;
+
+          state.lastMetrics = {
+            station: "Prisma Dispersivo",
+            lambda: isWhite ? "Luz Blanca" : `${state.lambda} nm`,
+            n1: "1.0003",
+            n2: summaryN2.toFixed(4),
+            angIn: `${state.angleDeg.toFixed(1)}°`,
+            angOut: anyTIR ? "TIR" : `δ=${summaryDelta.toFixed(1)}°`,
+            extra: `δ_mín=${deltaMinDeg.toFixed(2)}°`,
+            R: `${(summaryR * 100).toFixed(1)}%`,
+            deltaDeg: summaryDelta,
+            deltaMinDeg
+          };
+        }
+
+        function traceStation3Lens() {
+          const rgb = wavelengthToRGB(state.lambda);
+          const nLens = getRefractiveIndex(state.lensMat, state.lambda);
+          const nAir = 1.00027;
+          const sign = state.lensType === "convex" ? 1 : -1;
+          const focalM = (sign * state.lensR) / (2 * (nLens - 1));
+
+          laserEmitterGroup.position.set(-3.2, 0, 0);
+          laserHeadGroup.rotation.set(0, 0, 0);
+          laserApertureMat.color.setHex(rgb.hexInt);
+          pointLight1.position.set(0, BEAM_Y + 0.15, 0);
+          pointLight1.color.setHex(rgb.hexInt);
+
+          const fVis = Math.max(-3.3, Math.min(3.3, focalM));
+          focusMarker1.position.set(fVis, BEAM_Y, 0);
+          focusMarker2.position.set(-fVis, BEAM_Y, 0);
+
+          // Trazado exacto por Ley de Snell en las dos superficies esféricas de la lente vs. paraxial
+          const Rcurv = state.lensR;
+          const offsets = [-2, -1, 0, 1, 2];
+          offsets.forEach((k) => {
+            const z0 = k * state.lensSpread;
+            const pStart = new THREE.Vector3(-2.92, BEAM_Y, z0);
+
+            if (Math.abs(z0) < 1e-4) {
+              const pMid = new THREE.Vector3(0, BEAM_Y, 0);
+              const pEnd = new THREE.Vector3(3.52, BEAM_Y, 0);
+              addLaserSegment(pStart, pEnd, rgb.hexInt, 1.0, 1.1);
+              addImpactSpot(pMid, rgb.hexInt, 0.85, 0.042);
+              addImpactSpot(pEnd, rgb.hexInt, 1.0, 0.065);
+              activePulsePath = [pStart, pMid, pEnd];
+              return;
+            }
+
+            if (!state.aberrationOn) {
+              // Aproximación paraxial ideal (todos los rayos cruzan exactamente F')
+              const pLens = new THREE.Vector3(0, BEAM_Y, z0);
+              addLaserSegment(pStart, pLens, rgb.hexInt, 0.85, 0.9);
+              addImpactSpot(pLens, rgb.hexInt, 0.8, 0.042);
+
+              const slope = -z0 / focalM;
+              const xEnd = 3.52;
+              const zEnd = z0 + slope * xEnd;
+              const pEnd = new THREE.Vector3(xEnd, BEAM_Y, zEnd);
+              addLaserSegment(pLens, pEnd, rgb.hexInt, 0.85, 0.9);
+              addImpactSpot(pEnd, rgb.hexInt, 0.85, 0.045);
+
+              if (state.lensType === "concave" && state.showNormals) {
+                addLaserSegment(new THREE.Vector3(fVis, BEAM_Y, 0), pLens, 0x94a3b8, 0.24, 0.55);
+              }
+            } else {
+              // Trazado exacto por Ley de Snell en cara 1 y cara 2 de curvatura Rcurv
+              const sagMax = 0.16;
+              const sinA1 = Math.max(-0.85, Math.min(0.85, (sign * z0) / Rcurv));
+              const cosA1 = Math.sqrt(Math.max(0.1, 1 - sinA1 * sinA1));
+              const x1 = sign > 0 ? -sagMax * cosA1 : -0.05 - sagMax * (1 - cosA1);
+              const p1 = new THREE.Vector3(x1, BEAM_Y, z0);
+
+              addLaserSegment(pStart, p1, rgb.hexInt, 0.85, 0.9);
+              addImpactSpot(p1, rgb.hexInt, 0.78, 0.04);
+
+              // Refracción 1: aire -> lente
+              const r1 = refract2D(1, 0, -cosA1, sinA1, nAir, nLens);
+              const x2 = -x1;
+              const tMid = Math.max(0.02, (x2 - x1) / Math.max(0.2, r1.tx));
+              const z2 = z0 + r1.tz * tMid;
+              const p2 = new THREE.Vector3(x2, BEAM_Y, z2);
+              addLaserSegment(p1, p2, rgb.hexInt, 0.85, 0.88);
+
+              // Refracción 2: lente -> aire
+              const sinA2 = Math.max(-0.85, Math.min(0.85, (sign * z2) / Rcurv));
+              const cosA2 = Math.sqrt(Math.max(0.1, 1 - sinA2 * sinA2));
+              const r2 = refract2D(r1.tx, r1.tz, cosA2, sinA2, nLens, nAir);
+
+              const xEnd = 3.52;
+              const tOut = (xEnd - x2) / Math.max(0.2, r2.tx);
+              const zEnd = z2 + r2.tz * tOut;
+              const pEnd = new THREE.Vector3(xEnd, BEAM_Y, zEnd);
+              addLaserSegment(p2, pEnd, rgb.hexInt, 0.85, 0.9);
+              addImpactSpot(pEnd, rgb.hexInt, 0.85, 0.045);
+
+              if (state.lensType === "concave" && state.showNormals) {
+                const tBack = -z2 / Math.max(1e-4, r2.tz);
+                const xVirt = Math.max(-3.2, x2 + r2.tx * tBack);
+                addLaserSegment(new THREE.Vector3(xVirt, BEAM_Y, 0), p2, 0x94a3b8, 0.24, 0.55);
+              }
+            }
+          });
+
+          projectLabel(new THREE.Vector3(fVis, BEAM_Y + 0.22, 0), lbl3, `F' (${focalM >= 0 ? "+" : ""}${focalM.toFixed(2)} m)`, state.showLabels);
+          projectLabel(new THREE.Vector3(-fVis, BEAM_Y + 0.22, 0), lbl4, `F (${(-focalM).toFixed(2)} m)`, state.showLabels);
+          lbl1.style.display = "none";
+          lbl2.style.display = "none";
+
+          const rNormal = computeFresnelR(nAir, nLens, 0);
+          const totalR = 1 - (1 - rNormal) * (1 - rNormal);
+
+          hudRegime.textContent = `Lente ${state.lensType === "convex" ? "Biconvexa" : "Bicóncava"} · f = ${focalM >= 0 ? "+" : ""}${focalM.toFixed(2)} m (${state.aberrationOn ? "Snell Exacto" : "Paraxial"})`;
+          stateBanner.textContent = state.lensType === "convex" ? "Haz Convergente (Foco Real F')" : "Haz Divergente (Foco Virtual F')";
+          stateBanner.className = "state-banner guided";
+
+          telN1.textContent = "1.0003";
+          telN2.textContent = nLens.toFixed(4);
+          telTi.textContent = "0.0° (ejes)";
+          telTr.textContent = "0.0°";
+          telTtLbl.textContent = "Distancia Focal f";
+          telTt.textContent = `${focalM >= 0 ? "+" : ""}${focalM.toFixed(2)} m`;
+          telTc.textContent = `R = ±${state.lensR.toFixed(2)} m`;
+          telExtraLbl.textContent = "Potencia Óptica P";
+          telExtra.textContent = `${(1 / focalM).toFixed(2)} D`;
+          telR.textContent = `${(totalR * 100).toFixed(1)} %`;
+          telT.textContent = `${((1 - totalR) * 100).toFixed(1)} %`;
+
+          state.lastMetrics = {
+            station: "Lentes Esféricas",
+            lambda: `${state.lambda} nm`,
+            n1: "1.0003",
+            n2: nLens.toFixed(4),
+            angIn: `R=${state.lensR.toFixed(2)}m`,
+            angOut: `f=${focalM.toFixed(2)}m`,
+            extra: `P=${(1 / focalM).toFixed(2)}D`,
+            R: `${(totalR * 100).toFixed(1)}%`,
+            focalM
+          };
+        }
+
+        function traceStation4Fiber() {
+          const rgb = wavelengthToRGB(state.lambda);
+          const nCore = state.nCore;
+          const nClad = Math.min(nCore - 0.01, state.nClad);
+          const nAir = 1.00027;
+
+          const NA = Math.sqrt(Math.max(0, nCore * nCore - nClad * nClad));
+          const sinAccept = Math.min(1, NA / nAir);
+          const thetaAcceptDeg = (Math.asin(sinAccept) * 180) / Math.PI;
+          const thetaCritWallDeg = (Math.asin(nClad / nCore) * 180) / Math.PI;
+
+          const thLaunch = (state.angleDeg * Math.PI) / 180;
+          const entry = new THREE.Vector3(-2.35, BEAM_Y, 0);
+          const srcDist = 1.15;
+          const sx = entry.x - Math.cos(thLaunch) * srcDist;
+          const sz = entry.z + Math.sin(thLaunch) * srcDist;
+
+          laserEmitterGroup.position.set(sx, 0, sz);
+          laserHeadGroup.rotation.set(0, thLaunch, 0);
+          laserApertureMat.color.setHex(rgb.hexInt);
+
+          const pSrc = new THREE.Vector3(sx + Math.cos(thLaunch) * 0.28, BEAM_Y, sz - Math.sin(thLaunch) * 0.28);
+          addLaserSegment(pSrc, entry, rgb.hexInt, 1.0);
+          addImpactSpot(entry, rgb.hexInt, 1.0, 0.06);
+          pointLight1.position.set(entry.x, BEAM_Y + 0.12, entry.z);
+          pointLight1.color.setHex(rgb.hexInt);
+
+          const tan0 = fiberCurve.getTangent(0).normalize();
+          const normEntry = new THREE.Vector3(-tan0.x, 0, -tan0.z).normalize();
+          const incDir = entry.clone().sub(pSrc).normalize();
+          const rIn = refract2D(incDir.x, incDir.z, normEntry.x, normEntry.z, nAir, nCore);
+
+          const pathPts = [pSrc, entry];
+          let curPos = entry.clone();
+          let curDir = new THREE.Vector3(rIn.tx, 0, rIn.tz).normalize();
+          let bounces = 0;
+          let escaped = false;
+          let wallIncDeg = 90;
+
+          const stepLen = 0.045;
+          for (let step = 0; step < 160; step++) {
+            const nextPos = curPos.clone().addScaledVector(curDir, stepLen);
+            const u = (nextPos.x - (-2.35)) / (2.85 - (-2.35));
+            if (u >= 1.0) {
+              const tOut = (3.52 - curPos.x) / Math.max(0.2, curDir.x);
+              const pExitScreen = curPos.clone().addScaledVector(curDir, tOut);
+              addLaserSegment(curPos, pExitScreen, rgb.hexInt, 0.95);
+              addImpactSpot(pExitScreen, rgb.hexInt, 0.95, 0.065);
+              pathPts.push(pExitScreen);
+              pointLight2.position.set(pExitScreen.x - 0.15, BEAM_Y, pExitScreen.z);
+              pointLight2.color.setHex(rgb.hexInt);
+              break;
+            }
+
+            const centerAtU = fiberCurve.getPoint(Math.max(0, Math.min(1, u)));
+            const tanAtU = fiberCurve.getTangent(Math.max(0, Math.min(1, u))).normalize();
+            const radNormal = new THREE.Vector3(-tanAtU.z, 0, tanAtU.x).normalize();
+            const signedDist = nextPos.clone().sub(centerAtU).dot(radNormal);
+
+            if (Math.abs(signedDist) >= FIBER_CORE_R * 0.92) {
+              const wallNormal = radNormal.clone().multiplyScalar(-Math.sign(signedDist));
+              const cosWall = Math.abs(curDir.dot(wallNormal));
+              wallIncDeg = (Math.acos(Math.min(1, cosWall)) * 180) / Math.PI;
+
+              addLaserSegment(curPos, nextPos, rgb.hexInt, 0.95);
+              addImpactSpot(nextPos, rgb.hexInt, 0.9, 0.045);
+              pathPts.push(nextPos.clone());
+              bounces++;
+
+              const rWall = refract2D(curDir.x, curDir.z, wallNormal.x, wallNormal.z, nCore, nClad);
+              if (rWall.tir) {
+                curDir.set(rWall.rx, 0, rWall.rz).normalize();
+                curPos.copy(nextPos).addScaledVector(wallNormal, 0.015);
+              } else {
+                escaped = true;
+                const pEscape = nextPos.clone().add(new THREE.Vector3(rWall.tx * 1.6, 0, rWall.tz * 1.6));
+                addLaserSegment(nextPos, pEscape, rgb.hexInt, 0.55, 0.85);
+                pathPts.push(pEscape);
+                break;
+              }
+            } else {
+              addLaserSegment(curPos, nextPos, rgb.hexInt, 0.95);
+              curPos.copy(nextPos);
+            }
+          }
+
+          activePulsePath = pathPts;
+
+          projectLabel(new THREE.Vector3(-2.35, BEAM_Y + 0.36, 0), lbl1, `θ_in = ${state.angleDeg.toFixed(1)}°`, state.showLabels);
+          projectLabel(new THREE.Vector3(0.35, BEAM_Y + 0.42, -state.fiberBend * 0.55), lbl2, `NA = ${NA.toFixed(3)} (θ_acc = ${thetaAcceptDeg.toFixed(1)}°)`, state.showLabels);
+          lbl3.style.display = "none";
+          lbl4.style.display = "none";
+
+          hudRegime.textContent = escaped
+            ? `¡FUGA ÓPTICA! Ángulo en pared (${wallIncDeg.toFixed(1)}°) < θc (${thetaCritWallDeg.toFixed(1)}°)`
+            : `Propagación Guiada por Reflexión Total (${bounces} rebotes internos)`;
+
+          stateBanner.textContent = escaped ? "FUGA ÓPTICA (Sin Guiado)" : `Haz Confinado (${bounces} rebotes TIR)`;
+          stateBanner.className = "state-banner " + (escaped ? "tir" : "guided");
+
+          telN1.textContent = nCore.toFixed(3);
+          telN2.textContent = nClad.toFixed(3);
+          telTi.textContent = `${state.angleDeg.toFixed(1)}°`;
+          telTr.textContent = `${thetaAcceptDeg.toFixed(1)}° (acc)`;
+          telTtLbl.textContent = "Apertura Num. NA";
+          telTt.textContent = NA.toFixed(3);
+          telTc.textContent = `${thetaCritWallDeg.toFixed(2)}°`;
+          telExtraLbl.textContent = "Rebotes Internos";
+          telExtra.textContent = `${bounces} (${escaped ? "Fuga" : "Guiado"})`;
+          telR.textContent = escaped ? "Fuga" : "100.0 %";
+          telT.textContent = escaped ? "Pérdida" : "Confinado";
+
+          state.lastMetrics = {
+            station: "Fibra Óptica",
+            lambda: `${state.lambda} nm`,
+            n1: nCore.toFixed(3),
+            n2: nClad.toFixed(3),
+            angIn: `${state.angleDeg.toFixed(1)}°`,
+            angOut: escaped ? "Fuga" : "Guiado",
+            extra: `NA=${NA.toFixed(3)} (${bounces} reb.)`,
+            R: escaped ? "Fuga" : "100%",
+            NA,
+            escaped
+          };
+        }
+
+        function projectLabel(worldVec, el, text, visible) {
+          if (!visible || !worldVec) { el.style.display = "none"; return; }
+          const v = worldVec.clone().project(camera);
+          if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || v.z > 1) { el.style.display = "none"; return; }
+          const px = (v.x * 0.5 + 0.5) * viewportEl.clientWidth;
+          const py = (-v.y * 0.5 + 0.5) * viewportEl.clientHeight;
+          if (px < 12 || px > viewportEl.clientWidth - 12 || py < 12 || py > viewportEl.clientHeight - 12) {
+            el.style.display = "none";
+            return;
+          }
+          el.textContent = text;
+          el.style.display = "block";
+          el.style.left = `${px}px`;
+          el.style.top = `${py}px`;
+        }
+
+        function rebuildOpticalScene() {
+          beginBeamFrame();
+          screenGroup.visible = state.showScreen;
+          protractorMesh.visible = state.showGrid && (state.station === "snell" || state.station === "prism");
+          tableMat.map = state.showGrid ? breadboardTex : null;
+          tableMat.color.setHex(state.showGrid ? 0xffffff : 0x111827);
+          tableMat.needsUpdate = true;
+
+          snellGroup.visible = state.station === "snell";
+          prismGroup.visible = state.station === "prism";
+          lensGroup.visible  = state.station === "lens";
+          fiberGroup.visible = state.station === "fiber";
+
+          if (state.station === "snell") traceStation1Snell();
+          else if (state.station === "prism") traceStation2Prism();
+          else if (state.station === "lens") traceStation3Lens();
+          else traceStation4Fiber();
+        }
+
+        /* =========================================================
+           GRÁFICAS 2D HiDPI (CAUCHY n(λ) Y FRESNEL R/T)
+           ========================================================= */
+        function draw2DCharts() {
+          const dpr = window.devicePixelRatio || 1;
+          const prep = (canvas, ctx, wrap) => {
+            const w = wrap.clientWidth, h = wrap.clientHeight;
+            if (w <= 0 || h <= 0) return null;
+            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+              canvas.width = Math.floor(w * dpr);
+              canvas.height = Math.floor(h * dpr);
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            return { w, h };
+          };
+
+          const g1 = prep(cCauchy, ctxCauchy, wrapCauchy);
+          if (g1) {
+            const pad = { l: 46, r: 16, t: 16, b: 24 };
+            const pw = g1.w - pad.l - pad.r, ph = g1.h - pad.t - pad.b;
+            ctxCauchy.strokeStyle = "#64748b";
+            ctxCauchy.beginPath();
+            ctxCauchy.moveTo(pad.l, pad.t); ctxCauchy.lineTo(pad.l, g1.h - pad.b); ctxCauchy.lineTo(g1.w - pad.r, g1.h - pad.b);
+            ctxCauchy.stroke();
+
+            const matKey = state.station === "snell" ? state.m2 : state.station === "prism" ? state.prismMat : state.station === "lens" ? state.lensMat : "bk7";
+            const nMin = getRefractiveIndex(matKey, 750) - 0.005;
+            const nMax = getRefractiveIndex(matKey, 380) + 0.005;
+            const spanN = Math.max(0.01, nMax - nMin);
+
+            ctxCauchy.strokeStyle = "#2563eb";
+            ctxCauchy.lineWidth = 2.4;
+            ctxCauchy.beginPath();
+            for (let wl = 380; wl <= 750; wl += 5) {
+              const nVal = getRefractiveIndex(matKey, wl);
+              const px = pad.l + ((wl - 380) / 370) * pw;
+              const py = pad.t + ph - ((nVal - nMin) / spanN) * ph;
+              if (wl === 380) ctxCauchy.moveTo(px, py); else ctxCauchy.lineTo(px, py);
+            }
+            ctxCauchy.stroke();
+
+            const curN = getRefractiveIndex(matKey, state.lambda);
+            const mx = pad.l + ((state.lambda - 380) / 370) * pw;
+            const my = pad.t + ph - ((curN - nMin) / spanN) * ph;
+            ctxCauchy.fillStyle = wavelengthToRGB(state.lambda).css;
+            ctxCauchy.strokeStyle = "#0f172a";
+            ctxCauchy.lineWidth = 1.6;
+            ctxCauchy.beginPath(); ctxCauchy.arc(mx, my, 6, 0, Math.PI * 2); ctxCauchy.fill(); ctxCauchy.stroke();
+          }
+
+          const g2 = prep(cFresnel, ctxFresnel, wrapFresnel);
+          if (g2) {
+            const pad = { l: 42, r: 16, t: 16, b: 24 };
+            const pw = g2.w - pad.l - pad.r, ph = g2.h - pad.t - pad.b;
+            ctxFresnel.strokeStyle = "#64748b";
+            ctxFresnel.beginPath();
+            ctxFresnel.moveTo(pad.l, pad.t); ctxFresnel.lineTo(pad.l, g2.h - pad.b); ctxFresnel.lineTo(g2.w - pad.r, g2.h - pad.b);
+            ctxFresnel.stroke();
+
+            const n1 = state.station === "snell" ? getRefractiveIndex(state.m1, state.lambda) : state.station === "fiber" ? state.nCore : 1.00027;
+            const n2 = state.station === "snell" ? getRefractiveIndex(state.m2, state.lambda) : state.station === "fiber" ? state.nClad : getRefractiveIndex(state.prismMat, state.lambda);
+
+            ctxFresnel.strokeStyle = "#ef4444"; ctxFresnel.lineWidth = 2.2;
+            ctxFresnel.beginPath();
+            for (let deg = 0; deg <= 90; deg += 1) {
+              const R = computeFresnelR(n1, n2, (deg * Math.PI) / 180);
+              const px = pad.l + (deg / 90) * pw;
+              const py = pad.t + ph - R * ph;
+              if (deg === 0) ctxFresnel.moveTo(px, py); else ctxFresnel.lineTo(px, py);
+            }
+            ctxFresnel.stroke();
+
+            ctxFresnel.strokeStyle = "#2563eb"; ctxFresnel.lineWidth = 2.2;
+            ctxFresnel.beginPath();
+            for (let deg = 0; deg <= 90; deg += 1) {
+              const T = 1 - computeFresnelR(n1, n2, (deg * Math.PI) / 180);
+              const px = pad.l + (deg / 90) * pw;
+              const py = pad.t + ph - T * ph;
+              if (deg === 0) ctxFresnel.moveTo(px, py); else ctxFresnel.lineTo(px, py);
+            }
+            ctxFresnel.stroke();
+
+            if (n1 > n2) {
+              const tcDeg = (Math.asin(n2 / n1) * 180) / Math.PI;
+              const cx = pad.l + (tcDeg / 90) * pw;
+              ctxFresnel.save();
+              ctxFresnel.setLineDash([4, 4]);
+              ctxFresnel.strokeStyle = "#f59e0b";
+              ctxFresnel.beginPath(); ctxFresnel.moveTo(cx, pad.t); ctxFresnel.lineTo(cx, g2.h - pad.b); ctxFresnel.stroke();
+              ctxFresnel.restore();
+            }
+
+            const curR = computeFresnelR(n1, n2, (state.angleDeg * Math.PI) / 180);
+            const mx = pad.l + (Math.min(90, state.angleDeg) / 90) * pw;
+            const my = pad.t + ph - curR * ph;
+            ctxFresnel.fillStyle = "#ef4444";
+            ctxFresnel.beginPath(); ctxFresnel.arc(mx, my, 5, 0, Math.PI * 2); ctxFresnel.fill();
+          }
+        }
+
+        /* =========================================================
+           ESTACIONES, PRESETS, MODO RETO Y REGISTRO CSV
+           ========================================================= */
+        const PRESET_DEFS = {
+          snell: [
+            { id: "s_air_glass", label: "Aire → Vidrio BK7", fn: () => { state.m1 = "air"; state.m2 = "bk7"; state.angleDeg = 40; } },
+            { id: "s_tir_water", label: "Agua → Aire (TIR)", fn: () => { state.m1 = "water"; state.m2 = "air"; state.angleDeg = 52; } },
+            { id: "s_diamond",   label: "Diamante → Aire",   fn: () => { state.m1 = "diamond"; state.m2 = "air"; state.angleDeg = 28; } },
+            { id: "s_normal",    label: "Incidencia Normal",   fn: () => { state.m1 = "air"; state.m2 = "sf10"; state.angleDeg = 0; } }
+          ],
+          prism: [
+            { id: "p_white",     label: "Arcoíris Luz Blanca", fn: () => { state.prismSrc = "white"; state.prismMat = "sf10"; state.prismRotDeg = 0; state.angleDeg = 48; } },
+            { id: "p_red",       label: "Láser Rojo 650 nm",   fn: () => { state.prismSrc = "mono"; state.lambda = 650; state.prismRotDeg = 0; state.angleDeg = 50; } },
+            { id: "p_violet",    label: "Láser Violeta 410 nm",fn: () => { state.prismSrc = "mono"; state.lambda = 410; state.prismRotDeg = 0; state.angleDeg = 50; } },
+            { id: "p_min",       label: "Desviación Mínima",   fn: () => { state.prismSrc = "mono"; state.prismMat = "bk7"; state.prismRotDeg = 0; state.lambda = 589; state.angleDeg = 49.3; } }
+          ],
+          lens: [
+            { id: "l_conv",      label: "Convergente f=2.0m",  fn: () => { state.lensType = "convex"; state.lensMat = "bk7"; state.lambda = 589; state.lensR = 2.07; } },
+            { id: "l_conc",      label: "Divergente f=−2.0m",  fn: () => { state.lensType = "concave"; state.lensMat = "bk7"; state.lambda = 589; state.lensR = 2.07; } },
+            { id: "l_aberr",     label: "Aberración Esférica", fn: () => { state.lensType = "convex"; state.lensMat = "sf10"; state.lensR = 1.35; state.lensSpread = 0.32; state.aberrationOn = true; } },
+            { id: "l_chrom",     label: "Foco Azul 420 nm",    fn: () => { state.lensType = "convex"; state.lensMat = "sf10"; state.lambda = 420; state.lensR = 2.00; } }
+          ],
+          fiber: [
+            { id: "f_guided",    label: "Guiado Óptimo (15°)", fn: () => { state.nCore = 1.52; state.nClad = 1.40; state.fiberBend = 0.55; state.angleDeg = 15; } },
+            { id: "f_escape",    label: "Fuga por Ángulo (45°)",fn: () => { state.nCore = 1.52; state.nClad = 1.40; state.fiberBend = 0.45; state.angleDeg = 45; } },
+            { id: "f_sharp",     label: "Curva Cerrada",       fn: () => { state.nCore = 1.56; state.nClad = 1.38; state.fiberBend = 1.05; state.angleDeg = 22; } },
+            { id: "f_straight",  label: "Fibra Recta",         fn: () => { state.nCore = 1.50; state.nClad = 1.42; state.fiberBend = 0.00; state.angleDeg = 18; } }
+          ]
+        };
+
+        function setStation(stKey) {
+          state.station = stKey;
+          stationBtns.forEach((b) => b.classList.toggle("active", b.dataset.station === stKey));
+
+          ctrlSnell.classList.toggle("visible", stKey === "snell");
+          ctrlPrism.classList.toggle("visible", stKey === "prism");
+          ctrlLens.classList.toggle("visible", stKey === "lens");
+          ctrlFiber.classList.toggle("visible", stKey === "fiber");
+
+          grpAngle.style.display = stKey === "lens" ? "none" : "flex";
+          if (stKey === "snell") lblAngleName.textContent = "Ángulo de incidencia (θᵢ)";
+          else if (stKey === "prism") lblAngleName.textContent = "Incidencia en prisma (θᵢ₁)";
+          else if (stKey === "fiber") lblAngleName.textContent = "Ángulo de entrada (θ_in)";
+
+          presetsContainer.innerHTML = PRESET_DEFS[stKey]
+            .map((p) => `<button class="seg-btn" data-pid="${p.id}">${p.label}</button>`)
+            .join("");
+          presetsContainer.querySelectorAll("[data-pid]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const found = PRESET_DEFS[stKey].find((x) => x.id === btn.dataset.pid);
+              if (found) {
+                found.fn();
+                if (stKey === "lens") rebuildLensGeometry();
+                if (stKey === "fiber") rebuildFiberGeometry();
+                syncUI();
+                rebuildOpticalScene();
+                playWavelengthTone(state.lambda, Boolean(state.lastMetrics.isTIR));
+              }
+            });
+          });
+
+          if (stKey === "lens") rebuildLensGeometry();
+          if (stKey === "fiber") rebuildFiberGeometry();
+          syncUI();
+          rebuildOpticalScene();
+          playWavelengthTone(state.lambda, false);
+        }
+
+        function setCameraView(mode) {
+          camBtns.forEach((b) => b.classList.toggle("active", b.dataset.cam === mode));
+          if (mode === "orbital") {
+            orbit.setFromVectors(new THREE.Vector3(2.2, 3.6, 5.2), new THREE.Vector3(0.2, 0.65, 0));
+          } else if (mode === "top") {
+            orbit.setFromVectors(new THREE.Vector3(0.15, 7.6, 0.15), new THREE.Vector3(0.15, 0.5, 0));
+          } else if (mode === "lateral") {
+            orbit.setFromVectors(new THREE.Vector3(0.2, 1.35, 6.8), new THREE.Vector3(0.2, 0.72, 0));
+          } else if (mode === "laser") {
+            orbit.setFromVectors(new THREE.Vector3(-4.4, 1.85, 2.2), new THREE.Vector3(0.5, 0.72, 0));
+          } else if (mode === "detail") {
+            orbit.setFromVectors(new THREE.Vector3(0.95, 1.55, 2.05), new THREE.Vector3(0.0, BEAM_Y, 0));
+          }
+        }
+
+        function generateChallenge(type = state.chType) {
+          state.chType = type;
+          chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+          chFeedback.className = "ch-feedback";
+          chHint.classList.remove("visible");
+
+          if (type === 1) {
+            setStation("snell");
+            state.m1 = "bk7";
+            state.m2 = "air";
+            state.lambda = 589;
+            state.angleDeg = 25.0;
+            syncUI();
+            rebuildOpticalScene();
+            state.challenge = { type: 1, resolved: false };
+            chPrompt.textContent = "1) Umbral de Reflexión Interna Total: Con Vidrio BK7 → Aire (λ = 589 nm), ajusta θᵢ exactamente en el umbral crítico θc ≈ 41.3° (±0.6°).";
+            chHint.textContent = "Pista: θc = arcsen(1.0003 / 1.5167) ≈ 41.26°.";
+          } else if (type === 2) {
+            setStation("prism");
+            state.prismSrc = "mono";
+            state.prismMat = "bk7";
+            state.prismRotDeg = 0;
+            state.lambda = 589;
+            state.angleDeg = 32.0;
+            syncUI();
+            rebuildOpticalScene();
+            state.challenge = { type: 2, resolved: false };
+            chPrompt.textContent = "2) Desviación Mínima en Prisma: Con Prisma BK7 (A = 60°, λ = 589 nm), ajusta θᵢ₁ hasta lograr simetría y desviación mínima δ ≈ δ_mín (38.6° ± 0.5°).";
+            chHint.textContent = "Pista: En desviación mínima θᵢ₁ = arcsen(n · sen 30°) ≈ 49.3°.";
+          } else {
+            setStation("lens");
+            state.lensType = "convex";
+            state.lensMat = "bk7";
+            state.lambda = 589;
+            state.lensR = 3.20;
+            rebuildLensGeometry();
+            syncUI();
+            rebuildOpticalScene();
+            state.challenge = { type: 3, resolved: false };
+            chPrompt.textContent = "3) Enfoque Láser de Precisión: Ajusta el radio de curvatura |R| de la lente biconvexa BK7 (λ = 589 nm) para obtener una distancia focal f = +2.00 ± 0.05 m.";
+            chHint.textContent = "Pista: R = 2 · (n − 1) · f = 2 × (1.5167 − 1) × 2.00 ≈ 2.07 m.";
+          }
+        }
+
+        function verifyChallenge() {
+          if (!state.challenge || state.challenge.resolved) return;
+          state.attempts++;
+          const m = state.lastMetrics;
+          let ok = false;
+
+          if (state.challenge.type === 1) {
+            ok = state.station === "snell" && state.m1 === "bk7" && state.m2 === "air" && Math.abs(state.angleDeg - 41.26) <= 0.6;
+          } else if (state.challenge.type === 2) {
+            ok = state.station === "prism" && state.prismSrc === "mono" && Math.abs(m.deltaDeg - m.deltaMinDeg) <= 0.5;
+          } else {
+            ok = state.station === "lens" && state.lensType === "convex" && Math.abs(m.focalM - 2.00) <= 0.05;
+          }
+
+          if (ok) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = "¡Reto óptico superado con precisión experimental!";
+            playWavelengthTone(520, true);
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = "Aún fuera de tolerancia. Revisa la telemetría derecha y vuelve a intentar.";
+          }
+          chHits.textContent = state.hits;
+          chAtt.textContent = state.attempts;
+        }
+
+        function addLogEntry() {
+          const m = state.lastMetrics;
+          if (!m || !m.station) return;
+          state.logs.push({ ...m });
+          renderLogs();
+        }
+
+        function renderLogs() {
+          if (state.logs.length === 0) {
+            logTbody.innerHTML = '<tr class="empty-row"><td colspan="9">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>';
+            return;
+          }
+          logTbody.innerHTML = state.logs
+            .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.station}</strong></td><td>${r.lambda}</td><td>${r.n1}</td><td>${r.n2}</td><td>${r.angIn}</td><td><strong>${r.angOut}</strong></td><td>${r.extra}</td><td>${r.R}</td></tr>`)
+            .join("");
+        }
+
+        function exportCSV() {
+          if (state.logs.length === 0) return;
+          const header = "#,Estacion,Longitud de Onda,n1(lambda),n2(lambda),Angulo Entrada,Angulo Salida,Magnitud Clave,Reflectancia R\n";
+          const body = state.logs.map((r, i) => `${i + 1},"${r.station}","${r.lambda}",${r.n1},${r.n2},"${r.angIn}","${r.angOut}","${r.extra}","${r.R}"`).join("\n");
+          const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "registro_optica_3d.csv";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        /* =========================================================
+           BUCLE DE ANIMACIÓN 60 FPS (PULSO FOTÓNICO Y CÁMARA ORBITAL)
+           ========================================================= */
+        let lastTs = null;
+
+        function animate(ts) {
+          try {
+            if (lastTs === null) lastTs = ts;
+            const dt = Math.min(0.05, (ts - lastTs) / 1000);
+            lastTs = ts;
+
+            if (state.pulseActive && activePulsePath.length >= 2) {
+              state.pulseProgress += dt * 1.45;
+              const segCount = activePulsePath.length - 1;
+              if (state.pulseProgress >= segCount) {
+                state.pulseActive = false;
+                pulseSphere.visible = false;
+              } else {
+                const segIdx = Math.floor(state.pulseProgress);
+                const frac = state.pulseProgress - segIdx;
+                pulseSphere.position.lerpVectors(activePulsePath[segIdx], activePulsePath[segIdx + 1], frac);
+                pulseSphereMat.color.setHex(wavelengthToRGB(state.lambda).hexInt);
+                pulseSphere.visible = true;
+              }
+            }
+
+            orbit.update();
+            rebuildOpticalScene();
+            renderer.render(scene, camera);
+            draw2DCharts();
+            requestAnimationFrame(animate);
+          } catch (err) {
+            showFatalError("Error en el renderizado 3D: " + err.message);
+          }
+        }
+
+        /* =========================================================
+           SINCRONIZACIÓN DE UI Y EVENTOS
+           ========================================================= */
+        function syncUI() {
+          const rgb = wavelengthToRGB(state.lambda);
+          slLambda.value = state.lambda;
+          valLambda.innerHTML = `<span id="lambda-dot" class="lambda-swatch" style="background:${rgb.css};"></span>${state.lambda} nm`;
+
+          slAngle.value = state.angleDeg;
+          valAngle.textContent = `${state.angleDeg.toFixed(1)}°`;
+
+          selM1.value = state.m1;
+          selM2.value = state.m2;
+
+          pSrcBtns.forEach((b) => b.classList.toggle("active", b.dataset.psrc === state.prismSrc));
+          selPrismMat.value = state.prismMat;
+          slPrismRot.value = state.prismRotDeg;
+          valPrismRot.textContent = `${state.prismRotDeg.toFixed(1)}°`;
+          grpWavelength.style.display = (state.station === "prism" && state.prismSrc === "white") ? "none" : "flex";
+
+          lTypeBtns.forEach((b) => b.classList.toggle("active", b.dataset.ltype === state.lensType));
+          selLensMat.value = state.lensMat;
+          slLensR.value = state.lensR;
+          valLensR.textContent = `${state.lensR.toFixed(2)} m`;
+          slLensSpread.value = state.lensSpread;
+          valLensSpread.textContent = `${state.lensSpread.toFixed(2)} m`;
+          chkAberr.checked = state.aberrationOn;
+
+          slNcore.value = state.nCore;
+          valNcore.textContent = state.nCore.toFixed(3);
+          slNclad.value = state.nClad;
+          valNclad.textContent = state.nClad.toFixed(3);
+          slBend.value = state.fiberBend;
+          valBend.textContent = `${state.fiberBend.toFixed(2)} m`;
+        }
+
+        stationBtns.forEach((b) => b.addEventListener("click", () => setStation(b.dataset.station)));
+
+        slLambda.addEventListener("input", () => {
+          state.lambda = parseInt(slLambda.value, 10);
+          syncUI();
+          rebuildOpticalScene();
+          playWavelengthTone(state.lambda, Boolean(state.lastMetrics.isTIR));
+        });
+
+        slAngle.addEventListener("input", () => {
+          const prevTir = Boolean(state.lastMetrics.isTIR);
+          state.angleDeg = parseFloat(slAngle.value);
+          syncUI();
+          rebuildOpticalScene();
+          if (!prevTir && state.lastMetrics.isTIR) {
+            playWavelengthTone(state.lambda, true);
+          }
+        });
+
+        selM1.addEventListener("change", () => { state.m1 = selM1.value; rebuildOpticalScene(); });
+        selM2.addEventListener("change", () => { state.m2 = selM2.value; rebuildOpticalScene(); });
+
+        pSrcBtns.forEach((b) => b.addEventListener("click", () => {
+          state.prismSrc = b.dataset.psrc;
+          syncUI();
+          rebuildOpticalScene();
+        }));
+        selPrismMat.addEventListener("change", () => { state.prismMat = selPrismMat.value; rebuildOpticalScene(); });
+        slPrismRot.addEventListener("input", () => {
+          state.prismRotDeg = parseFloat(slPrismRot.value);
+          syncUI();
+          rebuildOpticalScene();
+        });
+
+        lTypeBtns.forEach((b) => b.addEventListener("click", () => {
+          state.lensType = b.dataset.ltype;
+          rebuildLensGeometry();
+          syncUI();
+          rebuildOpticalScene();
+        }));
+        selLensMat.addEventListener("change", () => { state.lensMat = selLensMat.value; rebuildOpticalScene(); });
+        slLensR.addEventListener("input", () => {
+          state.lensR = parseFloat(slLensR.value);
+          rebuildLensGeometry();
+          syncUI();
+          rebuildOpticalScene();
+        });
+        slLensSpread.addEventListener("input", () => {
+          state.lensSpread = parseFloat(slLensSpread.value);
+          syncUI();
+          rebuildOpticalScene();
+        });
+        chkAberr.addEventListener("change", () => {
+          state.aberrationOn = chkAberr.checked;
+          rebuildOpticalScene();
+        });
+
+        slNcore.addEventListener("input", () => {
+          state.nCore = parseFloat(slNcore.value);
+          if (state.nClad >= state.nCore) state.nClad = +(state.nCore - 0.02).toFixed(2);
+          syncUI();
+          rebuildOpticalScene();
+        });
+        slNclad.addEventListener("input", () => {
+          state.nClad = parseFloat(slNclad.value);
+          if (state.nClad >= state.nCore) state.nCore = +(state.nClad + 0.02).toFixed(2);
+          syncUI();
+          rebuildOpticalScene();
+        });
+        slBend.addEventListener("input", () => {
+          state.fiberBend = parseFloat(slBend.value);
+          rebuildFiberGeometry();
+          syncUI();
+          rebuildOpticalScene();
+        });
+
+        chkLabels.addEventListener("change", () => { state.showLabels = chkLabels.checked; });
+        chkNormals.addEventListener("change", () => { state.showNormals = chkNormals.checked; });
+        chkArcs.addEventListener("change", () => { state.showArcs = chkArcs.checked; });
+        chkScreen.addEventListener("change", () => { state.showScreen = chkScreen.checked; });
+        chkGrid.addEventListener("change", () => { state.showGrid = chkGrid.checked; });
+
+        camBtns.forEach((b) => b.addEventListener("click", () => setCameraView(b.dataset.cam)));
+        glowBtns.forEach((b) => b.addEventListener("click", () => {
+          state.glowScale = parseFloat(b.dataset.glow);
+          glowBtns.forEach((x) => x.classList.toggle("active", x === b));
+        }));
+
+        btnPulse.addEventListener("click", () => {
+          state.pulseActive = true;
+          state.pulseProgress = 0;
+          playWavelengthTone(state.lambda, false);
+        });
+
+        btnReset.addEventListener("click", () => {
+          const firstPreset = PRESET_DEFS[state.station][0];
+          if (firstPreset) firstPreset.fn();
+          if (state.station === "lens") rebuildLensGeometry();
+          if (state.station === "fiber") rebuildFiberGeometry();
+          syncUI();
+          rebuildOpticalScene();
+        });
+
+        btnLogAdd.addEventListener("click", addLogEntry);
+        btnRightLog.addEventListener("click", addLogEntry);
+        btnCsv.addEventListener("click", exportCSV);
+        btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+        btnAudio.addEventListener("click", () => {
+          state.audioOn = !state.audioOn;
+          btnAudio.classList.toggle("audio-on", state.audioOn);
+          btnAudio.setAttribute("aria-pressed", String(state.audioOn));
+          btnAudio.textContent = state.audioOn ? "🔊 Audio ON" : "🔇 Audio";
+          if (state.audioOn) playWavelengthTone(state.lambda, false);
+        });
+
+        btnModeChallenge.addEventListener("click", () => {
+          state.challengeMode = !state.challengeMode;
+          btnModeChallenge.classList.toggle("active", state.challengeMode);
+          challengeBox.classList.toggle("visible", state.challengeMode);
+          if (state.challengeMode) generateChallenge(state.chType);
+        });
+        chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+        btnChVerify.addEventListener("click", verifyChallenge);
+        btnChHint.addEventListener("click", () => chHint.classList.toggle("visible"));
+        btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+
+        bottomTabs.forEach((t) => t.addEventListener("click", () => {
+          const key = t.dataset.btab;
+          bottomTabs.forEach((x) => x.classList.toggle("active", x === t));
+          ["graphs", "equations", "history", "log"].forEach((p) => {
+            document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+          });
+        }));
+
+        document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          if (h === "alhazen") {
+            setStation("snell"); state.m1 = "air"; state.m2 = "bk7"; state.angleDeg = 0;
+          } else if (h === "snell") {
+            setStation("snell"); state.m1 = "water"; state.m2 = "air"; state.angleDeg = 52;
+          } else {
+            setStation("prism"); state.prismSrc = "white"; state.prismMat = "sf10"; state.prismRotDeg = 0; state.angleDeg = 48;
+          }
+          syncUI();
+          rebuildOpticalScene();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }));
+
+        function onResize() {
+          const w = Math.max(320, viewportEl.clientWidth);
+          const h = Math.max(460, viewportEl.clientHeight);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(viewportEl);
+        window.addEventListener("resize", onResize);
+
+        // Arranque inmediato y verificado
+        rebuildLensGeometry();
+        rebuildFiberGeometry();
+        setStation("snell");
+        setCameraView("orbital");
+        orbit.snapNow();
+        onResize();
+        requestAnimationFrame(animate);
+      }
+
+      bootWhenReady();
+    })();
+  </script>
+</body>
+</html>

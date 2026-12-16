@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Cantidad de Movimiento y Colisiones · Módulo 6</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta académica azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --navy: #1e40af;
+      --navy-dark: #1e3a8a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --primary-tint: #eff6ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #475569;
+      --text-strong: #0f172a;
+      --muted: #64748b;
+
+      /* Acentos semánticos */
+      --car-a: #2563eb;
+      --car-a-soft: #dbeafe;
+      --car-b: #d97706;
+      --car-b-soft: #fef3c7;
+      --total-color: #059669;
+      --total-soft: #d1fae5;
+      --energy-loss: #dc2626;
+      --success-bg: #f0fdf4;
+      --warning-bg: #fffbeb;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO PROFESIONAL
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--primary-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--primary-soft);
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 0.42rem 0.88rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.44rem 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .header-btn.active {
+      background: #3b82f6;
+      border-color: #93c5fd;
+    }
+
+    /* =========================================================
+       CONTENEDOR PRINCIPAL Y TARJETAS
+       ========================================================= */
+    main {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       RINCÓN HISTÓRICO: PADRES DE LA FÍSICA
+       ========================================================= */
+    .history-panel {
+      display: none;
+      overflow: hidden;
+      border-color: #bfdbfe;
+    }
+
+    .history-panel.visible {
+      display: block;
+    }
+
+    .history-panel-header {
+      background: linear-gradient(90deg, var(--primary-tint), #f8fafc);
+      padding: 0.8rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .history-panel-header h2 {
+      font-size: 0.98rem;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .scientist-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.85rem 1.15rem 0;
+    }
+
+    .scientist-tab {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.44rem 0.88rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .scientist-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .scientist-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .scientist-body {
+      padding: 1rem 1.15rem 1.15rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .scientist-meta {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.2rem;
+    }
+
+    .scientist-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 0.35rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.89rem;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+    }
+
+    .scientist-quote {
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--navy);
+      background: var(--primary-tint);
+      border-left: 3px solid var(--primary);
+      padding: 0.48rem 0.75rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* =========================================================
+       PANEL DE MODO RETO
+       ========================================================= */
+    .challenge-panel {
+      display: none;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem 1.15rem;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .challenge-panel.visible {
+      display: flex;
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .challenge-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .stat-pill {
+      background: var(--primary-tint);
+      color: var(--navy);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--primary-soft);
+    }
+
+    .challenge-prompt {
+      font-size: 0.92rem;
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .challenge-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .challenge-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.46rem 0.7rem;
+      font-size: 0.88rem;
+      width: 165px;
+      color: var(--text-strong);
+      outline: none;
+    }
+
+    .challenge-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .challenge-feedback {
+      font-size: 0.87rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .challenge-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .challenge-feedback.miss {
+      background: var(--warning-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* =========================================================
+       LAYOUT DOS COLUMNAS: IZQUIERDA CONTROLES, DERECHA LIENZO
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    /* =========================================================
+       PANEL IZQUIERDO DE CONTROLES
+       ========================================================= */
+    .controls-card {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.92rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-mini-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.32rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.38rem;
+    }
+
+    .preset-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.38rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-strong);
+      padding: 0.42rem 0.45rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .preset-btn.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .preset-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .car-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.78rem;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .car-panel.car-a {
+      border-left: 4px solid var(--car-a);
+    }
+
+    .car-panel.car-b {
+      border-left: 4px solid var(--car-b);
+    }
+
+    .car-panel-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.26rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+
+    .control-value.amber {
+      background: var(--car-b-soft);
+      color: #92400e;
+    }
+
+    .control-value.emerald {
+      background: var(--total-soft);
+      color: #065f46;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--primary-soft);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"].amber-slider {
+      background: var(--car-b-soft);
+    }
+
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      background: var(--car-b);
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .restitution-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--total-color);
+      text-align: right;
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      font-size: 0.81rem;
+      color: var(--text-strong);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .actions-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-spring {
+      grid-column: 1 / -1;
+      background: var(--total-color);
+      color: #ffffff;
+    }
+
+    .btn-spring:hover {
+      background: #047857;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.72rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-tint);
+      border-color: var(--primary);
+    }
+
+    /* =========================================================
+       COLUMNA DERECHA: LIENZO, TELEMETRÍA, BARRAS Y GRÁFICAS
+       ========================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--primary-tint);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Telemetría en vivo */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .telemetry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.72rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .telemetry-value {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-unit {
+      font-size: 0.71rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .telemetry-sub {
+      font-size: 0.69rem;
+      color: var(--total-color);
+      font-weight: 600;
+    }
+
+    /* Panel de Barras de Momento con Signo + Energía Cinética */
+    .bars-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1rem;
+    }
+
+    .bars-card {
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .bars-card h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Barra bidireccional con eje en 0 */
+    .signed-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .signed-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .signed-track {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    .signed-zero {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #64748b;
+      z-index: 2;
+    }
+
+    .signed-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      transition: left 0.05s linear, width 0.05s linear;
+    }
+
+    /* Barras de energía */
+    .energy-track {
+      width: 100%;
+      height: 13px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.06s linear;
+    }
+
+    /* Gráfica dinámica */
+    .chart-wrapper {
+      width: 100%;
+      height: 230px;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .chart-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .chart-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-strong);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.28rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .chart-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Tabla de Historial */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.58rem 0.72rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.54rem 0.72rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.2rem;
+    }
+
+    /* Panel desplegable de Ecuaciones */
+    details.equations-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.equations-card summary {
+      padding: 0.9rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.equations-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.equations-card summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    details.equations-card[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .equations-content {
+      padding: 1rem 1.15rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.79rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.42rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.01rem;
+      color: var(--navy);
+      margin: 0.22rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .bars-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .scientist-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      main {
+        padding: 0.8rem;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .canvas-wrapper {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="18" x2="22" y2="18" />
+            <rect x="4" y="10" width="6" height="6" rx="1.5" fill="#93c5fd" stroke="#ffffff" />
+            <rect x="14" y="10" width="6" height="6" rx="1.5" fill="#fde68a" stroke="#ffffff" />
+            <path d="M5 7h5m-1.5-1.5L10 7l-1.5 1.5" />
+            <path d="M19 7h-5m1.5-1.5L14 7l1.5 1.5" />
+          </svg>
+        </div>
+        <div>
+          <h1>Simulador de Cantidad de Movimiento y Colisiones</h1>
+          <p>Módulo 6 · Conservación del Momento Lineal, Impulso y Coeficiente de Restitución</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist" aria-label="Modo de simulación">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto</button>
+        </div>
+        <button id="btn-toggle-history" class="header-btn" aria-expanded="false">Padres de la Física</button>
+        <button id="btn-jump-equations" class="header-btn">Ecuaciones</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- RINCÓN HISTÓRICO: PADRES DE LA FÍSICA -->
+    <section id="history-panel" class="card history-panel" aria-label="Padres de la Física">
+      <div class="history-panel-header">
+        <h2>Rincón Histórico · Padres de la Física del Momento Lineal</h2>
+        <button id="btn-close-history" class="btn btn-outline">Ocultar panel</button>
+      </div>
+      <div class="scientist-tabs" role="tablist">
+        <button class="scientist-tab active" data-scientist="descartes">René Descartes (1644)</button>
+        <button class="scientist-tab" data-scientist="huygens">Christiaan Huygens (1669)</button>
+        <button class="scientist-tab" data-scientist="newton">Isaac Newton (1687)</button>
+        <button class="scientist-tab" data-scientist="chatelet">Émilie du Châtelet (1740)</button>
+      </div>
+      <div id="scientist-body" class="scientist-body"></div>
+    </section>
+
+    <!-- PANEL DE MODO RETO -->
+    <section id="challenge-panel" class="card challenge-panel" aria-live="polite">
+      <div class="challenge-top">
+        <div class="challenge-stats">
+          <span class="stat-pill">Desafío: <strong id="challenge-type-label">--</strong></span>
+          <span class="stat-pill">Aciertos: <strong id="hits-count">0</strong></span>
+          <span class="stat-pill">Intentos: <strong id="attempts-count">0</strong></span>
+        </div>
+        <button id="btn-new-challenge" class="btn btn-outline">Nuevo Reto</button>
+      </div>
+      <p id="challenge-prompt" class="challenge-prompt"></p>
+      <div id="challenge-controls" class="challenge-controls"></div>
+      <div id="challenge-feedback" class="challenge-feedback">
+        Usa la ley de conservación del momento lineal para resolver el desafío.
+      </div>
+    </section>
+
+    <!-- WORKSPACE DOS COLUMNAS -->
+    <section class="workspace">
+      <!-- PANEL IZQUIERDO DE CONTROLES -->
+      <aside class="card controls-card" aria-label="Controles de parámetros">
+        <h2>Parámetros y Experimentos</h2>
+
+        <!-- Presets rápidos -->
+        <div>
+          <div class="section-mini-title">Experimentos Clásicos</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="billiards">Billar (Elástico)</button>
+            <button class="preset-btn" data-preset="inelastic">Inelástico (Se pegan)</button>
+            <button class="preset-btn" data-preset="goliath">Goliat vs. David</button>
+            <button class="preset-btn" data-preset="headon">Choque Frontal</button>
+            <button class="preset-btn span-2" data-preset="explosion">Explosión / Retroceso (p = 0)</button>
+          </div>
+        </div>
+
+        <!-- Carro A -->
+        <div class="car-panel car-a">
+          <div class="car-panel-title" style="color:var(--car-a);">
+            <span>Carro A (Azul)</span>
+            <span id="lbl-pa-init">p₁ = +8.0 kg·m/s</span>
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="slider-m1">Masa A (m₁)</label>
+              <span id="val-m1" class="control-value">2.0 kg</span>
+            </div>
+            <input id="slider-m1" type="range" min="0.5" max="10" step="0.5" value="2.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="slider-v1">Velocidad inicial A (v₁)</label>
+              <span id="val-v1" class="control-value">+4.0 m/s</span>
+            </div>
+            <input id="slider-v1" type="range" min="-6" max="6" step="0.5" value="4.0" />
+          </div>
+        </div>
+
+        <!-- Carro B -->
+        <div class="car-panel car-b">
+          <div class="car-panel-title" style="color:var(--car-b);">
+            <span>Carro B (Ámbar)</span>
+            <span id="lbl-pb-init">p₂ = 0.0 kg·m/s</span>
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="slider-m2">Masa B (m₂)</label>
+              <span id="val-m2" class="control-value amber">2.0 kg</span>
+            </div>
+            <input id="slider-m2" class="amber-slider" type="range" min="0.5" max="10" step="0.5" value="2.0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="slider-v2">Velocidad inicial B (v₂)</label>
+              <span id="val-v2" class="control-value amber">0.0 m/s</span>
+            </div>
+            <input id="slider-v2" class="amber-slider" type="range" min="-6" max="6" step="0.5" value="0.0" />
+          </div>
+        </div>
+
+        <!-- Coeficiente de restitución -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-e">Coef. de restitución (e)</label>
+            <span id="val-e" class="control-value emerald">1.00</span>
+          </div>
+          <input id="slider-e" type="range" min="0" max="1" step="0.05" value="1.00" />
+          <div id="restitution-tag" class="restitution-tag">Perfectamente Elástico</div>
+        </div>
+
+        <!-- Velocidad de reproducción -->
+        <div>
+          <div class="section-mini-title">Velocidad de reproducción</div>
+          <div class="preset-grid-3">
+            <button class="preset-btn active" data-speed="1">1x</button>
+            <button class="preset-btn" data-speed="0.5">0.5x</button>
+            <button class="preset-btn" data-speed="0.25">0.25x</button>
+          </div>
+        </div>
+
+        <!-- Opciones visuales -->
+        <div class="toggles-group">
+          <label class="toggle-item">
+            <input id="chk-walls" type="checkbox" checked />
+            <span>Paredes reflectoras en los extremos</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-vel" type="checkbox" checked />
+            <span>Vectores de Velocidad (v₁, v₂)</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-mom" type="checkbox" checked />
+            <span>Vectores de Momento (p₁, p₂)</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-cm" type="checkbox" checked />
+            <span>Centro de Masa (CM) y vector v_CM</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-impact" type="checkbox" checked />
+            <span>Efecto de impacto y flechas de Impulso (J)</span>
+          </label>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="actions-group">
+          <button id="btn-play" class="btn btn-primary">Iniciar</button>
+          <button id="btn-step" class="btn btn-secondary">Paso a paso</button>
+          <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+          <button id="btn-spring" class="btn btn-spring">Activar Resorte (Explosión / Retroceso)</button>
+        </div>
+      </aside>
+
+      <!-- COLUMNA DERECHA: LIENZO, TELEMETRÍA, BARRAS, GRÁFICAS E HISTORIAL -->
+      <div class="stage-column">
+        <!-- Lienzo principal HiDPI -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span>Riel de Aire sin Fricción (−5 m a +5 m)</span>
+              <span class="hint-badge">Arrastra los carros en pausa para mover su posición inicial</span>
+            </div>
+            <span id="sim-clock-badge" class="hint-badge" style="background:#f1f5f9;color:#334155;border-color:#cbd5e1;">t = 0.00 s</span>
+          </div>
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Riel de aire interactivo con dos carros"></canvas>
+          </div>
+        </div>
+
+        <!-- Telemetría en vivo -->
+        <div class="telemetry-grid" aria-label="Telemetría en vivo">
+          <div class="telemetry-card">
+            <span class="telemetry-label">Momento A (p₁)</span>
+            <span class="telemetry-value" style="color:var(--car-a);"><span id="tel-p1">+8.00</span><span class="telemetry-unit">kg·m/s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Momento B (p₂)</span>
+            <span class="telemetry-value" style="color:var(--car-b);"><span id="tel-p2">0.00</span><span class="telemetry-unit">kg·m/s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Momento Total</span>
+            <span class="telemetry-value" style="color:var(--total-color);"><span id="tel-ptot">+8.00</span><span class="telemetry-unit">kg·m/s</span></span>
+            <span id="tel-pcons" class="telemetry-sub">p_antes = p_después</span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Impulso |J|</span>
+            <span class="telemetry-value"><span id="tel-j">0.00</span><span class="telemetry-unit">N·s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Energía Ec</span>
+            <span class="telemetry-value"><span id="tel-ec">16.0</span><span class="telemetry-unit">J</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">% Ec Conservada</span>
+            <span class="telemetry-value" style="color:var(--total-color);"><span id="tel-ecpct">100</span><span class="telemetry-unit">%</span></span>
+          </div>
+        </div>
+
+        <!-- Barras de Momento con Signo + Barras de Energía Cinética -->
+        <div class="bars-grid">
+          <div class="card bars-card">
+            <h3>
+              <span>Barras de Momento con Signo (Eje en 0)</span>
+              <span style="font-size:0.72rem;color:var(--muted);">← (−) | (+) →</span>
+            </h3>
+
+            <div class="signed-bar-row">
+              <div class="signed-bar-meta">
+                <span style="color:var(--car-a);">p₁ (Carro A)</span>
+                <span id="btxt-p1">+8.00 kg·m/s</span>
+              </div>
+              <div class="signed-track">
+                <div class="signed-zero"></div>
+                <div id="bfill-p1" class="signed-fill" style="background:var(--car-a);"></div>
+              </div>
+            </div>
+
+            <div class="signed-bar-row">
+              <div class="signed-bar-meta">
+                <span style="color:var(--car-b);">p₂ (Carro B)</span>
+                <span id="btxt-p2">0.00 kg·m/s</span>
+              </div>
+              <div class="signed-track">
+                <div class="signed-zero"></div>
+                <div id="bfill-p2" class="signed-fill" style="background:var(--car-b);"></div>
+              </div>
+            </div>
+
+            <div class="signed-bar-row">
+              <div class="signed-bar-meta">
+                <span style="color:var(--total-color);">p_total = p₁ + p₂</span>
+                <span id="btxt-ptot">+8.00 kg·m/s</span>
+              </div>
+              <div class="signed-track">
+                <div class="signed-zero"></div>
+                <div id="bfill-ptot" class="signed-fill" style="background:var(--total-color);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card bars-card">
+            <h3><span>Energía Cinética (Inicial vs. Actual)</span></h3>
+
+            <div class="signed-bar-row">
+              <div class="signed-bar-meta">
+                <span>Ec Inicial (antes)</span>
+                <span id="btxt-ec0">16.0 J</span>
+              </div>
+              <div class="energy-track">
+                <div id="bfill-ec0" class="energy-fill" style="background:#94a3b8;width:100%;"></div>
+              </div>
+            </div>
+
+            <div class="signed-bar-row">
+              <div class="signed-bar-meta">
+                <span style="color:var(--primary);">Ec Actual (sistema)</span>
+                <span id="btxt-ec">16.0 J</span>
+              </div>
+              <div class="energy-track">
+                <div id="bfill-ec" class="energy-fill" style="background:var(--primary);width:100%;"></div>
+              </div>
+            </div>
+
+            <div class="signed-bar-row">
+              <div class="signed-bar-meta">
+                <span style="color:var(--energy-loss);">Disipada (ΔEc)</span>
+                <span id="btxt-loss">0.0 J</span>
+              </div>
+              <div class="energy-track">
+                <div id="bfill-loss" class="energy-fill" style="background:var(--energy-loss);width:0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfica Dinámica con 3 pestañas -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">Gráfica en Tiempo Real</div>
+            <div class="chart-toggle" role="tablist">
+              <button class="chart-btn active" data-chart="p">Momento p(t)</button>
+              <button class="chart-btn" data-chart="v">Velocidad v(t)</button>
+              <button class="chart-btn" data-chart="ec">Energía Ec(t)</button>
+            </div>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráfica en tiempo real de momento, velocidad o energía"></canvas>
+          </div>
+        </div>
+
+        <!-- Tabla de Historial Comparativo -->
+        <div class="card">
+          <div class="section-header">
+            <h3>Historial Comparativo de Colisiones</h3>
+            <button id="btn-clear-history" class="btn btn-outline">Limpiar historial</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Tipo (e)</th>
+                  <th>m₁ / m₂ (kg)</th>
+                  <th>v₁, v₂ antes (m/s)</th>
+                  <th>v₁', v₂' después (m/s)</th>
+                  <th>p_total (kg·m/s)</th>
+                  <th>Impulso |J| (N·s)</th>
+                  <th>% Ec cons.</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr class="empty-row">
+                  <td colspan="8">Aún no se han registrado colisiones. Inicia una simulación para ver el análisis antes/después.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DESPLEGABLE DE ECUACIONES -->
+    <details id="equations-details" class="equations-card">
+      <summary>Ecuaciones Fundamentales: Momento Lineal, Impulso y Colisiones 1D</summary>
+      <div class="equations-content">
+        <div class="eq-box">
+          <h4>Cantidad de Movimiento y Conservación</h4>
+          <p class="eq-formula">p = m · v</p>
+          <p class="eq-formula">p_total = m₁·v₁ + m₂·v₂ = m₁·v₁' + m₂·v₂'</p>
+          <p class="eq-note">Es una magnitud vectorial: su signo (+ o −) indica la dirección. En un sistema aislado se conserva en todo choque.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Impulso y Tercera Ley de Newton</h4>
+          <p class="eq-formula">J = F_prom · Δt = Δp = m·(v' − v)</p>
+          <p class="eq-formula">J₁ = −J₂ (Acción y Reacción)</p>
+          <p class="eq-note">El impulso que recibe el Carro A es exactamente igual en magnitud y opuesto en sentido al que recibe el Carro B.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Coeficiente de Restitución (e)</h4>
+          <p class="eq-formula">e = −(v₂' − v₁') / (v₂ − v₁)</p>
+          <p class="eq-formula">v₁' = [m₁v₁ + m₂v₂ − m₂e(v₁ − v₂)] / (m₁ + m₂)</p>
+          <p class="eq-formula">v₂' = [m₁v₁ + m₂v₂ + m₁e(v₁ − v₂)] / (m₁ + m₂)</p>
+          <p class="eq-note">e = 1: choque elástico (conserva Ec). e = 0: perfectamente inelástico (se pegan y máxima pérdida de Ec).</p>
+        </div>
+        <div class="eq-box">
+          <h4>Centro de Masa y Energía Cinética</h4>
+          <p class="eq-formula">x_CM = (m₁x₁ + m₂x₂) / (m₁ + m₂)</p>
+          <p class="eq-formula">v_CM = (m₁v₁ + m₂v₂) / (m₁ + m₂) = p_total / (m₁ + m₂)</p>
+          <p class="eq-formula">E_c = ½·m₁·v₁² + ½·m₂·v₂²</p>
+          <p class="eq-note">Sin fuerzas externas, el Centro de Masa se desplaza siempre a velocidad constante antes y después del choque.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         CONSTANTES DEL RIEL (-5 m a +5 m)
+         ========================================================= */
+      const RAIL_MIN = -5.0;
+      const RAIL_MAX = 5.0;
+
+      const PRESETS = {
+        billiards: { x1: -2.6, x2: 1.0, m1: 2.0, v1: 4.0, m2: 2.0, v2: 0.0, e: 1.0 },
+        inelastic: { x1: -2.8, x2: 0.8, m1: 3.0, v1: 4.0, m2: 2.0, v2: 0.0, e: 0.0 },
+        goliath:   { x1: -2.8, x2: 0.8, m1: 8.0, v1: 3.0, m2: 1.0, v2: 0.0, e: 1.0 },
+        headon:    { x1: -2.8, x2: 2.8, m1: 2.0, v1: 4.0, m2: 2.0, v2: -4.0, e: 1.0 },
+        explosion: { x1: -0.45, x2: 0.45, m1: 2.0, v1: 0.0, m2: 6.0, v2: 0.0, e: 1.0 }
+      };
+
+      /* =========================================================
+         RINCÓN HISTÓRICO: PADRES DE LA FÍSICA
+         ========================================================= */
+      const SCIENTISTS = {
+        descartes: {
+          era: "1644 · Principia Philosophiae",
+          title: "René Descartes: La primera idea de conservación del movimiento",
+          desc: "Descartes propuso que la 'cantidad de movimiento' total del universo se conserva siempre constante. Sin embargo, al considerarla solo como un número positivo (m·|v|) sin signo vectorial, sus reglas fallaban en choques frontales donde dos cuerpos iguales se detienen.",
+          quote: "«Dios conserva siempre en el universo la misma cantidad de movimiento.»",
+          actionLabel: "Probar choque frontal (signo vectorial)",
+          actionFn: () => {
+            exitMysteryIfNeeded();
+            setMode("free");
+            applyPreset("headon");
+            state.e = 0.0;
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        },
+        huygens: {
+          era: "1669 · De Motu Corporum ex Percussione",
+          title: "Christiaan Huygens: Choques elásticos y dirección del momento",
+          desc: "Huygens corrigió a Descartes al demostrar que el momento tiene signo según su dirección y resolvió matemáticamente las colisiones perfectamente elásticas. Mostró que en un choque de billar entre masas iguales, los cuerpos intercambian exactamente sus velocidades.",
+          quote: "«La suma de los productos de las masas por sus velocidades, tomadas con su signo, es igual antes y después del choque.»",
+          actionLabel: "Recrear choque de Billar (Huygens)",
+          actionFn: () => {
+            exitMysteryIfNeeded();
+            setMode("free");
+            applyPreset("billiards");
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        },
+        newton: {
+          era: "1687 · Principia Mathematica",
+          title: "Isaac Newton: Momento p = mv, Impulso y Coeficiente de Restitución",
+          desc: "Newton definió formalmente la cantidad de movimiento (p = m·v) y formuló su Segunda Ley como F = Δp/Δt. Gracias a su Tercera Ley (acción-reacción), durante un choque ambos carros experimentan impulsos iguales y opuestos (J₁ = −J₂). También midió experimentalmente el coeficiente de restitución e.",
+          quote: "«El cambio de movimiento es proporcional a la fuerza motriz impresa y ocurre en la dirección de la línea recta en que actúa.»",
+          actionLabel: "Simular Impulso Acción-Reacción",
+          actionFn: () => {
+            exitMysteryIfNeeded();
+            setMode("free");
+            applyPreset("goliath");
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        },
+        chatelet: {
+          era: "1740 · Institutions de Physique",
+          title: "Émilie du Châtelet: Momento (mv) vs. Energía Cinética (½mv²)",
+          desc: "Du Châtelet aclaró la diferencia fundamental entre cantidad de movimiento (que siempre se conserva en choques aislados) y energía cinética (que se transforma en calor y deformación en choques inelásticos). Observa cómo en un choque inelástico p_total no cambia, pero Ec cae bruscamente.",
+          quote: "«Es indispensable distinguir entre la cantidad de movimiento y la fuerza viva (energía cinética).»",
+          actionLabel: "Comparar p vs Ec (Choque Inelástico)",
+          actionFn: () => {
+            exitMysteryIfNeeded();
+            setMode("free");
+            applyPreset("inelastic");
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        }
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      const state = {
+        mode: "free", // "free" | "challenge"
+        activePreset: "billiards",
+
+        // Parámetros iniciales
+        x1Init: -2.6,
+        x2Init: 1.0,
+        m1: 2.0,
+        v1Init: 4.0,
+        m2: 2.0,
+        v2Init: 0.0,
+        e: 1.0,
+        timeScale: 1.0,
+
+        // Estado dinámico actual
+        x1: -2.6,
+        v1: 4.0,
+        x2: 1.0,
+        v2: 0.0,
+        t: 0.0,
+        ecInit: 16.0,
+        lastImpulse: 0.0,
+        impactFlash: 0.0, // 0..1 para efecto visual
+        impactX: 0.0,
+        impactJ: 0.0, // impulso sobre A
+        hasCollided: false,
+
+        // Opciones visuales
+        walls: true,
+        showVel: true,
+        showMom: true,
+        showCM: true,
+        showImpact: true,
+        chartMode: "p", // "p" | "v" | "ec"
+
+        // Animación e interacción
+        isRunning: false,
+        lastTs: null,
+        rafId: null,
+        draggingCar: null, // "A" | "B" | null
+
+        samples: [],
+        history: [],
+
+        // Modo reto
+        challenge: null,
+        hideMassB: false,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const btnToggleHistory = document.getElementById("btn-toggle-history");
+      const btnCloseHistory = document.getElementById("btn-close-history");
+      const btnJumpEquations = document.getElementById("btn-jump-equations");
+      const equationsDetails = document.getElementById("equations-details");
+
+      const historyPanel = document.getElementById("history-panel");
+      const scientistTabs = document.querySelectorAll(".scientist-tab");
+      const scientistBody = document.getElementById("scientist-body");
+
+      const challengePanel = document.getElementById("challenge-panel");
+      const challengeTypeLabel = document.getElementById("challenge-type-label");
+      const hitsCountEl = document.getElementById("hits-count");
+      const attemptsCountEl = document.getElementById("attempts-count");
+      const challengePromptEl = document.getElementById("challenge-prompt");
+      const challengeControlsEl = document.getElementById("challenge-controls");
+      const challengeFeedbackEl = document.getElementById("challenge-feedback");
+      const btnNewChallenge = document.getElementById("btn-new-challenge");
+
+      const presetBtns = document.querySelectorAll(".preset-btn[data-preset]");
+      const speedBtns = document.querySelectorAll(".preset-btn[data-speed]");
+
+      const sliderM1 = document.getElementById("slider-m1");
+      const sliderV1 = document.getElementById("slider-v1");
+      const sliderM2 = document.getElementById("slider-m2");
+      const sliderV2 = document.getElementById("slider-v2");
+      const sliderE = document.getElementById("slider-e");
+
+      const valM1 = document.getElementById("val-m1");
+      const valV1 = document.getElementById("val-v1");
+      const valM2 = document.getElementById("val-m2");
+      const valV2 = document.getElementById("val-v2");
+      const valE = document.getElementById("val-e");
+      const lblPaInit = document.getElementById("lbl-pa-init");
+      const lblPbInit = document.getElementById("lbl-pb-init");
+      const restitutionTag = document.getElementById("restitution-tag");
+
+      const chkWalls = document.getElementById("chk-walls");
+      const chkVel = document.getElementById("chk-vel");
+      const chkMom = document.getElementById("chk-mom");
+      const chkCM = document.getElementById("chk-cm");
+      const chkImpact = document.getElementById("chk-impact");
+
+      const btnPlay = document.getElementById("btn-play");
+      const btnStep = document.getElementById("btn-step");
+      const btnReset = document.getElementById("btn-reset");
+      const btnSpring = document.getElementById("btn-spring");
+
+      const simClockBadge = document.getElementById("sim-clock-badge");
+      const telP1 = document.getElementById("tel-p1");
+      const telP2 = document.getElementById("tel-p2");
+      const telPtot = document.getElementById("tel-ptot");
+      const telJ = document.getElementById("tel-j");
+      const telEc = document.getElementById("tel-ec");
+      const telEcPct = document.getElementById("tel-ecpct");
+
+      const btxtP1 = document.getElementById("btxt-p1");
+      const btxtP2 = document.getElementById("btxt-p2");
+      const btxtPtot = document.getElementById("btxt-ptot");
+      const bfillP1 = document.getElementById("bfill-p1");
+      const bfillP2 = document.getElementById("bfill-p2");
+      const bfillPtot = document.getElementById("bfill-ptot");
+
+      const btxtEc0 = document.getElementById("btxt-ec0");
+      const btxtEc = document.getElementById("btxt-ec");
+      const btxtLoss = document.getElementById("btxt-loss");
+      const bfillEc = document.getElementById("bfill-ec");
+      const bfillLoss = document.getElementById("bfill-loss");
+
+      const chartBtns = document.querySelectorAll(".chart-btn");
+      const historyTbody = document.getElementById("history-tbody");
+      const btnClearHistory = document.getElementById("btn-clear-history");
+
+      /* =========================================================
+         UTILIDADES FÍSICAS Y GEOMÉTRICAS
+         ========================================================= */
+      function getCarHalfWidthMeters(mass) {
+        // Ancho físico en metros escalado ligeramente con la masa (0.34 m a 0.56 m)
+        return 0.30 + Math.cbrt(mass) * 0.11;
+      }
+
+      function formatSigned(val, decimals = 2) {
+        const s = val.toFixed(decimals);
+        return val > 0.0005 ? `+${s}` : s;
+      }
+
+      function getCollisionTypeLabel(e) {
+        if (e <= 0.01) return "Perfectamente Inelástico";
+        if (e >= 0.99) return "Perfectamente Elástico";
+        return "Parcialmente Inelástico";
+      }
+
+      function computeStateMetrics() {
+        const p1 = state.m1 * state.v1;
+        const p2 = state.m2 * state.v2;
+        const pTot = p1 + p2;
+        const ec1 = 0.5 * state.m1 * state.v1 * state.v1;
+        const ec2 = 0.5 * state.m2 * state.v2 * state.v2;
+        const ecTot = ec1 + ec2;
+        const xCM = (state.m1 * state.x1 + state.m2 * state.x2) / (state.m1 + state.m2);
+        const vCM = pTot / (state.m1 + state.m2);
+        return { p1, p2, pTot, ec1, ec2, ecTot, xCM, vCM };
+      }
+
+      /* =========================================================
+         MOTOR FÍSICO 1D EXACTO (RESOLUCIÓN POR TIEMPO DE IMPACTO)
+         ========================================================= */
+      function stepPhysics(dtSim) {
+        let remaining = dtSim;
+        const hw1 = getCarHalfWidthMeters(state.m1);
+        const hw2 = getCarHalfWidthMeters(state.m2);
+        const minDist = hw1 + hw2;
+
+        // Desvanecer efecto visual de impacto
+        if (state.impactFlash > 0) {
+          state.impactFlash = Math.max(0, state.impactFlash - dtSim * 1.4);
+        }
+
+        let guard = 0;
+        while (remaining > 1e-6 && guard < 8) {
+          guard++;
+          let tEvent = remaining;
+          let eventType = "none";
+
+          // 1. Tiempo hasta colisión entre Carro A (izquierda) y Carro B (derecha)
+          const gap = (state.x2 - state.x1) - minDist;
+          const vRel = state.v1 - state.v2; // positivo si se acercan
+          if (vRel > 1e-6) {
+            const tCol = gap / vRel;
+            if (tCol >= -1e-6 && tCol < tEvent) {
+              tEvent = Math.max(0, tCol);
+              eventType = "car-car";
+            }
+          }
+
+          // 2. Tiempo hasta paredes reflectoras (si están activadas)
+          if (state.walls) {
+            if (state.v1 < -1e-6) {
+              const tW1 = (RAIL_MIN + hw1 - state.x1) / state.v1;
+              if (tW1 >= -1e-6 && tW1 < tEvent) {
+                tEvent = Math.max(0, tW1);
+                eventType = "wall-left";
+              }
+            }
+            if (state.v2 > 1e-6) {
+              const tW2 = (RAIL_MAX - hw2 - state.x2) / state.v2;
+              if (tW2 >= -1e-6 && tW2 < tEvent) {
+                tEvent = Math.max(0, tW2);
+                eventType = "wall-right";
+              }
+            }
+          }
+
+          // Avanzar posiciones hasta el evento
+          state.x1 += state.v1 * tEvent;
+          state.x2 += state.v2 * tEvent;
+          state.t += tEvent;
+          remaining -= tEvent;
+
+          // Resolver el evento
+          if (eventType === "car-car") {
+            resolveCarCollision();
+            // Asegurar separación exacta sin solapamiento
+            const mid = (state.x1 + hw1 + state.x2 - hw2) / 2;
+            state.x1 = mid - hw1;
+            state.x2 = mid + hw2;
+          } else if (eventType === "wall-left") {
+            state.x1 = RAIL_MIN + hw1;
+            state.v1 = Math.abs(state.v1);
+          } else if (eventType === "wall-right") {
+            state.x2 = RAIL_MAX - hw2;
+            state.v2 = -Math.abs(state.v2);
+          }
+        }
+
+        // Registrar muestra para gráficas
+        const m = computeStateMetrics();
+        state.samples.push({
+          t: state.t,
+          p1: m.p1,
+          p2: m.p2,
+          pTot: m.pTot,
+          v1: state.v1,
+          v2: state.v2,
+          vCM: m.vCM,
+          ec1: m.ec1,
+          ec2: m.ec2,
+          ecTot: m.ecTot
+        });
+        if (state.samples.length > 500) state.samples.shift();
+      }
+
+      function resolveCarCollision() {
+        const m1 = state.m1;
+        const m2 = state.m2;
+        const v1 = state.v1;
+        const v2 = state.v2;
+        const e = state.e;
+
+        const ecBefore = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
+
+        // Fórmulas analíticas exactas
+        const v1After = (m1 * v1 + m2 * v2 - m2 * e * (v1 - v2)) / (m1 + m2);
+        const v2After = (m1 * v1 + m2 * v2 + m1 * e * (v1 - v2)) / (m1 + m2);
+
+        const J1 = m1 * (v1After - v1); // Impulso sobre A
+        const ecAfter = 0.5 * m1 * v1After * v1After + 0.5 * m2 * v2After * v2After;
+        const pctCons = ecBefore > 1e-6 ? (ecAfter / ecBefore) * 100 : 100;
+
+        state.v1 = v1After;
+        state.v2 = v2After;
+        state.lastImpulse = Math.abs(J1);
+        state.impactJ = J1;
+        state.impactX = state.x1 + getCarHalfWidthMeters(m1);
+        state.impactFlash = 1.0;
+        state.hasCollided = true;
+
+        // Registrar en historial comparativo
+        state.history.push({
+          e: e,
+          m1,
+          m2Str: state.hideMassB ? "?" : m2.toFixed(1),
+          v1Before: v1,
+          v2Before: v2,
+          v1After,
+          v2After,
+          pTot: m1 * v1 + m2 * v2,
+          absJ: Math.abs(J1),
+          pctCons
+        });
+        renderHistoryTable();
+
+        // Evaluar Reto 3 (Detención Total) automáticamente al chocar
+        if (state.mode === "challenge" && state.challenge && state.challenge.type === 3 && !state.challenge.resolved) {
+          evaluateStopChallenge();
+        }
+      }
+
+      function triggerSpringExplosion() {
+        // Colocar juntos en el centro y aplicar impulso interno J_int conservando p_total = 0
+        const hw1 = getCarHalfWidthMeters(state.m1);
+        const hw2 = getCarHalfWidthMeters(state.m2);
+        resetSimulation();
+        state.x1 = -hw1 - 0.02;
+        state.x2 = hw2 + 0.02;
+
+        // Impulso interno de 12 N·s
+        const Jint = 12.0;
+        state.v1 = -Jint / state.m1;
+        state.v2 = Jint / state.m2;
+        state.ecInit = 0.5 * state.m1 * state.v1 * state.v1 + 0.5 * state.m2 * state.v2 * state.v2;
+        state.lastImpulse = Jint;
+        state.impactJ = -Jint;
+        state.impactX = 0;
+        state.impactFlash = 1.0;
+
+        startSimulation();
+      }
+
+      /* =========================================================
+         PROYECCIÓN CANVAS Y ARRASTRE DIRECTO DE CARROS
+         ========================================================= */
+      const PAD = { left: 46, right: 46, top: 28, bottom: 52 };
+
+      function getCanvasProjection() {
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        const railW = Math.max(100, w - PAD.left - PAD.right);
+        const railY = h - PAD.bottom - 30;
+        return {
+          w,
+          h,
+          railW,
+          railY,
+          ppm: railW / (RAIL_MAX - RAIL_MIN),
+          toPxX: (xm) => PAD.left + ((xm - RAIL_MIN) / (RAIL_MAX - RAIL_MIN)) * railW,
+          toWorldX: (px) => RAIL_MIN + ((px - PAD.left) / railW) * (RAIL_MAX - RAIL_MIN)
+        };
+      }
+
+      function getPointerPos(evt) {
+        const rect = simCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function onPointerDown(evt) {
+        if (state.isRunning) return;
+        const pt = getPointerPos(evt);
+        const proj = getCanvasProjection();
+        const x1Px = proj.toPxX(state.x1);
+        const x2Px = proj.toPxX(state.x2);
+        const carY = proj.railY - 26;
+
+        const hw1Px = getCarHalfWidthMeters(state.m1) * proj.ppm;
+        const hw2Px = getCarHalfWidthMeters(state.m2) * proj.ppm;
+
+        if (Math.abs(pt.x - x1Px) <= hw1Px + 8 && Math.abs(pt.y - carY) <= 32) {
+          state.draggingCar = "A";
+        } else if (Math.abs(pt.x - x2Px) <= hw2Px + 8 && Math.abs(pt.y - carY) <= 32) {
+          state.draggingCar = "B";
+        }
+      }
+
+      function onPointerMove(evt) {
+        if (!state.draggingCar) return;
+        evt.preventDefault();
+        const pt = getPointerPos(evt);
+        const proj = getCanvasProjection();
+        const wx = proj.toWorldX(pt.x);
+        const hw1 = getCarHalfWidthMeters(state.m1);
+        const hw2 = getCarHalfWidthMeters(state.m2);
+
+        if (state.draggingCar === "A") {
+          const maxA = state.x2 - hw1 - hw2 - 0.05;
+          state.x1Init = Math.max(RAIL_MIN + hw1, Math.min(maxA, wx));
+          state.x1 = state.x1Init;
+        } else {
+          const minB = state.x1 + hw1 + hw2 + 0.05;
+          state.x2Init = Math.min(RAIL_MAX - hw2, Math.max(minB, wx));
+          state.x2 = state.x2Init;
+        }
+        drawSim();
+      }
+
+      function onPointerUp() {
+        state.draggingCar = null;
+      }
+
+      /* =========================================================
+         DIBUJO DEL LIENZO PRINCIPAL HiDPI
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+        chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawSim();
+        drawChart();
+      }
+
+      function drawSim() {
+        const proj = getCanvasProjection();
+        const { w, h, railY, ppm, toPxX } = proj;
+
+        simCtx.clearRect(0, 0, w, h);
+        const bgGrad = simCtx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, "#f8fafc");
+        bgGrad.addColorStop(1, "#ffffff");
+        simCtx.fillStyle = bgGrad;
+        simCtx.fillRect(0, 0, w, h);
+
+        // 1. Soportes metálicos del riel de aire
+        const leftX = toPxX(RAIL_MIN);
+        const rightX = toPxX(RAIL_MAX);
+        simCtx.fillStyle = "#94a3b8";
+        simCtx.fillRect(leftX + 18, railY + 14, 14, h - railY - 22);
+        simCtx.fillRect(rightX - 32, railY + 14, 14, h - railY - 22);
+
+        // Barra principal del riel
+        const railGrad = simCtx.createLinearGradient(0, railY, 0, railY + 16);
+        railGrad.addColorStop(0, "#cbd5e1");
+        railGrad.addColorStop(0.5, "#e2e8f0");
+        railGrad.addColorStop(1, "#94a3b8");
+        simCtx.fillStyle = railGrad;
+        simCtx.strokeStyle = "#64748b";
+        simCtx.lineWidth = 1.4;
+        simCtx.fillRect(leftX, railY, rightX - leftX, 14);
+        simCtx.strokeRect(leftX, railY, rightX - leftX, 14);
+
+        // 2. Regla graduada (-5 m a +5 m)
+        simCtx.save();
+        simCtx.strokeStyle = "#475569";
+        simCtx.fillStyle = "#475569";
+        simCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        for (let xm = RAIL_MIN; xm <= RAIL_MAX; xm += 1) {
+          const px = toPxX(xm);
+          simCtx.beginPath();
+          simCtx.moveTo(px, railY + 14);
+          simCtx.lineTo(px, railY + 23);
+          simCtx.stroke();
+          simCtx.fillText(`${xm > 0 ? "+" : ""}${xm}m`, px, railY + 36);
+        }
+        simCtx.restore();
+
+        // 3. Paredes reflectoras en los extremos
+        if (state.walls) {
+          simCtx.fillStyle = "#334155";
+          simCtx.fillRect(leftX - 10, railY - 70, 10, 84);
+          simCtx.fillRect(rightX, railY - 70, 10, 84);
+        }
+
+        // 4. Dibujo de Carro A y Carro B
+        const m = computeStateMetrics();
+        drawCar(simCtx, proj, state.x1, state.v1, state.m1, "A", "#2563eb", "#1e40af", false);
+        drawCar(simCtx, proj, state.x2, state.v2, state.m2, "B", "#d97706", "#b45309", state.hideMassB);
+
+        // 5. Marcador de Centro de Masa (CM) y su vector v_CM
+        if (state.showCM) {
+          const cmX = toPxX(m.xCM);
+          const cmY = railY - 88;
+          simCtx.save();
+          simCtx.setLineDash([4, 4]);
+          simCtx.strokeStyle = "rgba(5, 150, 105, 0.5)";
+          simCtx.beginPath();
+          simCtx.moveTo(cmX, cmY);
+          simCtx.lineTo(cmX, railY);
+          simCtx.stroke();
+          simCtx.setLineDash([]);
+
+          // Símbolo de Centro de Masa
+          simCtx.beginPath();
+          simCtx.arc(cmX, cmY, 7, 0, Math.PI * 2);
+          simCtx.fillStyle = "#ffffff";
+          simCtx.fill();
+          simCtx.lineWidth = 2;
+          simCtx.strokeStyle = "#059669";
+          simCtx.stroke();
+
+          simCtx.beginPath();
+          simCtx.moveTo(cmX, cmY);
+          simCtx.arc(cmX, cmY, 7, 0, Math.PI / 2);
+          simCtx.moveTo(cmX, cmY);
+          simCtx.arc(cmX, cmY, 7, Math.PI, (3 * Math.PI) / 2);
+          simCtx.fillStyle = "#059669";
+          simCtx.fill();
+
+          simCtx.fillStyle = "#065f46";
+          simCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(`CM (v=${formatSigned(m.vCM, 2)})`, cmX, cmY - 14);
+
+          if (Math.abs(m.vCM) > 0.08) {
+            const vLen = Math.min(75, Math.abs(m.vCM) * 14);
+            drawArrow(simCtx, cmX, cmY, cmX + Math.sign(m.vCM) * vLen, cmY, "#059669", "v_CM");
+          }
+          simCtx.restore();
+        }
+
+        // 6. Efecto visual de impacto y flechas temporales de Impulso J1 y J2
+        if (state.showImpact && state.impactFlash > 0.02) {
+          const ix = toPxX(state.impactX);
+          const iy = railY - 26;
+          simCtx.save();
+          simCtx.globalAlpha = state.impactFlash;
+          simCtx.beginPath();
+          simCtx.arc(ix, iy, 12 + (1 - state.impactFlash) * 28, 0, Math.PI * 2);
+          simCtx.strokeStyle = "#f59e0b";
+          simCtx.lineWidth = 3;
+          simCtx.stroke();
+
+          // Flechas de Impulso J1 (sobre A) y J2 (sobre B) iguales y opuestas
+          const jLen = Math.min(68, Math.max(24, Math.abs(state.impactJ) * 3.5));
+          const dirA = Math.sign(state.impactJ) || -1;
+          drawArrow(simCtx, ix - 8, iy - 40, ix - 8 + dirA * jLen, iy - 40, "#dc2626", `J₁`);
+          drawArrow(simCtx, ix + 8, iy - 40, ix + 8 - dirA * jLen, iy - 40, "#dc2626", `J₂`);
+          simCtx.restore();
+        }
+      }
+
+      function drawCar(ctx, proj, xm, v, mass, label, fillCol, strokeCol, hideMass) {
+        const cx = proj.toPxX(xm);
+        const hwPx = getCarHalfWidthMeters(mass) * proj.ppm;
+        const carH = 38 + Math.cbrt(mass) * 4;
+        const topY = proj.railY - carH - 4;
+
+        ctx.save();
+        // Cuerpo del deslizador
+        ctx.fillStyle = fillCol;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - hwPx, topY, hwPx * 2, carH, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Ruedas / patines de aire
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.arc(cx - hwPx * 0.55, proj.railY - 3, 4.5, 0, Math.PI * 2);
+        ctx.arc(cx + hwPx * 0.55, proj.railY - 3, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Texto sobre el carro
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${label}: ${hideMass ? "? kg" : mass.toFixed(1) + " kg"}`, cx, topY + carH * 0.4);
+        ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`v = ${formatSigned(v, 2)} m/s`, cx, topY + carH * 0.74);
+        ctx.restore();
+
+        // Vector de Velocidad
+        if (state.showVel && Math.abs(v) > 0.08) {
+          const vLen = Math.min(88, Math.abs(v) * 14);
+          const dir = Math.sign(v);
+          drawArrow(ctx, cx, topY - 14, cx + dir * vLen, topY - 14, fillCol, `v${label === "A" ? "₁" : "₂"}`);
+        }
+
+        // Vector de Momento
+        const p = mass * v;
+        if (state.showMom && Math.abs(p) > 0.2) {
+          const pLen = Math.min(105, Math.abs(p) * 3.8);
+          const dir = Math.sign(p);
+          drawArrow(ctx, cx, topY - 32, cx + dir * pLen, topY - 32, "#059669", `p${label === "A" ? "₁" : "₂"}`);
+        }
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+        const head = 6.5;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(label, x2, y2 - 4);
+        }
+        ctx.restore();
+      }
+
+      /* =========================================================
+         GRÁFICA DINÁMICA (3 PESTAÑAS)
+         ========================================================= */
+      function drawChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        const pad = { left: 52, right: 20, top: 24, bottom: 28 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        const maxT = Math.max(4, state.t * 1.05);
+        let minY = -20;
+        let maxY = 20;
+
+        if (state.chartMode === "p") {
+          let absM = 10;
+          for (const s of state.samples) absM = Math.max(absM, Math.abs(s.p1), Math.abs(s.p2), Math.abs(s.pTot));
+          minY = -Math.ceil(absM * 1.15);
+          maxY = Math.ceil(absM * 1.15);
+        } else if (state.chartMode === "v") {
+          let absV = 6;
+          for (const s of state.samples) absV = Math.max(absV, Math.abs(s.v1), Math.abs(s.v2));
+          minY = -Math.ceil(absV * 1.15);
+          maxY = Math.ceil(absV * 1.15);
+        } else {
+          let maxE = Math.max(20, state.ecInit * 1.15);
+          for (const s of state.samples) maxE = Math.max(maxE, s.ecTot);
+          minY = 0;
+          maxY = Math.ceil(maxE);
+        }
+
+        // Cuadrícula
+        chartCtx.strokeStyle = "#e2e8f0";
+        chartCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (plotH * i) / 4;
+          chartCtx.beginPath();
+          chartCtx.moveTo(pad.left, y);
+          chartCtx.lineTo(w - pad.right, y);
+          chartCtx.stroke();
+
+          const val = maxY - ((maxY - minY) * i) / 4;
+          chartCtx.fillStyle = "#64748b";
+          chartCtx.font = "10px -apple-system, BlinkMacSystemFont, sans-serif";
+          chartCtx.textAlign = "right";
+          chartCtx.textBaseline = "middle";
+          chartCtx.fillText(val.toFixed(0), pad.left - 7, y);
+        }
+
+        // Ejes
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        const mapX = (t) => pad.left + (t / maxT) * plotW;
+        const mapY = (val) => pad.top + plotH - ((val - minY) / Math.max(1e-6, maxY - minY)) * plotH;
+
+        if (state.samples.length > 1) {
+          if (state.chartMode === "p") {
+            plotLine(chartCtx, state.samples, (s) => s.p1, mapX, mapY, "#2563eb");
+            plotLine(chartCtx, state.samples, (s) => s.p2, mapX, mapY, "#d97706");
+            plotLine(chartCtx, state.samples, (s) => s.pTot, mapX, mapY, "#059669", 2.8);
+          } else if (state.chartMode === "v") {
+            plotLine(chartCtx, state.samples, (s) => s.v1, mapX, mapY, "#2563eb");
+            plotLine(chartCtx, state.samples, (s) => s.v2, mapX, mapY, "#d97706");
+            plotLine(chartCtx, state.samples, (s) => s.vCM, mapX, mapY, "#059669", 2.2, true);
+          } else {
+            plotLine(chartCtx, state.samples, (s) => s.ec1, mapX, mapY, "#2563eb");
+            plotLine(chartCtx, state.samples, (s) => s.ec2, mapX, mapY, "#d97706");
+            plotLine(chartCtx, state.samples, (s) => s.ecTot, mapX, mapY, "#0f172a", 2.6);
+          }
+        }
+
+        // Leyenda superior
+        chartCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        chartCtx.textAlign = "right";
+        chartCtx.fillStyle = "#2563eb";
+        chartCtx.fillText("— Carro A", w - pad.right - 145, 14);
+        chartCtx.fillStyle = "#d97706";
+        chartCtx.fillText("— Carro B", w - pad.right - 75, 14);
+        chartCtx.fillStyle = state.chartMode === "ec" ? "#0f172a" : "#059669";
+        chartCtx.fillText(state.chartMode === "v" ? "--- v_CM" : "— Total", w - pad.right, 14);
+      }
+
+      function plotLine(ctx, samples, getter, mapX, mapY, color, lw = 2.1, dashed = false) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i < samples.length; i++) {
+          const x = mapX(samples[i].t);
+          const y = mapY(getter(samples[i]));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* =========================================================
+         TELEMETRÍA, BARRAS CON SIGNO E HISTORIAL
+         ========================================================= */
+      function setSignedBar(el, val, maxScale) {
+        const pct = Math.min(50, (Math.abs(val) / Math.max(1, maxScale)) * 50);
+        if (val >= 0) {
+          el.style.left = "50%";
+          el.style.width = `${pct}%`;
+        } else {
+          el.style.left = `${50 - pct}%`;
+          el.style.width = `${pct}%`;
+        }
+      }
+
+      function updateTelemetryAndBars() {
+        const m = computeStateMetrics();
+        simClockBadge.textContent = `t = ${state.t.toFixed(2)} s`;
+
+        telP1.textContent = formatSigned(m.p1, 2);
+        telP2.textContent = state.hideMassB ? "???" : formatSigned(m.p2, 2);
+        telPtot.textContent = state.hideMassB ? "???" : formatSigned(m.pTot, 2);
+        telJ.textContent = state.lastImpulse.toFixed(2);
+        telEc.textContent = state.hideMassB ? "???" : m.ecTot.toFixed(1);
+
+        const pctCons = state.ecInit > 1e-6 ? Math.min(100, (m.ecTot / state.ecInit) * 100) : 100;
+        telEcPct.textContent = state.hideMassB ? "--" : pctCons.toFixed(0);
+
+        // Barras de momento con signo
+        const maxP = Math.max(15, Math.abs(m.p1), Math.abs(m.p2), Math.abs(m.pTot)) * 1.15;
+        btxtP1.textContent = `${formatSigned(m.p1, 2)} kg·m/s`;
+        btxtP2.textContent = state.hideMassB ? "???" : `${formatSigned(m.p2, 2)} kg·m/s`;
+        btxtPtot.textContent = state.hideMassB ? "???" : `${formatSigned(m.pTot, 2)} kg·m/s`;
+
+        setSignedBar(bfillP1, m.p1, maxP);
+        setSignedBar(bfillP2, state.hideMassB ? 0 : m.p2, maxP);
+        setSignedBar(bfillPtot, state.hideMassB ? 0 : m.pTot, maxP);
+
+        // Barras de energía cinética
+        const loss = Math.max(0, state.ecInit - m.ecTot);
+        btxtEc0.textContent = state.hideMassB ? "???" : `${state.ecInit.toFixed(1)} J`;
+        btxtEc.textContent = state.hideMassB ? "???" : `${m.ecTot.toFixed(1)} J`;
+        btxtLoss.textContent = state.hideMassB ? "???" : `${loss.toFixed(1)} J`;
+
+        const denom = Math.max(1e-6, state.ecInit);
+        bfillEc.style.width = state.hideMassB ? "0%" : `${Math.min(100, (m.ecTot / denom) * 100)}%`;
+        bfillLoss.style.width = state.hideMassB ? "0%" : `${Math.min(100, (loss / denom) * 100)}%`;
+      }
+
+      function renderHistoryTable() {
+        if (state.history.length === 0) {
+          historyTbody.innerHTML =
+            '<tr class="empty-row"><td colspan="8">Aún no se han registrado colisiones. Inicia una simulación para ver el análisis antes/después.</td></tr>';
+          return;
+        }
+        historyTbody.innerHTML = state.history
+          .map(
+            (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>e = ${r.e.toFixed(2)}</td>
+            <td>${r.m1.toFixed(1)} / ${r.m2Str}</td>
+            <td>${formatSigned(r.v1Before, 1)}, ${formatSigned(r.v2Before, 1)}</td>
+            <td><strong>${formatSigned(r.v1After, 2)}, ${formatSigned(r.v2After, 2)}</strong></td>
+            <td style="color:var(--total-color);font-weight:700;">${state.hideMassB ? "???" : formatSigned(r.pTot, 2)}</td>
+            <td>${r.absJ.toFixed(2)}</td>
+            <td>${r.pctCons.toFixed(0)}%</td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      /* =========================================================
+         BUCLE DE ANIMACIÓN
+         ========================================================= */
+      function startSimulation() {
+        if (state.isRunning) return;
+        state.isRunning = true;
+        state.lastTs = null;
+        btnPlay.textContent = "Pausar";
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      function pauseSimulation() {
+        state.isRunning = false;
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        btnPlay.textContent = "Iniciar";
+      }
+
+      function resetSimulation() {
+        pauseSimulation();
+        state.x1 = state.x1Init;
+        state.x2 = state.x2Init;
+        state.v1 = state.v1Init;
+        state.v2 = state.v2Init;
+        state.t = 0;
+        state.lastImpulse = 0;
+        state.impactFlash = 0;
+        state.hasCollided = false;
+        state.ecInit = 0.5 * state.m1 * state.v1 * state.v1 + 0.5 * state.m2 * state.v2 * state.v2;
+
+        const m = computeStateMetrics();
+        state.samples = [
+          {
+            t: 0,
+            p1: m.p1,
+            p2: m.p2,
+            pTot: m.pTot,
+            v1: state.v1,
+            v2: state.v2,
+            vCM: m.vCM,
+            ec1: m.ec1,
+            ec2: m.ec2,
+            ecTot: m.ecTot
+          }
+        ];
+
+        updateTelemetryAndBars();
+        drawSim();
+        drawChart();
+      }
+
+      function loop(ts) {
+        if (!state.isRunning) return;
+        if (state.lastTs === null) state.lastTs = ts;
+        const dtReal = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+
+        stepPhysics(dtReal * state.timeScale);
+        updateTelemetryAndBars();
+        drawSim();
+        drawChart();
+
+        if (state.isRunning) {
+          state.rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS EVALUABLES)
+         ========================================================= */
+      function exitMysteryIfNeeded() {
+        if (state.hideMassB) {
+          state.hideMassB = false;
+          sliderM2.disabled = false;
+        }
+      }
+
+      function generateChallenge() {
+        exitMysteryIfNeeded();
+        const type = Math.floor(Math.random() * 3) + 1;
+        challengeFeedbackEl.className = "challenge-feedback";
+
+        if (type === 1) {
+          // 1. Predice la Velocidad Final (e = 0)
+          state.m1 = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+          state.m2 = [1, 2, 3, 4][Math.floor(Math.random() * 4)];
+          state.v1Init = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+          state.v2Init = [0, -1, -2, 1][Math.floor(Math.random() * 4)];
+          state.e = 0.0;
+          state.x1Init = -2.6;
+          state.x2Init = 1.0;
+          syncControlsUI();
+          resetSimulation();
+
+          const vfExact = (state.m1 * state.v1Init + state.m2 * state.v2Init) / (state.m1 + state.m2);
+          state.challenge = { type: 1, vfExact, resolved: false };
+          challengeTypeLabel.textContent = "Predice la Velocidad Final";
+          challengePromptEl.textContent = `Choque perfectamente inelástico (e = 0): Carro A (m₁ = ${state.m1} kg, v₁ = ${formatSigned(state.v1Init, 1)} m/s) choca con Carro B (m₂ = ${state.m2} kg, v₂ = ${formatSigned(state.v2Init, 1)} m/s). ¿Cuál será la velocidad común tras pegarse?`;
+          challengeControlsEl.innerHTML = `
+            <input id="input-vf" class="challenge-input" type="number" step="0.01" placeholder="Ej. 2.40 m/s" />
+            <button id="btn-verify-vf" class="btn btn-primary" style="grid-column:auto;">Comprobar y Simular</button>
+          `;
+          challengeFeedbackEl.textContent = "Usa v_f = (m₁v₁ + m₂v₂) / (m₁ + m₂), ingresa tu resultado (tolerancia ±0.10 m/s) y comprueba.";
+
+          document.getElementById("btn-verify-vf").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            const guess = parseFloat(document.getElementById("input-vf").value);
+            if (isNaN(guess)) {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = "Ingresa un número válido.";
+              return;
+            }
+            state.attempts += 1;
+            if (Math.abs(guess - state.challenge.vfExact) <= 0.1) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Correcto! La velocidad final común es ${formatSigned(state.challenge.vfExact, 2)} m/s. Observa el choque para confirmarlo.`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Tu cálculo (${guess.toFixed(2)} m/s) no coincide con ${formatSigned(state.challenge.vfExact, 2)} m/s. Revisa los signos de v₁ y v₂.`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+            startSimulation();
+          });
+        } else if (type === 2) {
+          // 2. La Masa Misteriosa
+          const secretM2 = [1.5, 2.5, 3.0, 4.0, 5.0, 6.0][Math.floor(Math.random() * 6)];
+          state.m1 = 2.0;
+          state.v1Init = 4.0;
+          state.m2 = secretM2;
+          state.v2Init = 0.0;
+          state.e = 0.0;
+          state.x1Init = -2.4;
+          state.x2Init = 0.6;
+          state.hideMassB = true;
+          sliderM2.disabled = true;
+          syncControlsUI();
+          resetSimulation();
+          startSimulation();
+
+          state.challenge = { type: 2, secretM2, resolved: false };
+          challengeTypeLabel.textContent = "La Masa Misteriosa";
+          challengePromptEl.textContent = `Hemos ocultado m₂ ("? kg"). Observa el choque inelástico de A (m₁ = 2.0 kg, v₁ = +4.0 m/s) contra B en reposo (v₂ = 0) y deduce m₂ a partir de la velocidad final común.`;
+          challengeControlsEl.innerHTML = `
+            <input id="input-m2" class="challenge-input" type="number" step="0.1" placeholder="m₂ en kg" />
+            <button id="btn-verify-m2" class="btn btn-primary" style="grid-column:auto;">Verificar Masa m₂</button>
+          `;
+          challengeFeedbackEl.textContent = "Pista: m₁·v₁ = (m₁ + m₂)·v_f  ⇒  m₂ = m₁·(v₁ − v_f) / v_f.";
+
+          document.getElementById("btn-verify-m2").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            const guess = parseFloat(document.getElementById("input-m2").value);
+            if (isNaN(guess) || guess <= 0) {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = "Ingresa una masa válida mayor que 0.";
+              return;
+            }
+            state.attempts += 1;
+            if (Math.abs(guess - state.challenge.secretM2) <= 0.25) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              exitMysteryIfNeeded();
+              syncControlsUI();
+              updateTelemetryAndBars();
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Excelente deducción! La masa misteriosa es m₂ = ${state.challenge.secretM2.toFixed(1)} kg.`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Tu valor (${guess.toFixed(1)} kg) está alejado. Observa v_f en el carro tras el choque y despeja m₂.`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        } else {
+          // 3. Detención Total (p = 0)
+          state.m2 = [2.0, 3.0, 4.0][Math.floor(Math.random() * 3)];
+          state.v2Init = [-2.0, -3.0, -4.0][Math.floor(Math.random() * 3)];
+          state.m1 = 2.0;
+          state.v1Init = 1.0;
+          state.e = 0.0;
+          state.x1Init = -2.6;
+          state.x2Init = 2.6;
+          syncControlsUI();
+          resetSimulation();
+
+          state.challenge = { type: 3, resolved: false };
+          challengeTypeLabel.textContent = "Detención Total (p = 0)";
+          challengePromptEl.textContent = `El Carro B viene hacia la izquierda (m₂ = ${state.m2} kg, v₂ = ${state.v2Init} m/s). Ajusta m₁ o v₁ del Carro A para que tras el choque inelástico (e = 0) ambos carros queden completamente detenidos (p_total = 0).`;
+          challengeControlsEl.innerHTML = `<span style="font-size:0.84rem;color:var(--muted);">Ajusta m₁ y v₁ en el panel izquierdo y pulsa "Iniciar".</span>`;
+          challengeFeedbackEl.textContent = "Recuerda: necesitas que m₁·v₁ + m₂·v₂ = 0.";
+        }
+      }
+
+      function evaluateStopChallenge() {
+        state.attempts += 1;
+        if (Math.abs(state.v1) <= 0.15 && Math.abs(state.v2) <= 0.15) {
+          state.hits += 1;
+          state.challenge.resolved = true;
+          challengeFeedbackEl.className = "challenge-feedback hit";
+          challengeFeedbackEl.textContent = "¡Detención total lograda! Al igualar los momentos en sentido opuesto (p₁ = −p₂), el momento total es 0 y ambos se detienen.";
+        } else {
+          challengeFeedbackEl.className = "challenge-feedback miss";
+          challengeFeedbackEl.textContent = `No se detuvieron (velocidad final = ${formatSigned(state.v1, 2)} m/s). Ajusta m₁ o v₁ para que m₁·v₁ = ${Math.abs(state.m2 * state.v2Init).toFixed(1)} kg·m/s.`;
+        }
+        hitsCountEl.textContent = state.hits;
+        attemptsCountEl.textContent = state.attempts;
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE CONTROLES Y MODOS
+         ========================================================= */
+      function applyPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        state.activePreset = key;
+        state.x1Init = p.x1;
+        state.x2Init = p.x2;
+        state.m1 = p.m1;
+        state.v1Init = p.v1;
+        state.m2 = p.m2;
+        state.v2Init = p.v2;
+        state.e = p.e;
+      }
+
+      function setMode(newMode) {
+        if (newMode !== "challenge") exitMysteryIfNeeded();
+        state.mode = newMode;
+        tabFree.classList.toggle("active", newMode === "free");
+        tabChallenge.classList.toggle("active", newMode === "challenge");
+        challengePanel.classList.toggle("visible", newMode === "challenge");
+        if (newMode === "challenge") generateChallenge();
+        else {
+          syncControlsUI();
+          updateTelemetryAndBars();
+        }
+      }
+
+      function renderScientist(key) {
+        const s = SCIENTISTS[key];
+        scientistTabs.forEach((t) => t.classList.toggle("active", t.dataset.scientist === key));
+        scientistBody.innerHTML = `
+          <div>
+            <div class="scientist-meta">${s.era}</div>
+            <div class="scientist-title">${s.title}</div>
+            <p class="scientist-desc">${s.desc}</p>
+            <div class="scientist-quote">${s.quote}</div>
+          </div>
+          <button id="btn-scientist-action" class="btn btn-primary" style="grid-column:auto;white-space:nowrap;">${s.actionLabel}</button>
+        `;
+        document.getElementById("btn-scientist-action").addEventListener("click", s.actionFn);
+      }
+
+      function syncControlsUI() {
+        sliderM1.value = state.m1;
+        sliderV1.value = state.v1Init;
+        sliderM2.value = state.m2;
+        sliderV2.value = state.v2Init;
+        sliderE.value = state.e;
+
+        valM1.textContent = `${state.m1.toFixed(1)} kg`;
+        valV1.textContent = `${formatSigned(state.v1Init, 1)} m/s`;
+        valM2.textContent = state.hideMassB ? "? kg" : `${state.m2.toFixed(1)} kg`;
+        valV2.textContent = `${formatSigned(state.v2Init, 1)} m/s`;
+        valE.textContent = state.e.toFixed(2);
+        restitutionTag.textContent = getCollisionTypeLabel(state.e);
+
+        lblPaInit.textContent = `p₁ = ${formatSigned(state.m1 * state.v1Init, 1)} kg·m/s`;
+        lblPbInit.textContent = state.hideMassB ? "p₂ = ???" : `p₂ = ${formatSigned(state.m2 * state.v2Init, 1)} kg·m/s`;
+
+        presetBtns.forEach((b) => b.classList.toggle("active", b.dataset.preset === state.activePreset));
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => setMode("free"));
+      tabChallenge.addEventListener("click", () => setMode("challenge"));
+      btnNewChallenge.addEventListener("click", generateChallenge);
+
+      btnToggleHistory.addEventListener("click", () => {
+        const open = historyPanel.classList.toggle("visible");
+        btnToggleHistory.classList.toggle("active", open);
+        btnToggleHistory.setAttribute("aria-expanded", String(open));
+      });
+
+      btnCloseHistory.addEventListener("click", () => {
+        historyPanel.classList.remove("visible");
+        btnToggleHistory.classList.remove("active");
+        btnToggleHistory.setAttribute("aria-expanded", "false");
+      });
+
+      btnJumpEquations.addEventListener("click", () => {
+        equationsDetails.open = true;
+        equationsDetails.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      scientistTabs.forEach((t) => t.addEventListener("click", () => renderScientist(t.dataset.scientist)));
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          exitMysteryIfNeeded();
+          applyPreset(btn.dataset.preset);
+          syncControlsUI();
+          resetSimulation();
+          if (btn.dataset.preset === "explosion") {
+            triggerSpringExplosion();
+          }
+        });
+      });
+
+      function onSliderChange() {
+        state.activePreset = "";
+        state.m1 = parseFloat(sliderM1.value);
+        state.v1Init = parseFloat(sliderV1.value);
+        if (!state.hideMassB) state.m2 = parseFloat(sliderM2.value);
+        state.v2Init = parseFloat(sliderV2.value);
+        state.e = parseFloat(sliderE.value);
+        syncControlsUI();
+        resetSimulation();
+      }
+
+      sliderM1.addEventListener("input", onSliderChange);
+      sliderV1.addEventListener("input", onSliderChange);
+      sliderM2.addEventListener("input", onSliderChange);
+      sliderV2.addEventListener("input", onSliderChange);
+      sliderE.addEventListener("input", onSliderChange);
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.timeScale = parseFloat(btn.dataset.speed);
+          speedBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      chkWalls.addEventListener("change", () => { state.walls = chkWalls.checked; drawSim(); });
+      chkVel.addEventListener("change", () => { state.showVel = chkVel.checked; drawSim(); });
+      chkMom.addEventListener("change", () => { state.showMom = chkMom.checked; drawSim(); });
+      chkCM.addEventListener("change", () => { state.showCM = chkCM.checked; drawSim(); });
+      chkImpact.addEventListener("change", () => { state.showImpact = chkImpact.checked; drawSim(); });
+
+      btnPlay.addEventListener("click", () => {
+        if (state.isRunning) pauseSimulation();
+        else startSimulation();
+      });
+
+      btnStep.addEventListener("click", () => {
+        pauseSimulation();
+        stepPhysics(0.05);
+        updateTelemetryAndBars();
+        drawSim();
+        drawChart();
+      });
+
+      btnReset.addEventListener("click", resetSimulation);
+      btnSpring.addEventListener("click", triggerSpringExplosion);
+
+      btnClearHistory.addEventListener("click", () => {
+        state.history = [];
+        renderHistoryTable();
+      });
+
+      chartBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.chartMode = btn.dataset.chart;
+          chartBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          drawChart();
+        });
+      });
+
+      simCanvas.addEventListener("mousedown", onPointerDown);
+      window.addEventListener("mousemove", onPointerMove);
+      window.addEventListener("mouseup", onPointerUp);
+      simCanvas.addEventListener("touchstart", onPointerDown, { passive: false });
+      window.addEventListener("touchmove", onPointerMove, { passive: false });
+      window.addEventListener("touchend", onPointerUp);
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        renderScientist("descartes");
+        applyPreset("billiards");
+        syncControlsUI();
+        resetSimulation();
+        resizeCanvases();
+      });
+    })();
+  </script>
+</body>
+</html>

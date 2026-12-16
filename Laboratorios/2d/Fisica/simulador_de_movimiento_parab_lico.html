@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Movimiento Parabólico</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta académica azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warning: #ea580c;
+      --warning-bg: #fff7ed;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       BARRA SUPERIOR
+       ========================================================= */
+    header {
+      background-color: var(--navy);
+      color: #ffffff;
+      padding: 0.9rem 1.5rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: #bfdbfe;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* =========================================================
+       CONTENEDOR PRINCIPAL
+       ========================================================= */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 350px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       ÁREA DEL LIENZO Y TELEMETRÍA
+       ========================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    /* Panel de Reto de Puntería */
+    .challenge-bar {
+      display: none;
+      background: var(--surface);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      box-shadow: var(--shadow);
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .challenge-bar.visible {
+      display: flex;
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .challenge-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .stat-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid #dbeafe;
+    }
+
+    .challenge-feedback {
+      font-size: 0.9rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .challenge-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .challenge-feedback.miss {
+      background: var(--warning-bg);
+      color: #9a3412;
+      border-color: #fed7aa;
+    }
+
+    /* Contenedor del Canvas */
+    .canvas-card {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .canvas-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .scale-badge {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      background: #ffffff;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tarjetas de telemetría */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .telemetry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.8rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .telemetry-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-unit {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .t-vx .telemetry-value { color: #15803d; }
+    .t-vy .telemetry-value { color: #c2410c; }
+    .t-v  .telemetry-value { color: #1e3a8a; }
+
+    /* =========================================================
+       PANEL LATERAL DE CONTROLES
+       ========================================================= */
+    .controls-card {
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .controls-card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    /* Botones de planetas */
+    .planet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+      margin-top: 0.15rem;
+    }
+
+    .planet-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.42rem 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .planet-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .planet-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Velocidad de reproducción */
+    .speed-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    .speed-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.45rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .speed-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    /* Checkboxes */
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Botones de acción */
+    .actions-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+      padding-top: 0.4rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       SECCIÓN INFERIOR: HISTORIAL Y ECUACIONES
+       ========================================================= */
+    .bottom-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .color-dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      vertical-align: middle;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.5rem;
+    }
+
+    /* Panel desplegable de ecuaciones */
+    details.equations-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.equations-card summary {
+      padding: 0.95rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.equations-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.equations-card summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    details.equations-card[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .equations-content {
+      padding: 0 1.15rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.9rem;
+      padding-top: 1rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.82rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.45rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.02rem;
+      color: var(--navy);
+      margin: 0.25rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 0.85rem;
+      }
+
+      .canvas-wrapper {
+        height: 340px;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .mode-tabs {
+        width: 100%;
+      }
+
+      .mode-tab {
+        flex: 1;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- BARRA SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20h18" />
+            <path d="M4 18Q12 2 20 18" stroke-dasharray="3 3" />
+            <circle cx="12" cy="10" r="2.2" fill="#93c5fd" stroke="#ffffff" />
+          </svg>
+        </div>
+        <div>
+          <h1>Simulador de Movimiento Parabólico</h1>
+          <p>Laboratorio virtual interactivo de cinemática en 2D</p>
+        </div>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Modo de simulación">
+        <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+        <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Reto de Puntería</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main>
+    <section class="workspace">
+      <!-- COLUMNA IZQUIERDA: RETO, CANVAS Y TELEMETRÍA -->
+      <div class="stage-column">
+        <!-- Barra del modo Reto de Puntería -->
+        <div id="challenge-bar" class="challenge-bar" aria-live="polite">
+          <div class="challenge-top">
+            <div class="challenge-stats">
+              <span class="stat-pill">Blanco: <strong id="target-dist-label">-- m</strong></span>
+              <span class="stat-pill">Aciertos: <strong id="hits-count">0</strong></span>
+              <span class="stat-pill">Intentos: <strong id="attempts-count">0</strong></span>
+            </div>
+            <button id="btn-new-challenge" class="btn btn-outline">Nuevo Reto</button>
+          </div>
+          <div id="challenge-feedback" class="challenge-feedback">
+            Ajusta la velocidad inicial, el ángulo y la altura para acertar en la diana roja.
+          </div>
+        </div>
+
+        <!-- Tarjeta del Lienzo -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span>Plano Cartesiano (metros)</span>
+            </div>
+            <div class="canvas-tools">
+              <span id="scale-indicator" class="scale-badge">Escala: auto</span>
+              <button id="btn-auto-scale" class="btn btn-outline" title="Reajustar escala al disparo actual">Ajustar escala</button>
+            </div>
+          </div>
+          <div id="canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Simulación de movimiento parabólico"></canvas>
+          </div>
+        </div>
+
+        <!-- Tarjetas de Telemetría en Vivo -->
+        <div class="telemetry-grid" aria-label="Telemetría en tiempo real">
+          <div class="telemetry-card">
+            <span class="telemetry-label">Tiempo (t)</span>
+            <span class="telemetry-value"><span id="tel-t">0.00</span><span class="telemetry-unit">s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Posición X</span>
+            <span class="telemetry-value"><span id="tel-x">0.00</span><span class="telemetry-unit">m</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Altura Y</span>
+            <span class="telemetry-value"><span id="tel-y">0.00</span><span class="telemetry-unit">m</span></span>
+          </div>
+          <div class="telemetry-card t-vx">
+            <span class="telemetry-label">Velocidad vₓ</span>
+            <span class="telemetry-value"><span id="tel-vx">0.00</span><span class="telemetry-unit">m/s</span></span>
+          </div>
+          <div class="telemetry-card t-vy">
+            <span class="telemetry-label">Velocidad vᵧ</span>
+            <span class="telemetry-value"><span id="tel-vy">0.00</span><span class="telemetry-unit">m/s</span></span>
+          </div>
+          <div class="telemetry-card t-v">
+            <span class="telemetry-label">Rapidez v</span>
+            <span class="telemetry-value"><span id="tel-v">0.00</span><span class="telemetry-unit">m/s</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA: PANEL DE CONTROLES -->
+      <aside class="card controls-card" aria-label="Controles de parámetros">
+        <h2>Parámetros del Lanzamiento</h2>
+
+        <!-- Velocidad inicial -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-v0">Velocidad inicial (v₀)</label>
+            <span id="val-v0" class="control-value">25.0 m/s</span>
+          </div>
+          <input id="slider-v0" type="range" min="5" max="50" step="0.5" value="25" />
+        </div>
+
+        <!-- Ángulo -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-angle">Ángulo de lanzamiento (θ)</label>
+            <span id="val-angle" class="control-value">45°</span>
+          </div>
+          <input id="slider-angle" type="range" min="0" max="90" step="1" value="45" />
+        </div>
+
+        <!-- Altura inicial -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-h0">Altura inicial (h₀)</label>
+            <span id="val-h0" class="control-value">0 m</span>
+          </div>
+          <input id="slider-h0" type="range" min="0" max="30" step="1" value="0" />
+        </div>
+
+        <!-- Gravedad -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-g">Gravedad (g)</label>
+            <span id="val-g" class="control-value">9.81 m/s²</span>
+          </div>
+          <input id="slider-g" type="range" min="1" max="25" step="0.01" value="9.81" />
+          <div class="planet-grid">
+            <button class="planet-btn active" data-g="9.81">Tierra (9.81)</button>
+            <button class="planet-btn" data-g="1.62">Luna (1.62)</button>
+            <button class="planet-btn" data-g="3.71">Marte (3.71)</button>
+            <button class="planet-btn" data-g="24.79">Júpiter (24.79)</button>
+          </div>
+        </div>
+
+        <!-- Velocidad de reproducción -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <span>Velocidad de reproducción</span>
+          </div>
+          <div class="speed-selector">
+            <button id="speed-1x" class="speed-btn active" data-speed="1">Normal (1x)</button>
+            <button id="speed-slow" class="speed-btn" data-speed="0.3">Cámara lenta (0.3x)</button>
+          </div>
+        </div>
+
+        <!-- Opciones visuales -->
+        <div class="toggles-group">
+          <label class="toggle-item">
+            <input id="chk-vectors" type="checkbox" checked />
+            <span>Mostrar vectores (vₓ, vᵧ, v)</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-trails" type="checkbox" checked />
+            <span>Mantener estelas anteriores</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-grid" type="checkbox" checked />
+            <span>Mostrar cuadrícula</span>
+          </label>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="actions-group">
+          <button id="btn-launch" class="btn btn-primary">Lanzar</button>
+          <button id="btn-pause" class="btn btn-secondary" disabled>Pausar</button>
+          <button id="btn-clear" class="btn btn-secondary">Limpiar</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SECCIÓN INFERIOR: TABLA COMPARATIVA Y ECUACIONES -->
+    <section class="bottom-section">
+      <!-- Historial de lanzamientos -->
+      <div class="card">
+        <div class="section-header">
+          <h3>Historial Comparativo de Lanzamientos</h3>
+          <button id="btn-clear-history" class="btn btn-outline">Limpiar historial</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Color</th>
+                <th>v₀ (m/s)</th>
+                <th>Ángulo (°)</th>
+                <th>h₀ (m)</th>
+                <th>g (m/s²)</th>
+                <th>Altura Máx (m)</th>
+                <th>Alcance (m)</th>
+                <th>Tiempo de vuelo (s)</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr class="empty-row">
+                <td colspan="9">Aún no se han registrado lanzamientos. Pulsa "Lanzar" para comenzar.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ecuaciones del modelo -->
+      <details class="equations-card">
+        <summary>Ecuaciones del Modelo Cinemático (sin resistencia del aire)</summary>
+        <div class="equations-content">
+          <div class="eq-box">
+            <h4>Posición en el tiempo</h4>
+            <p class="eq-formula">x(t) = v₀ · cos(θ) · t</p>
+            <p class="eq-formula">y(t) = h₀ + v₀ · sen(θ) · t − ½ · g · t²</p>
+            <p class="eq-note">El movimiento horizontal es uniforme (MRU) y el vertical es uniformemente acelerado (MRUA).</p>
+          </div>
+          <div class="eq-box">
+            <h4>Componentes de Velocidad</h4>
+            <p class="eq-formula">vₓ(t) = v₀ · cos(θ)</p>
+            <p class="eq-formula">vᵧ(t) = v₀ · sen(θ) − g · t</p>
+            <p class="eq-formula">v(t) = √(vₓ² + vᵧ²)</p>
+            <p class="eq-note">La componente horizontal vₓ permanece constante durante todo el vuelo.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Altura Máxima y Alcance</h4>
+            <p class="eq-formula">Hₘₐₓ = h₀ + (v₀ · sen(θ))² / (2g)</p>
+            <p class="eq-formula">tᵥᵤₑₗₒ = [v₀·sen(θ) + √((v₀·sen(θ))² + 2gh₀)] / g</p>
+            <p class="eq-formula">R = v₀ · cos(θ) · tᵥᵤₑₗₒ</p>
+            <p class="eq-note">Con h₀ = 0 m, el alcance máximo teórico se obtiene siempre con θ = 45°.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         PALETA DE COLORES PARA ESTELAS COMPARATIVAS
+         ========================================================= */
+      const TRAIL_COLORS = [
+        "#2563eb", // Azul primario
+        "#dc2626", // Rojo
+        "#16a34a", // Verde
+        "#9333ea", // Púrpura
+        "#ea580c", // Naranja
+        "#0891b2", // Cian
+        "#be185d", // Magenta
+        "#4f46e5"  // Índigo
+      ];
+
+      /* =========================================================
+         ESTADO GLOBAL DE LA SIMULACIÓN
+         ========================================================= */
+      const state = {
+        mode: "free", // "free" | "challenge"
+        v0: 25.0,
+        angleDeg: 45,
+        h0: 0,
+        g: 9.81,
+        timeScale: 1.0,
+        showVectors: true,
+        keepTrails: true,
+        showGrid: true,
+
+        // Estado de animación
+        isRunning: false,
+        isPaused: false,
+        simTime: 0,
+        lastFrameTs: null,
+        rafId: null,
+
+        // Lanzamiento activo
+        activeShot: null,
+        // Estelas guardadas para comparar
+        trails: [],
+        // Historial para la tabla
+        history: [],
+        colorIndex: 0,
+
+        // Modo Reto de Puntería
+        targetX: 60,
+        targetRadius: 2.5, // Tolerancia en metros (±2.5 m)
+        hits: 0,
+        attempts: 0,
+
+        // Escala del mundo en el canvas (se ajusta automáticamente)
+        worldMaxX: 90,
+        worldMaxY: 45
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const canvas = document.getElementById("sim-canvas");
+      const ctx = canvas.getContext("2d");
+      const canvasWrapper = document.getElementById("canvas-wrapper");
+      const scaleIndicator = document.getElementById("scale-indicator");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const challengeBar = document.getElementById("challenge-bar");
+      const targetDistLabel = document.getElementById("target-dist-label");
+      const hitsCountEl = document.getElementById("hits-count");
+      const attemptsCountEl = document.getElementById("attempts-count");
+      const challengeFeedback = document.getElementById("challenge-feedback");
+      const btnNewChallenge = document.getElementById("btn-new-challenge");
+
+      const sliderV0 = document.getElementById("slider-v0");
+      const sliderAngle = document.getElementById("slider-angle");
+      const sliderH0 = document.getElementById("slider-h0");
+      const sliderG = document.getElementById("slider-g");
+
+      const valV0 = document.getElementById("val-v0");
+      const valAngle = document.getElementById("val-angle");
+      const valH0 = document.getElementById("val-h0");
+      const valG = document.getElementById("val-g");
+
+      const planetBtns = document.querySelectorAll(".planet-btn");
+      const speedBtns = document.querySelectorAll(".speed-btn");
+
+      const chkVectors = document.getElementById("chk-vectors");
+      const chkTrails = document.getElementById("chk-trails");
+      const chkGrid = document.getElementById("chk-grid");
+
+      const btnLaunch = document.getElementById("btn-launch");
+      const btnPause = document.getElementById("btn-pause");
+      const btnClear = document.getElementById("btn-clear");
+      const btnAutoScale = document.getElementById("btn-auto-scale");
+      const btnClearHistory = document.getElementById("btn-clear-history");
+
+      const telT = document.getElementById("tel-t");
+      const telX = document.getElementById("tel-x");
+      const telY = document.getElementById("tel-y");
+      const telVx = document.getElementById("tel-vx");
+      const telVy = document.getElementById("tel-vy");
+      const telV = document.getElementById("tel-v");
+
+      const historyTbody = document.getElementById("history-tbody");
+
+      /* =========================================================
+         FUNCIONES DE FÍSICA EXACTA
+         ========================================================= */
+      function computeTrajectoryMetrics(v0, angleDeg, h0, g) {
+        const rad = (angleDeg * Math.PI) / 180;
+        const vx0 = v0 * Math.cos(rad);
+        const vy0 = v0 * Math.sin(rad);
+
+        // Tiempo de vuelo exacto resolviendo: h0 + vy0*t - 0.5*g*t^2 = 0
+        let tFlight = 0;
+        if (h0 === 0 && vy0 <= 0) {
+          tFlight = 0;
+        } else {
+          const disc = vy0 * vy0 + 2 * g * h0;
+          tFlight = (vy0 + Math.sqrt(Math.max(0, disc))) / g;
+        }
+
+        // Tiempo y valor de altura máxima
+        let tPeak = 0;
+        let hMax = h0;
+        if (vy0 > 0) {
+          tPeak = vy0 / g;
+          hMax = h0 + (vy0 * vy0) / (2 * g);
+        }
+        const xPeak = vx0 * tPeak;
+        const range = vx0 * tFlight;
+
+        return { rad, vx0, vy0, tFlight, tPeak, xPeak, hMax, range };
+      }
+
+      function evaluateAtTime(shot, t) {
+        const clampedT = Math.min(Math.max(0, t), shot.tFlight);
+        const x = shot.vx0 * clampedT;
+        const y = Math.max(0, shot.h0 + shot.vy0 * clampedT - 0.5 * shot.g * clampedT * clampedT);
+        const vx = shot.vx0;
+        const vy = shot.vy0 - shot.g * clampedT;
+        const v = Math.hypot(vx, vy);
+        return { t: clampedT, x, y, vx, vy, v };
+      }
+
+      /* =========================================================
+         ESCALADO INTELIGENTE Y CONFIGURACIÓN DEL CANVAS (HiDPI)
+         ========================================================= */
+      const PADDING = { left: 54, right: 28, top: 28, bottom: 44 };
+
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvasWrapper.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw();
+      }
+
+      function computeWorldScale(forceReset = false) {
+        const preview = computeTrajectoryMetrics(state.v0, state.angleDeg, state.h0, state.g);
+        let reqX = Math.max(40, preview.range * 1.15);
+        let reqY = Math.max(25, preview.hMax * 1.22, state.h0 + 12);
+
+        if (state.mode === "challenge") {
+          reqX = Math.max(reqX, state.targetX * 1.2);
+        }
+
+        if (!forceReset && state.keepTrails) {
+          for (const tr of state.trails) {
+            reqX = Math.max(reqX, tr.range * 1.12);
+            reqY = Math.max(reqY, tr.hMax * 1.18);
+          }
+        }
+
+        if (state.activeShot) {
+          reqX = Math.max(reqX, state.activeShot.range * 1.15);
+          reqY = Math.max(reqY, state.activeShot.hMax * 1.22);
+        }
+
+        state.worldMaxX = Math.ceil(reqX / 10) * 10;
+        state.worldMaxY = Math.ceil(reqY / 5) * 5;
+      }
+
+      function getProjection() {
+        const width = canvasWrapper.clientWidth;
+        const height = canvasWrapper.clientHeight;
+        const plotW = Math.max(10, width - PADDING.left - PADDING.right);
+        const plotH = Math.max(10, height - PADDING.top - PADDING.bottom);
+
+        // Mantener relación 1:1 en metros/píxel para que los ángulos sean fieles
+        const ppm = Math.min(plotW / state.worldMaxX, plotH / state.worldMaxY);
+
+        return {
+          width,
+          height,
+          plotW,
+          plotH,
+          ppm,
+          originX: PADDING.left,
+          originY: height - PADDING.bottom,
+          toCanvasX: (x) => PADDING.left + x * ppm,
+          toCanvasY: (y) => height - PADDING.bottom - y * ppm
+        };
+      }
+
+      function getNiceGridStep(visibleMeters, maxLines) {
+        const raw = visibleMeters / maxLines;
+        const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(0.01, raw))));
+        const norm = raw / pow10;
+        if (norm <= 1) return 1 * pow10;
+        if (norm <= 2) return 2 * pow10;
+        if (norm <= 5) return 5 * pow10;
+        return 10 * pow10;
+      }
+
+      /* =========================================================
+         DIBUJO DEL LIENZO
+         ========================================================= */
+      function draw() {
+        const proj = getProjection();
+        const { width, height, plotW, plotH, ppm, originX, originY, toCanvasX, toCanvasY } = proj;
+
+        const visibleMaxX = plotW / ppm;
+        const visibleMaxY = plotH / ppm;
+        scaleIndicator.textContent = `1 cuad. = ${getNiceGridStep(visibleMaxX, 10)} m`;
+
+        // 1. Fondo cielo muy suave
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, originY);
+        skyGrad.addColorStop(0, "#f8fafc");
+        skyGrad.addColorStop(1, "#ffffff");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Cuadrícula métrica
+        const stepX = getNiceGridStep(visibleMaxX, 10);
+        const stepY = getNiceGridStep(visibleMaxY, 6);
+        const gridStep = Math.max(stepX, stepY);
+
+        if (state.showGrid) {
+          ctx.save();
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 1;
+
+          for (let x = 0; x <= visibleMaxX; x += gridStep) {
+            const cx = toCanvasX(x);
+            ctx.beginPath();
+            ctx.moveTo(cx, PADDING.top);
+            ctx.lineTo(cx, originY);
+            ctx.stroke();
+          }
+
+          for (let y = 0; y <= visibleMaxY; y += gridStep) {
+            const cy = toCanvasY(y);
+            ctx.beginPath();
+            ctx.moveTo(originX, cy);
+            ctx.lineTo(width - PADDING.right, cy);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Suelo y ejes cartesianos
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(0, originY, width, height - originY);
+
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.6;
+        // Eje X (suelo)
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(width - PADDING.right, originY);
+        ctx.stroke();
+
+        // Eje Y
+        ctx.beginPath();
+        ctx.moveTo(originX, PADDING.top);
+        ctx.lineTo(originX, originY);
+        ctx.stroke();
+
+        // Etiquetas numéricas de ejes
+        ctx.fillStyle = "#475569";
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let x = 0; x <= visibleMaxX; x += gridStep) {
+          const cx = toCanvasX(x);
+          ctx.fillText(`${x}m`, cx, originY + 8);
+        }
+
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let y = gridStep; y <= visibleMaxY; y += gridStep) {
+          const cy = toCanvasY(y);
+          ctx.fillText(`${y}m`, originX - 8, cy);
+        }
+
+        // 4. Blanco (diana) en modo Reto de Puntería
+        if (state.mode === "challenge") {
+          drawTarget(proj, state.targetX, state.targetRadius);
+        }
+
+        // 5. Estelas anteriores (si están activadas)
+        if (state.keepTrails) {
+          for (const tr of state.trails) {
+            drawTrajectoryPath(proj, tr, tr.tFlight, 0.55, false);
+          }
+        }
+
+        // 6. Plataforma elevable (h0) y cañón
+        const activeH0 = state.activeShot ? state.activeShot.h0 : state.h0;
+        const activeAngle = state.activeShot ? state.activeShot.angleDeg : state.angleDeg;
+        drawLauncher(proj, activeH0, activeAngle);
+
+        // 7. Trayectoria activa y proyectil
+        if (state.activeShot) {
+          drawTrajectoryPath(proj, state.activeShot, state.simTime, 1.0, true);
+          const cur = evaluateAtTime(state.activeShot, state.simTime);
+          const px = toCanvasX(cur.x);
+          const py = toCanvasY(cur.y);
+
+          // Proyectil
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = state.activeShot.color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+          ctx.restore();
+
+          // Vectores de velocidad en tiempo real
+          if (state.showVectors && cur.v > 0.05) {
+            drawVelocityVectors(px, py, cur.vx, cur.vy);
+          }
+        } else {
+          // Mostrar proyectil en reposo en la boca del cañón
+          const px = toCanvasX(0);
+          const py = toCanvasY(state.h0);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#2563eb";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawLauncher(proj, h0, angleDeg) {
+        const { toCanvasX, toCanvasY, originY } = proj;
+        const baseX = toCanvasX(0);
+        const topY = toCanvasY(h0);
+
+        // Plataforma vertical si h0 > 0
+        if (h0 > 0) {
+          ctx.save();
+          ctx.fillStyle = "#cbd5e1";
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 1.5;
+          const platW = 22;
+          ctx.fillRect(baseX - platW / 2, topY, platW, originY - topY);
+          ctx.strokeRect(baseX - platW / 2, topY, platW, originY - topY);
+          ctx.restore();
+        }
+
+        // Cañón rotatorio
+        const rad = (angleDeg * Math.PI) / 180;
+        ctx.save();
+        ctx.translate(baseX, topY);
+        ctx.rotate(-rad);
+
+        // Tubo del cañón
+        ctx.fillStyle = "#1e3a8a";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(-4, -5.5, 28, 11, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pivote circular
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fillStyle = "#2563eb";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTarget(proj, targetX, radiusMeters) {
+        const { toCanvasX, originY, ppm } = proj;
+        const cx = toCanvasX(targetX);
+        const halfW = Math.max(10, radiusMeters * ppm);
+
+        ctx.save();
+        // Zona de tolerancia en el suelo
+        ctx.fillStyle = "rgba(220, 38, 38, 0.18)";
+        ctx.fillRect(cx - halfW, originY - 5, halfW * 2, 10);
+
+        // Diana concéntrica
+        const rings = [
+          { r: halfW, color: "#dc2626" },
+          { r: halfW * 0.65, color: "#ffffff" },
+          { r: halfW * 0.32, color: "#dc2626" }
+        ];
+        for (const ring of rings) {
+          ctx.beginPath();
+          ctx.ellipse(cx, originY, ring.r, Math.min(6, ring.r * 0.45), 0, 0, Math.PI * 2);
+          ctx.fillStyle = ring.color;
+          ctx.fill();
+        }
+
+        // Etiqueta de distancia del blanco
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(`Blanco (${targetX} m)`, cx, originY - 10);
+        ctx.restore();
+      }
+
+      function drawTrajectoryPath(proj, shot, currentT, alpha, showMarkers) {
+        const { toCanvasX, toCanvasY } = proj;
+        const maxT = Math.min(currentT, shot.tFlight);
+        if (maxT <= 0) return;
+
+        const steps = Math.max(24, Math.min(180, Math.ceil(maxT * 30)));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = shot.color;
+        ctx.lineWidth = showMarkers ? 2.4 : 1.8;
+        ctx.setLineDash([5, 5]);
+
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (maxT * i) / steps;
+          const pt = evaluateAtTime(shot, t);
+          const cx = toCanvasX(pt.x);
+          const cy = toCanvasY(pt.y);
+          if (i === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Marcador de altura máxima (Hmax)
+        if (showMarkers && shot.tPeak > 0 && currentT >= shot.tPeak) {
+          const hx = toCanvasX(shot.xPeak);
+          const hy = toCanvasY(shot.hMax);
+
+          ctx.fillStyle = "#1e3a8a";
+          ctx.beginPath();
+          ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(`Hmax: ${shot.hMax.toFixed(1)} m`, hx, hy - 8);
+        }
+
+        // Marcador de impacto (Alcance R)
+        if (showMarkers && currentT >= shot.tFlight && shot.tFlight > 0) {
+          const rx = toCanvasX(shot.range);
+          const ry = toCanvasY(0);
+
+          ctx.fillStyle = shot.color;
+          ctx.beginPath();
+          ctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(`R: ${shot.range.toFixed(1)} m`, rx, ry - 10);
+        }
+
+        ctx.restore();
+      }
+
+      function drawVelocityVectors(px, py, vx, vy) {
+        const vectorScale = 2.0; // píxeles por (m/s)
+        const maxLen = 95;
+        const speed = Math.hypot(vx, vy);
+        const factor = speed * vectorScale > maxLen ? maxLen / speed : vectorScale;
+
+        const dvx = vx * factor;
+        const dvy = -vy * factor; // Y invertido en canvas
+
+        // Vector vx (verde)
+        if (Math.abs(dvx) > 3) {
+          drawArrow(px, py, px + dvx, py, "#16a34a", "vₓ");
+        }
+        // Vector vy (naranja)
+        if (Math.abs(dvy) > 3) {
+          drawArrow(px, py, px, py + dvy, "#ea580c", "vᵧ");
+        }
+        // Vector resultante v (azul oscuro)
+        drawArrow(px, py, px + dvx, py + dvy, "#1e3a8a", "v");
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, label) {
+        const headLen = 8;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.2;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, x2 + Math.cos(angle) * 12, y2 + Math.sin(angle) * 12);
+        }
+        ctx.restore();
+      }
+
+      /* =========================================================
+         ACTUALIZACIÓN DE TELEMETRÍA Y TABLA DE HISTORIAL
+         ========================================================= */
+      function updateTelemetry(t, x, y, vx, vy, v) {
+        telT.textContent = t.toFixed(2);
+        telX.textContent = x.toFixed(2);
+        telY.textContent = y.toFixed(2);
+        telVx.textContent = vx.toFixed(2);
+        telVy.textContent = vy.toFixed(2);
+        telV.textContent = v.toFixed(2);
+      }
+
+      function resetTelemetryToInitial() {
+        const m = computeTrajectoryMetrics(state.v0, state.angleDeg, state.h0, state.g);
+        updateTelemetry(0, 0, state.h0, m.vx0, m.vy0, state.v0);
+      }
+
+      function renderHistoryTable() {
+        if (state.history.length === 0) {
+          historyTbody.innerHTML =
+            '<tr class="empty-row"><td colspan="9">Aún no se han registrado lanzamientos. Pulsa "Lanzar" para comenzar.</td></tr>';
+          return;
+        }
+
+        historyTbody.innerHTML = state.history
+          .map(
+            (item, idx) => `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><span class="color-dot" style="background:${item.color};" title="Color de estela"></span></td>
+              <td>${item.v0.toFixed(1)}</td>
+              <td>${item.angleDeg}°</td>
+              <td>${item.h0}</td>
+              <td>${item.g.toFixed(2)}</td>
+              <td>${item.hMax.toFixed(2)}</td>
+              <td><strong>${item.range.toFixed(2)}</strong></td>
+              <td>${item.tFlight.toFixed(2)}</td>
+            </tr>`
+          )
+          .join("");
+      }
+
+      /* =========================================================
+         LÓGICA DEL MODO RETO DE PUNTERÍA
+         ========================================================= */
+      function generateNewChallenge() {
+        // Distancia aleatoria entre 25 m y 150 m
+        state.targetX = Math.floor(25 + Math.random() * 126);
+        targetDistLabel.textContent = `${state.targetX} m`;
+        challengeFeedback.className = "challenge-feedback";
+        challengeFeedback.textContent =
+          `Nuevo blanco ubicado a ${state.targetX} m. Calcula tus parámetros y pulsa "Lanzar".`;
+        computeWorldScale(true);
+        draw();
+      }
+
+      function evaluateChallengeShot(shot) {
+        state.attempts += 1;
+        const diff = shot.range - state.targetX;
+        const absDiff = Math.abs(diff);
+
+        if (absDiff <= state.targetRadius) {
+          state.hits += 1;
+          challengeFeedback.className = "challenge-feedback hit";
+          challengeFeedback.textContent =
+            `¡Excelente puntería! Acertaste en el blanco a ${shot.range.toFixed(2)} m (error de solo ${absDiff.toFixed(2)} m).`;
+        } else if (diff < 0) {
+          challengeFeedback.className = "challenge-feedback miss";
+          challengeFeedback.textContent =
+            `Te quedaste corto por ${absDiff.toFixed(2)} m (impacto en ${shot.range.toFixed(2)} m). Prueba aumentar la velocidad inicial o acercar el ángulo a 45°.`;
+        } else {
+          challengeFeedback.className = "challenge-feedback miss";
+          challengeFeedback.textContent =
+            `Te pasaste por ${absDiff.toFixed(2)} m (impacto en ${shot.range.toFixed(2)} m). Prueba reducir la velocidad inicial o ajustar el ángulo.`;
+        }
+
+        hitsCountEl.textContent = state.hits;
+        attemptsCountEl.textContent = state.attempts;
+      }
+
+      /* =========================================================
+         BUCLE DE ANIMACIÓN
+         ========================================================= */
+      function stopAnimation() {
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        state.isRunning = false;
+        state.isPaused = false;
+        btnPause.disabled = true;
+        btnPause.textContent = "Pausar";
+      }
+
+      function launchProjectile() {
+        stopAnimation();
+
+        // Guardar estela anterior si existe
+        if (state.activeShot && state.keepTrails) {
+          state.trails.push(state.activeShot);
+        } else if (!state.keepTrails) {
+          state.trails = [];
+        }
+
+        const metrics = computeTrajectoryMetrics(state.v0, state.angleDeg, state.h0, state.g);
+        const color = TRAIL_COLORS[state.colorIndex % TRAIL_COLORS.length];
+        state.colorIndex += 1;
+
+        state.activeShot = {
+          v0: state.v0,
+          angleDeg: state.angleDeg,
+          h0: state.h0,
+          g: state.g,
+          color,
+          ...metrics
+        };
+
+        state.simTime = 0;
+        state.isRunning = true;
+        state.isPaused = false;
+        state.lastFrameTs = null;
+        btnPause.disabled = false;
+        btnPause.textContent = "Pausar";
+
+        computeWorldScale(false);
+        state.rafId = requestAnimationFrame(stepAnimation);
+      }
+
+      function stepAnimation(timestamp) {
+        if (!state.isRunning || state.isPaused) return;
+
+        if (state.lastFrameTs === null) {
+          state.lastFrameTs = timestamp;
+        }
+
+        const dtReal = Math.min(0.05, (timestamp - state.lastFrameTs) / 1000);
+        state.lastFrameTs = timestamp;
+        state.simTime += dtReal * state.timeScale;
+
+        const shot = state.activeShot;
+        const finished = state.simTime >= shot.tFlight;
+        if (finished) {
+          state.simTime = shot.tFlight;
+        }
+
+        const cur = evaluateAtTime(shot, state.simTime);
+        updateTelemetry(cur.t, cur.x, cur.y, cur.vx, cur.vy, cur.v);
+        draw();
+
+        if (finished) {
+          state.isRunning = false;
+          btnPause.disabled = true;
+          btnPause.textContent = "Pausar";
+
+          // Registrar en historial
+          state.history.push(shot);
+          renderHistoryTable();
+
+          // Evaluar si estamos en modo reto
+          if (state.mode === "challenge") {
+            evaluateChallengeShot(shot);
+          }
+          return;
+        }
+
+        state.rafId = requestAnimationFrame(stepAnimation);
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      function setMode(newMode) {
+        if (state.mode === newMode) return;
+        state.mode = newMode;
+
+        tabFree.classList.toggle("active", newMode === "free");
+        tabFree.setAttribute("aria-selected", String(newMode === "free"));
+        tabChallenge.classList.toggle("active", newMode === "challenge");
+        tabChallenge.setAttribute("aria-selected", String(newMode === "challenge"));
+
+        challengeBar.classList.toggle("visible", newMode === "challenge");
+
+        stopAnimation();
+        state.activeShot = null;
+        state.trails = [];
+
+        if (newMode === "challenge") {
+          generateNewChallenge();
+        } else {
+          computeWorldScale(true);
+          draw();
+        }
+        resetTelemetryToInitial();
+      }
+
+      tabFree.addEventListener("click", () => setMode("free"));
+      tabChallenge.addEventListener("click", () => setMode("challenge"));
+      btnNewChallenge.addEventListener("click", generateNewChallenge);
+
+      function onParameterInput() {
+        state.v0 = parseFloat(sliderV0.value);
+        state.angleDeg = parseInt(sliderAngle.value, 10);
+        state.h0 = parseInt(sliderH0.value, 10);
+        state.g = parseFloat(sliderG.value);
+
+        valV0.textContent = `${state.v0.toFixed(1)} m/s`;
+        valAngle.textContent = `${state.angleDeg}°`;
+        valH0.textContent = `${state.h0} m`;
+        valG.textContent = `${state.g.toFixed(2)} m/s²`;
+
+        // Sincronizar botones de planetas
+        planetBtns.forEach((btn) => {
+          const pg = parseFloat(btn.dataset.g);
+          btn.classList.toggle("active", Math.abs(pg - state.g) < 0.02);
+        });
+
+        if (!state.isRunning) {
+          state.activeShot = null;
+          computeWorldScale(false);
+          resetTelemetryToInitial();
+          draw();
+        }
+      }
+
+      sliderV0.addEventListener("input", onParameterInput);
+      sliderAngle.addEventListener("input", onParameterInput);
+      sliderH0.addEventListener("input", onParameterInput);
+      sliderG.addEventListener("input", onParameterInput);
+
+      planetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          sliderG.value = btn.dataset.g;
+          onParameterInput();
+        });
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.timeScale = parseFloat(btn.dataset.speed);
+          speedBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      chkVectors.addEventListener("change", () => {
+        state.showVectors = chkVectors.checked;
+        draw();
+      });
+
+      chkTrails.addEventListener("change", () => {
+        state.keepTrails = chkTrails.checked;
+        if (!state.keepTrails) {
+          state.trails = [];
+        }
+        draw();
+      });
+
+      chkGrid.addEventListener("change", () => {
+        state.showGrid = chkGrid.checked;
+        draw();
+      });
+
+      btnLaunch.addEventListener("click", launchProjectile);
+
+      btnPause.addEventListener("click", () => {
+        if (!state.isRunning) return;
+        state.isPaused = !state.isPaused;
+        btnPause.textContent = state.isPaused ? "Reanudar" : "Pausar";
+        if (!state.isPaused) {
+          state.lastFrameTs = null;
+          state.rafId = requestAnimationFrame(stepAnimation);
+        }
+      });
+
+      btnClear.addEventListener("click", () => {
+        stopAnimation();
+        state.activeShot = null;
+        state.trails = [];
+        computeWorldScale(true);
+        resetTelemetryToInitial();
+        draw();
+      });
+
+      btnAutoScale.addEventListener("click", () => {
+        computeWorldScale(true);
+        draw();
+      });
+
+      btnClearHistory.addEventListener("click", () => {
+        state.history = [];
+        renderHistoryTable();
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        computeWorldScale(true);
+        resetTelemetryToInitial();
+        resizeCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>

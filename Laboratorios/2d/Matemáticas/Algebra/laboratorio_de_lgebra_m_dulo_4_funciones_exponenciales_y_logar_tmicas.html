@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Álgebra — Módulo 4: Funciones Exponenciales y Logarítmicas</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (100% katex.render, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Exponencial y Logaritmo simétricos -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 20c5 0 9-3 12-16" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 21c1-9 5-13 17-14" stroke="#34d399" />
+              <line x1="3" y1="21" x2="21" y2="3" stroke-dasharray="2.5 2.5" stroke-opacity="0.6" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Álgebra y Pensamiento Variacional • Grados 10° y 11°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Álgebra — Módulo 4: Funciones Exponenciales y Logarítmicas
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Espejo de Inversas, Modelos de Crecimiento/Decaimiento, Leyes Logarítmicas y Escalas (Richter y pH)
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Reto Saber, Marcador y Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">Aciertos: 0 / 0</span>
+            </div>
+            <button id="btnToggleSaber" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="mirror" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Espejo de Inversas (bˣ y log_b x)
+        </button>
+        <button type="button" data-tab="models" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Modelos Reales y Lineal vs. Exponencial
+        </button>
+        <button type="button" data-tab="properties" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Propiedades y Escalas Logarítmicas
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER (BLOQUEO PEDAGÓGICO) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Tipo Saber — <span id="saberTopicTag">Exponenciales</span>
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Responde el Reto Saber para desbloquear la solución
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnExitSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Salir del Reto
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <p id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></p>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: ESPEJO DE INVERSAS (b^x y log_b x)                         -->
+    <!-- ===================================================================== -->
+    <div id="panelMirror" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Parámetros de Simetría
+          </h2>
+          <span id="mirrorBasePill" class="text-xs font-extrabold bg-blue-50 text-blue-900 px-2.5 py-1 rounded-full border border-blue-200">b = 2</span>
+        </div>
+
+        <!-- Presets de Base -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Bases Clásicas</span>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-base="2" class="base-preset-btn py-2 px-1 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer">b = 2</button>
+            <button type="button" data-base="2.718" class="base-preset-btn py-2 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">b = e</button>
+            <button type="button" data-base="10" class="base-preset-btn py-2 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">b = 10</button>
+            <button type="button" data-base="0.5" class="base-preset-btn py-2 px-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-bold transition cursor-pointer">b = 0.5</button>
+          </div>
+        </div>
+
+        <!-- Slider Base b -->
+        <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-2.5 text-xs">
+          <div class="flex justify-between font-bold text-blue-950">
+            <label for="sliderMirrorB">Base b (0.2 a 5.0, b ≠ 1):</label>
+            <span id="valMirrorB" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">2.0</span>
+          </div>
+          <input id="sliderMirrorB" type="range" min="0.2" max="5.0" step="0.1" value="2.0" class="w-full accent-blue-700 cursor-pointer" />
+          <div id="mirrorMonotonicityBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-200 text-center"></div>
+        </div>
+
+        <!-- Slider Punto de Sonda x0 -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2 text-xs">
+          <div class="flex justify-between font-bold text-slate-800">
+            <label for="sliderMirrorX0">Valor de prueba x₀ (−3 a 3):</label>
+            <span id="valMirrorX0" class="bg-white px-2 py-0.5 rounded border border-slate-300 font-extrabold text-blue-900">1.50</span>
+          </div>
+          <input id="sliderMirrorX0" type="range" min="-3" max="3" step="0.25" value="1.5" class="w-full accent-blue-600 cursor-pointer" />
+        </div>
+
+        <!-- Toggles Visuales -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5 text-xs">
+          <span class="block font-bold uppercase text-slate-500">Capas del Plano Cartesiano</span>
+          <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+            <input id="chkShowSymmetry" type="checkbox" checked class="w-4 h-4 accent-blue-700 rounded" />
+            <span>Mostrar eje de simetría y = x</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+            <input id="chkShowAsymptotes" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+            <span>Mostrar asíntotas (y = 0 y x = 0)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+            <input id="chkShowReflection" type="checkbox" checked class="w-4 h-4 accent-amber-600 rounded" />
+            <span>Mostrar segmento reflejado P ↔ P′</span>
+          </label>
+        </div>
+
+        <!-- Equivalencia Fundamental en KaTeX -->
+        <div class="bg-emerald-50/80 rounded-xl border border-emerald-200 p-3.5 space-y-1.5 text-center">
+          <span class="block text-[11px] font-extrabold uppercase text-emerald-900">Equivalencia Fundamental</span>
+          <div id="mirrorEquivKatex" class="py-1 text-emerald-950 overflow-x-auto"></div>
+        </div>
+      </aside>
+
+      <!-- Plano Cartesiano SVG + Tabla Comparativa (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Espejo Cartesiano: Reflexión respecto a y = x
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Cada punto P(x₀, y₀) de la exponencial se refleja en P′(y₀, x₀) sobre la logarítmica
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-bold">
+              <span class="text-blue-700">━ f(x) = bˣ</span>
+              <span class="text-emerald-600">━ g(x) = log_b(x)</span>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2 flex justify-center">
+              <svg id="mirrorSvg" viewBox="0 0 600 440" class="w-full h-auto max-h-[430px] select-none" role="img" aria-label="Gráfica de simetría entre función exponencial y logarítmica"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla Comparativa Sincronizada -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-slate-800">Tabla Comparativa: Exponencial vs. Logarítmica</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase tracking-wider">
+                  <th class="py-2.5 px-4 font-bold">Característica</th>
+                  <th class="py-2.5 px-4 font-bold text-blue-800">Exponencial f(x) = bˣ</th>
+                  <th class="py-2.5 px-4 font-bold text-emerald-800">Logarítmica g(x) = log_b(x)</th>
+                </tr>
+              </thead>
+              <tbody id="mirrorCompTableBody" class="divide-y divide-slate-200 text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: MODELOS REALES Y LINEAL VS. EXPONENCIAL                    -->
+    <!-- ===================================================================== -->
+    <div id="panelModels" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Escenario Contextualizado
+          </h2>
+          <span id="modelTypePill" class="text-[11px] font-bold bg-blue-50 text-blue-900 px-2.5 py-1 rounded-full border border-blue-200">Crecimiento</span>
+        </div>
+
+        <!-- Selector de 3 Modelos -->
+        <div class="space-y-1.5">
+          <button type="button" data-model="bacteria" class="model-sc-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+            1. Crecimiento Bacteriano (Duplicación)
+          </button>
+          <button type="button" data-model="decay" class="model-sc-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+            2. Desintegración Radiactiva (Vida Media)
+          </button>
+          <button type="button" data-model="interest" class="model-sc-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+            3. Interés Compuesto vs. Simple (COP)
+          </button>
+        </div>
+
+        <!-- Sliders Dinámicos del Modelo -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between font-bold text-slate-800 mb-1">
+              <label id="lblModP1" for="sliderModP1">Población inicial N₀:</label>
+              <span id="valModP1" class="bg-white px-2 py-0.5 rounded border border-slate-300 font-extrabold text-blue-900">100</span>
+            </div>
+            <input id="sliderModP1" type="range" min="10" max="500" step="10" value="100" class="w-full accent-blue-700 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold text-slate-800 mb-1">
+              <label id="lblModP2" for="sliderModP2">Tiempo de duplicación T (h):</label>
+              <span id="valModP2" class="bg-white px-2 py-0.5 rounded border border-slate-300 font-extrabold text-indigo-900">2</span>
+            </div>
+            <input id="sliderModP2" type="range" min="1" max="10" step="1" value="2" class="w-full accent-indigo-600 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between font-bold text-slate-800 mb-1">
+              <label id="lblModT" for="sliderModT">Tiempo actual t (h):</label>
+              <span id="valModT" class="bg-white px-2 py-0.5 rounded border border-slate-300 font-extrabold text-emerald-800">6</span>
+            </div>
+            <input id="sliderModT" type="range" min="0" max="16" step="0.5" value="6" class="w-full accent-emerald-600 cursor-pointer" />
+          </div>
+          <div class="pt-2 border-t border-slate-200">
+            <div class="flex justify-between font-bold text-amber-900 mb-1">
+              <label id="lblModTarget" for="sliderModTarget">Meta objetivo (N_meta):</label>
+              <span id="valModTarget" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300 font-extrabold text-amber-950">1600</span>
+            </div>
+            <input id="sliderModTarget" type="range" min="200" max="5000" step="100" value="1600" class="w-full accent-amber-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- KPIs Instantáneos del Modelo -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span id="lblModKpi1" class="font-semibold text-slate-700">Valor actual:</span>
+            <span id="valModKpi1" class="font-extrabold text-blue-900"></span>
+          </div>
+          <div class="flex justify-between">
+            <span id="lblModKpi2" class="font-semibold text-slate-700">Tiempo exacto para meta:</span>
+            <span id="valModKpi2" class="font-extrabold text-emerald-700"></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Dual Visual (Izq: Escena Física | Der: Curva) + Solucionador Logarítmico KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Left SVG (5 Col): Escena Física (Petri, Átomos 64 o Barras COP) -->
+          <div class="md:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3">
+              <h3 id="modSceneTitle" class="text-xs sm:text-sm font-bold text-slate-800">Caja de Petri (Colonias)</h3>
+            </div>
+            <div class="p-3 flex-1 flex items-center justify-center bg-slate-50/50">
+              <svg id="modSceneSvg" viewBox="0 0 300 280" class="w-full h-auto max-h-[290px] select-none" role="img" aria-label="Escena física del modelo exponencial"></svg>
+            </div>
+          </div>
+
+          <!-- Right SVG (7 Col): Gráfica de Evolución Temporal -->
+          <div class="md:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3">
+              <h3 id="modGraphTitle" class="text-xs sm:text-sm font-bold text-slate-800">Curva de Evolución Temporal</h3>
+            </div>
+            <div class="p-3 flex-1 flex items-center justify-center bg-slate-50/50">
+              <svg id="modGraphSvg" viewBox="0 0 440 280" class="w-full h-auto max-h-[290px] select-none" role="img" aria-label="Curva temporal del modelo"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Solucionador Inverso con Logaritmos (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+            Solucionador Logarítmico del Tiempo Objetivo (Despeje de t)
+          </h3>
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950">
+            <div id="modFormulaKatex"></div>
+          </div>
+          <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3.5 text-center overflow-x-auto text-emerald-950">
+            <div id="modSolverKatex"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: PROPIEDADES Y ESCALAS LOGARÍTMICAS                         -->
+    <!-- ===================================================================== -->
+    <div id="panelProperties" class="hidden space-y-6">
+
+      <!-- SECCIÓN A: VERIFICADOR DE LEYES DE LOS LOGARITMOS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-2.5">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              A. Leyes de los Logaritmos
+            </h2>
+          </div>
+
+          <!-- Selector de 4 Leyes -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-law="product" class="log-law-btn py-2 px-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer">1. Producto</button>
+            <button type="button" data-law="quotient" class="log-law-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">2. Cociente</button>
+            <button type="button" data-law="power" class="log-law-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">3. Potencia</button>
+            <button type="button" data-law="changeBase" class="log-law-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">4. Cambio Base</button>
+          </div>
+
+          <!-- Sliders b, M, N / k -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderLawB">Base b (2 a 10):</label>
+                <span id="valLawB" class="bg-white px-2 py-0.5 rounded border border-slate-200">2</span>
+              </div>
+              <input id="sliderLawB" type="range" min="2" max="10" step="1" value="2" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-1">
+                <label for="sliderLawM">Argumento M (2 a 64):</label>
+                <span id="valLawM" class="bg-white px-2 py-0.5 rounded border border-slate-200">8</span>
+              </div>
+              <input id="sliderLawM" type="range" min="2" max="64" step="1" value="8" class="w-full accent-emerald-600 cursor-pointer" />
+            </div>
+            <div id="lawNWrapper">
+              <div class="flex justify-between font-bold text-slate-700 mb-1">
+                <label id="lblLawN" for="sliderLawN">Argumento N (2 a 32):</label>
+                <span id="valLawN" class="bg-white px-2 py-0.5 rounded border border-slate-200">4</span>
+              </div>
+              <input id="sliderLawN" type="range" min="2" max="32" step="1" value="4" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Alerta de Error Clásico -->
+          <div class="bg-rose-50/90 border border-rose-300 rounded-xl p-3.5 space-y-1.5 text-xs text-rose-950">
+            <strong class="block text-rose-900">⚠ Alerta de Error Clásico (Suma)</strong>
+            <div id="classicLogTrapKatex" class="bg-white rounded-lg p-2 border border-rose-200 text-center overflow-x-auto"></div>
+            <p class="text-[11px] text-rose-800">El logaritmo de una suma NO se separa en suma de logaritmos.</p>
+          </div>
+        </aside>
+
+        <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-2 flex items-center justify-between">
+            <h3 id="lawTitleHeading" class="text-sm sm:text-base font-bold text-slate-800">Verificación Numérica y Balanza de Barras</h3>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">Identidad Exacta</span>
+          </div>
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950">
+            <div id="lawVerifyKatex"></div>
+          </div>
+          <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+            <svg id="lawBalanceSvg" viewBox="0 0 680 165" class="w-full h-auto max-h-[175px] select-none" role="img" aria-label="Balanza de barras para leyes de logaritmos"></svg>
+          </div>
+        </section>
+      </div>
+
+      <!-- SECCIÓN B: ESCALAS LOGARÍTMICAS (RICHTER Y pH) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-2.5">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              B. Escalas Logarítmicas
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button type="button" data-scale="richter" class="scale-mode-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer">
+              Escala de Richter
+            </button>
+            <button type="button" data-scale="ph" class="scale-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">
+              Escala de pH (Acidez)
+            </button>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-900 mb-1">
+                <label id="lblScaleA" for="sliderScaleA">Sismo A (Magnitud):</label>
+                <span id="valScaleA" class="bg-white px-2 py-0.5 rounded border border-blue-200">4.0</span>
+              </div>
+              <input id="sliderScaleA" type="range" min="1" max="9" step="0.5" value="4.0" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-amber-900 mb-1">
+                <label id="lblScaleB" for="sliderScaleB">Sismo B (Magnitud):</label>
+                <span id="valScaleB" class="bg-white px-2 py-0.5 rounded border border-amber-300">7.0</span>
+              </div>
+              <input id="sliderScaleB" type="range" min="1" max="9" step="0.5" value="7.0" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
+            <span id="scaleSummaryText"></span>
+          </div>
+        </aside>
+
+        <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-2 flex items-center justify-between">
+            <h3 id="scaleHeading" class="text-sm sm:text-base font-bold text-slate-800">Comparación Multiplicativa en Escala de Richter</h3>
+            <span id="scaleFactorPill" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-950 border border-amber-300"></span>
+          </div>
+          <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+            <svg id="logScaleSvg" viewBox="0 0 680 190" class="w-full h-auto max-h-[200px] select-none" role="img" aria-label="Regla logarítmica de Richter y pH"></svg>
+          </div>
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3 text-center overflow-x-auto text-blue-950">
+            <div id="scaleFormulaKatex"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE EXPERIMENTACIÓN Y RETOS SABER -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Laboratorio y Retos Tipo Saber
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático de tus actividades y retos para exportar en formato .CSV</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnRecordFinding" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+            + Guardar Hallazgo Actual
+          </button>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Pestaña / Tema</th>
+              <th class="py-2.5 px-4 font-semibold">Actividad / ID</th>
+              <th class="py-2.5 px-4 font-semibold">Detalle / Selección</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-400">
+                Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 10° y 11° — Módulo 4 de Álgebra: Funciones Exponenciales y Logarítmicas
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES GENERALES Y RENDERIZADO KATEX PURO (CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    function fmtInt(v) {
+      return Math.round(v).toLocaleString("es-CO");
+    }
+
+    function renderMath(el, latex, displayMode = false) {
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === "function") {
+        try {
+          window.katex.render(latex, el, { displayMode, throwOnError: false });
+        } catch (err) {
+          el.textContent = latex;
+        }
+      } else {
+        el.textContent = latex;
+      }
+    }
+
+    // =========================================================================
+    // BANCO DE 8 RETOS TIPO SABER (2xA, 2xB, 2xC, 2xD)
+    // =========================================================================
+    const SABER_CHALLENGES = [
+      {
+        id: "S1",
+        tab: "models",
+        topicTag: "Crecimiento Bacteriano (Tiempo de Duplicación)",
+        statement: "En un cultivo de laboratorio hay inicialmente N₀ = 100 bacterias que se duplican cada T = 2 horas según N(t) = 100 · 2^(t/2). ¿Cuántas horas t deben transcurrir para alcanzar una meta exacta de 1.600 bacterias?",
+        setup: () => {
+          state.modelKey = "bacteria";
+          state.modP1 = 100; state.modP2 = 2; state.modT = 4; state.modTarget = 1600;
+        },
+        options: [
+          "t = 8 horas (4 duplicaciones de 2 h)",
+          "t = 16 horas (1600 / 100)",
+          "t = 4 horas (2 duplicaciones)",
+          "t = 32 horas (16 × 2)"
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! 1600 / 100 = 16 = 2⁴, así que t/2 = 4 → t = 8 horas exactas.",
+          "Error lineal: dividiste 1600 entre 100 sin aplicar logaritmo en base 2.",
+          "Error: 4 horas son solo 2 duplicaciones (400 bacterias).",
+          "Error: multiplicaste la razón 16 por T = 2 en lugar de multiplicar log₂(16) = 4 por T = 2."
+        ]
+      },
+      {
+        id: "S2",
+        tab: "models",
+        topicTag: "Desintegración Radiactiva (Vida Media)",
+        statement: "Una muestra radiactiva de M₀ = 80 gramos tiene una vida media de h = 10 años, siguiendo M(t) = 80 · (0.5)^(t/10). ¿Cuántos años deben pasar para que queden exactamente 10 gramos activos?",
+        setup: () => {
+          state.modelKey = "decay";
+          state.modP1 = 80; state.modP2 = 10; state.modT = 10; state.modTarget = 10;
+        },
+        options: [
+          "t = 80 años",
+          "t = 30 años (3 vidas medias)",
+          "t = 20 años (2 vidas medias)",
+          "t = 40 años (4 vidas medias)"
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Error lineal: dividiste 80/10 = 8 y multiplicaste por 10.",
+          "¡Correcto! 80 → 40 (10 años) → 20 (20 años) → 10 (30 años). Como 10/80 = 1/8 = (0.5)³, t = 3 × 10 = 30 años.",
+          "En 20 años (2 vidas medias) aún quedan 20 gramos.",
+          "En 40 años (4 vidas medias) quedarían solo 5 gramos."
+        ]
+      },
+      {
+        id: "S3",
+        tab: "models",
+        topicTag: "Interés Compuesto vs. Simple (COP)",
+        statement: "Una estudiante invierte un capital inicial C₀ = 1.000 miles de COP (1 millón) al 10 % anual durante t = 10 años. Comparando interés compuesto C(t) = 1000(1.1)¹⁰ frente a interés simple L(t) = 1000(1 + 0.1·10), ¿cuál es aproximadamente la ventaja adicional del interés compuesto?",
+        setup: () => {
+          state.modelKey = "interest";
+          state.modP1 = 1000; state.modP2 = 10; state.modT = 10; state.modTarget = 2500;
+        },
+        options: [
+          "0 miles de COP (ambos producen 2.000 miles de COP).",
+          "100 miles de COP adicionales.",
+          "594 miles de COP adicionales (2.594 vs. 2.000 miles de COP).",
+          "1.000 miles de COP adicionales."
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Falso: el interés compuesto capitaliza intereses sobre intereses, creciendo exponencialmente.",
+          "Subestimaste el efecto de la capitalización acumulada en 10 años.",
+          "¡Correcto! C(10) = 1000(1.1)¹⁰ ≈ 2.593,7 miles de COP frente a L(10) = 2.000 miles de COP: una ventaja de ≈ 594 miles de COP.",
+          "Sobreestimaste el capital compuesto (3.000 miles de COP requeriría mayor tasa o plazo)."
+        ]
+      },
+      {
+        id: "S4",
+        tab: "mirror",
+        topicTag: "Dominio y Asíntota de log_b(x − h)",
+        statement: "Sabiendo que g(x) = log₂(x) tiene dominio (0, +∞) y asíntota vertical en x = 0, si desplazamos la gráfica 3 unidades a la derecha para formar h(x) = log₂(x − 3), ¿cuál es su nuevo dominio y asíntota vertical?",
+        setup: () => {
+          state.mirrorB = 2.0; state.mirrorX0 = 1.5;
+        },
+        options: [
+          "Dominio (−3, +∞) y asíntota vertical x = −3.",
+          "Dominio ℝ y asíntota horizontal y = 3.",
+          "Dominio [3, +∞) incluyendo x = 3.",
+          "Dominio (3, +∞) y asíntota vertical x = 3."
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Error de signo: el argumento x − 3 > 0 exige x > 3, no x > −3.",
+          "Confundiste el comportamiento logarítmico con el exponencial.",
+          "Error de extremo: el logaritmo de 0 no existe, por lo que x = 3 está excluido (intervalo abierto).",
+          "¡Correcto! El argumento debe ser estrictamente positivo: x − 3 > 0 → x > 3, con asíntota vertical en x = 3."
+        ]
+      },
+      {
+        id: "S5",
+        tab: "mirror",
+        topicTag: "Simetría respecto a y = x",
+        statement: "Si el punto P(2, 4) pertenece a la gráfica de la función exponencial f(x) = 2ˣ, ¿qué punto P′ pertenece obligatoriamente a su función inversa g(x) = log₂(x) al reflejarlo sobre la recta y = x?",
+        setup: () => {
+          state.mirrorB = 2.0; state.mirrorX0 = 2.0;
+        },
+        options: [
+          "P′(4, 2) porque log₂(4) = 2",
+          "P′(−2, −4) porque se cambian los signos",
+          "P′(2, −4) porque se refleja sobre el eje X",
+          "P′(1/2, 1/4) porque se invierten los números"
+        ],
+        correctIndex: 0, // A
+        distractorNotes: [
+          "¡Correcto! La reflexión respecto a y = x intercambia las coordenadas: (x, y) ↔ (y, x), dando P′(4, 2).",
+          "Error: cambiar ambos signos corresponde a simetría respecto al origen, no a y = x.",
+          "Error: cambiar el signo de y es reflexión respecto al eje X.",
+          "Confundiste función inversa f⁻¹ con inverso multiplicativo 1/x."
+        ]
+      },
+      {
+        id: "S6",
+        tab: "properties",
+        topicTag: "Escala de Richter (Factor Multiplicativo)",
+        statement: "En la escala logarítmica de Richter, un sismo A registra magnitud 4.0 y un sismo B registra magnitud 7.0. ¿Cuántas veces mayor es la amplitud de onda del sismo B comparada con la del sismo A?",
+        setup: () => {
+          state.scaleMode = "richter"; state.scaleA = 4.0; state.scaleB = 7.0;
+        },
+        options: [
+          "3 veces mayor (7 − 4 = 3)",
+          "1.000 veces mayor (10^(7−4) = 10³)",
+          "30 veces mayor (3 × 10)",
+          "1,75 veces mayor (7 / 4)"
+        ],
+        correctIndex: 1, // B
+        distractorNotes: [
+          "Error lineal clásico: restaste las magnitudes ignorando que la escala es logarítmica en base 10.",
+          "¡Correcto! Cada unidad en Richter multiplica la amplitud por 10. Una diferencia de 3 unidades implica 10³ = 1.000 veces mayor.",
+          "Error: multiplicaste 3 × 10 en lugar de elevar 10³.",
+          "Error: dividiste las magnitudes en lugar de usar potencias de 10."
+        ]
+      },
+      {
+        id: "S7",
+        tab: "properties",
+        topicTag: "Escala de pH (Razón de Acidez)",
+        statement: "El jugo de limón tiene un pH = 2.0 y el café negro tiene un pH = 5.0 (recuerda que pH = −log₁₀[H⁺]). ¿Cómo se compara la concentración de iones hidrógeno [H⁺] (acidez) del limón frente al café?",
+        setup: () => {
+          state.scaleMode = "ph"; state.scaleA = 2.0; state.scaleB = 5.0;
+        },
+        options: [
+          "El café es 1.000 veces más ácido porque 5 > 2.",
+          "El limón es 3 veces más ácido que el café.",
+          "El limón es 1.000 veces más ácido que el café (10^(5−2) = 10³).",
+          "El limón es 2,5 veces más ácido que el café."
+        ],
+        correctIndex: 2, // C
+        distractorNotes: [
+          "Error de signo: por el signo menos en −log[H⁺], a MENOR pH corresponde MAYOR acidez.",
+          "Error lineal: la diferencia es 3 unidades de pH, lo que equivale a 10³, no a 3 veces.",
+          "¡Correcto! Menor pH significa mayor acidez; una diferencia de 3 unidades implica 10³ = 1.000 veces mayor concentración [H⁺].",
+          "Error: dividiste 5 / 2."
+        ]
+      },
+      {
+        id: "S8",
+        tab: "properties",
+        topicTag: "Propiedades de Logaritmos (Trampa de la Suma)",
+        statement: "Al simplificar expresiones con logaritmos en base 2 usando M = 8 y N = 4, ¿cuál de las siguientes igualdades es matemáticamente VERDADERA?",
+        setup: () => {
+          state.lawType = "product"; state.lawB = 2; state.lawM = 8; state.lawN = 4;
+        },
+        options: [
+          "log₂(8 + 4) = log₂(8) + log₂(4) = 5",
+          "log₂(8 · 4) = log₂(8) · log₂(4) = 6",
+          "log₂(8 / 4) = log₂(8) / log₂(4) = 1.5",
+          "log₂(8 · 4) = log₂(8) + log₂(4) = 3 + 2 = 5"
+        ],
+        correctIndex: 3, // D
+        distractorNotes: [
+          "Trampa clásica: log₂(12) ≈ 3.58 ≠ 5. El logaritmo de una suma NO es la suma de logaritmos.",
+          "Error: el logaritmo de un producto se convierte en SUMA, no en producto de logaritmos.",
+          "Error: el logaritmo de un cociente se convierte en RESTA (3 − 2 = 1), no en división.",
+          "¡Correcto! Por la ley del producto: log₂(8 · 4) = log₂(32) = 5 = log₂(8) + log₂(4) = 3 + 2."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const state = {
+      activeTab: "mirror", // 'mirror' | 'models' | 'properties'
+
+      // Tab 1: Espejo de Inversas
+      mirrorB: 2.0,
+      mirrorX0: 1.5,
+      showSymmetry: true,
+      showAsymptotes: true,
+      showReflection: true,
+
+      // Tab 2: Modelos Reales
+      modelKey: "bacteria", // 'bacteria' | 'decay' | 'interest'
+      modP1: 100,
+      modP2: 2,
+      modT: 6,
+      modTarget: 1600,
+
+      // Tab 3: Propiedades y Escalas
+      lawType: "product", // 'product' | 'quotient' | 'power' | 'changeBase'
+      lawB: 2, lawM: 8, lawN: 4,
+      scaleMode: "richter", // 'richter' | 'ph'
+      scaleA: 4.0, scaleB: 7.0,
+
+      // Reto Tipo Saber
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelMirror").classList.toggle("hidden", tabName !== "mirror");
+      document.getElementById("panelModels").classList.toggle("hidden", tabName !== "models");
+      document.getElementById("panelProperties").classList.toggle("hidden", tabName !== "properties");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: ESPEJO DE INVERSAS (b^x y log_b x)
+    // =========================================================================
+    function renderMirrorTab() {
+      const b = state.mirrorB;
+      const x0 = state.mirrorX0;
+      const y0 = Math.pow(b, x0);
+      const locked = state.resultLocked;
+      const isIncreasing = b > 1;
+      const bLabel = Math.abs(b - 2.718) < 0.01 ? "e" : fmtNum(b, 2);
+
+      document.getElementById("mirrorBasePill").textContent = `b = ${bLabel}`;
+      document.getElementById("valMirrorB").textContent = bLabel;
+      document.getElementById("valMirrorX0").textContent = x0.toFixed(2);
+
+      const monoEl = document.getElementById("mirrorMonotonicityBadge");
+      monoEl.textContent = isIncreasing ? "Creciente (b > 1)" : "Decreciente (0 < b < 1)";
+      monoEl.className = isIncreasing
+        ? "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-200 text-center"
+        : "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 border border-rose-200 text-center";
+
+      // Equivalencia fundamental en KaTeX
+      const equivTex = locked
+        ? `${bLabel}^{${fmtNum(x0, 2)}} = ? \\iff \\log_{${bLabel}}(?) = ${fmtNum(x0, 2)}`
+        : `${bLabel}^{${fmtNum(x0, 2)}} = ${fmtNum(y0, 2)} \\iff \\log_{${bLabel}}(${fmtNum(y0, 2)}) = ${fmtNum(x0, 2)}`;
+      renderMath(document.getElementById("mirrorEquivKatex"), equivTex, false);
+
+      // Tabla comparativa
+      const tbody = document.getElementById("mirrorCompTableBody");
+      tbody.innerHTML = `
+        <tr><td class="py-2.5 px-4 font-bold">Dominio</td><td class="py-2.5 px-4"><span id="mcDomExp"></span></td><td class="py-2.5 px-4"><span id="mcDomLog"></span></td></tr>
+        <tr><td class="py-2.5 px-4 font-bold">Rango</td><td class="py-2.5 px-4"><span id="mcRanExp"></span></td><td class="py-2.5 px-4"><span id="mcRanLog"></span></td></tr>
+        <tr><td class="py-2.5 px-4 font-bold">Intercepto clave</td><td class="py-2.5 px-4 font-mono font-bold text-blue-800">(0, 1) en eje Y</td><td class="py-2.5 px-4 font-mono font-bold text-emerald-800">(1, 0) en eje X</td></tr>
+        <tr><td class="py-2.5 px-4 font-bold">Asíntota</td><td class="py-2.5 px-4 font-mono text-blue-700">Horizontal: y = 0</td><td class="py-2.5 px-4 font-mono text-emerald-700">Vertical: x = 0</td></tr>
+        <tr><td class="py-2.5 px-4 font-bold">Monotonía</td><td class="py-2.5 px-4 font-semibold">${isIncreasing ? "Creciente" : "Decreciente"}</td><td class="py-2.5 px-4 font-semibold">${isIncreasing ? "Creciente" : "Decreciente"}</td></tr>
+      `;
+      renderMath(document.getElementById("mcDomExp"), "\\mathbb{R} = (-\\infty, +\\infty)", false);
+      renderMath(document.getElementById("mcDomLog"), "(0, +\\infty)", false);
+      renderMath(document.getElementById("mcRanExp"), "(0, +\\infty)", false);
+      renderMath(document.getElementById("mcRanLog"), "\\mathbb{R} = (-\\infty, +\\infty)", false);
+
+      drawMirrorSvg(b, x0, y0, locked);
+    }
+
+    function drawMirrorSvg(b, x0, y0, locked) {
+      const svg = document.getElementById("mirrorSvg");
+      const W = 600, H = 440, pad = 40;
+      const xMin = -6, xMax = 8, yMin = -5, yMax = 8;
+      const mapX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+      const ox = mapX(0), oy = mapY(0);
+
+      let out = `<defs><clipPath id="mirrorClip"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" /></clipPath></defs>`;
+
+      // Grid
+      for (let gx = xMin; gx <= xMax; gx++) {
+        out += `<line x1="${mapX(gx)}" y1="${pad}" x2="${mapX(gx)}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      for (let gy = yMin; gy <= yMax; gy++) {
+        out += `<line x1="${pad}" y1="${mapY(gy)}" x2="${W - pad}" y2="${mapY(gy)}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+
+      // Ejes
+      out += `
+        <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+        <text x="${W - pad + 10}" y="${oy + 4}" fill="#334155" font-size="11" font-weight="800">x</text>
+        <text x="${ox + 8}" y="${pad - 6}" fill="#334155" font-size="11" font-weight="800">y</text>
+      `;
+      for (let gx = -4; gx <= 8; gx += 2) {
+        if (gx === 0) continue;
+        out += `<text x="${mapX(gx)}" y="${oy + 14}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${gx}</text>`;
+      }
+      for (let gy = -4; gy <= 8; gy += 2) {
+        if (gy === 0) continue;
+        out += `<text x="${ox - 8}" y="${mapY(gy) + 3}" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="600">${gy}</text>`;
+      }
+
+      out += `<g clip-path="url(#mirrorClip)">`;
+
+      // Asíntotas
+      if (state.showAsymptotes) {
+        out += `
+          <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.7" />
+          <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.7" />
+        `;
+      }
+
+      // Eje de simetría y = x
+      if (state.showSymmetry) {
+        out += `<line x1="${mapX(-5)}" y1="${mapY(-5)}" x2="${mapX(8)}" y2="${mapY(8)}" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4" />`;
+      }
+
+      // Curva exponencial f(x) = b^x
+      let dExp = "", drawing = false;
+      for (let i = 0; i <= 220; i++) {
+        const x = xMin + (i / 220) * (xMax - xMin);
+        const y = Math.pow(b, x);
+        if (y >= yMin - 2 && y <= yMax + 2) {
+          dExp += drawing ? ` L ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}` : `M ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}`;
+          drawing = true;
+        } else { drawing = false; }
+      }
+      out += `<path d="${dExp}" fill="none" stroke="#2563eb" stroke-width="2.8" />`;
+
+      // Curva logarítmica g(x) = log_b(x)
+      let dLog = ""; drawing = false;
+      const lnB = Math.log(b);
+      for (let i = 1; i <= 240; i++) {
+        const x = 0.02 + (i / 240) * (xMax - 0.02);
+        const y = Math.log(x) / lnB;
+        if (y >= yMin - 2 && y <= yMax + 2) {
+          dLog += drawing ? ` L ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}` : `M ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}`;
+          drawing = true;
+        } else { drawing = false; }
+      }
+      out += `<path d="${dLog}" fill="none" stroke="#059669" stroke-width="2.8" />`;
+
+      // Puntos reflejados P(x0, y0) y P'(y0, x0)
+      if (!locked && y0 <= yMax + 0.5 && y0 >= yMin - 0.5) {
+        const px = mapX(x0), py = mapY(y0);
+        const qx = mapX(y0), qy = mapY(x0);
+        if (state.showReflection) {
+          out += `<line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" />`;
+        }
+        out += `
+          <circle cx="${px}" cy="${py}" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+          <text x="${Math.min(W - pad - 55, px + 8)}" y="${Math.max(pad + 14, py - 8)}" fill="#1e3a8a" font-size="10.5" font-weight="800">P(${fmtNum(x0, 2)}, ${fmtNum(y0, 2)})</text>
+          <circle cx="${qx}" cy="${qy}" r="6" fill="#059669" stroke="#ffffff" stroke-width="2" />
+          <text x="${Math.min(W - pad - 55, qx + 8)}" y="${Math.min(H - pad - 8, qy + 16)}" fill="#065f46" font-size="10.5" font-weight="800">P′(${fmtNum(y0, 2)}, ${fmtNum(x0, 2)})</text>
+        `;
+      }
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 2: MODELOS REALES Y LINEAL VS. EXPONENCIAL
+    // =========================================================================
+    function configureModelSliders(key) {
+      const s1 = document.getElementById("sliderModP1");
+      const s2 = document.getElementById("sliderModP2");
+      const sT = document.getElementById("sliderModT");
+      const sTg = document.getElementById("sliderModTarget");
+
+      if (key === "bacteria") {
+        s1.min = 10; s1.max = 500; s1.step = 10;
+        s2.min = 1; s2.max = 8; s2.step = 1;
+        sT.min = 0; sT.max = 12; sT.step = 0.5;
+        sTg.min = 200; sTg.max = 4000; sTg.step = 100;
+      } else if (key === "decay") {
+        s1.min = 20; s1.max = 200; s1.step = 10;
+        s2.min = 2; s2.max = 20; s2.step = 1;
+        sT.min = 0; sT.max = 60; sT.step = 1;
+        sTg.min = 5; sTg.max = 100; sTg.step = 5;
+      } else {
+        s1.min = 500; s1.max = 5000; s1.step = 250;
+        s2.min = 4; s2.max = 20; s2.step = 1;
+        sT.min = 0; sT.max = 20; sT.step = 1;
+        sTg.min = 1500; sTg.max = 10000; sTg.step = 250;
+      }
+      s1.value = state.modP1; s2.value = state.modP2; sT.value = state.modT; sTg.value = state.modTarget;
+    }
+
+    function renderModelsTab() {
+      const key = state.modelKey;
+      const locked = state.resultLocked;
+      configureModelSliders(key);
+
+      document.querySelectorAll(".model-sc-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-model") === key;
+        btn.className = isCurr
+          ? "model-sc-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "model-sc-btn w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer";
+      });
+
+      const p1 = state.modP1, p2 = state.modP2, t = state.modT, target = state.modTarget;
+      let curVal = 0, tTarget = null, maxT = 12, maxY = 100, fnExp = null, fnLin = null;
+      let formulaTex = "", solverTex = "";
+
+      if (key === "bacteria") {
+        document.getElementById("modelTypePill").textContent = "Crecimiento 2^(t/T)";
+        document.getElementById("lblModP1").textContent = "Población inicial N₀:";
+        document.getElementById("lblModP2").textContent = "Duplicación T (horas):";
+        document.getElementById("lblModT").textContent = "Tiempo actual t (horas):";
+        document.getElementById("lblModTarget").textContent = "Meta N_meta (bacterias):";
+        document.getElementById("valModP1").textContent = `${p1}`;
+        document.getElementById("valModP2").textContent = `${p2} h`;
+        document.getElementById("valModT").textContent = `${t} h`;
+        document.getElementById("valModTarget").textContent = `${target}`;
+        document.getElementById("modSceneTitle").textContent = "Caja de Petri (Colonias)";
+        document.getElementById("modGraphTitle").textContent = "Curva de Crecimiento Bacteriano N(t)";
+
+        fnExp = (x) => p1 * Math.pow(2, x / p2);
+        curVal = fnExp(t);
+        tTarget = target > p1 ? p2 * (Math.log(target / p1) / Math.log(2)) : 0;
+        maxT = Math.max(12, Math.ceil(tTarget * 1.2));
+        maxY = Math.max(target * 1.2, curVal * 1.15);
+
+        document.getElementById("lblModKpi1").textContent = `Bacterias en t = ${t} h:`;
+        document.getElementById("valModKpi1").textContent = `${fmtInt(curVal)} bacterias`;
+        document.getElementById("valModKpi2").textContent = locked ? "🔒 ?" : `${fmtNum(tTarget, 2)} horas`;
+
+        formulaTex = `N(t) = ${p1} \\cdot 2^{t/${p2}}`;
+        solverTex = locked
+          ? `t = ${p2} \\cdot \\frac{\\ln(${target}/${p1})}{\\ln(2)} = ?`
+          : `t = ${p2} \\cdot \\frac{\\ln(${target}/${p1})}{\\ln(2)} = ${fmtNum(tTarget, 2)}\\text{ horas}`;
+
+        drawPetriSvg(curVal, p1);
+      } else if (key === "decay") {
+        document.getElementById("modelTypePill").textContent = "Vida Media (0.5)^(t/h)";
+        document.getElementById("lblModP1").textContent = "Masa inicial M₀ (gramos):";
+        document.getElementById("lblModP2").textContent = "Vida media h (años):";
+        document.getElementById("lblModT").textContent = "Tiempo transcurrido t (años):";
+        document.getElementById("lblModTarget").textContent = "Masa objetivo M_meta (g):";
+        document.getElementById("valModP1").textContent = `${p1} g`;
+        document.getElementById("valModP2").textContent = `${p2} años`;
+        document.getElementById("valModT").textContent = `${t} años`;
+        document.getElementById("valModTarget").textContent = `${target} g`;
+        document.getElementById("modSceneTitle").textContent = "Muestra de 64 Átomos Radiactivos";
+        document.getElementById("modGraphTitle").textContent = "Curva de Desintegración M(t)";
+
+        fnExp = (x) => p1 * Math.pow(0.5, x / p2);
+        curVal = fnExp(t);
+        tTarget = target < p1 ? p2 * (Math.log(target / p1) / Math.log(0.5)) : 0;
+        maxT = Math.max(40, Math.ceil(tTarget * 1.25));
+        maxY = p1 * 1.1;
+
+        document.getElementById("lblModKpi1").textContent = `Masa activa en t = ${t} años:`;
+        document.getElementById("valModKpi1").textContent = `${fmtNum(curVal, 2)} g`;
+        document.getElementById("valModKpi2").textContent = locked ? "🔒 ?" : `${fmtNum(tTarget, 2)} años`;
+
+        formulaTex = `M(t) = ${p1} \\cdot (0.5)^{t/${p2}}`;
+        solverTex = locked
+          ? `t = ${p2} \\cdot \\frac{\\ln(${target}/${p1})}{\\ln(0.5)} = ?`
+          : `t = ${p2} \\cdot \\frac{\\ln(${target}/${p1})}{\\ln(0.5)} = ${fmtNum(tTarget, 2)}\\text{ años}`;
+
+        drawAtomsGridSvg(curVal / p1);
+      } else {
+        document.getElementById("modelTypePill").textContent = "Compuesto vs. Simple";
+        document.getElementById("lblModP1").textContent = "Capital C₀ (miles de COP):";
+        document.getElementById("lblModP2").textContent = "Tasa anual r (%):";
+        document.getElementById("lblModT").textContent = "Plazo t (años):";
+        document.getElementById("lblModTarget").textContent = "Capital meta (miles COP):";
+        document.getElementById("valModP1").textContent = `${fmtInt(p1)}k COP`;
+        document.getElementById("valModP2").textContent = `${p2}%`;
+        document.getElementById("valModT").textContent = `${t} años`;
+        document.getElementById("valModTarget").textContent = `${fmtInt(target)}k COP`;
+        document.getElementById("modSceneTitle").textContent = "Ventaja Exponencial (miles COP)";
+        document.getElementById("modGraphTitle").textContent = "Interés Compuesto C(t) vs. Simple L(t)";
+
+        const r = p2 / 100;
+        fnExp = (x) => p1 * Math.pow(1 + r, x);
+        fnLin = (x) => p1 * (1 + r * x);
+        curVal = fnExp(t);
+        const linVal = fnLin(t);
+        const advantage = curVal - linVal;
+        tTarget = target > p1 ? Math.log(target / p1) / Math.log(1 + r) : 0;
+        maxT = Math.max(15, Math.ceil(tTarget * 1.15), t + 2);
+        maxY = Math.max(fnExp(maxT) * 1.05, target * 1.15);
+
+        document.getElementById("lblModKpi1").textContent = `Ventaja Compuesto en t=${t}:`;
+        document.getElementById("valModKpi1").textContent = locked ? "🔒 ?" : `+${fmtNum(advantage, 1)} miles COP`;
+        document.getElementById("valModKpi2").textContent = locked ? "🔒 ?" : `${fmtNum(tTarget, 2)} años`;
+
+        formulaTex = `C(t) = ${p1}(1 + ${fmtNum(r, 2)})^t \\quad \\text{vs.} \\quad L(t) = ${p1}(1 + ${fmtNum(r, 2)}t)`;
+        solverTex = locked
+          ? `t = \\frac{\\ln(${target}/${p1})}{\\ln(${fmtNum(1 + r, 2)})} = ?`
+          : `t = \\frac{\\ln(${target}/${p1})}{\\ln(${fmtNum(1 + r, 2)})} = ${fmtNum(tTarget, 2)}\\text{ años}`;
+
+        drawInterestBarsSvg(curVal, linVal, advantage, locked);
+      }
+
+      renderMath(document.getElementById("modFormulaKatex"), formulaTex, false);
+      renderMath(document.getElementById("modSolverKatex"), solverTex, false);
+      drawModelCurveSvg(fnExp, fnLin, t, tTarget, target, maxT, maxY, key, p2, locked);
+    }
+
+    function drawPetriSvg(curVal, p1) {
+      const svg = document.getElementById("modSceneSvg");
+      const count = Math.min(85, Math.max(4, Math.round(6 * Math.log2(Math.max(1, curVal / p1) + 1) + 4)));
+      let dots = "";
+      for (let i = 0; i < count; i++) {
+        // Distribución determinista en espiral de Vogel dentro del disco
+        const angle = i * 2.39996;
+        const rad = 11 * Math.sqrt(i + 0.5);
+        const cx = 150 + rad * Math.cos(angle);
+        const cy = 135 + rad * Math.sin(angle);
+        dots += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="#10b981" stroke="#065f46" stroke-width="1" />`;
+      }
+      svg.innerHTML = `
+        <circle cx="150" cy="135" r="108" fill="#ecfdf5" stroke="#059669" stroke-width="4" />
+        <circle cx="150" cy="135" r="100" fill="none" stroke="#a7f3d0" stroke-width="2" />
+        ${dots}
+        <text x="150" y="266" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">N(t) = ${fmtInt(curVal)} bacterias</text>
+      `;
+    }
+
+    function drawAtomsGridSvg(activeRatio) {
+      const svg = document.getElementById("modSceneSvg");
+      const activeCount = Math.round(64 * Math.max(0, Math.min(1, activeRatio)));
+      let out = "";
+      const startX = 46, startY = 26, step = 28;
+      for (let i = 0; i < 64; i++) {
+        const r = Math.floor(i / 8), c = i % 8;
+        const isActive = i < activeCount;
+        out += `<circle cx="${startX + c * step}" cy="${startY + r * step}" r="9" fill="${isActive ? '#f59e0b' : '#cbd5e1'}" stroke="${isActive ? '#b45309' : '#94a3b8'}" stroke-width="1.5" />`;
+      }
+      out += `<text x="150" y="264" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">Activos: ${activeCount}/64 (${(activeRatio * 100).toFixed(1)}%)</text>`;
+      svg.innerHTML = out;
+    }
+
+    function drawInterestBarsSvg(compVal, linVal, adv, locked) {
+      const svg = document.getElementById("modSceneSvg");
+      const maxB = Math.max(compVal, 100);
+      const hC = (compVal / maxB) * 165;
+      const hL = (linVal / maxB) * 165;
+      const baseY = 225;
+      svg.innerHTML = `
+        <line x1="30" y1="${baseY}" x2="270" y2="${baseY}" stroke="#334155" stroke-width="2" />
+        <rect x="64" y="${baseY - hL}" width="62" height="${Math.max(4, hL)}" rx="6" fill="#64748b" />
+        <text x="95" y="${baseY - hL - 8}" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">${fmtInt(linVal)}k</text>
+        <text x="95" y="${baseY + 18}" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">Simple</text>
+
+        <rect x="174" y="${baseY - hC}" width="62" height="${Math.max(4, hC)}" rx="6" fill="#2563eb" />
+        <text x="205" y="${baseY - hC - 8}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">${locked ? "?" : fmtInt(compVal) + "k"}</text>
+        <text x="205" y="${baseY + 18}" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">Compuesto</text>
+
+        <text x="150" y="266" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">
+          ${locked ? "Ventaja: ? miles COP" : `Ventaja: +${fmtNum(adv, 1)} miles COP`}
+        </text>
+      `;
+    }
+
+    function drawModelCurveSvg(fnExp, fnLin, tCur, tTarget, targetY, maxT, maxY, key, p2, locked) {
+      const svg = document.getElementById("modGraphSvg");
+      const W = 440, H = 280, pad = 42;
+      const mapX = (x) => pad + (x / maxT) * (W - 2 * pad);
+      const mapY = (y) => H - pad - (Math.min(maxY, Math.max(0, y)) / maxY) * (H - 2 * pad);
+
+      let out = `
+        <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+      `;
+
+      // Marcas de vida media en decaimiento
+      if (key === "decay") {
+        for (let k = 1; k * p2 <= maxT; k++) {
+          const hx = mapX(k * p2);
+          out += `<line x1="${hx}" y1="${pad}" x2="${hx}" y2="${H - pad}" stroke="#cbd5e1" stroke-dasharray="3 3" />`;
+        }
+      }
+
+      // Curva lineal (solo en interés)
+      if (fnLin) {
+        out += `<line x1="${mapX(0)}" y1="${mapY(fnLin(0))}" x2="${mapX(maxT)}" y2="${mapY(fnLin(maxT))}" stroke="#64748b" stroke-width="2.2" stroke-dasharray="6 4" />`;
+      }
+
+      // Curva exponencial
+      let d = "";
+      for (let i = 0; i <= 100; i++) {
+        const xv = (i / 100) * maxT;
+        d += (i === 0 ? "M" : "L") + ` ${mapX(xv).toFixed(1)} ${mapY(fnExp(xv)).toFixed(1)} `;
+      }
+      const strokeCol = key === "decay" ? "#e11d48" : "#2563eb";
+      out += `<path d="${d}" fill="none" stroke="${strokeCol}" stroke-width="2.8" />`;
+
+      // Punto actual t
+      const cx = mapX(Math.min(maxT, tCur)), cy = mapY(fnExp(tCur));
+      out += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#10b981" stroke="#ffffff" stroke-width="1.8" />`;
+
+      // Punto meta (desbloqueado)
+      if (!locked && tTarget > 0 && tTarget <= maxT) {
+        const tx = mapX(tTarget), ty = mapY(targetY);
+        out += `
+          <line x1="${tx}" y1="${H - pad}" x2="${tx}" y2="${ty}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" />
+          <circle cx="${tx}" cy="${ty}" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+          <text x="${Math.min(W - pad - 35, Math.max(pad + 35, tx))}" y="${Math.max(pad + 12, ty - 10)}" text-anchor="middle" fill="#b45309" font-size="10.5" font-weight="800">t=${fmtNum(tTarget, 1)}</text>
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 3: PROPIEDADES Y ESCALAS LOGARÍTMICAS
+    // =========================================================================
+    function renderPropertiesTab() {
+      const { lawType, lawB: b, lawM: M, lawN: N, scaleMode, scaleA, scaleB } = state;
+      const locked = state.resultLocked;
+
+      // --- SECCIÓN A: LEYES ---
+      document.querySelectorAll(".log-law-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-law") === lawType;
+        btn.className = isCurr
+          ? "log-law-btn py-2 px-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+          : "log-law-btn py-2 px-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("valLawB").textContent = b;
+      document.getElementById("valLawM").textContent = M;
+      document.getElementById("valLawN").textContent = N;
+      document.getElementById("lawNWrapper").classList.toggle("hidden", lawType === "changeBase");
+      document.getElementById("lblLawN").textContent = lawType === "power" ? "Exponente k (2 a 6):" : "Argumento N (2 a 32):";
+
+      const logB = (x) => Math.log(x) / Math.log(b);
+      let lhsVal = 0, rhsVal = 0, lawTex = "";
+
+      if (lawType === "product") {
+        lhsVal = logB(M * N); rhsVal = logB(M) + logB(N);
+        lawTex = locked
+          ? `\\log_{${b}}(${M} \\cdot ${N}) = ?`
+          : `\\log_{${b}}(${M} \\cdot ${N}) = \\log_{${b}}(${M}) + \\log_{${b}}(${N}) \\implies ${lhsVal.toFixed(3)} = ${logB(M).toFixed(3)} + ${logB(N).toFixed(3)}`;
+      } else if (lawType === "quotient") {
+        lhsVal = logB(M / N); rhsVal = logB(M) - logB(N);
+        lawTex = `\\log_{${b}}(${M}/${N}) = \\log_{${b}}(${M}) - \\log_{${b}}(${N}) \\implies ${lhsVal.toFixed(3)} = ${logB(M).toFixed(3)} - ${logB(N).toFixed(3)}`;
+      } else if (lawType === "power") {
+        const k = Math.min(6, N);
+        lhsVal = logB(Math.pow(M, k)); rhsVal = k * logB(M);
+        lawTex = `\\log_{${b}}(${M}^{${k}}) = ${k}\\cdot\\log_{${b}}(${M}) \\implies ${lhsVal.toFixed(3)} = ${k} \\times ${logB(M).toFixed(3)}`;
+      } else {
+        lhsVal = logB(M); rhsVal = Math.log(M) / Math.log(b);
+        lawTex = `\\log_{${b}}(${M}) = \\frac{\\ln(${M})}{\\ln(${b})} = \\frac{${Math.log(M).toFixed(3)}}{${Math.log(b).toFixed(3)}} = ${rhsVal.toFixed(3)}`;
+      }
+
+      renderMath(document.getElementById("lawVerifyKatex"), lawTex, false);
+
+      // Alerta de error clásico
+      const trapLeft = logB(M + N);
+      const trapRight = logB(M) + logB(N);
+      renderMath(document.getElementById("classicLogTrapKatex"), `\\log_{${b}}(${M}+${N}) = ${trapLeft.toFixed(2)} \\neq ${trapRight.toFixed(2)}`, false);
+
+      // SVG Balanza de barras
+      const maxBar = Math.max(Math.abs(lhsVal), Math.abs(rhsVal), 1) * 1.15;
+      const wL = (Math.abs(lhsVal) / maxBar) * 440;
+      const wR = (Math.abs(rhsVal) / maxBar) * 440;
+      document.getElementById("lawBalanceSvg").innerHTML = `
+        <text x="24" y="42" fill="#1e3a8a" font-size="12" font-weight="800">Lado Izquierdo:</text>
+        <rect x="145" y="24" width="${Math.max(8, wL)}" height="28" rx="6" fill="#2563eb" />
+        <text x="${155 + wL}" y="43" fill="#1e3a8a" font-size="12" font-weight="800">${locked ? "?" : lhsVal.toFixed(3)}</text>
+
+        <text x="24" y="106" fill="#065f46" font-size="12" font-weight="800">Lado Derecho:</text>
+        <rect x="145" y="88" width="${Math.max(8, wR)}" height="28" rx="6" fill="#059669" />
+        <text x="${155 + wR}" y="107" fill="#065f46" font-size="12" font-weight="800">${locked ? "?" : rhsVal.toFixed(3)}</text>
+
+        <text x="340" y="148" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Ambas expresiones producen exactamente la misma longitud</text>
+      `;
+
+      // --- SECCIÓN B: ESCALAS LOGARÍTMICAS (RICHTER / pH) ---
+      document.querySelectorAll(".scale-mode-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-scale") === scaleMode;
+        btn.className = isCurr
+          ? "scale-mode-btn py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "scale-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      const isRichter = scaleMode === "richter";
+      const sA = document.getElementById("sliderScaleA");
+      const sB = document.getElementById("sliderScaleB");
+      sA.min = isRichter ? 1 : 0; sA.max = isRichter ? 9 : 14;
+      sB.min = isRichter ? 1 : 0; sB.max = isRichter ? 9 : 14;
+      sA.value = scaleA; sB.value = scaleB;
+
+      document.getElementById("lblScaleA").textContent = isRichter ? "Sismo A (Richter):" : "Sustancia A (pH):";
+      document.getElementById("lblScaleB").textContent = isRichter ? "Sismo B (Richter):" : "Sustancia B (pH):";
+      document.getElementById("valScaleA").textContent = scaleA.toFixed(1);
+      document.getElementById("valScaleB").textContent = scaleB.toFixed(1);
+      document.getElementById("scaleHeading").textContent = isRichter
+        ? "Comparación Multiplicativa en Escala de Richter"
+        : "Comparación de Acidez [H⁺] en Escala de pH";
+
+      const diff = Math.abs(scaleB - scaleA);
+      const factor = Math.pow(10, diff);
+      const factorStr = factor >= 1000 ? fmtInt(factor) : fmtNum(factor, 1);
+
+      document.getElementById("scaleFactorPill").textContent = locked ? "Factor: ?" : `Factor: ${factorStr}×`;
+      document.getElementById("scaleSummaryText").innerHTML = locked
+        ? "Responde el Reto Tipo Saber para desbloquear el factor multiplicativo."
+        : (isRichter
+          ? `Una diferencia de <strong>${diff.toFixed(1)}</strong> en Richter significa que el sismo mayor tiene una amplitud <strong>${factorStr} veces mayor</strong>.`
+          : `En pH, menor valor implica mayor acidez. Una diferencia de <strong>${diff.toFixed(1)}</strong> significa <strong>${factorStr} veces más concentración [H⁺]</strong>.`);
+
+      renderMath(document.getElementById("scaleFormulaKatex"), locked
+        ? "\\text{Factor} = 10^{|\\Delta|} = ?"
+        : `\\text{Factor} = 10^{|${scaleB.toFixed(1)} - ${scaleA.toFixed(1)}|} = 10^{${diff.toFixed(1)}} = ${factorStr}\\text{ veces}`, false);
+
+      // SVG Regla Logarítmica
+      const minS = isRichter ? 1 : 0, maxS = isRichter ? 9 : 14;
+      const mapS = (v) => 45 + ((v - minS) / (maxS - minS)) * 590;
+      const xA = mapS(scaleA), xB = mapS(scaleB);
+      let rOut = `<line x1="45" y1="88" x2="635" y2="88" stroke="#334155" stroke-width="4" stroke-linecap="round" />`;
+      for (let t = minS; t <= maxS; t += (isRichter ? 1 : 2)) {
+        const tx = mapS(t);
+        rOut += `<line x1="${tx}" y1="78" x2="${tx}" y2="98" stroke="#475569" stroke-width="1.6" />`;
+        rOut += `<text x="${tx}" y="116" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">${t}</text>`;
+      }
+      rOut += `
+        <line x1="${xA}" y1="62" x2="${xB}" y2="62" stroke="#d97706" stroke-width="3" />
+        <circle cx="${xA}" cy="88" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+        <text x="${xA}" y="46" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">A (${scaleA.toFixed(1)})</text>
+        <circle cx="${xB}" cy="88" r="7" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+        <text x="${xB}" y="46" text-anchor="middle" fill="#b45309" font-size="11" font-weight="800">B (${scaleB.toFixed(1)})</text>
+        <text x="340" y="158" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">
+          ${locked ? "🔒 Factor multiplicativo oculto" : `Diferencia Δ = ${diff.toFixed(1)} → Relación = ${factorStr} veces mayor`}
+        </text>
+      `;
+      document.getElementById("logScaleSvg").innerHTML = rOut;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (BLOQUEO PEDAGÓGICO Y DESBLOQUEO)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Salir del Reto";
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+      document.getElementById("saberLockBadge").textContent = "🔒 Responde el Reto Saber para desbloquear la solución";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").textContent = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) state.saberScore += 1;
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore} / ${state.saberTotal}`;
+
+          state.resultLocked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Solución desbloqueada en el simulador";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `<strong>${isCorrect ? "¡Excelente!" : "Analicemos el distractor:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}`;
+
+          addLogEntry(q.topicTag, `Reto ${q.id}`, `${letters[chosen]} (Clave: ${letters[q.correctIndex]})`, isCorrect ? "Correcto" : "Incorrecto");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function exitSaberMode() {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Nuevo Reto Tipo Saber";
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(topic, actId, detail, result) {
+      const ts = new Date().toLocaleTimeString("es-CO", { hour12: false });
+      state.logEntries.push({ ts, topic, actId, detail, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${r.ts}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.topic)}</td>
+          <td class="py-2 px-4 text-slate-700">${escapeHtml(r.actId)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.detail)}</td>
+          <td class="py-2 px-4 font-semibold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-slate-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = ["Timestamp,Modulo,Tema,Actividad_ID,Detalle,Resultado"];
+      state.logEntries.forEach(r => {
+        const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+        lines.push([esc(r.ts), esc("Modulo 4"), esc(r.topic), esc(r.actId), esc(r.detail), esc(r.result)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_algebra_modulo4.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_algebra_modulo4.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderMirrorB").value = Math.min(5, Math.max(0.2, state.mirrorB));
+      document.getElementById("sliderMirrorX0").value = state.mirrorX0;
+      document.getElementById("sliderLawB").value = state.lawB;
+      document.getElementById("sliderLawM").value = state.lawM;
+      document.getElementById("sliderLawN").value = state.lawN;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "mirror") renderMirrorTab();
+      if (state.activeTab === "models") renderModelsTab();
+      if (state.activeTab === "properties") renderPropertiesTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.querySelectorAll(".base-preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mirrorB = Number(btn.getAttribute("data-base"));
+        syncAllSliders();
+        renderMirrorTab();
+      });
+    });
+
+    document.getElementById("sliderMirrorB").addEventListener("input", (e) => {
+      let v = Number(e.target.value);
+      if (Math.abs(v - 1.0) < 0.05) v = state.mirrorB > 1 ? 0.9 : 1.1;
+      state.mirrorB = v;
+      e.target.value = v;
+      renderMirrorTab();
+    });
+
+    document.getElementById("sliderMirrorX0").addEventListener("input", (e) => { state.mirrorX0 = Number(e.target.value); renderMirrorTab(); });
+    document.getElementById("chkShowSymmetry").addEventListener("change", (e) => { state.showSymmetry = e.target.checked; renderMirrorTab(); });
+    document.getElementById("chkShowAsymptotes").addEventListener("change", (e) => { state.showAsymptotes = e.target.checked; renderMirrorTab(); });
+    document.getElementById("chkShowReflection").addEventListener("change", (e) => { state.showReflection = e.target.checked; renderMirrorTab(); });
+
+    // Tab 2 Listeners
+    document.querySelectorAll(".model-sc-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-model");
+        state.modelKey = key;
+        if (key === "bacteria") { state.modP1 = 100; state.modP2 = 2; state.modT = 6; state.modTarget = 1600; }
+        else if (key === "decay") { state.modP1 = 80; state.modP2 = 10; state.modT = 20; state.modTarget = 10; }
+        else { state.modP1 = 1000; state.modP2 = 10; state.modT = 10; state.modTarget = 2500; }
+        renderModelsTab();
+      });
+    });
+
+    ["sliderModP1", "sliderModP2", "sliderModT", "sliderModTarget"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderModP1") state.modP1 = v;
+        if (id === "sliderModP2") state.modP2 = v;
+        if (id === "sliderModT") state.modT = v;
+        if (id === "sliderModTarget") state.modTarget = v;
+        renderModelsTab();
+      });
+    });
+
+    // Tab 3 Listeners
+    document.querySelectorAll(".log-law-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.lawType = btn.getAttribute("data-law"); renderPropertiesTab(); });
+    });
+
+    ["sliderLawB", "sliderLawM", "sliderLawN"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderLawB") state.lawB = v;
+        if (id === "sliderLawM") state.lawM = v;
+        if (id === "sliderLawN") state.lawN = v;
+        renderPropertiesTab();
+      });
+    });
+
+    document.querySelectorAll(".scale-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.scaleMode = btn.getAttribute("data-scale");
+        if (state.scaleMode === "richter") { state.scaleA = 4.0; state.scaleB = 7.0; }
+        else { state.scaleA = 3.0; state.scaleB = 6.0; }
+        renderPropertiesTab();
+      });
+    });
+
+    document.getElementById("sliderScaleA").addEventListener("input", (e) => { state.scaleA = Number(e.target.value); renderPropertiesTab(); });
+    document.getElementById("sliderScaleB").addEventListener("input", (e) => { state.scaleB = Number(e.target.value); renderPropertiesTab(); });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnToggleSaber").addEventListener("click", () => {
+      if (state.saberActive) exitSaberMode();
+      else loadSaberChallenge(state.saberIdx);
+    });
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnExitSaber").addEventListener("click", exitSaberMode);
+
+    document.getElementById("btnRecordFinding").addEventListener("click", () => {
+      if (state.resultLocked) { showToast("Responde primero el reto activo antes de guardar."); return; }
+      if (state.activeTab === "mirror") {
+        addLogEntry("Espejo Inversas", "Exploración", `b=${state.mirrorB}, x0=${state.mirrorX0}`, "Registrado");
+      } else if (state.activeTab === "models") {
+        addLogEntry("Modelos Reales", state.modelKey, `P1=${state.modP1}, P2=${state.modP2}, t=${state.modT}`, "Registrado");
+      } else {
+        addLogEntry("Propiedades/Escalas", state.scaleMode, `A=${state.scaleA}, B=${state.scaleB}`, "Registrado");
+      }
+      showToast("Hallazgo guardado en la bitácora.");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      syncAllSliders();
+      switchTab("mirror");
+    });
+  </script>
+</body>
+</html>

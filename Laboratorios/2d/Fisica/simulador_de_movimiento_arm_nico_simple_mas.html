@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 9 · Simulador Interactivo de Movimiento Armónico Simple (MAS)</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta académica azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --navy: #1d4ed8;
+      --navy-dark: #1e3a8a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #475569;
+      --text-strong: #0f172a;
+      --muted: #64748b;
+
+      /* Colores físicos semánticos */
+      --sys-b: #0891b2;
+      --sys-b-soft: #ecfeff;
+      --vec-f: #dc2626;
+      --vec-v: #16a34a;
+      --vec-a: #d97706;
+      --en-ec: #16a34a;
+      --en-ep: #2563eb;
+      --en-ed: #ea580c;
+      --en-em: #0f172a;
+
+      --success-bg: #f0fdf4;
+      --warning-bg: #fffbeb;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .module-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(255, 255, 255, 0.2);
+      color: #eff6ff;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      margin-bottom: 0.15rem;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #dbeafe;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 0.42rem 0.88rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* =========================================================
+       CONTENEDOR PRINCIPAL Y TARJETAS
+       ========================================================= */
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       RINCÓN HISTÓRICO (PADRES DE LA FÍSICA)
+       ========================================================= */
+    .history-section {
+      display: none;
+      overflow: hidden;
+      border-color: var(--primary-border);
+    }
+
+    .history-section.visible {
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .section-header h2,
+    .section-header h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .history-grid {
+      padding: 1rem 1.1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .scientist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+
+    .scientist-era {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .scientist-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-top: 0.15rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.84rem;
+      color: var(--text);
+      margin-top: 0.35rem;
+    }
+
+    .scientist-quote {
+      font-style: italic;
+      font-size: 0.81rem;
+      color: var(--navy-dark);
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      padding: 0.45rem 0.65rem;
+      border-radius: 0 6px 6px 0;
+      margin-top: 0.5rem;
+    }
+
+    /* =========================================================
+       PANEL DE MODO RETO
+       ========================================================= */
+    .challenge-panel {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem 1.15rem;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .challenge-panel.visible {
+      display: flex;
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .challenge-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .stat-pill {
+      background: var(--primary-soft);
+      color: var(--navy-dark);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--primary-border);
+    }
+
+    .challenge-prompt {
+      font-size: 0.92rem;
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .challenge-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .challenge-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.46rem 0.7rem;
+      font-size: 0.88rem;
+      width: 170px;
+      color: var(--text-strong);
+      outline: none;
+    }
+
+    .challenge-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .challenge-feedback {
+      font-size: 0.87rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .challenge-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .challenge-feedback.miss {
+      background: var(--warning-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL EN DOS COLUMNAS
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 375px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    /* =========================================================
+       PANEL IZQUIERDO DE CONTROLES
+       ========================================================= */
+    .controls-card {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-mini-title {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.32rem;
+    }
+
+    .preset-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.38rem;
+    }
+
+    .preset-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.38rem;
+    }
+
+    .preset-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-strong);
+      padding: 0.42rem 0.45rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .preset-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.1rem 0.46rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .control-value.cyan {
+      background: var(--sys-b-soft);
+      color: var(--sys-b);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"].cyan-slider {
+      background: #cffafe;
+    }
+
+    input[type="range"].cyan-slider::-webkit-slider-thumb {
+      background: var(--sys-b);
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Caja Sistema B (Comparación) */
+    .compare-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.72rem;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .compare-box.active {
+      border-color: #a5f3fc;
+      background: var(--sys-b-soft);
+    }
+
+    .compare-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.58rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #a5f3fc;
+    }
+
+    .compare-controls.visible {
+      display: flex;
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggles-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.38rem 0.5rem;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--text-strong);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .actions-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.48rem;
+      padding-top: 0.25rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.8rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy-dark);
+      border: 1px solid var(--border);
+      padding: 0.44rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* =========================================================
+       COLUMNA PRINCIPAL: LIENZO, TELEMETRÍA, ENERGÍA Y GRÁFICAS
+       ========================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Telemetría en vivo (10 tarjetas) */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .telemetry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.7rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .telemetry-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-unit {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    /* Fila media: Barras de energía + Cronómetro manual */
+    .mid-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 1rem;
+    }
+
+    .energy-card {
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .energy-card h3,
+    .stopwatch-card h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .energy-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .energy-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .energy-track {
+      width: 100%;
+      height: 11px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.04s linear;
+    }
+
+    .fill-ec { background: var(--en-ec); }
+    .fill-ep { background: var(--en-ep); }
+    .fill-ed { background: var(--en-ed); }
+    .fill-em { background: var(--en-em); }
+
+    /* Cronómetro manual */
+    .stopwatch-card {
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .stopwatch-display {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem;
+    }
+
+    .stopwatch-lap {
+      font-size: 0.76rem;
+      color: var(--primary);
+      font-weight: 600;
+      text-align: center;
+      min-height: 1.1rem;
+    }
+
+    .stopwatch-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+
+    /* Gráficas Dinámicas */
+    .chart-wrapper {
+      width: 100%;
+      height: 245px;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .chart-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .chart-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-strong);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.28rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .chart-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .chart-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.45rem 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      background: #ffffff;
+      font-size: 0.78rem;
+    }
+
+    /* Tabla de Registro de Ensayos */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.58rem 0.72rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.54rem 0.72rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.2rem;
+    }
+
+    /* Panel desplegable de Ecuaciones */
+    details.equations-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.equations-card summary {
+      padding: 0.9rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.equations-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.equations-card summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    details.equations-card[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .equations-content {
+      padding: 1rem 1.15rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.78rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.4rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.01rem;
+      color: var(--navy-dark);
+      margin: 0.22rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1140px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      main {
+        padding: 0.8rem;
+      }
+
+      .mid-row {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .canvas-wrapper {
+        height: 350px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="5" x2="3" y2="19" />
+            <path d="M3 12h2l1.5-4 2 8 2-8 2 8 1.5-4h2" />
+            <rect x="16" y="8" width="5" height="8" rx="1.2" fill="#93c5fd" stroke="#ffffff" />
+          </svg>
+        </div>
+        <div>
+          <span class="module-badge">Módulo 9 · Laboratorio de Física</span>
+          <h1>Movimiento Armónico Simple (MAS)</h1>
+          <p>Sistema masa-resorte, proyección circular y conservación de energía</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist" aria-label="Modo de uso">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto (<span id="hdr-score">0/0</span>)</button>
+          <button id="tab-history" class="mode-tab" role="tab" aria-selected="false">Rincón Histórico</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- RINCÓN HISTÓRICO: PADRES DE LA FÍSICA -->
+    <section id="history-section" class="card history-section" aria-label="Rincón Histórico">
+      <div class="section-header">
+        <h2>Rincón Histórico · Padres de la Física del Movimiento Armónico</h2>
+        <button id="btn-close-history" class="btn btn-outline">Volver al Simulador</button>
+      </div>
+      <div class="history-grid">
+        <article class="scientist-card">
+          <div>
+            <div class="scientist-era">1660 · Ley de Elasticidad</div>
+            <h3 class="scientist-name">Robert Hooke</h3>
+            <p class="scientist-desc">Descubrió que la fuerza restauradora de un resorte es directamente proporcional a su deformación (F = −kx), sentando la base exacta de las oscilaciones armónicas.</p>
+            <div class="scientist-quote">«Ut tensio, sic vis — Como la extensión, así la fuerza.»</div>
+          </div>
+          <button class="btn btn-primary" data-hist="hooke">Cargar experimento</button>
+        </article>
+
+        <article class="scientist-card">
+          <div>
+            <div class="scientist-era">1675 · Resorte Espiral e Isocronismo</div>
+            <h3 class="scientist-name">Christiaan Huygens</h3>
+            <p class="scientist-desc">Inventó el volante con resorte espiral para relojes portátiles y demostró que el período de un oscilador armónico ideal es independiente de su amplitud (isocronismo).</p>
+            <div class="scientist-quote">«El período de un resorte perfecto permanece inalterable sin importar cuán grande sea su oscilación.»</div>
+          </div>
+          <button class="btn btn-primary" data-hist="huygens">Cargar experimento</button>
+        </article>
+
+        <article class="scientist-card">
+          <div>
+            <div class="scientist-era">1687 · Principia Mathematica</div>
+            <h3 class="scientist-name">Isaac Newton</h3>
+            <p class="scientist-desc">Combinó la Segunda Ley (F = ma) con la Ley de Hooke para formular la ecuación diferencial d²x/dt² + (k/m)x = 0 y demostró la proyección del movimiento circular uniforme sobre un diámetro.</p>
+            <div class="scientist-quote">«Una fuerza dirigida hacia un centro y proporcional a la distancia produce oscilaciones de igual duración.»</div>
+          </div>
+          <button class="btn btn-primary" data-hist="newton">Cargar experimento</button>
+        </article>
+
+        <article class="scientist-card">
+          <div>
+            <div class="scientist-era">1822 · Teoría Analítica del Calor</div>
+            <h3 class="scientist-name">Jean-Baptiste Joseph Fourier</h3>
+            <p class="scientist-desc">Demostró que cualquier señal u oscilación periódica compleja puede descomponerse como una suma (superposición) de movimientos armónicos simples con distintas frecuencias y fases.</p>
+            <div class="scientist-quote">«El estudio profundo de la naturaleza es la fuente más fecunda de los descubrimientos matemáticos.»</div>
+          </div>
+          <button class="btn btn-primary" data-hist="fourier">Cargar experimento</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL DE MODO RETO -->
+    <section id="challenge-panel" class="card challenge-panel" aria-live="polite">
+      <div class="challenge-top">
+        <div class="challenge-stats">
+          <span class="stat-pill">Desafío: <strong id="ch-title">--</strong></span>
+          <span class="stat-pill">Aciertos: <strong id="ch-hits">0</strong></span>
+          <span class="stat-pill">Intentos: <strong id="ch-attempts">0</strong></span>
+        </div>
+        <button id="btn-new-challenge" class="btn btn-outline">Nuevo Reto</button>
+      </div>
+      <p id="ch-prompt" class="challenge-prompt"></p>
+      <div id="ch-controls" class="challenge-controls"></div>
+      <div id="ch-feedback" class="challenge-feedback">
+        Utiliza las ecuaciones del MAS y las herramientas del laboratorio para resolver el desafío.
+      </div>
+    </section>
+
+    <!-- WORKSPACE PRINCIPAL EN DOS COLUMNAS -->
+    <section class="workspace">
+      <!-- PANEL IZQUIERDO: CONTROLES -->
+      <aside class="card controls-card" aria-label="Controles del simulador">
+        <h2>Controles del Oscilador</h2>
+
+        <!-- Orientación -->
+        <div>
+          <div class="section-mini-title">Orientación del Sistema</div>
+          <div class="preset-grid-2">
+            <button class="preset-btn active" data-orient="horizontal">Horizontal</button>
+            <button class="preset-btn" data-orient="vertical">Vertical</button>
+          </div>
+        </div>
+
+        <!-- Presets didácticos -->
+        <div>
+          <div class="section-mini-title">Presets Didácticos Rápidos</div>
+          <div class="preset-grid-2">
+            <button class="preset-btn active" data-preset="classic">MAS Ideal Clásico</button>
+            <button class="preset-btn" data-preset="mass4">Masa (m vs 4m)</button>
+            <button class="preset-btn" data-preset="phase90">Desfase 90° (π/2)</button>
+            <button class="preset-btn" data-preset="damped">Oscilación Amortiguada</button>
+          </div>
+        </div>
+
+        <!-- Sliders principales Sistema A -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="sl-m">Masa (m)</label>
+            <span id="val-m" class="control-value">2.0 kg</span>
+          </div>
+          <input id="sl-m" type="range" min="0.2" max="10.0" step="0.2" value="2.0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="sl-k">Constante elástica (k)</label>
+            <span id="val-k" class="control-value">50 N/m</span>
+          </div>
+          <input id="sl-k" type="range" min="5" max="200" step="1" value="50" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="sl-A">Amplitud inicial (A)</label>
+            <span id="val-A" class="control-value">1.20 m</span>
+          </div>
+          <input id="sl-A" type="range" min="0.10" max="2.00" step="0.05" value="1.20" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="sl-phi">Fase inicial (φ)</label>
+            <span id="val-phi" class="control-value">0°</span>
+          </div>
+          <input id="sl-phi" type="range" min="0" max="360" step="15" value="0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="sl-b">Amortiguamiento (b)</label>
+            <span id="val-b" class="control-value">0.00 N·s/m</span>
+          </div>
+          <input id="sl-b" type="range" min="0" max="4.00" step="0.05" value="0.00" />
+        </div>
+
+        <!-- Gravedad (relevante en modo vertical) -->
+        <div id="gravity-group">
+          <div class="section-mini-title">Gravedad g (Estiramiento vertical)</div>
+          <div class="preset-grid-3">
+            <button class="preset-btn active" data-g="9.81">Tierra (9.81)</button>
+            <button class="preset-btn" data-g="1.62">Luna (1.62)</button>
+            <button class="preset-btn" data-g="3.71">Marte (3.71)</button>
+          </div>
+        </div>
+
+        <!-- Modo Comparación (Sistema A vs B) -->
+        <div id="compare-box" class="compare-box">
+          <label class="toggle-item" style="font-weight:700;justify-content:space-between;">
+            <span>Modo Comparación (Sistema A vs. B)</span>
+            <input id="chk-compare" type="checkbox" style="width:17px;height:17px;accent-color:#0891b2;" />
+          </label>
+          <div id="compare-controls" class="compare-controls">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="sl-mB">Masa B (m_B)</label>
+                <span id="val-mB" class="control-value cyan">8.0 kg</span>
+              </div>
+              <input id="sl-mB" class="cyan-slider" type="range" min="0.2" max="10.0" step="0.2" value="8.0" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="sl-kB">Constante B (k_B)</label>
+                <span id="val-kB" class="control-value cyan">50 N/m</span>
+              </div>
+              <input id="sl-kB" class="cyan-slider" type="range" min="5" max="200" step="1" value="50" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="sl-AB">Amplitud B (A_B)</label>
+                <span id="val-AB" class="control-value cyan">1.20 m</span>
+              </div>
+              <input id="sl-AB" class="cyan-slider" type="range" min="0.10" max="2.00" step="0.05" value="1.20" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="sl-phiB">Fase inicial B (φ_B)</label>
+                <span id="val-phiB" class="control-value cyan">0°</span>
+              </div>
+              <input id="sl-phiB" class="cyan-slider" type="range" min="0" max="360" step="15" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Velocidad de reproducción -->
+        <div>
+          <div class="section-mini-title">Velocidad de Reproducción</div>
+          <div class="preset-grid-4">
+            <button class="preset-btn" data-speed="0.25">0.25x</button>
+            <button class="preset-btn" data-speed="0.5">0.5x</button>
+            <button class="preset-btn active" data-speed="1">1x</button>
+            <button class="preset-btn" data-speed="2">2x</button>
+          </div>
+        </div>
+
+        <!-- Capas visuales y vectores -->
+        <div class="toggles-group">
+          <label class="toggle-item">
+            <input id="chk-mcu" type="checkbox" checked />
+            <span>Círculo de Referencia (Proyección MCU)</span>
+          </label>
+          <div class="toggles-grid-2">
+            <label class="toggle-item">
+              <input id="chk-vec-f" type="checkbox" checked />
+              <span class="dot" style="background:var(--vec-f);"></span>
+              <span>Fuerza (F)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-vec-v" type="checkbox" checked />
+              <span class="dot" style="background:var(--vec-v);"></span>
+              <span>Velocidad (v)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-vec-a" type="checkbox" />
+              <span class="dot" style="background:var(--vec-a);"></span>
+              <span>Aceleración (a)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-trail" type="checkbox" checked />
+              <span>Rastro y cuadrícula</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="actions-group">
+          <button id="btn-play" class="btn btn-primary" style="grid-column:1 / -1;">Iniciar</button>
+          <button id="btn-step" class="btn btn-secondary">Paso (+Δt)</button>
+          <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+        </div>
+      </aside>
+
+      <!-- COLUMNA PRINCIPAL: LIENZO, TELEMETRÍA, ENERGÍA, GRÁFICAS Y REGISTRO -->
+      <div class="stage-column">
+        <!-- Lienzo Principal HiDPI -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span id="stage-title">Sistema Masa-Resorte Horizontal</span>
+              <span class="hint-badge">Arrastra el bloque azul para fijar la elongación inicial x₀</span>
+            </div>
+            <button id="btn-capture" class="btn btn-outline">+ Capturar Ensayo</button>
+          </div>
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Simulador interactivo de movimiento armónico simple"></canvas>
+          </div>
+        </div>
+
+        <!-- Telemetría en Vivo -->
+        <div class="telemetry-grid" aria-label="Telemetría en vivo">
+          <div class="telemetry-card">
+            <span class="telemetry-label">Tiempo (t)</span>
+            <span class="telemetry-value"><span id="tel-t">0.00</span><span class="telemetry-unit">s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Elongación (x)</span>
+            <span class="telemetry-value" style="color:var(--primary);"><span id="tel-x">+1.20</span><span class="telemetry-unit">m</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Velocidad (v)</span>
+            <span class="telemetry-value" style="color:var(--vec-v);"><span id="tel-v">0.00</span><span class="telemetry-unit">m/s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Aceleración (a)</span>
+            <span class="telemetry-value" style="color:var(--vec-a);"><span id="tel-a">-30.0</span><span class="telemetry-unit">m/s²</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Fuerza (F)</span>
+            <span class="telemetry-value" style="color:var(--vec-f);"><span id="tel-f">-60.0</span><span class="telemetry-unit">N</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Frec. angular (ω)</span>
+            <span class="telemetry-value"><span id="tel-w">5.00</span><span class="telemetry-unit">rad/s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Período (T)</span>
+            <span class="telemetry-value"><span id="tel-T">1.26</span><span class="telemetry-unit">s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Frecuencia (f)</span>
+            <span class="telemetry-value"><span id="tel-freq">0.80</span><span class="telemetry-unit">Hz</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">v_máx (teór.)</span>
+            <span class="telemetry-value"><span id="tel-vmax">6.00</span><span class="telemetry-unit">m/s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">a_máx (teór.)</span>
+            <span class="telemetry-value"><span id="tel-amax">30.0</span><span class="telemetry-unit">m/s²</span></span>
+          </div>
+        </div>
+
+        <!-- Barras de Energía + Cronómetro Manual -->
+        <div class="mid-row">
+          <div class="card energy-card">
+            <h3>Conservación de Energía (Sistema A)</h3>
+            <div class="energy-bar-row">
+              <div class="energy-bar-meta">
+                <span style="color:var(--en-ec);">Energía Cinética (E_c = ½mv²)</span>
+                <span id="en-ec">0.00 J</span>
+              </div>
+              <div class="energy-track"><div id="bar-ec" class="energy-fill fill-ec"></div></div>
+            </div>
+            <div class="energy-bar-row">
+              <div class="energy-bar-meta">
+                <span style="color:var(--en-ep);">Energía Potencial Elástica (E_p = ½kx²)</span>
+                <span id="en-ep">0.00 J</span>
+              </div>
+              <div class="energy-track"><div id="bar-ep" class="energy-fill fill-ep"></div></div>
+            </div>
+            <div class="energy-bar-row">
+              <div class="energy-bar-meta">
+                <span style="color:var(--en-ed);">Energía Disipada (E_d)</span>
+                <span id="en-ed">0.00 J</span>
+              </div>
+              <div class="energy-track"><div id="bar-ed" class="energy-fill fill-ed"></div></div>
+            </div>
+            <div class="energy-bar-row">
+              <div class="energy-bar-meta">
+                <span style="color:var(--en-em);">Energía Mecánica Total (E_m = E_c + E_p)</span>
+                <span id="en-em">0.00 J</span>
+              </div>
+              <div class="energy-track"><div id="bar-em" class="energy-fill fill-em"></div></div>
+            </div>
+          </div>
+
+          <div class="card stopwatch-card">
+            <h3>Cronómetro Manual de Período</h3>
+            <div id="sw-display" class="stopwatch-display">00.00 s</div>
+            <div id="sw-lap-info" class="stopwatch-lap">Listo para medir oscilaciones</div>
+            <div class="stopwatch-btns">
+              <button id="sw-toggle" class="btn btn-primary">Iniciar</button>
+              <button id="sw-lap" class="btn btn-outline">Vuelta</button>
+              <button id="sw-reset" class="btn btn-secondary">Cero</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel de Gráficas Dinámicas (3 pestañas) -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">Gráficas Dinámicas</div>
+            <div class="chart-toggle" role="tablist">
+              <button class="chart-btn active" data-chart="kin">1. Cinemática (x, v, a vs t)</button>
+              <button class="chart-btn" data-chart="energy">2. Energías (Pozo / Tiempo)</button>
+              <button class="chart-btn" data-chart="phase">3. Espacio de Fases (v vs x)</button>
+            </div>
+          </div>
+          <div id="chart-subbar" class="chart-subbar">
+            <div id="kin-toggles" style="display:flex;gap:0.9rem;flex-wrap:wrap;">
+              <label class="toggle-item"><input id="chk-gx" type="checkbox" checked /><span style="color:var(--primary);font-weight:700;">x(t)</span></label>
+              <label class="toggle-item"><input id="chk-gv" type="checkbox" checked /><span style="color:var(--vec-v);font-weight:700;">v(t)</span></label>
+              <label class="toggle-item"><input id="chk-ga" type="checkbox" /><span style="color:var(--vec-a);font-weight:700;">a(t)</span></label>
+            </div>
+            <div id="en-subtoggle" style="display:none;gap:0.4rem;">
+              <button class="preset-btn active" data-enview="well">Pozo U(x) = ½kx²</button>
+              <button class="preset-btn" data-enview="time">Energías vs Tiempo</button>
+            </div>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráficas dinámicas del movimiento armónico simple"></canvas>
+          </div>
+        </div>
+
+        <!-- Registro de Ensayos -->
+        <div class="card">
+          <div class="section-header">
+            <h3>Registro de Ensayos</h3>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button id="btn-export-csv" class="btn btn-outline">Exportar CSV</button>
+              <button id="btn-clear-log" class="btn btn-outline">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Orientación</th>
+                  <th>m (kg)</th>
+                  <th>k (N/m)</th>
+                  <th>A (m)</th>
+                  <th>b (N·s/m)</th>
+                  <th>T teór. (s)</th>
+                  <th>ω (rad/s)</th>
+                  <th>v_máx (m/s)</th>
+                  <th>E_m (J)</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row">
+                  <td colspan="10">Aún no se han capturado ensayos. Pulsa "+ Capturar Ensayo" para registrar tus mediciones.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DESPLEGABLE DE ECUACIONES -->
+    <details id="equations-details" class="equations-card">
+      <summary>Ecuaciones Fundamentales del Movimiento Armónico Simple (MAS)</summary>
+      <div class="equations-content">
+        <div class="eq-box">
+          <h4>Ley de Hooke y Frecuencia</h4>
+          <p class="eq-formula">F = −k · x</p>
+          <p class="eq-formula">ω = √(k / m)</p>
+          <p class="eq-formula">T = 2π · √(m / k) &nbsp;|&nbsp; f = 1 / T</p>
+          <p class="eq-note">El período T solo depende de m y k; en un resorte ideal no depende de la amplitud A.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Cinemática del MAS</h4>
+          <p class="eq-formula">x(t) = A · cos(ωt + φ)</p>
+          <p class="eq-formula">v(t) = −Aω · sen(ωt + φ)</p>
+          <p class="eq-formula">a(t) = −Aω² · cos(ωt + φ) = −ω² · x</p>
+          <p class="eq-note">La velocidad está adelantada 90° (π/2) respecto a x(t), y la aceleración está en oposición de fase (180°).</p>
+        </div>
+        <div class="eq-box">
+          <h4>Valores Máximos</h4>
+          <p class="eq-formula">v_máx = A · ω = A · √(k / m)</p>
+          <p class="eq-formula">a_máx = A · ω² = A · (k / m)</p>
+          <p class="eq-formula">y_eq = m · g / k (en vertical)</p>
+          <p class="eq-note">La rapidez máxima ocurre al pasar por el equilibrio (x = 0); la aceleración máxima en los extremos (±A).</p>
+        </div>
+        <div class="eq-box">
+          <h4>Energía y Amortiguamiento</h4>
+          <p class="eq-formula">E_c = ½ · m · v² &nbsp;|&nbsp; E_p = ½ · k · x²</p>
+          <p class="eq-formula">E_m = E_c + E_p = ½ · k · A² (si b = 0)</p>
+          <p class="eq-formula">m·a + b·v + k·x = 0</p>
+          <p class="eq-note">Con b > 0, la energía mecánica se disipa progresivamente y la elipse de fases se convierte en espiral.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         ESTADO GLOBAL DE LA SIMULACIÓN
+         ========================================================= */
+      const state = {
+        mode: "free",             // "free" | "challenge" | "history"
+        orient: "horizontal",     // "horizontal" | "vertical"
+        activePreset: "classic",
+        g: 9.81,
+        timeScale: 1.0,
+        isRunning: false,
+        simTime: 0,
+        lastTs: null,
+        rafId: null,
+
+        // Sistema A (Principal)
+        sysA: {
+          m: 2.0,
+          k: 50,
+          A: 1.20,
+          phiDeg: 0,
+          b: 0.00,
+          x: 1.20,
+          v: 0.0,
+          eInit: 36.0,
+          trail: []
+        },
+
+        // Sistema B (Comparación)
+        compareMode: false,
+        sysB: {
+          m: 8.0,
+          k: 50,
+          A: 1.20,
+          phiDeg: 0,
+          x: 1.20,
+          v: 0.0
+        },
+
+        // Capas visuales
+        showMCU: true,
+        showVecF: true,
+        showVecV: true,
+        showVecA: false,
+        showTrail: true,
+
+        // Gráficas
+        chartTab: "kin",          // "kin" | "energy" | "phase"
+        energyView: "well",       // "well" | "time"
+        showGx: true,
+        showGv: true,
+        showGa: false,
+        samples: [],
+
+        // Interacción arrastre
+        dragging: false,
+
+        // Cronómetro manual
+        swRunning: false,
+        swTime: 0,
+        swLastLap: 0,
+        swLapCount: 0,
+
+        // Registro de ensayos
+        logs: [],
+
+        // Modo Reto
+        challenge: null,
+        hideMass: false,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const tabHistory = document.getElementById("tab-history");
+      const hdrScore = document.getElementById("hdr-score");
+
+      const historySection = document.getElementById("history-section");
+      const btnCloseHistory = document.getElementById("btn-close-history");
+
+      const challengePanel = document.getElementById("challenge-panel");
+      const chTitle = document.getElementById("ch-title");
+      const chHits = document.getElementById("ch-hits");
+      const chAttempts = document.getElementById("ch-attempts");
+      const chPrompt = document.getElementById("ch-prompt");
+      const chControls = document.getElementById("ch-controls");
+      const chFeedback = document.getElementById("ch-feedback");
+      const btnNewChallenge = document.getElementById("btn-new-challenge");
+
+      const stageTitle = document.getElementById("stage-title");
+      const orientBtns = document.querySelectorAll(".preset-btn[data-orient]");
+      const presetBtns = document.querySelectorAll(".preset-btn[data-preset]");
+      const gBtns = document.querySelectorAll(".preset-btn[data-g]");
+      const speedBtns = document.querySelectorAll(".preset-btn[data-speed]");
+
+      const slM = document.getElementById("sl-m");
+      const slK = document.getElementById("sl-k");
+      const slA = document.getElementById("sl-A");
+      const slPhi = document.getElementById("sl-phi");
+      const slB = document.getElementById("sl-b");
+      const valM = document.getElementById("val-m");
+      const valK = document.getElementById("val-k");
+      const valA = document.getElementById("val-A");
+      const valPhi = document.getElementById("val-phi");
+      const valB = document.getElementById("val-b");
+
+      const chkCompare = document.getElementById("chk-compare");
+      const compareBox = document.getElementById("compare-box");
+      const compareControls = document.getElementById("compare-controls");
+      const slMB = document.getElementById("sl-mB");
+      const slKB = document.getElementById("sl-kB");
+      const slAB = document.getElementById("sl-AB");
+      const slPhiB = document.getElementById("sl-phiB");
+      const valMB = document.getElementById("val-mB");
+      const valKB = document.getElementById("val-kB");
+      const valAB = document.getElementById("val-AB");
+      const valPhiB = document.getElementById("val-phiB");
+
+      const chkMcu = document.getElementById("chk-mcu");
+      const chkVecF = document.getElementById("chk-vec-f");
+      const chkVecV = document.getElementById("chk-vec-v");
+      const chkVecA = document.getElementById("chk-vec-a");
+      const chkTrail = document.getElementById("chk-trail");
+
+      const btnPlay = document.getElementById("btn-play");
+      const btnStep = document.getElementById("btn-step");
+      const btnReset = document.getElementById("btn-reset");
+      const btnCapture = document.getElementById("btn-capture");
+
+      // Telemetría
+      const telT = document.getElementById("tel-t");
+      const telX = document.getElementById("tel-x");
+      const telV = document.getElementById("tel-v");
+      const telA = document.getElementById("tel-a");
+      const telF = document.getElementById("tel-f");
+      const telW = document.getElementById("tel-w");
+      const telPeriod = document.getElementById("tel-T");
+      const telFreq = document.getElementById("tel-freq");
+      const telVmax = document.getElementById("tel-vmax");
+      const telAmax = document.getElementById("tel-amax");
+
+      // Barras de energía
+      const enEc = document.getElementById("en-ec");
+      const enEp = document.getElementById("en-ep");
+      const enEd = document.getElementById("en-ed");
+      const enEm = document.getElementById("en-em");
+      const barEc = document.getElementById("bar-ec");
+      const barEp = document.getElementById("bar-ep");
+      const barEd = document.getElementById("bar-ed");
+      const barEm = document.getElementById("bar-em");
+
+      // Cronómetro
+      const swDisplay = document.getElementById("sw-display");
+      const swLapInfo = document.getElementById("sw-lap-info");
+      const swToggle = document.getElementById("sw-toggle");
+      const swLap = document.getElementById("sw-lap");
+      const swReset = document.getElementById("sw-reset");
+
+      // Gráficas
+      const chartBtns = document.querySelectorAll(".chart-btn");
+      const kinToggles = document.getElementById("kin-toggles");
+      const enSubtoggle = document.getElementById("en-subtoggle");
+      const enViewBtns = document.querySelectorAll(".preset-btn[data-enview]");
+      const chkGx = document.getElementById("chk-gx");
+      const chkGv = document.getElementById("chk-gv");
+      const chkGa = document.getElementById("chk-ga");
+
+      // Registro
+      const logTbody = document.getElementById("log-tbody");
+      const btnExportCsv = document.getElementById("btn-export-csv");
+      const btnClearLog = document.getElementById("btn-clear-log");
+
+      /* =========================================================
+         MOTOR FÍSICO (RK4 EXACTO CON SUBPASOS FIJOS)
+         ========================================================= */
+      function getSystemMetrics(sys) {
+        const w = Math.sqrt(sys.k / sys.m);
+        const T = (2 * Math.PI) / w;
+        const f = 1 / T;
+        const F = -sys.k * sys.x;
+        const a = (F - (sys.b || 0) * sys.v) / sys.m;
+        const ec = 0.5 * sys.m * sys.v * sys.v;
+        const ep = 0.5 * sys.k * sys.x * sys.x;
+        const em = ec + ep;
+        const ed = Math.max(0, (sys.eInit || em) - em);
+        const vmax = sys.A * w;
+        const amax = sys.A * w * w;
+        return { w, T, f, F, a, ec, ep, em, ed, vmax, amax };
+      }
+
+      function stepOscillatorRK4(sys, dt, damping) {
+        const acc = (x, v) => (-sys.k * x - damping * v) / sys.m;
+
+        const k1x = sys.v;
+        const k1v = acc(sys.x, sys.v);
+
+        const k2x = sys.v + 0.5 * dt * k1v;
+        const k2v = acc(sys.x + 0.5 * dt * k1x, sys.v + 0.5 * dt * k1v);
+
+        const k3x = sys.v + 0.5 * dt * k2v;
+        const k3v = acc(sys.x + 0.5 * dt * k2x, sys.v + 0.5 * dt * k2v);
+
+        const k4x = sys.v + dt * k3v;
+        const k4v = acc(sys.x + dt * k3x, sys.v + dt * k3v);
+
+        sys.x += (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+        sys.v += (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+      }
+
+      function advancePhysics(dtSim) {
+        const subSteps = 12;
+        const h = dtSim / subSteps;
+
+        for (let i = 0; i < subSteps; i++) {
+          stepOscillatorRK4(state.sysA, h, state.sysA.b);
+          if (state.compareMode) {
+            stepOscillatorRK4(state.sysB, h, state.sysA.b);
+          }
+          state.simTime += h;
+          if (state.swRunning) state.swTime += h;
+        }
+
+        // Guardar rastro de posición
+        state.sysA.trail.push(state.sysA.x);
+        if (state.sysA.trail.length > 90) state.sysA.trail.shift();
+
+        // Guardar muestra para gráficas (ventana de últimos 10 s)
+        const mA = getSystemMetrics(state.sysA);
+        state.samples.push({
+          t: state.simTime,
+          x: state.sysA.x,
+          v: state.sysA.v,
+          a: mA.a,
+          xB: state.sysB.x,
+          ec: mA.ec,
+          ep: mA.ep,
+          em: mA.em,
+          ed: mA.ed
+        });
+        while (state.samples.length > 0 && state.simTime - state.samples[0].t > 10) {
+          state.samples.shift();
+        }
+      }
+
+      function resetOscillatorsToInitial() {
+        const phiA = (state.sysA.phiDeg * Math.PI) / 180;
+        const wA = Math.sqrt(state.sysA.k / state.sysA.m);
+        state.sysA.x = state.sysA.A * Math.cos(phiA);
+        state.sysA.v = -state.sysA.A * wA * Math.sin(phiA);
+        state.sysA.eInit = 0.5 * state.sysA.k * state.sysA.A * state.sysA.A;
+        state.sysA.trail = [state.sysA.x];
+
+        const phiB = (state.sysB.phiDeg * Math.PI) / 180;
+        const wB = Math.sqrt(state.sysB.k / state.sysB.m);
+        state.sysB.x = state.sysB.A * Math.cos(phiB);
+        state.sysB.v = -state.sysB.A * wB * Math.sin(phiB);
+      }
+
+      /* =========================================================
+         DIBUJO DEL LIENZO PRINCIPAL HiDPI
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+        chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawSim();
+        drawChart();
+      }
+
+      function drawSpring(ctx, x1, y1, x2, y2, coils, width) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 10) return;
+        const ang = Math.atan2(dy, dx);
+        const lead = Math.min(18, len * 0.12);
+        const bodyLen = Math.max(4, len - 2 * lead);
+        const step = bodyLen / (coils * 2);
+
+        ctx.save();
+        ctx.translate(x1, y1);
+        ctx.rotate(ang);
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(lead, 0);
+        for (let i = 1; i <= coils * 2; i++) {
+          const px = lead + i * step;
+          const py = i === coils * 2 ? 0 : (i % 2 === 1 ? -width : width);
+          ctx.lineTo(px, py);
+        }
+        ctx.lineTo(len, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+        const head = 7;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(label, x2 + Math.cos(ang) * 12, y2 + Math.sin(ang) * 12 - 2);
+        }
+        ctx.restore();
+      }
+
+      function getHorizontalGeom(w, h) {
+        const wallX = 48;
+        const rightMargin = 38;
+        const centerX = wallX + (w - wallX - rightMargin) * 0.54;
+        const maxSpanPx = Math.min(centerX - wallX - 55, w - rightMargin - centerX - 35);
+        const ppm = maxSpanPx / 2.2; // ±2.2 m visibles
+        const floorY = state.showMCU ? h * 0.44 : (state.compareMode ? h * 0.45 : h * 0.62);
+        return { wallX, centerX, ppm, floorY };
+      }
+
+      function getVerticalGeom(w, h) {
+        const ceilY = 34;
+        const centerX = state.showMCU ? w * 0.62 : (state.compareMode ? w * 0.36 : w * 0.50);
+        const eqY = h * 0.54;
+        const ppm = Math.min(72, (h - eqY - 46) / 2.2);
+        return { ceilY, centerX, eqY, ppm };
+      }
+
+      function drawSim() {
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        // Fondo y cuadrícula sutil
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+        if (state.showTrail) {
+          simCtx.save();
+          simCtx.strokeStyle = "#f1f5f9";
+          simCtx.lineWidth = 1;
+          for (let gx = 0; gx < w; gx += 32) {
+            simCtx.beginPath(); simCtx.moveTo(gx, 0); simCtx.lineTo(gx, h); simCtx.stroke();
+          }
+          for (let gy = 0; gy < h; gy += 32) {
+            simCtx.beginPath(); simCtx.moveTo(0, gy); simCtx.lineTo(w, gy); simCtx.stroke();
+          }
+          simCtx.restore();
+        }
+
+        if (state.orient === "horizontal") {
+          drawHorizontalScene(w, h);
+        } else {
+          drawVerticalScene(w, h);
+        }
+      }
+
+      function drawHorizontalScene(w, h) {
+        const g = getHorizontalGeom(w, h);
+        const { wallX, centerX, ppm, floorY } = g;
+        const mA = getSystemMetrics(state.sysA);
+
+        // Pared izquierda y superficie lisa
+        simCtx.fillStyle = "#e2e8f0";
+        simCtx.fillRect(0, 20, wallX, h - 40);
+        simCtx.strokeStyle = "#64748b";
+        simCtx.lineWidth = 2.5;
+        simCtx.beginPath();
+        simCtx.moveTo(wallX, 20);
+        simCtx.lineTo(wallX, h - 20);
+        simCtx.moveTo(wallX, floorY);
+        simCtx.lineTo(w - 20, floorY);
+        simCtx.stroke();
+
+        // Regla graduada centrada en x = 0
+        simCtx.save();
+        simCtx.strokeStyle = "#94a3b8";
+        simCtx.fillStyle = "#64748b";
+        simCtx.font = "10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        for (let xm = -2; xm <= 2; xm += 0.5) {
+          const rx = centerX + xm * ppm;
+          simCtx.beginPath();
+          simCtx.moveTo(rx, floorY);
+          simCtx.lineTo(rx, floorY + (xm % 1 === 0 ? 10 : 6));
+          simCtx.stroke();
+          if (xm % 1 === 0) simCtx.fillText(`${xm > 0 ? "+" : ""}${xm}m`, rx, floorY + 22);
+        }
+        // Marcas -A y +A
+        [-state.sysA.A, state.sysA.A].forEach((val, idx) => {
+          const ax = centerX + val * ppm;
+          simCtx.setLineDash([4, 4]);
+          simCtx.strokeStyle = "#93c5fd";
+          simCtx.beginPath();
+          simCtx.moveTo(ax, floorY - 72);
+          simCtx.lineTo(ax, floorY);
+          simCtx.stroke();
+          simCtx.setLineDash([]);
+          simCtx.fillStyle = "#1d4ed8";
+          simCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.fillText(idx === 0 ? "-A" : "+A", ax, floorY - 76);
+        });
+        simCtx.restore();
+
+        // Resorte y Bloque A
+        const blockW = 44 + Math.cbrt(state.sysA.m) * 7;
+        const blockH = 38 + Math.cbrt(state.sysA.m) * 5;
+        const bx = centerX + state.sysA.x * ppm;
+        const by = floorY - blockH / 2 - 1;
+
+        drawSpring(simCtx, wallX, by, bx - blockW / 2, by, 13, 12);
+
+        // Bloque A
+        simCtx.save();
+        simCtx.fillStyle = "#2563eb";
+        simCtx.strokeStyle = "#1e3a8a";
+        simCtx.lineWidth = 2;
+        simCtx.beginPath();
+        simCtx.roundRect(bx - blockW / 2, floorY - blockH - 1, blockW, blockH, 6);
+        simCtx.fill();
+        simCtx.stroke();
+        simCtx.fillStyle = "#ffffff";
+        simCtx.font = "bold 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.textBaseline = "middle";
+        simCtx.fillText(state.hideMass ? "m = ? kg" : `${state.sysA.m.toFixed(1)} kg`, bx, by);
+        simCtx.restore();
+
+        // Vectores dinámicos sobre Bloque A
+        if (state.showVecF && Math.abs(mA.F) > 0.5) {
+          const len = Math.min(85, Math.max(16, Math.abs(mA.F) * 0.9));
+          drawArrow(simCtx, bx, by - blockH / 2 - 10, bx + Math.sign(mA.F) * len, by - blockH / 2 - 10, "#dc2626", "F");
+        }
+        if (state.showVecV && Math.abs(state.sysA.v) > 0.08) {
+          const len = Math.min(85, Math.max(16, Math.abs(state.sysA.v) * 11));
+          drawArrow(simCtx, bx, by - blockH / 2 - 28, bx + Math.sign(state.sysA.v) * len, by - blockH / 2 - 28, "#16a34a", "v");
+        }
+        if (state.showVecA && Math.abs(mA.a) > 0.2) {
+          const len = Math.min(85, Math.max(16, Math.abs(mA.a) * 2.2));
+          drawArrow(simCtx, bx, by - blockH / 2 - 46, bx + Math.sign(mA.a) * len, by - blockH / 2 - 46, "#d97706", "a");
+        }
+
+        // Sistema B paralelo (si Modo Comparación está activo)
+        if (state.compareMode) {
+          const floorYB = state.showMCU ? floorY + 72 : floorY + 110;
+          simCtx.strokeStyle = "#cbd5e1";
+          simCtx.lineWidth = 1.6;
+          simCtx.beginPath();
+          simCtx.moveTo(wallX, floorYB);
+          simCtx.lineTo(w - 20, floorYB);
+          simCtx.stroke();
+
+          const bWB = 42 + Math.cbrt(state.sysB.m) * 6;
+          const bHB = 34 + Math.cbrt(state.sysB.m) * 4;
+          const bxB = centerX + state.sysB.x * ppm;
+          const byB = floorYB - bHB / 2 - 1;
+
+          drawSpring(simCtx, wallX, byB, bxB - bWB / 2, byB, 13, 10);
+          simCtx.save();
+          simCtx.fillStyle = "#0891b2";
+          simCtx.strokeStyle = "#155e75";
+          simCtx.lineWidth = 2;
+          simCtx.beginPath();
+          simCtx.roundRect(bxB - bWB / 2, floorYB - bHB - 1, bWB, bHB, 6);
+          simCtx.fill();
+          simCtx.stroke();
+          simCtx.fillStyle = "#ffffff";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.textBaseline = "middle";
+          simCtx.fillText(`B: ${state.sysB.m.toFixed(1)}kg`, bxB, byB);
+          simCtx.restore();
+        }
+
+        // Círculo de Referencia (Proyección MCU) debajo del bloque A
+        if (state.showMCU) {
+          const rPx = Math.min(72, state.sysA.A * ppm);
+          const cy = h - rPx - 24;
+          const cx = centerX;
+          const theta = (state.sysA.phiDeg * Math.PI) / 180 + mA.w * state.simTime;
+          const px = cx + rPx * Math.cos(theta);
+          const py = cy - rPx * Math.sin(theta);
+
+          simCtx.save();
+          simCtx.beginPath();
+          simCtx.arc(cx, cy, rPx, 0, Math.PI * 2);
+          simCtx.strokeStyle = "#93c5fd";
+          simCtx.lineWidth = 1.8;
+          simCtx.stroke();
+
+          // Ejes del círculo
+          simCtx.strokeStyle = "#e2e8f0";
+          simCtx.beginPath();
+          simCtx.moveTo(cx - rPx - 8, cy); simCtx.lineTo(cx + rPx + 8, cy);
+          simCtx.moveTo(cx, cy - rPx - 8); simCtx.lineTo(cx, cy + rPx + 8);
+          simCtx.stroke();
+
+          // Línea punteada de proyección perpendicular hacia el bloque A
+          simCtx.setLineDash([4, 4]);
+          simCtx.strokeStyle = "#2563eb";
+          simCtx.lineWidth = 1.4;
+          simCtx.beginPath();
+          simCtx.moveTo(px, py);
+          simCtx.lineTo(bx, floorY);
+          simCtx.stroke();
+          simCtx.setLineDash([]);
+
+          // Vector fasor rotatorio
+          drawArrow(simCtx, cx, cy, px, py, "#1d4ed8", "");
+          simCtx.beginPath();
+          simCtx.arc(px, py, 5, 0, Math.PI * 2);
+          simCtx.fillStyle = "#dc2626";
+          simCtx.fill();
+
+          simCtx.fillStyle = "#1e3a8a";
+          simCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "left";
+          simCtx.fillText(`Proyección MCU (θ = ${(((theta * 180) / Math.PI) % 360).toFixed(0)}°)`, cx + rPx + 12, cy);
+          simCtx.restore();
+        }
+      }
+
+      function drawVerticalScene(w, h) {
+        const g = getVerticalGeom(w, h);
+        const { ceilY, centerX, eqY, ppm } = g;
+        const mA = getSystemMetrics(state.sysA);
+
+        // Soporte superior
+        simCtx.fillStyle = "#334155";
+        simCtx.fillRect(centerX - 110, ceilY - 12, 220, 12);
+
+        // Estiramiento estático yeq = mg / k
+        const yEqMeters = (state.sysA.m * state.g) / state.sysA.k;
+        const stretchPx = Math.min(90, yEqMeters * ppm * 0.65);
+        const natY = Math.max(ceilY + 42, eqY - stretchPx);
+
+        // Línea de longitud natural y0
+        simCtx.save();
+        simCtx.setLineDash([5, 4]);
+        simCtx.strokeStyle = "#94a3b8";
+        simCtx.beginPath();
+        simCtx.moveTo(centerX - 100, natY);
+        simCtx.lineTo(centerX + 100, natY);
+        simCtx.stroke();
+        simCtx.fillStyle = "#64748b";
+        simCtx.font = "10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "left";
+        simCtx.fillText("Longitud natural (y₀)", centerX + 104, natY + 3);
+
+        // Línea de equilibrio estático yeq
+        simCtx.strokeStyle = "#2563eb";
+        simCtx.beginPath();
+        simCtx.moveTo(centerX - 100, eqY);
+        simCtx.lineTo(centerX + 100, eqY);
+        simCtx.stroke();
+        simCtx.fillStyle = "#1d4ed8";
+        simCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.fillText(`Equilibrio y_eq (${yEqMeters.toFixed(2)} m)`, centerX + 104, eqY + 3);
+        simCtx.restore();
+
+        // Resorte y Bloque A (oscila simétricamente alrededor de eqY)
+        const blockS = 40 + Math.cbrt(state.sysA.m) * 6;
+        const by = eqY + state.sysA.x * ppm;
+        drawSpring(simCtx, centerX, ceilY, centerX, by - blockS / 2, 13, 12);
+
+        simCtx.save();
+        simCtx.fillStyle = "#2563eb";
+        simCtx.strokeStyle = "#1e3a8a";
+        simCtx.lineWidth = 2;
+        simCtx.beginPath();
+        simCtx.roundRect(centerX - blockS / 2, by - blockS / 2, blockS, blockS, 6);
+        simCtx.fill();
+        simCtx.stroke();
+        simCtx.fillStyle = "#ffffff";
+        simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.textBaseline = "middle";
+        simCtx.fillText(state.hideMass ? "? kg" : `${state.sysA.m.toFixed(1)}kg`, centerX, by);
+        simCtx.restore();
+
+        // Vectores en vertical
+        if (state.showVecF && Math.abs(mA.F) > 0.5) {
+          const len = Math.min(75, Math.max(16, Math.abs(mA.F) * 0.8));
+          drawArrow(simCtx, centerX + blockS / 2 + 16, by, centerX + blockS / 2 + 16, by + Math.sign(mA.F) * len, "#dc2626", "F");
+        }
+        if (state.showVecV && Math.abs(state.sysA.v) > 0.08) {
+          const len = Math.min(75, Math.max(16, Math.abs(state.sysA.v) * 10));
+          drawArrow(simCtx, centerX + blockS / 2 + 38, by, centerX + blockS / 2 + 38, by + Math.sign(state.sysA.v) * len, "#16a34a", "v");
+        }
+
+        // Círculo de Referencia a la izquierda en modo vertical
+        if (state.showMCU) {
+          const rPx = Math.min(75, state.sysA.A * ppm);
+          const cx = Math.max(rPx + 28, centerX - 185);
+          const cy = eqY;
+          const theta = (state.sysA.phiDeg * Math.PI) / 180 + mA.w * state.simTime;
+          const px = cx + rPx * Math.sin(theta);
+          const py = cy + rPx * Math.cos(theta);
+
+          simCtx.save();
+          simCtx.beginPath();
+          simCtx.arc(cx, cy, rPx, 0, Math.PI * 2);
+          simCtx.strokeStyle = "#93c5fd";
+          simCtx.lineWidth = 1.8;
+          simCtx.stroke();
+
+          simCtx.setLineDash([4, 4]);
+          simCtx.strokeStyle = "#2563eb";
+          simCtx.beginPath();
+          simCtx.moveTo(px, py);
+          simCtx.lineTo(centerX - blockS / 2, by);
+          simCtx.stroke();
+          simCtx.setLineDash([]);
+
+          drawArrow(simCtx, cx, cy, px, py, "#1d4ed8", "");
+          simCtx.beginPath();
+          simCtx.arc(px, py, 5, 0, Math.PI * 2);
+          simCtx.fillStyle = "#dc2626";
+          simCtx.fill();
+          simCtx.restore();
+        }
+      }
+
+      /* =========================================================
+         GRÁFICAS DINÁMICAS (3 PESTAÑAS)
+         ========================================================= */
+      function drawChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        if (state.chartTab === "kin") drawKinematicsChart(chartCtx, w, h);
+        else if (state.chartTab === "energy") {
+          if (state.energyView === "well") drawPotentialWellChart(chartCtx, w, h);
+          else drawEnergyTimeChart(chartCtx, w, h);
+        } else {
+          drawPhaseSpaceChart(chartCtx, w, h);
+        }
+      }
+
+      function drawKinematicsChart(ctx, w, h) {
+        const pad = { left: 46, right: 18, top: 18, bottom: 26 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+        const midY = pad.top + plotH / 2;
+
+        const tMax = Math.max(5, state.simTime);
+        const tMin = Math.max(0, tMax - 10);
+
+        // Ejes y línea cero
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(pad.left, midY);
+        ctx.lineTo(w - pad.right, midY);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, h - pad.bottom);
+        ctx.lineTo(w - pad.right, h - pad.bottom);
+        ctx.stroke();
+
+        const mA = getSystemMetrics(state.sysA);
+        const maxX = Math.max(0.5, state.sysA.A * 1.15);
+        const maxV = Math.max(1, mA.vmax * 1.15);
+        const maxA = Math.max(2, mA.amax * 1.15);
+
+        const mapX = (t) => pad.left + ((t - tMin) / Math.max(0.1, tMax - tMin)) * plotW;
+        const plotNorm = (getter, maxVal, color, lw = 2.1) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          for (let i = 0; i < state.samples.length; i++) {
+            const px = mapX(state.samples[i].t);
+            const py = midY - (getter(state.samples[i]) / maxVal) * (plotH / 2 - 8);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        if (state.samples.length > 1) {
+          if (state.showGx) {
+            plotNorm((s) => s.x, maxX, "#2563eb", 2.3);
+            if (state.compareMode) plotNorm((s) => s.xB, Math.max(maxX, state.sysB.A * 1.15), "#0891b2", 1.8);
+          }
+          if (state.showGv) plotNorm((s) => s.v, maxV, "#16a34a", 2.0);
+          if (state.showGa) plotNorm((s) => s.a, maxA, "#d97706", 1.8);
+        }
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`Tiempo (${tMin.toFixed(1)} s – ${tMax.toFixed(1)} s) · Curvas normalizadas para ver desfase`, pad.left + plotW / 2, h - 8);
+      }
+
+      function drawPotentialWellChart(ctx, w, h) {
+        const pad = { left: 52, right: 24, top: 22, bottom: 30 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        const mA = getSystemMetrics(state.sysA);
+        const xMax = Math.max(0.5, state.sysA.A * 1.15);
+        const eMax = Math.max(5, state.sysA.eInit * 1.18);
+
+        const mapX = (x) => pad.left + ((x + xMax) / (2 * xMax)) * plotW;
+        const mapY = (e) => pad.top + plotH - (Math.max(0, e) / eMax) * plotH;
+
+        // Ejes
+        ctx.strokeStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, h - pad.bottom);
+        ctx.lineTo(w - pad.right, h - pad.bottom);
+        ctx.stroke();
+
+        // Pozo parabólico U(x) = 1/2 k x^2
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const x = -xMax + (2 * xMax * i) / 80;
+          const u = 0.5 * state.sysA.k * x * x;
+          const px = mapX(x);
+          const py = mapY(u);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Línea horizontal de Energía Mecánica actual Em
+        const yEm = mapY(mA.em);
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yEm);
+        ctx.lineTo(w - pad.right, yEm);
+        ctx.stroke();
+        ctx.restore();
+
+        // Barra vertical de Ec entre U(x) y Em
+        const curPx = mapX(state.sysA.x);
+        const curPy = mapY(mA.ep);
+        ctx.strokeStyle = "#16a34a";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(curPx, curPy);
+        ctx.lineTo(curPx, yEm);
+        ctx.stroke();
+
+        // Punto móvil sobre la parábola
+        ctx.beginPath();
+        ctx.arc(curPx, curPy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = "#dc2626";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Posición x (m) · Pozo de Potencial U(x) = ½kx²", pad.left + plotW / 2, h - 9);
+      }
+
+      function drawEnergyTimeChart(ctx, w, h) {
+        const pad = { left: 50, right: 18, top: 20, bottom: 26 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        const tMax = Math.max(5, state.simTime);
+        const tMin = Math.max(0, tMax - 10);
+        const eMax = Math.max(5, state.sysA.eInit * 1.15);
+
+        ctx.strokeStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, h - pad.bottom);
+        ctx.lineTo(w - pad.right, h - pad.bottom);
+        ctx.stroke();
+
+        const mapX = (t) => pad.left + ((t - tMin) / Math.max(0.1, tMax - tMin)) * plotW;
+        const mapY = (e) => pad.top + plotH - (Math.max(0, e) / eMax) * plotH;
+
+        const plotE = (getter, color) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < state.samples.length; i++) {
+            const px = mapX(state.samples[i].t);
+            const py = mapY(getter(state.samples[i]));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        if (state.samples.length > 1) {
+          plotE((s) => s.ec, "#16a34a");
+          plotE((s) => s.ep, "#2563eb");
+          plotE((s) => s.em, "#0f172a");
+        }
+      }
+
+      function drawPhaseSpaceChart(ctx, w, h) {
+        const pad = { left: 52, right: 24, top: 20, bottom: 30 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+        const cx = pad.left + plotW / 2;
+        const cy = pad.top + plotH / 2;
+
+        const mA = getSystemMetrics(state.sysA);
+        const maxX = Math.max(0.5, state.sysA.A * 1.2);
+        const maxV = Math.max(1.0, mA.vmax * 1.2);
+
+        // Ejes centrales
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.moveTo(pad.left, cy); ctx.lineTo(w - pad.right, cy);
+        ctx.moveTo(cx, pad.top); ctx.lineTo(cx, h - pad.bottom);
+        ctx.stroke();
+
+        const mapX = (x) => cx + (x / maxX) * (plotW / 2 - 12);
+        const mapY = (v) => cy - (v / maxV) * (plotH / 2 - 12);
+
+        if (state.samples.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = "#2563eb";
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          for (let i = 0; i < state.samples.length; i++) {
+            const px = mapX(state.samples[i].x);
+            const py = mapY(state.samples[i].v);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Punto actual
+        ctx.beginPath();
+        ctx.arc(mapX(state.sysA.x), mapY(state.sysA.v), 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#dc2626";
+        ctx.fill();
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Espacio de Fases: Velocidad v (m/s) vs. Posición x (m)", cx, h - 9);
+      }
+
+      /* =========================================================
+         TELEMETRÍA, ENERGÍA Y CRONÓMETRO
+         ========================================================= */
+      function updateTelemetryAndEnergy() {
+        const mA = getSystemMetrics(state.sysA);
+        telT.textContent = state.simTime.toFixed(2);
+        telX.textContent = (state.sysA.x >= 0 ? "+" : "") + state.sysA.x.toFixed(2);
+        telV.textContent = (state.sysA.v >= 0 ? "+" : "") + state.sysA.v.toFixed(2);
+        telA.textContent = (mA.a >= 0 ? "+" : "") + mA.a.toFixed(1);
+        telF.textContent = (mA.F >= 0 ? "+" : "") + mA.F.toFixed(1);
+
+        telW.textContent = state.hideMass ? "???" : mA.w.toFixed(2);
+        telPeriod.textContent = state.hideMass ? "???" : mA.T.toFixed(2);
+        telFreq.textContent = state.hideMass ? "???" : mA.f.toFixed(2);
+        telVmax.textContent = state.hideMass ? "???" : mA.vmax.toFixed(2);
+        telAmax.textContent = state.hideMass ? "???" : mA.amax.toFixed(1);
+
+        const maxE = Math.max(0.01, state.sysA.eInit);
+        enEc.textContent = state.hideMass ? "??? J" : `${mA.ec.toFixed(2)} J`;
+        enEp.textContent = `${mA.ep.toFixed(2)} J`;
+        enEd.textContent = state.hideMass ? "??? J" : `${mA.ed.toFixed(2)} J`;
+        enEm.textContent = state.hideMass ? "??? J" : `${mA.em.toFixed(2)} J`;
+
+        barEc.style.width = state.hideMass ? "0%" : `${Math.min(100, (mA.ec / maxE) * 100)}%`;
+        barEp.style.width = `${Math.min(100, (mA.ep / maxE) * 100)}%`;
+        barEd.style.width = state.hideMass ? "0%" : `${Math.min(100, (mA.ed / maxE) * 100)}%`;
+        barEm.style.width = state.hideMass ? "0%" : `${Math.min(100, (mA.em / maxE) * 100)}%`;
+
+        swDisplay.textContent = `${state.swTime.toFixed(2).padStart(5, "0")} s`;
+      }
+
+      /* =========================================================
+         BUCLE DE ANIMACIÓN
+         ========================================================= */
+      function startSimulation() {
+        if (state.isRunning) return;
+        state.isRunning = true;
+        state.lastTs = null;
+        btnPlay.textContent = "Pausar";
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      function pauseSimulation() {
+        state.isRunning = false;
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        btnPlay.textContent = "Iniciar";
+      }
+
+      function resetSimulation() {
+        pauseSimulation();
+        state.simTime = 0;
+        resetOscillatorsToInitial();
+        state.samples = [];
+        updateTelemetryAndEnergy();
+        drawSim();
+        drawChart();
+      }
+
+      function loop(ts) {
+        if (!state.isRunning) return;
+        if (state.lastTs === null) state.lastTs = ts;
+        const dtReal = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+
+        advancePhysics(dtReal * state.timeScale);
+        updateTelemetryAndEnergy();
+        drawSim();
+        drawChart();
+
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      /* =========================================================
+         INTERACCIÓN DIRECTA (ARRASTRAR BLOQUE CON MOUSE / TÁCTIL)
+         ========================================================= */
+      function getPtr(evt) {
+        const rect = simCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function onCanvasDown(evt) {
+        const pt = getPtr(evt);
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        if (state.orient === "horizontal") {
+          const g = getHorizontalGeom(w, h);
+          const bx = g.centerX + state.sysA.x * g.ppm;
+          const by = g.floorY - 24;
+          if (Math.hypot(pt.x - bx, pt.y - by) < 42) {
+            state.dragging = true;
+            pauseSimulation();
+          }
+        } else {
+          const g = getVerticalGeom(w, h);
+          const by = g.eqY + state.sysA.x * g.ppm;
+          if (Math.hypot(pt.x - g.centerX, pt.y - by) < 42) {
+            state.dragging = true;
+            pauseSimulation();
+          }
+        }
+      }
+
+      function onCanvasMove(evt) {
+        if (!state.dragging) return;
+        evt.preventDefault();
+        const pt = getPtr(evt);
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        let newX = 0;
+        if (state.orient === "horizontal") {
+          const g = getHorizontalGeom(w, h);
+          newX = (pt.x - g.centerX) / g.ppm;
+        } else {
+          const g = getVerticalGeom(w, h);
+          newX = (pt.y - g.eqY) / g.ppm;
+        }
+        newX = Math.max(-2.0, Math.min(2.0, newX));
+        state.sysA.x = newX;
+        state.sysA.v = 0;
+        state.sysA.A = Math.max(0.1, +Math.abs(newX).toFixed(2));
+        state.sysA.phiDeg = newX >= 0 ? 0 : 180;
+        state.sysA.eInit = 0.5 * state.sysA.k * newX * newX;
+        syncControlsUI();
+        updateTelemetryAndEnergy();
+        drawSim();
+        drawChart();
+      }
+
+      function onCanvasUp() {
+        if (state.dragging) {
+          state.dragging = false;
+          startSimulation();
+        }
+      }
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS EVALUABLES)
+         ========================================================= */
+      function exitMysteryIfNeeded() {
+        if (state.hideMass) {
+          state.hideMass = false;
+          slM.disabled = false;
+        }
+      }
+
+      function updateScoreUI() {
+        chHits.textContent = state.hits;
+        chAttempts.textContent = state.attempts;
+        hdrScore.textContent = `${state.hits}/${state.attempts}`;
+      }
+
+      function generateChallenge() {
+        exitMysteryIfNeeded();
+        const type = Math.floor(Math.random() * 3) + 1;
+        chFeedback.className = "challenge-feedback";
+
+        if (type === 1) {
+          // 1. Calibra el Oscilador
+          state.sysA.m = [1.0, 2.0, 3.0, 4.0][Math.floor(Math.random() * 4)];
+          const targetK = [20, 40, 60, 80, 120][Math.floor(Math.random() * 5)];
+          const targetT = 2 * Math.PI * Math.sqrt(state.sysA.m / targetK);
+          state.sysA.k = 15;
+          state.sysA.b = 0;
+          state.sysA.A = 1.0;
+          state.sysA.phiDeg = 0;
+          syncControlsUI();
+          resetSimulation();
+
+          state.challenge = { type: 1, targetT, targetK, resolved: false };
+          chTitle.textContent = "Calibra el Oscilador";
+          chPrompt.textContent = `Con una masa fija m = ${state.sysA.m.toFixed(1)} kg (sin amortiguamiento), ajusta la constante elástica k para lograr un período objetivo T = ${targetT.toFixed(2)} s (tolerancia ±3%).`;
+          chControls.innerHTML = `<button id="btn-ch-verify" class="btn btn-primary">Comprobar Calibración</button>`;
+          chFeedback.textContent = "Despeja k = 4π²m / T², mueve el slider k y pulsa Comprobar.";
+
+          document.getElementById("btn-ch-verify").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            state.attempts++;
+            const curT = getSystemMetrics(state.sysA).T;
+            const err = Math.abs(curT - state.challenge.targetT) / state.challenge.targetT;
+            if (err <= 0.03) {
+              state.hits++;
+              state.challenge.resolved = true;
+              chFeedback.className = "challenge-feedback hit";
+              chFeedback.textContent = `¡Excelente! Con k = ${state.sysA.k} N/m obtienes T = ${curT.toFixed(2)} s (objetivo: ${state.challenge.targetT.toFixed(2)} s).`;
+              startSimulation();
+            } else {
+              chFeedback.className = "challenge-feedback miss";
+              chFeedback.textContent = `Con k = ${state.sysA.k} N/m el período es ${curT.toFixed(2)} s (objetivo: ${state.challenge.targetT.toFixed(2)} s). Ajusta k e intenta de nuevo.`;
+            }
+            updateScoreUI();
+          });
+        } else if (type === 2) {
+          // 2. La Masa Misteriosa
+          const secretM = [1.2, 2.4, 3.6, 5.0, 6.4][Math.floor(Math.random() * 5)];
+          state.sysA.m = secretM;
+          state.sysA.k = 40;
+          state.sysA.A = 1.2;
+          state.sysA.phiDeg = 0;
+          state.sysA.b = 0;
+          state.hideMass = true;
+          slM.disabled = true;
+          syncControlsUI();
+          resetSimulation();
+          startSimulation();
+
+          state.challenge = { type: 2, secretM, resolved: false };
+          chTitle.textContent = "La Masa Misteriosa";
+          chPrompt.textContent = `Hemos ocultado la masa ("m = ? kg") con k = ${state.sysA.k} N/m. Mide el período T usando el cronómetro manual o la gráfica x(t), calcula m = k·(T / 2π)² e ingresa tu resultado.`;
+          chControls.innerHTML = `
+            <input id="ch-input-m" class="challenge-input" type="number" step="0.1" placeholder="Masa m en kg" />
+            <button id="btn-ch-verify" class="btn btn-primary">Verificar Masa</button>
+          `;
+          chFeedback.textContent = "Consejo: mide el tiempo de 5 oscilaciones con el cronómetro y divide entre 5 para obtener T con precisión.";
+
+          document.getElementById("btn-ch-verify").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            const guess = parseFloat(document.getElementById("ch-input-m").value);
+            if (isNaN(guess) || guess <= 0) {
+              chFeedback.className = "challenge-feedback miss";
+              chFeedback.textContent = "Ingresa un valor numérico válido mayor que 0.";
+              return;
+            }
+            state.attempts++;
+            const err = Math.abs(guess - state.challenge.secretM) / state.challenge.secretM;
+            if (err <= 0.06) {
+              state.hits++;
+              state.challenge.resolved = true;
+              exitMysteryIfNeeded();
+              syncControlsUI();
+              updateTelemetryAndEnergy();
+              chFeedback.className = "challenge-feedback hit";
+              chFeedback.textContent = `¡Correcto! La masa misteriosa es m = ${state.challenge.secretM.toFixed(1)} kg.`;
+            } else {
+              chFeedback.className = "challenge-feedback miss";
+              chFeedback.textContent = `Tu cálculo (${guess.toFixed(2)} kg) está alejado. Recuerda usar m = ${state.sysA.k} · (T / 2π)².`;
+            }
+            updateScoreUI();
+          });
+        } else {
+          // 3. Predice v_máx
+          state.sysA.m = [1.0, 2.0, 4.0][Math.floor(Math.random() * 3)];
+          state.sysA.k = [36, 50, 64, 100][Math.floor(Math.random() * 4)];
+          state.sysA.A = [0.8, 1.0, 1.2, 1.5][Math.floor(Math.random() * 4)];
+          state.sysA.phiDeg = 0;
+          state.sysA.b = 0;
+          syncControlsUI();
+          resetSimulation();
+
+          const exactVmax = state.sysA.A * Math.sqrt(state.sysA.k / state.sysA.m);
+          state.challenge = { type: 3, exactVmax, resolved: false };
+          chTitle.textContent = "Predice v_máx";
+          chPrompt.textContent = `Dados m = ${state.sysA.m.toFixed(1)} kg, k = ${state.sysA.k} N/m y A = ${state.sysA.A.toFixed(2)} m (sin fricción), calcula la rapidez máxima al pasar por x = 0 usando v_máx = A√(k/m).`;
+          chControls.innerHTML = `
+            <input id="ch-input-v" class="challenge-input" type="number" step="0.01" placeholder="v_máx en m/s" />
+            <button id="btn-ch-verify" class="btn btn-primary">Comprobar y Soltar</button>
+          `;
+          chFeedback.textContent = "Ingresa tu predicción en m/s (tolerancia ±3%) y comprueba en vivo.";
+
+          document.getElementById("btn-ch-verify").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            const guess = parseFloat(document.getElementById("ch-input-v").value);
+            if (isNaN(guess) || guess <= 0) {
+              chFeedback.className = "challenge-feedback miss";
+              chFeedback.textContent = "Ingresa una rapidez válida mayor que 0.";
+              return;
+            }
+            state.attempts++;
+            const err = Math.abs(guess - state.challenge.exactVmax) / state.challenge.exactVmax;
+            if (err <= 0.03) {
+              state.hits++;
+              state.challenge.resolved = true;
+              chFeedback.className = "challenge-feedback hit";
+              chFeedback.textContent = `¡Exacto! v_máx = ${state.challenge.exactVmax.toFixed(2)} m/s. Observa el bloque cruzar x = 0.`;
+            } else {
+              chFeedback.className = "challenge-feedback miss";
+              chFeedback.textContent = `Tu cálculo (${guess.toFixed(2)} m/s) no coincide con ${state.challenge.exactVmax.toFixed(2)} m/s. Revisa A·√(k/m).`;
+            }
+            updateScoreUI();
+            startSimulation();
+          });
+        }
+      }
+
+      /* =========================================================
+         REGISTRO DE ENSAYOS Y EXPORTACIÓN CSV (BOM UTF-8)
+         ========================================================= */
+      function captureTrial() {
+        const mA = getSystemMetrics(state.sysA);
+        state.logs.push({
+          orient: state.orient === "horizontal" ? "Horizontal" : "Vertical",
+          m: state.hideMass ? "?" : state.sysA.m.toFixed(1),
+          k: state.sysA.k,
+          A: state.sysA.A.toFixed(2),
+          b: state.sysA.b.toFixed(2),
+          T: state.hideMass ? "?" : mA.T.toFixed(2),
+          w: state.hideMass ? "?" : mA.w.toFixed(2),
+          vmax: state.hideMass ? "?" : mA.vmax.toFixed(2),
+          em: state.hideMass ? "?" : mA.em.toFixed(2)
+        });
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML =
+            '<tr class="empty-row"><td colspan="10">Aún no se han capturado ensayos. Pulsa "+ Capturar Ensayo" para registrar tus mediciones.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map(
+            (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.orient}</td>
+            <td>${r.m}</td>
+            <td>${r.k}</td>
+            <td>${r.A}</td>
+            <td>${r.b}</td>
+            <td><strong>${r.T}</strong></td>
+            <td>${r.w}</td>
+            <td>${r.vmax}</td>
+            <td>${r.em}</td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      function exportCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Orientacion,m (kg),k (N/m),A (m),b (N*s/m),T teorico (s),w (rad/s),v_max (m/s),Em (J)\n";
+        const rows = state.logs
+          .map((r, i) => `${i + 1},${r.orient},${r.m},${r.k},${r.A},${r.b},${r.T},${r.w},${r.vmax},${r.em}`)
+          .join("\n");
+        const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "registro_mas.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE UI, MODOS Y PRESETS
+         ========================================================= */
+      function setMode(m) {
+        if (m !== "challenge") exitMysteryIfNeeded();
+        state.mode = m;
+        tabFree.classList.toggle("active", m === "free");
+        tabChallenge.classList.toggle("active", m === "challenge");
+        tabHistory.classList.toggle("active", m === "history");
+
+        challengePanel.classList.toggle("visible", m === "challenge");
+        historySection.classList.toggle("visible", m === "history");
+
+        if (m === "challenge") generateChallenge();
+        else {
+          syncControlsUI();
+          updateTelemetryAndEnergy();
+        }
+      }
+
+      function applyPreset(key) {
+        exitMysteryIfNeeded();
+        state.activePreset = key;
+        if (key === "classic") {
+          state.sysA.m = 2.0; state.sysA.k = 50; state.sysA.A = 1.2; state.sysA.phiDeg = 0; state.sysA.b = 0;
+          state.compareMode = false;
+        } else if (key === "mass4") {
+          state.sysA.m = 2.0; state.sysA.k = 50; state.sysA.A = 1.2; state.sysA.phiDeg = 0; state.sysA.b = 0;
+          state.sysB.m = 8.0; state.sysB.k = 50; state.sysB.A = 1.2; state.sysB.phiDeg = 0;
+          state.compareMode = true;
+        } else if (key === "phase90") {
+          state.sysA.m = 2.0; state.sysA.k = 50; state.sysA.A = 1.2; state.sysA.phiDeg = 0; state.sysA.b = 0;
+          state.sysB.m = 2.0; state.sysB.k = 50; state.sysB.A = 1.2; state.sysB.phiDeg = 90;
+          state.compareMode = true;
+        } else if (key === "damped") {
+          state.sysA.m = 2.0; state.sysA.k = 50; state.sysA.A = 1.6; state.sysA.phiDeg = 0; state.sysA.b = 0.85;
+          state.compareMode = false;
+        }
+        syncControlsUI();
+        resetSimulation();
+      }
+
+      function syncControlsUI() {
+        slM.value = state.sysA.m;
+        slK.value = state.sysA.k;
+        slA.value = state.sysA.A;
+        slPhi.value = state.sysA.phiDeg;
+        slB.value = state.sysA.b;
+
+        valM.textContent = state.hideMass ? "m = ? kg" : `${state.sysA.m.toFixed(1)} kg`;
+        valK.textContent = `${state.sysA.k} N/m`;
+        valA.textContent = `${state.sysA.A.toFixed(2)} m`;
+        valPhi.textContent = `${state.sysA.phiDeg}°`;
+        valB.textContent = `${state.sysA.b.toFixed(2)} N·s/m`;
+
+        chkCompare.checked = state.compareMode;
+        compareBox.classList.toggle("active", state.compareMode);
+        compareControls.classList.toggle("visible", state.compareMode);
+
+        slMB.value = state.sysB.m;
+        slKB.value = state.sysB.k;
+        slAB.value = state.sysB.A;
+        slPhiB.value = state.sysB.phiDeg;
+        valMB.textContent = `${state.sysB.m.toFixed(1)} kg`;
+        valKB.textContent = `${state.sysB.k} N/m`;
+        valAB.textContent = `${state.sysB.A.toFixed(2)} m`;
+        valPhiB.textContent = `${state.sysB.phiDeg}°`;
+
+        orientBtns.forEach((b) => b.classList.toggle("active", b.dataset.orient === state.orient));
+        presetBtns.forEach((b) => b.classList.toggle("active", b.dataset.preset === state.activePreset));
+        gBtns.forEach((b) => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.g) - state.g) < 0.02));
+        stageTitle.textContent = state.orient === "horizontal" ? "Sistema Masa-Resorte Horizontal" : "Sistema Masa-Resorte Vertical";
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => setMode("free"));
+      tabChallenge.addEventListener("click", () => setMode("challenge"));
+      tabHistory.addEventListener("click", () => setMode("history"));
+      btnCloseHistory.addEventListener("click", () => setMode("free"));
+      btnNewChallenge.addEventListener("click", generateChallenge);
+
+      orientBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          state.orient = b.dataset.orient;
+          syncControlsUI();
+          drawSim();
+        })
+      );
+
+      presetBtns.forEach((b) => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
+
+      gBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          state.g = parseFloat(b.dataset.g);
+          syncControlsUI();
+          drawSim();
+        })
+      );
+
+      speedBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          state.timeScale = parseFloat(b.dataset.speed);
+          speedBtns.forEach((x) => x.classList.toggle("active", x === b));
+        })
+      );
+
+      function onParamInput() {
+        state.activePreset = "";
+        if (!state.hideMass) state.sysA.m = parseFloat(slM.value);
+        state.sysA.k = parseInt(slK.value, 10);
+        state.sysA.A = parseFloat(slA.value);
+        state.sysA.phiDeg = parseInt(slPhi.value, 10);
+        state.sysA.b = parseFloat(slB.value);
+        syncControlsUI();
+        resetSimulation();
+      }
+
+      slM.addEventListener("input", onParamInput);
+      slK.addEventListener("input", onParamInput);
+      slA.addEventListener("input", onParamInput);
+      slPhi.addEventListener("input", onParamInput);
+      slB.addEventListener("input", onParamInput);
+
+      chkCompare.addEventListener("change", () => {
+        state.compareMode = chkCompare.checked;
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      function onParamBInput() {
+        state.sysB.m = parseFloat(slMB.value);
+        state.sysB.k = parseInt(slKB.value, 10);
+        state.sysB.A = parseFloat(slAB.value);
+        state.sysB.phiDeg = parseInt(slPhiB.value, 10);
+        syncControlsUI();
+        resetSimulation();
+      }
+
+      slMB.addEventListener("input", onParamBInput);
+      slKB.addEventListener("input", onParamBInput);
+      slAB.addEventListener("input", onParamBInput);
+      slPhiB.addEventListener("input", onParamBInput);
+
+      chkMcu.addEventListener("change", () => { state.showMCU = chkMcu.checked; drawSim(); });
+      chkVecF.addEventListener("change", () => { state.showVecF = chkVecF.checked; drawSim(); });
+      chkVecV.addEventListener("change", () => { state.showVecV = chkVecV.checked; drawSim(); });
+      chkVecA.addEventListener("change", () => { state.showVecA = chkVecA.checked; drawSim(); });
+      chkTrail.addEventListener("change", () => { state.showTrail = chkTrail.checked; drawSim(); });
+
+      btnPlay.addEventListener("click", () => {
+        if (state.isRunning) pauseSimulation();
+        else startSimulation();
+      });
+
+      btnStep.addEventListener("click", () => {
+        pauseSimulation();
+        advancePhysics(0.05);
+        updateTelemetryAndEnergy();
+        drawSim();
+        drawChart();
+      });
+
+      btnReset.addEventListener("click", resetSimulation);
+      btnCapture.addEventListener("click", captureTrial);
+      btnExportCsv.addEventListener("click", exportCSV);
+      btnClearLog.addEventListener("click", () => {
+        state.logs = [];
+        renderLogs();
+      });
+
+      // Cronómetro
+      swToggle.addEventListener("click", () => {
+        state.swRunning = !state.swRunning;
+        swToggle.textContent = state.swRunning ? "Parar" : "Iniciar";
+      });
+      swLap.addEventListener("click", () => {
+        state.swLapCount++;
+        const delta = state.swTime - state.swLastLap;
+        state.swLastLap = state.swTime;
+        swLapInfo.textContent = `Vuelta #${state.swLapCount}: Δt = ${delta.toFixed(2)} s`;
+      });
+      swReset.addEventListener("click", () => {
+        state.swRunning = false;
+        state.swTime = 0;
+        state.swLastLap = 0;
+        state.swLapCount = 0;
+        swToggle.textContent = "Iniciar";
+        swLapInfo.textContent = "Listo para medir oscilaciones";
+        updateTelemetryAndEnergy();
+      });
+
+      // Gráficas
+      chartBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          state.chartTab = b.dataset.chart;
+          chartBtns.forEach((x) => x.classList.toggle("active", x === b));
+          kinToggles.style.display = state.chartTab === "kin" ? "flex" : "none";
+          enSubtoggle.style.display = state.chartTab === "energy" ? "flex" : "none";
+          drawChart();
+        })
+      );
+
+      enViewBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          state.energyView = b.dataset.enview;
+          enViewBtns.forEach((x) => x.classList.toggle("active", x === b));
+          drawChart();
+        })
+      );
+
+      chkGx.addEventListener("change", () => { state.showGx = chkGx.checked; drawChart(); });
+      chkGv.addEventListener("change", () => { state.showGv = chkGv.checked; drawChart(); });
+      chkGa.addEventListener("change", () => { state.showGa = chkGa.checked; drawChart(); });
+
+      // Botones del Rincón Histórico
+      document.querySelectorAll("[data-hist]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          setMode("free");
+          if (h === "hooke") {
+            state.orient = "vertical";
+            state.sysA.m = 3.0; state.sysA.k = 40; state.sysA.A = 1.0; state.sysA.phiDeg = 0; state.sysA.b = 0;
+            state.compareMode = false;
+          } else if (h === "huygens") {
+            state.orient = "horizontal";
+            state.sysA.m = 2.0; state.sysA.k = 50; state.sysA.A = 0.6; state.sysA.phiDeg = 0; state.sysA.b = 0;
+            state.sysB.m = 2.0; state.sysB.k = 50; state.sysB.A = 1.6; state.sysB.phiDeg = 0;
+            state.compareMode = true;
+          } else if (h === "newton") {
+            state.orient = "horizontal";
+            state.showMCU = true;
+            chkMcu.checked = true;
+            applyPreset("classic");
+          } else if (h === "fourier") {
+            state.orient = "horizontal";
+            applyPreset("phase90");
+          }
+          syncControlsUI();
+          resetSimulation();
+          startSimulation();
+        });
+      });
+
+      // Mouse y táctil en el lienzo
+      simCanvas.addEventListener("mousedown", onCanvasDown);
+      window.addEventListener("mousemove", onCanvasMove);
+      window.addEventListener("mouseup", onCanvasUp);
+      simCanvas.addEventListener("touchstart", onCanvasDown, { passive: false });
+      window.addEventListener("touchmove", onCanvasMove, { passive: false });
+      window.addEventListener("touchend", onCanvasUp);
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        syncControlsUI();
+        resetSimulation();
+        resizeCanvases();
+      });
+    })();
+  </script>
+</body>
+</html>

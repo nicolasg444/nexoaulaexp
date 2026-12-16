@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Aritmética — Módulo 4: Razones, Proporcionalidad Directa e Inversa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX para renderizado matemático limpio sin signos $ crudos -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Proporcionalidad: Recta por origen e Hipérbola -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18" />
+              <line x1="3" y1="21" x2="19" y2="5" stroke="currentColor" stroke-width="2" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 5c1 8 6 13 14 14" stroke-dasharray="2.5 2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Módulo 4 • Aritmética y Pensamiento Variacional • Grados 7°–8°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Laboratorio Digital de Matemáticas</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Aritmética — Razones, Proporcionalidad Directa e Inversa
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Constante de Proporcionalidad (<span class="katex-inline" data-tex="k = y/x"></span> frente a <span class="katex-inline" data-tex="k = x \cdot y"></span>), Escenas Físicas y Regla de Tres Simple
+            </p>
+          </div>
+        </div>
+
+        <!-- Marcador de Retos Saber + Acciones Rápidas -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">0 / 0 aciertos</span>
+            </div>
+            <button id="btnNewSaberChallenge" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnQuickReset" type="button" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl border border-white/20 transition cursor-pointer" title="Reiniciar parámetros actuales">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reiniciar
+          </button>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.CSV)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="direct" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          A. Razones y Proporcionalidad Directa (y = k·x)
+        </button>
+        <button type="button" data-tab="inverse" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          B. Proporcionalidad Inversa (x·y = k)
+        </button>
+        <button type="button" data-tab="rule3" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          C. Comparador Directa vs. Inversa y Regla de Tres
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER (BLOQUEA RESULTADO HASTA RESPONDER) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Tipo Saber — <span id="saberTopicTag">Proporcionalidad Directa</span>
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado oculto hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnCloseSaberCard" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración Libre
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <p id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+        <!-- Enunciado contextualizado ICFES Saber -->
+      </p>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <!-- Opciones A, B, C, D -->
+      </div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border">
+        <!-- Retroalimentación pedagógica y análisis de distractores -->
+      </div>
+    </section>
+
+    <!-- TARJETAS KPI SUPERIORES DINÁMICAS -->
+    <section id="topKpiGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <!-- Generadas dinámicamente según pestaña -->
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA A: RAZONES Y PROPORCIONALIDAD DIRECTA (y = k * x)            -->
+    <!-- ===================================================================== -->
+    <div id="panelDirect" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos Pestaña A (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            1. Parámetros Directos
+          </h2>
+          <span class="katex-inline text-[11px] font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200" data-tex="y = k \cdot x"></span>
+        </div>
+
+        <!-- Selector de 4 Escenarios Directos -->
+        <div>
+          <label for="directScenarioSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
+            Escenario Contextualizado
+          </label>
+          <select id="directScenarioSelect" class="w-full bg-slate-50 text-slate-900 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <option value="mezcla">1. Mezcla de Pintura / Jugo (Concentración)</option>
+            <option value="velocidad">2. Velocidad Constante en Carretera (km/h)</option>
+            <option value="mapa">3. Escala de Mapas y Planos (1 : k)</option>
+            <option value="receta">4. Receta de Cocina Proporcional</option>
+          </select>
+        </div>
+
+        <!-- Constante de Proporcionalidad k (Tasa Unitaria) -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label id="labelDirectK" for="sliderDirectK" class="text-xs font-bold text-blue-950">
+              Razón unitaria (k):
+            </label>
+            <input id="inputDirectK" type="number" min="0.5" max="15" step="0.5" value="2.5" class="w-20 text-right text-sm font-extrabold bg-white border border-blue-300 rounded-lg px-2 py-1 text-blue-900" />
+          </div>
+          <input id="sliderDirectK" type="range" min="0.5" max="15" step="0.5" value="2.5" class="w-full accent-blue-700 cursor-pointer" />
+          <p id="directKHelper" class="text-[11px] text-slate-600">
+            Por cada 1 L de base blanca se añaden 2.5 dL de pigmento azul.
+          </p>
+        </div>
+
+        <!-- Cantidad Base x1 -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label id="labelDirectX1" for="sliderDirectX1" class="text-xs font-bold text-slate-700">
+              Cantidad base (x₁):
+            </label>
+            <input id="inputDirectX1" type="number" min="1" max="12" step="1" value="2" class="w-20 text-right text-sm font-extrabold bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-900" />
+          </div>
+          <input id="sliderDirectX1" type="range" min="1" max="12" step="1" value="2" class="w-full accent-blue-600 cursor-pointer" />
+        </div>
+
+        <!-- Cantidad de Comparación x2 -->
+        <div class="bg-emerald-50/60 rounded-xl border border-emerald-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label id="labelDirectX2" for="sliderDirectX2" class="text-xs font-bold text-emerald-950">
+              Cantidad a escalar (x₂):
+            </label>
+            <input id="inputDirectX2" type="number" min="1" max="12" step="1" value="6" class="w-20 text-right text-sm font-extrabold bg-white border border-emerald-300 rounded-lg px-2 py-1 text-emerald-900" />
+          </div>
+          <input id="sliderDirectX2" type="range" min="1" max="12" step="1" value="6" class="w-full accent-emerald-600 cursor-pointer" />
+        </div>
+
+        <!-- Fórmulas KaTeX de Razón Constante -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-xs text-slate-700 space-y-2">
+          <p class="font-bold text-blue-950">Proporción Directa (Cociente Constante):</p>
+          <div id="directFormulaMath" class="overflow-x-auto py-1 text-center text-blue-950"></div>
+        </div>
+      </aside>
+
+      <!-- Visualizaciones Sincronizadas + Tabla de Valores Pestaña A (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- Doble Lienzo SVG: Escena Temática (Izq) + Recta por el Origen y = kx (Der) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 id="directVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                Sincronización Visual: Mezcla de Pintura y Recta Proporcional (y = k·x)
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Al multiplicar x por un factor, y se multiplica por el mismo factor manteniendo constante y / x = k
+              </p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-900 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200 cursor-pointer select-none shrink-0">
+              <input id="chkDirectSlopeTri" type="checkbox" checked class="accent-blue-700 rounded" />
+              <span>Triángulo unitario (1, k)</span>
+            </label>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+              <!-- Escena Temática Directa (5 Col) -->
+              <div class="md:col-span-5 bg-slate-50/80 rounded-xl border border-slate-200/90 p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span id="directSceneLabel" class="text-xs font-extrabold text-blue-950">Recipientes de Mezcla</span>
+                  <span id="directRatioPill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+                    Razón: 1 : 2.5
+                  </span>
+                </div>
+                <div class="flex-1 flex items-center justify-center py-1">
+                  <svg id="directSceneSvg" viewBox="0 0 280 280" class="w-full h-auto max-h-[285px] select-none overflow-visible" role="img" aria-label="Escena temática de proporcionalidad directa"></svg>
+                </div>
+              </div>
+
+              <!-- Plano Cartesiano y = kx (7 Col) -->
+              <div class="md:col-span-7 bg-slate-50/80 rounded-xl border border-slate-200/90 p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span class="text-xs font-extrabold text-slate-800">Gráfica Cartesiana (y = k · x)</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                    Pasa por el origen (0, 0)
+                  </span>
+                </div>
+                <div class="flex-1 flex items-center justify-center py-1">
+                  <svg id="directGraphSvg" viewBox="0 0 500 280" class="w-full h-auto max-h-[285px] select-none overflow-visible" role="img" aria-label="Gráfica lineal de proporcionalidad directa"></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla Dinámica de Valores Directos -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800">
+              Tabla de Valores Sincronizada — Verificación de Cociente Constante (y / x = k)
+            </h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <tbody id="directTableBody" class="divide-y divide-slate-200">
+                <!-- Filas horizontales x, y, cociente y/x -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA B: PROPORCIONALIDAD INVERSA (x * y = k)                        -->
+    <!-- ===================================================================== -->
+    <div id="panelInverse" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos Pestaña B (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            1. Parámetros Inversos
+          </h2>
+          <span class="katex-inline text-[11px] font-bold bg-indigo-50 text-indigo-800 px-2.5 py-0.5 rounded-full border border-indigo-200" data-tex="x \cdot y = k"></span>
+        </div>
+
+        <!-- Selector de 4 Escenarios Inversos -->
+        <div>
+          <label for="inverseScenarioSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
+            Escenario Contextualizado
+          </label>
+          <select id="inverseScenarioSelect" class="w-full bg-slate-50 text-slate-900 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+            <option value="rectangulo">1. Rectángulo de Área Constante (b · h = A)</option>
+            <option value="obreros">2. Obreros vs. Tiempo de Obra (trabajadores · días)</option>
+            <option value="viaje">3. Velocidad vs. Tiempo de Viaje (v · t = d)</option>
+            <option value="caudal">4. Caudal de Llenado de Tanque (L/min · min)</option>
+          </select>
+        </div>
+
+        <!-- Constante de Producto k -->
+        <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label id="labelInverseK" for="sliderInverseK" class="text-xs font-bold text-indigo-950">
+              Constante de producto (k):
+            </label>
+            <input id="inputInverseK" type="number" min="12" max="120" step="6" value="24" class="w-20 text-right text-sm font-extrabold bg-white border border-indigo-300 rounded-lg px-2 py-1 text-indigo-900" />
+          </div>
+          <input id="sliderInverseK" type="range" min="12" max="120" step="6" value="24" class="w-full accent-indigo-700 cursor-pointer" />
+          <p id="inverseKHelper" class="text-[11px] text-slate-600">
+            El área total del rectángulo se mantiene fija en A = 24 u².
+          </p>
+        </div>
+
+        <!-- Variable Independiente x1 -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label id="labelInverseX1" for="sliderInverseX1" class="text-xs font-bold text-slate-700">
+              Valor inicial (x₁):
+            </label>
+            <input id="inputInverseX1" type="number" min="1" max="16" step="1" value="3" class="w-20 text-right text-sm font-extrabold bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-900" />
+          </div>
+          <input id="sliderInverseX1" type="range" min="1" max="16" step="1" value="3" class="w-full accent-blue-600 cursor-pointer" />
+        </div>
+
+        <!-- Variable Independiente x2 (Comparación) -->
+        <div class="bg-emerald-50/60 rounded-xl border border-emerald-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label id="labelInverseX2" for="sliderInverseX2" class="text-xs font-bold text-emerald-950">
+              Valor comparado (x₂):
+            </label>
+            <input id="inputInverseX2" type="number" min="1" max="16" step="1" value="6" class="w-20 text-right text-sm font-extrabold bg-white border border-emerald-300 rounded-lg px-2 py-1 text-emerald-900" />
+          </div>
+          <input id="sliderInverseX2" type="range" min="1" max="16" step="1" value="6" class="w-full accent-emerald-600 cursor-pointer" />
+        </div>
+
+        <!-- Fórmulas KaTeX de Producto Constante -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-xs text-slate-700 space-y-2">
+          <p class="font-bold text-indigo-950">Producto Constante (Relación Inversa):</p>
+          <div id="inverseFormulaMath" class="overflow-x-auto py-1 text-center text-indigo-950"></div>
+        </div>
+      </aside>
+
+      <!-- Visualizaciones Sincronizadas + Tabla Inversa Pestaña B (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- Doble Lienzo SVG: Escena Física/Geométrica (Izq) + Hipérbola y = k/x (Der) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 id="inverseVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                Sincronización Visual: Rectángulo de Área Fija e Hipérbola (y = k / x)
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Al duplicar x, y se reduce a la mitad, conservando constante el producto x · y = k
+              </p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200 cursor-pointer select-none shrink-0">
+              <input id="chkInverseAreaRects" type="checkbox" checked class="accent-indigo-700 rounded" />
+              <span>Rectángulos de área k bajo curva</span>
+            </label>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+              <!-- Escena Temática Inversa (5 Col) -->
+              <div class="md:col-span-5 bg-slate-50/80 rounded-xl border border-slate-200/90 p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span id="inverseSceneLabel" class="text-xs font-extrabold text-indigo-950">Rectángulo (Área = 24 u²)</span>
+                  <span id="inverseProdPill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">
+                    x · y = 24
+                  </span>
+                </div>
+                <div class="flex-1 flex items-center justify-center py-1">
+                  <svg id="inverseSceneSvg" viewBox="0 0 280 280" class="w-full h-auto max-h-[285px] select-none overflow-visible" role="img" aria-label="Escena temática de proporcionalidad inversa"></svg>
+                </div>
+              </div>
+
+              <!-- Plano Cartesiano Hipérbola y = k/x (7 Col) -->
+              <div class="md:col-span-7 bg-slate-50/80 rounded-xl border border-slate-200/90 p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span class="text-xs font-extrabold text-slate-800">Hipérbola Equilátera (y = k / x)</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+                    No toca los ejes (x ≠ 0)
+                  </span>
+                </div>
+                <div class="flex-1 flex items-center justify-center py-1">
+                  <svg id="inverseGraphSvg" viewBox="0 0 500 280" class="w-full h-auto max-h-[285px] select-none overflow-visible" role="img" aria-label="Gráfica hiperbólica de proporcionalidad inversa"></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla Dinámica de Valores Inversos -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800">
+              Tabla de Valores Sincronizada — Verificación de Producto Constante (x · y = k)
+            </h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <tbody id="inverseTableBody" class="divide-y divide-slate-200">
+                <!-- Filas horizontales x, y, producto x*y -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA C: COMPARADOR DIRECTA VS. INVERSA Y REGLA DE TRES SIMPLE      -->
+    <!-- ===================================================================== -->
+    <div id="panelRule3" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos Regla de Tres (5 Col) -->
+      <aside class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Planteamiento de Regla de Tres
+          </h2>
+          <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">
+            3 datos → 1 incógnita
+          </span>
+        </div>
+
+        <!-- Naturaleza de la Relación: Directa vs Inversa -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wide text-slate-500">
+            1. Tipo de Relación entre las Magnitudes
+          </label>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button id="btnR3Direct" type="button" class="py-2.5 px-2.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer leading-tight">
+              Regla de Tres Directa<br><span class="text-[10px] font-normal opacity-90">Si A sube, B sube (× en cruz)</span>
+            </button>
+            <button id="btnR3Inverse" type="button" class="py-2.5 px-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer leading-tight">
+              Regla de Tres Inversa<br><span class="text-[10px] font-normal opacity-80">Si A sube, B baja (× en línea)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Etiquetas de Magnitudes -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="inputR3MagX" class="block text-[11px] font-bold text-slate-600 mb-1">Magnitud 1 (Ej. Obreros):</label>
+            <input id="inputR3MagX" type="text" value="Obreros" class="w-full text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="inputR3MagY" class="block text-[11px] font-bold text-slate-600 mb-1">Magnitud 2 (Ej. Días):</label>
+            <input id="inputR3MagY" type="text" value="Días de obra" class="w-full text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- Esquema de 4 celdas: A -> B y C -> X -->
+        <div class="bg-blue-50/60 rounded-2xl border border-blue-200 p-4 space-y-3">
+          <span class="block text-xs font-bold text-blue-950 uppercase tracking-wide text-center">
+            2. Ingresa los 3 Valores Conocidos
+          </span>
+
+          <div class="grid grid-cols-11 gap-2 items-center">
+            <!-- Fila 1: A -> B -->
+            <div class="col-span-5 bg-white p-2.5 rounded-xl border border-slate-300 text-center">
+              <label for="inputR3A" class="block text-[10px] font-bold text-slate-500 uppercase">Valor A</label>
+              <input id="inputR3A" type="number" min="0.1" step="0.5" value="4" class="w-full text-center text-base font-extrabold text-blue-900 focus:outline-none mt-0.5" />
+            </div>
+            <div class="col-span-1 text-center font-extrabold text-slate-400">→</div>
+            <div class="col-span-5 bg-white p-2.5 rounded-xl border border-slate-300 text-center">
+              <label for="inputR3B" class="block text-[10px] font-bold text-slate-500 uppercase">Valor B</label>
+              <input id="inputR3B" type="number" min="0.1" step="0.5" value="12" class="w-full text-center text-base font-extrabold text-blue-900 focus:outline-none mt-0.5" />
+            </div>
+
+            <!-- Fila 2: C -> X -->
+            <div class="col-span-5 bg-white p-2.5 rounded-xl border border-slate-300 text-center">
+              <label for="inputR3C" class="block text-[10px] font-bold text-slate-500 uppercase">Valor C</label>
+              <input id="inputR3C" type="number" min="0.1" step="0.5" value="6" class="w-full text-center text-base font-extrabold text-indigo-900 focus:outline-none mt-0.5" />
+            </div>
+            <div class="col-span-1 text-center font-extrabold text-slate-400">→</div>
+            <div class="col-span-5 bg-emerald-600 text-white p-2.5 rounded-xl shadow-xs text-center">
+              <span class="block text-[10px] font-bold text-emerald-100 uppercase">Incógnita X</span>
+              <span id="r3UnknownOutput" class="block text-base font-extrabold mt-0.5">8</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alerta Pedagógica de Error Típico en Pruebas Saber -->
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-950 space-y-1 leading-relaxed">
+          <p class="font-extrabold text-amber-900 flex items-center gap-1.5">
+            <span>⚠️</span> ¡Cuidado con el error más común en Pruebas Saber!
+          </p>
+          <p id="r3WarningText">
+            Si aplicaras por error una regla de tres directa a este problema de obreros, obtendrías <strong>18 días</strong> (más obreros tardando más tiempo, lo cual es ilógico).
+          </p>
+        </div>
+      </aside>
+
+      <!-- Visualización Comparativa Lado a Lado + Esquema de Flechas (7 Col) -->
+      <section class="lg:col-span-7 space-y-5">
+
+        <!-- Diagrama SVG de Flechas (Cruzadas vs Paralelas) y Procedimiento KaTeX -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">
+                Comparador Visual: Multiplicación en Cruz vs. Multiplicación Horizontal
+              </h3>
+              <p class="text-xs text-slate-500">
+                Contrasta ambos modelos con tus mismos tres datos (A, B, C)
+              </p>
+            </div>
+          </div>
+
+          <!-- Lienzo SVG con Esquema de Flechas y Mini-Curvas Comparativas -->
+          <div class="w-full bg-slate-50/70 rounded-xl border border-slate-200/80 p-2">
+            <svg id="rule3CompareSvg" viewBox="0 0 680 310" class="w-full h-auto max-h-[320px] select-none overflow-visible" role="img" aria-label="Comparación visual entre regla de tres directa e inversa"></svg>
+          </div>
+
+          <!-- Desarrollo Matemático Paso a Paso en KaTeX -->
+          <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-4 text-center space-y-1.5 overflow-x-auto">
+            <p id="r3FormulaStepTitle" class="text-xs font-bold uppercase text-blue-900">Procedimiento Matemático</p>
+            <div id="r3FormulaMath" class="py-1 text-blue-950"></div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE EXPERIMENTACIÓN Y RETOS SABER -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Laboratorio y Retos Tipo Saber Resueltos
+          </h2>
+          <p class="text-xs text-slate-500">Registra tus experimentos de proporcionalidad y retos resueltos para exportar en .CSV</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnRecordFinding" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+            + Guardar Hallazgo Actual
+          </button>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[250px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">#</th>
+              <th class="py-2.5 px-4 font-semibold">Tipo de Relación</th>
+              <th class="py-2.5 px-4 font-semibold">Constante / Parámetros</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado / Conclusión</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="4" class="py-6 text-center text-slate-400">
+                Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Grados 7°–8° — Módulo 4: Razones, Proporcionalidad Directa e Inversa
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES DE RENDERIZADO KATEX DIRECTO (CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function fmt(val, dec = 2) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "-";
+      if (Number.isInteger(val)) return val.toString();
+      return Number(val.toFixed(dec)).toString();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Renderiza LaTeX directamente en un nodo DOM usando katex.render sin signos $
+    function renderKatexTo(element, latexString, displayMode = false) {
+      if (!element) return;
+      if (window.katex && typeof window.katex.render === "function") {
+        try {
+          window.katex.render(latexString, element, {
+            displayMode: displayMode,
+            throwOnError: false
+          });
+        } catch (err) {
+          element.textContent = latexString;
+        }
+      } else {
+        element.textContent = latexString;
+      }
+    }
+
+    // Procesa todos los elementos marcados con clase .katex-inline[data-tex]
+    function renderAllStaticKatex() {
+      document.querySelectorAll(".katex-inline[data-tex]").forEach((el) => {
+        const tex = el.getAttribute("data-tex");
+        if (tex) renderKatexTo(el, tex, false);
+      });
+    }
+
+    // =========================================================================
+    // CONFIGURACIÓN DE ESCENARIOS CONTEXTUALIZADOS
+    // =========================================================================
+    const DIRECT_SCENARIOS = {
+      mezcla: {
+        title: "Mezcla de Pintura (Concentración Constante)",
+        sceneLabel: "Recipientes de Mezcla",
+        xName: "Base Blanca",
+        xUnit: "L",
+        yName: "Pigmento Azul",
+        yUnit: "dL",
+        k: 2.5,
+        x1: 2,
+        x2: 6,
+        helper: (k) => `Por cada 1 L de base blanca se añaden ${fmt(k)} dL de pigmento azul.`
+      },
+      velocidad: {
+        title: "Velocidad Constante en Carretera",
+        sceneLabel: "Recorrido en Carretera",
+        xName: "Tiempo",
+        xUnit: "h",
+        yName: "Distancia",
+        yUnit: "km",
+        k: 12,
+        x1: 2,
+        x2: 5,
+        helper: (k) => `El vehículo avanza a una rapidez constante de k = ${fmt(k)} km/h (proporción lineal).`
+      },
+      mapa: {
+        title: "Escala de Mapas y Planos Arquitectónicos",
+        sceneLabel: "Plano a Escala",
+        xName: "Medida Plano",
+        xUnit: "cm",
+        yName: "Medida Real",
+        yUnit: "m",
+        k: 5,
+        x1: 3,
+        x2: 8,
+        helper: (k) => `Cada 1 cm dibujado en el plano representa k = ${fmt(k)} m en el terreno real.`
+      },
+      receta: {
+        title: "Receta de Cocina Proporcional",
+        sceneLabel: "Porciones de Receta",
+        xName: "Porciones",
+        xUnit: "porc.",
+        yName: "Harina",
+        yUnit: "tazas",
+        k: 1.5,
+        x1: 2,
+        x2: 8,
+        helper: (k) => `Cada porción requiere k = ${fmt(k)} tazas de harina de forma proporcional.`
+      }
+    };
+
+    const INVERSE_SCENARIOS = {
+      rectangulo: {
+        title: "Rectángulo de Área Constante (b · h = A)",
+        sceneLabel: "Rectángulo de Área Fija",
+        xName: "Base (b)",
+        xUnit: "u",
+        yName: "Altura (h)",
+        yUnit: "u",
+        kName: "Área fija (A)",
+        kUnit: "u²",
+        k: 24,
+        x1: 3,
+        x2: 6,
+        helper: (k) => `El área total del rectángulo se mantiene constante en A = ${fmt(k)} u².`
+      },
+      obreros: {
+        title: "Obreros vs. Tiempo de Ejecución de Obra",
+        sceneLabel: "Avance de Cuadrilla",
+        xName: "Obreros",
+        xUnit: "trab.",
+        yName: "Tiempo",
+        yUnit: "días",
+        kName: "Esfuerzo total",
+        kUnit: "días-hombre",
+        k: 48,
+        x1: 4,
+        x2: 8,
+        helper: (k) => `La obra requiere k = ${fmt(k)} días-hombre en total. Más obreros reducen los días.`
+      },
+      viaje: {
+        title: "Velocidad vs. Tiempo de Viaje (Distancia Fija)",
+        sceneLabel: "Trayecto Fijo",
+        xName: "Velocidad",
+        xUnit: "km/h",
+        yName: "Tiempo",
+        yUnit: "h",
+        kName: "Distancia fija",
+        kUnit: "km",
+        k: 60,
+        x1: 5,
+        x2: 12,
+        helper: (k) => `La distancia entre ciudades es fija (d = ${fmt(k)} km). Mayor rapidez implica menor tiempo.`
+      },
+      caudal: {
+        title: "Caudal de Llenado vs. Tiempo de Tanque",
+        sceneLabel: "Llenado de Tanque",
+        xName: "Caudal",
+        xUnit: "L/min",
+        yName: "Tiempo",
+        yUnit: "min",
+        kName: "Capacidad tanque",
+        kUnit: "L",
+        k: 36,
+        x1: 3,
+        x2: 9,
+        helper: (k) => `El tanque tiene una capacidad fija de V = ${fmt(k)} litros.`
+      }
+    };
+
+    // =========================================================================
+    // BANCO DE 8 RETOS TIPO SABER ARTICULADOS (CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    const SABER_CHALLENGES = [
+      {
+        tab: "direct",
+        topicTag: "Proporcionalidad Directa (Mezclas)",
+        statement: "Para preparar un tono de pintura azul cielo, un pintor mezcla 2 litros de base blanca con 5 decilitros de pigmento azul (razón unitaria k = 2.5 dL por litro). Si necesita preparar una mezcla más grande usando 6 litros de base blanca manteniendo exactamente el mismo tono, ¿cuántos decilitros de pigmento azul debe agregar?",
+        setup: () => {
+          state.directScenario = "mezcla";
+          state.directK = 2.5;
+          state.directX1 = 2;
+          state.directX2 = 6;
+        },
+        options: [
+          "9.0 decilitros (sumó 4 a cada cantidad)",
+          "15.0 decilitros (multiplicó 6 × 2.5)",
+          "12.5 decilitros (multiplicó 5 × 2.5)",
+          "7.5 decilitros (sumó 5 + 2.5)"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error aditivo clásico: sumaste +4 litros a la base (2 + 4 = 6) y creíste que debías sumar +4 al pigmento (5 + 4 = 9), lo cual altera la concentración.",
+          "¡Correcto! Al triplicar la base blanca (de 2 L a 6 L), el pigmento también se triplica: y₂ = k · x₂ = 2.5 × 6 = 15.0 dL.",
+          "Error de escala: multiplicaste el pigmento inicial (5) por k (2.5) en lugar de multiplicar la nueva cantidad de base blanca (6) por k.",
+          "Error conceptual: sumaste los datos del enunciado (5 + 2.5) en lugar de aplicar la razón proporcional y / x = 2.5."
+        ]
+      },
+      {
+        tab: "inverse",
+        topicTag: "Proporcionalidad Inversa (Obra)",
+        statement: "Una cuadrilla de 4 obreros trabajando al mismo ritmo tarda 12 días en construir un muro perimetral (esfuerzo total k = 48 días-hombre). Si la dirección del colegio contrata refuerzos para tener 8 obreros trabajando al mismo ritmo, ¿en cuántos días terminarán exactamente el mismo muro?",
+        setup: () => {
+          state.inverseScenario = "obreros";
+          state.inverseK = 48;
+          state.inverseX1 = 4;
+          state.inverseX2 = 8;
+        },
+        options: [
+          "24 días (el doble de tiempo)",
+          "8 días (restó 4 días)",
+          "6 días (la mitad de tiempo)",
+          "16 días (sumó 4 días)"
+        ],
+        correctIndex: 2,
+        distractorNotes: [
+          "Error grave de proporcionalidad: aplicaste regla de tres directa (si duplico obreros, duplico días), lo cual contradice la lógica de trabajo.",
+          "Error aditivo: restaste 12 − 4 = 8 días en lugar de conservar constante el producto x · y = 48.",
+          "¡Correcto! Es una relación inversamente proporcional: x₁ · y₁ = x₂ · y₂ → 4 × 12 = 8 × y₂ → y₂ = 48 / 8 = 6 días.",
+          "Error aditivo: sumaste 12 + 4 = 16 días."
+        ]
+      },
+      {
+        tab: "direct",
+        topicTag: "Escala de Mapas (Proporcionalidad Directa)",
+        statement: "En el plano arquitectónico de un parque deportivo dibujado a escala proporcional, 3 centímetros en el papel representan 15 metros en el terreno real. Si la cancha principal mide 8 centímetros de largo en el plano, ¿cuál es su longitud real en metros?",
+        setup: () => {
+          state.directScenario = "mapa";
+          state.directK = 5;
+          state.directX1 = 3;
+          state.directX2 = 8;
+        },
+        options: [
+          "20 metros",
+          "40 metros",
+          "24 metros",
+          "120 metros"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error aditivo: sumaste +5 cm en el plano (3 + 5 = 8) y sumaste +5 m en la realidad (15 + 5 = 20 m).",
+          "¡Correcto! La constante de escala es k = 15 m / 3 cm = 5 m/cm. Para 8 cm en el plano: y₂ = 5 × 8 = 40 metros.",
+          "Error de factor: multiplicaste 8 × 3 = 24 en lugar de multiplicar por la razón unitaria k = 5.",
+          "Error de operación: multiplicaste 15 × 8 = 120 sin dividir entre los 3 cm de referencia."
+        ]
+      },
+      {
+        tab: "inverse",
+        topicTag: "Rectángulo de Área Constante",
+        statement: "Un diseñador gráfico trabaja con un rectángulo cuya área debe permanecer fija en 36 cm². Inicialmente el rectángulo tiene una base de 3 cm y una altura de 12 cm. Si decide ampliar la base a 9 cm manteniendo constante el área de 36 cm², ¿cuál será la nueva altura?",
+        setup: () => {
+          state.inverseScenario = "rectangulo";
+          state.inverseK = 36;
+          state.inverseX1 = 3;
+          state.inverseX2 = 9;
+        },
+        options: [
+          "36 cm",
+          "6 cm",
+          "4 cm",
+          "18 cm"
+        ],
+        correctIndex: 2,
+        distractorNotes: [
+          "Error: 36 cm² es el área total constante, no la nueva altura.",
+          "Error aditivo: restaste 12 − 6 = 6 cm en lugar de dividir el área constante entre la nueva base.",
+          "¡Correcto! Al triplicar la base (de 3 cm a 9 cm), la altura se divide entre 3 para mantener el área fija: h₂ = 36 / 9 = 4 cm.",
+          "Error conceptual: aplicaste una relación directa (si la base crece, la altura crece)."
+        ]
+      },
+      {
+        tab: "rule3",
+        topicTag: "Regla de Tres Simple Inversa (Caudal)",
+        statement: "Una llave que arroja un caudal constante de 4 litros por minuto llena un depósito de agua en 15 minutos. Si se abre una llave más ancha con un caudal de 10 litros por minuto, ¿en cuántos minutos se llenará el mismo depósito?",
+        setup: () => {
+          state.r3IsDirect = false;
+          state.r3MagX = "Caudal (L/min)";
+          state.r3MagY = "Tiempo (min)";
+          state.r3A = 4;
+          state.r3B = 15;
+          state.r3C = 10;
+        },
+        options: [
+          "37.5 minutos (aplicando regla de tres directa)",
+          "6.0 minutos (aplicando regla de tres inversa)",
+          "9.0 minutos (restando 15 − 6)",
+          "2.67 minutos (dividiendo 40 / 15)"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error típico Saber: aplicaste regla de tres directa (15 × 10 / 4 = 37.5 min), lo cual significa que una llave más rápida tardaría más tiempo.",
+          "¡Correcto! A mayor caudal, menor tiempo de llenado (inversa): X = (4 × 15) / 10 = 60 / 10 = 6.0 minutos.",
+          "Error aditivo: restaste la diferencia de caudales (10 − 4 = 6) al tiempo inicial (15 − 6 = 9).",
+          "Error de planteamiento: invertiste el numerador y el denominador en la proporción."
+        ]
+      },
+      {
+        tab: "direct",
+        topicTag: "Receta de Cocina Proporcional",
+        statement: "Para preparar 2 porciones de panqueques caseros se necesitan 3 tazas de harina de trigo (razón k = 1.5 tazas por porción). Si se van a preparar 8 porciones para una reunión familiar manteniendo la receta exacta, ¿cuántas tazas de harina se requieren?",
+        setup: () => {
+          state.directScenario = "receta";
+          state.directK = 1.5;
+          state.directX1 = 2;
+          state.directX2 = 8;
+        },
+        options: [
+          "9 tazas de harina",
+          "12 tazas de harina",
+          "16 tazas de harina",
+          "6 tazas de harina"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error aditivo: sumaste +6 a las porciones (2 + 6 = 8) y sumaste +6 a las tazas (3 + 6 = 9).",
+          "¡Correcto! Al cuadruplicar las porciones (de 2 a 8), la harina se multiplica por 4: 3 × 4 = 12 tazas (o k · x₂ = 1.5 × 8 = 12).",
+          "Error de tasa: multiplicaste 8 porciones por 2 en lugar de multiplicar por 1.5 tazas/porción.",
+          "Error de factor: duplicaste 3 × 2 = 6 tazas en lugar de cuadruplicar."
+        ]
+      },
+      {
+        tab: "inverse",
+        topicTag: "Velocidad vs. Tiempo de Viaje",
+        statement: "Un ciclista recorre una ruta entre dos municipios separados por una distancia fija de 60 km. Cuando mantiene una rapidez promedio de 12 km/h tarda 5 horas en llegar. Si entrena y logra mantener una rapidez constante de 15 km/h en el mismo trayecto, ¿cuántas horas tardará?",
+        setup: () => {
+          state.inverseScenario = "viaje";
+          state.inverseK = 60;
+          state.inverseX1 = 12;
+          state.inverseX2 = 15;
+        },
+        options: [
+          "6.25 horas (aplicando relación directa)",
+          "4.0 horas (dividiendo 60 km entre 15 km/h)",
+          "2.0 horas (restando 5 − 3)",
+          "3.0 horas (dividiendo 45 / 15)"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error de modelo: aplicaste regla de tres directa (5 × 15 / 12 = 6.25 h), concluyendo que ir más rápido toma más tiempo.",
+          "¡Correcto! Distancia fija d = v · t = 60 km. A 15 km/h el tiempo es t₂ = 60 / 15 = 4.0 horas.",
+          "Error aditivo: restaste la diferencia de velocidades (15 − 12 = 3) a las 5 horas iniciales.",
+          "Error de cálculo: dividiste 45 entre 15 en lugar de usar la distancia total de 60 km."
+        ]
+      },
+      {
+        tab: "rule3",
+        topicTag: "Regla de Tres Simple Directa (Producción)",
+        statement: "Una impresora 3D escolar fabrica 6 piezas idénticas en 15 minutos trabajando a ritmo constante. Si debe producir 14 piezas iguales bajo las mismas condiciones, ¿cuántos minutos tardará en total?",
+        setup: () => {
+          state.r3IsDirect = true;
+          state.r3MagX = "Piezas impresas";
+          state.r3MagY = "Tiempo (min)";
+          state.r3A = 6;
+          state.r3B = 15;
+          state.r3C = 14;
+        },
+        options: [
+          "6.43 minutos (regla de tres inversa)",
+          "23 minutos (sumando 15 + 8)",
+          "35 minutos (regla de tres directa)",
+          "21 minutos (multiplicando 14 × 1.5)"
+        ],
+        correctIndex: 2,
+        distractorNotes: [
+          "Error de modelo: aplicaste regla de tres inversa (6 × 15 / 14 = 6.43 min), concluyendo que imprimir más piezas tarda menos tiempo.",
+          "Error aditivo: sumaste +8 piezas (6 + 8 = 14) y sumaste +8 minutos al tiempo (15 + 8 = 23 min).",
+          "¡Correcto! Es una relación directa: X = (15 × 14) / 6 = 210 / 6 = 35 minutos (2.5 minutos por cada pieza).",
+          "Error de constante: usaste k = 1.5 min/pieza en lugar de k = 15 / 6 = 2.5 min/pieza."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      activeTab: "direct", // 'direct' | 'inverse' | 'rule3'
+
+      // Pestaña A: Directa
+      directScenario: "mezcla",
+      directK: 2.5,
+      directX1: 2,
+      directX2: 6,
+      showDirectSlopeTri: true,
+
+      // Pestaña B: Inversa
+      inverseScenario: "rectangulo",
+      inverseK: 24,
+      inverseX1: 3,
+      inverseX2: 6,
+      showInverseAreaRects: true,
+
+      // Pestaña C: Regla de Tres
+      r3IsDirect: false,
+      r3MagX: "Obreros",
+      r3MagY: "Días de obra",
+      r3A: 4,
+      r3B: 12,
+      r3C: 6,
+
+      // Reto Saber con bloqueo de incógnita
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS Y KPIS SUPERIORES
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelDirect").classList.toggle("hidden", tabName !== "direct");
+      document.getElementById("panelInverse").classList.toggle("hidden", tabName !== "inverse");
+      document.getElementById("panelRule3").classList.toggle("hidden", tabName !== "rule3");
+
+      updateAll();
+    }
+
+    function renderTopKpis() {
+      const grid = document.getElementById("topKpiGrid");
+      const locked = state.resultLocked;
+
+      if (state.activeTab === "direct") {
+        const sc = DIRECT_SCENARIOS[state.directScenario];
+        const y1 = state.directK * state.directX1;
+        const y2 = state.directK * state.directX2;
+        const scaleFactor = state.directX2 / state.directX1;
+
+        grid.innerHTML = `
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Constante (<span id="kpiDirKTex"></span>)</span>
+            <p class="text-2xl font-extrabold text-blue-900 mt-1">${fmt(state.directK)} <span class="text-xs font-semibold text-slate-500">${sc.yUnit}/${sc.xUnit}</span></p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tasa unitaria constante</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Par Base (x₁, y₁)</span>
+            <p class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">(${fmt(state.directX1)}, ${fmt(y1)})</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Cociente: ${fmt(y1)} / ${fmt(state.directX1)} = ${fmt(state.directK)}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Valor Escalado (y₂)</span>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${locked ? "?" : `${fmt(y2)} ${sc.yUnit}`}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "Responde el reto Saber" : `Para x₂ = ${fmt(state.directX2)} ${sc.xUnit}`}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Factor de Escala (x₂ / x₁)</span>
+            <p class="text-2xl font-extrabold text-indigo-800 mt-1">${fmt(scaleFactor)}×</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Ambas variables crecen igual</p>
+          </div>
+        `;
+        renderKatexTo(document.getElementById("kpiDirKTex"), "k = y/x", false);
+        return;
+      }
+
+      if (state.activeTab === "inverse") {
+        const sc = INVERSE_SCENARIOS[state.inverseScenario];
+        const y1 = state.inverseK / state.inverseX1;
+        const y2 = state.inverseK / state.inverseX2;
+
+        grid.innerHTML = `
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-indigo-700 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Producto Fijo (<span id="kpiInvKTex"></span>)</span>
+            <p class="text-2xl font-extrabold text-indigo-900 mt-1">${fmt(state.inverseK)} <span class="text-xs font-semibold text-slate-500">${sc.kUnit}</span></p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${sc.kName}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Estado 1 (x₁, y₁)</span>
+            <p class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">(${fmt(state.inverseX1)}, ${fmt(y1)})</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${fmt(state.inverseX1)} × ${fmt(y1)} = ${fmt(state.inverseK)}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Valor Comparado (y₂)</span>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${locked ? "?" : `${fmt(y2)} ${sc.yUnit}`}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "Responde el reto Saber" : `Para x₂ = ${fmt(state.inverseX2)} ${sc.xUnit}`}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Relación de Cambio</span>
+            <p class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">${fmt(state.inverseX2 / state.inverseX1)}× en x</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Implica ÷ ${fmt(state.inverseX2 / state.inverseX1)} en y</p>
+          </div>
+        `;
+        renderKatexTo(document.getElementById("kpiInvKTex"), "k = x \\cdot y", false);
+        return;
+      }
+
+      // Pestaña C: Regla de Tres
+      const A = state.r3A, B = state.r3B, C = state.r3C;
+      const ansDirect = (B * C) / A;
+      const ansInverse = (A * B) / C;
+      const activeAns = state.r3IsDirect ? ansDirect : ansInverse;
+
+      grid.innerHTML = `
+        <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Modelo Activo</span>
+          <p class="text-lg sm:text-xl font-extrabold text-blue-900 mt-1">${state.r3IsDirect ? "Directa (× en cruz)" : "Inversa (× en línea)"}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">${state.r3IsDirect ? "Cociente constante" : "Producto constante"}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Resultado Incógnita (X)</span>
+          <p class="text-2xl font-extrabold text-emerald-700 mt-1">${locked ? "?" : fmt(activeAns)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "Oculto por reto Saber" : escapeHtml(state.r3MagY)}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Si fuera Directa</span>
+          <p class="text-xl font-bold text-slate-700 mt-1">${locked ? "?" : fmt(ansDirect)}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">(B · C) / A</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Si fuera Inversa</span>
+          <p class="text-xl font-bold text-slate-700 mt-1">${locked ? "?" : fmt(ansInverse)}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">(A · B) / C</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PESTAÑA A: RAZONES Y PROPORCIONALIDAD DIRECTA (y = k * x)
+    // =========================================================================
+    function renderDirectTab() {
+      const sc = DIRECT_SCENARIOS[state.directScenario];
+      const k = state.directK;
+      const x1 = state.directX1;
+      const x2 = state.directX2;
+      const y1 = k * x1;
+      const y2 = k * x2;
+      const locked = state.resultLocked;
+
+      document.getElementById("directVizTitle").textContent = `Sincronización Visual: ${sc.title} (y = k·x)`;
+      document.getElementById("labelDirectK").textContent = `Razón unitaria k (${sc.yUnit}/${sc.xUnit}):`;
+      document.getElementById("labelDirectX1").textContent = `${sc.xName} base x₁ (${sc.xUnit}):`;
+      document.getElementById("labelDirectX2").textContent = `${sc.xName} comparado x₂ (${sc.xUnit}):`;
+      document.getElementById("directKHelper").textContent = sc.helper(k);
+      document.getElementById("directSceneLabel").textContent = sc.sceneLabel;
+      document.getElementById("directRatioPill").textContent = `Razón 1 : ${fmt(k)}`;
+
+      // Renderizar fórmula KaTeX directamente en contenedor dedicado
+      const formulaContainer = document.getElementById("directFormulaMath");
+      const texStr = locked
+        ? `\\frac{y_1}{x_1} = \\frac{y_2}{x_2} = k \\implies \\frac{${fmt(y1)}}{${fmt(x1)}} = \\frac{?}{${fmt(x2)}}`
+        : `\\frac{y_1}{x_1} = \\frac{y_2}{x_2} = k \\implies \\frac{${fmt(y1)}}{${fmt(x1)}} = \\frac{${fmt(y2)}}{${fmt(x2)}} = ${fmt(k)}`;
+      renderKatexTo(formulaContainer, texStr, true);
+
+      // -----------------------------------------------------------------------
+      // 1. ESCENA TEMÁTICA DIRECTA (SVG IZQUIERDO)
+      // -----------------------------------------------------------------------
+      const sceneSvg = document.getElementById("directSceneSvg");
+      if (state.directScenario === "mezcla") {
+        const maxTotalVol = Math.max(x1 + y1 * 0.2, x2 + y2 * 0.2, 16);
+        const beakerH = 165, beakerW = 68, baseY = 225;
+
+        const drawBeaker = (cx, label, baseVol, pigVol, isTargetLocked) => {
+          const totalVisual = isTargetLocked ? baseVol : baseVol + pigVol * 0.25;
+          const fillH = Math.min(beakerH - 8, (totalVisual / maxTotalVol) * beakerH);
+          const pigRatio = pigVol / Math.max(baseVol + pigVol, 0.1);
+          const blueOpacity = Math.min(0.92, 0.25 + pigRatio * 0.85);
+
+          return `
+            <text x="${cx}" y="34" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">${label}</text>
+            <rect x="${cx - beakerW / 2}" y="${baseY - beakerH}" width="${beakerW}" height="${beakerH}" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2" />
+            <rect x="${cx - beakerW / 2 + 2}" y="${baseY - fillH}" width="${beakerW - 4}" height="${fillH - 2}" rx="6" fill="#2563eb" fill-opacity="${blueOpacity}" />
+            <text x="${cx}" y="${baseY + 18}" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">Base: ${fmt(baseVol)} L</text>
+            <text x="${cx}" y="${baseY + 33}" text-anchor="middle" fill="${isTargetLocked ? '#b45309' : '#047857'}" font-size="10.5" font-weight="800">
+              ${isTargetLocked ? "Pigmento: ? dL" : `Pigmento: ${fmt(pigVol)} dL`}
+            </text>
+          `;
+        };
+
+        sceneSvg.innerHTML = `
+          ${drawBeaker(76, "Mezcla Base (x₁)", x1, y1, false)}
+          ${drawBeaker(204, "Mezcla Escalada (x₂)", x2, y2, locked)}
+          <text x="140" y="274" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">
+            Misma concentración = Mismo tono de color
+          </text>
+        `;
+      } else if (state.directScenario === "mapa") {
+        const scalePx = 11;
+        const w1 = Math.min(100, x1 * scalePx);
+        const h1 = Math.min(75, y1 * 1.4);
+        const w2 = Math.min(125, x2 * scalePx);
+        const h2 = locked ? 45 : Math.min(105, y2 * 1.4);
+
+        sceneSvg.innerHTML = `
+          <rect x="16" y="24" width="114" height="220" rx="10" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="73" y="44" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="800">Referencia (x₁)</text>
+          <rect x="${73 - w1 / 2}" y="${130 - h1 / 2}" width="${w1}" height="${h1}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" rx="3" />
+          <text x="73" y="212" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">Plano: ${fmt(x1)} cm</text>
+          <text x="73" y="228" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="800">Real: ${fmt(y1)} m</text>
+
+          <rect x="142" y="24" width="124" height="220" rx="10" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="204" y="44" text-anchor="middle" fill="#047857" font-size="10.5" font-weight="800">Escala (x₂)</text>
+          <rect x="${204 - w2 / 2}" y="${130 - h2 / 2}" width="${w2}" height="${h2}" fill="${locked ? '#fef3c7' : '#d1fae5'}" stroke="${locked ? '#d97706' : '#059669'}" stroke-width="2" rx="3" />
+          <text x="204" y="212" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">Plano: ${fmt(x2)} cm</text>
+          <text x="204" y="228" text-anchor="middle" fill="${locked ? '#b45309' : '#047857'}" font-size="10.5" font-weight="800">
+            ${locked ? "Real: ? m" : `Real: ${fmt(y2)} m`}
+          </text>
+        `;
+      } else {
+        const maxY = Math.max(y1, locked ? y1 * 1.5 : y2, 10);
+        const barW1 = (y1 / maxY) * 210;
+        const barW2 = locked ? 80 : (y2 / maxY) * 210;
+
+        sceneSvg.innerHTML = `
+          <rect x="14" y="22" width="252" height="236" rx="12" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="28" y="48" fill="#0f172a" font-size="11.5" font-weight="800">${escapeHtml(sc.title)}</text>
+
+          <text x="28" y="84" fill="#1e3a8a" font-size="10.5" font-weight="700">1. Base: ${fmt(x1)} ${sc.xUnit} → ${fmt(y1)} ${sc.yUnit}</text>
+          <rect x="28" y="92" width="${Math.max(8, barW1)}" height="28" rx="6" fill="#2563eb" />
+
+          <text x="28" y="156" fill="${locked ? '#b45309' : '#047857'}" font-size="10.5" font-weight="700">
+            2. Escalado: ${fmt(x2)} ${sc.xUnit} → ${locked ? `? ${sc.yUnit}` : `${fmt(y2)} ${sc.yUnit}`}
+          </text>
+          <rect x="28" y="164" width="${Math.max(8, barW2)}" height="28" rx="6" fill="${locked ? '#f59e0b' : '#059669'}" ${locked ? 'fill-opacity="0.45" stroke="#d97706" stroke-dasharray="4 3"' : ''} />
+
+          <text x="140" y="232" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">
+            Factor de escala: ×${fmt(x2 / x1)}
+          </text>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. GRÁFICA CARTESIANA DIRECTA y = kx (SVG DERECHO)
+      // -----------------------------------------------------------------------
+      const graphSvg = document.getElementById("directGraphSvg");
+      const W = 500, H = 280;
+      const pad = { top: 24, right: 28, bottom: 44, left: 54 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxX = Math.max(12, x2 + 2);
+      const maxY = Math.max(k * maxX, 10);
+
+      const mapX = (x) => pad.left + (x / maxX) * plotW;
+      const mapY = (y) => pad.top + plotH - (y / maxY) * plotH;
+
+      let out = "";
+      for (let i = 0; i <= 5; i++) {
+        const xv = (maxX * i) / 5;
+        const yv = (maxY * i) / 5;
+        const px = mapX(xv);
+        const py = mapY(yv);
+        out += `
+          <line x1="${pad.left}" y1="${py}" x2="${W - pad.right}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? 'none' : '3 3'}" />
+          <text x="${pad.left - 8}" y="${py + 3.5}" text-anchor="end" fill="#64748b" font-size="9.5">${fmt(yv, 1)}</text>
+          <line x1="${px}" y1="${pad.top}" x2="${px}" y2="${pad.top + plotH}" stroke="#f1f5f9" />
+          <text x="${px}" y="${pad.top + plotH + 16}" text-anchor="middle" fill="#64748b" font-size="9.5">${fmt(xv, 1)}</text>
+        `;
+      }
+
+      out += `
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+        <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+        <text x="14" y="${pad.top + plotH / 2}" transform="rotate(-90, 14, ${pad.top + plotH / 2})" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="700">${sc.yName} (${sc.yUnit})</text>
+        <text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="700">${sc.xName} (${sc.xUnit})</text>
+      `;
+
+      // Recta proporcional y = kx desde (0,0)
+      out += `
+        <line x1="${mapX(0)}" y1="${mapY(0)}" x2="${mapX(maxX)}" y2="${mapY(k * maxX)}" stroke="#1d4ed8" stroke-width="2.5" />
+        <circle cx="${mapX(0)}" cy="${mapY(0)}" r="4.5" fill="#0f172a" />
+      `;
+
+      // Triángulo unitario de pendiente (1, k)
+      if (state.showDirectSlopeTri && maxX >= 2) {
+        const x0 = mapX(0), y0 = mapY(0);
+        const x1u = mapX(1), y1u = mapY(k);
+        out += `
+          <polyline points="${x0},${y0} ${x1u},${y0} ${x1u},${y1u}" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 2" />
+          <text x="${x1u + 6}" y="${(y0 + y1u) / 2 + 3}" fill="#b45309" font-size="9.5" font-weight="800">k=${fmt(k)}</text>
+        `;
+      }
+
+      // Punto 1 (x1, y1)
+      const px1 = mapX(x1), py1 = mapY(y1);
+      out += `
+        <line x1="${px1}" y1="${mapY(0)}" x2="${px1}" y2="${py1}" stroke="#2563eb" stroke-dasharray="3 2" />
+        <line x1="${mapX(0)}" y1="${py1}" x2="${px1}" y2="${py1}" stroke="#2563eb" stroke-dasharray="3 2" />
+        <circle cx="${px1}" cy="${py1}" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.8" />
+        <text x="${px1}" y="${py1 - 10}" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="800">(${fmt(x1)}, ${fmt(y1)})</text>
+      `;
+
+      // Punto 2 (x2, y2) — oculto si está bloqueado por Reto Saber
+      if (!locked) {
+        const px2 = mapX(x2), py2 = mapY(y2);
+        out += `
+          <line x1="${px2}" y1="${mapY(0)}" x2="${px2}" y2="${py2}" stroke="#059669" stroke-dasharray="3 2" />
+          <line x1="${mapX(0)}" y1="${py2}" x2="${px2}" y2="${py2}" stroke="#059669" stroke-dasharray="3 2" />
+          <circle cx="${px2}" cy="${py2}" r="6" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+          <text x="${px2}" y="${py2 - 10}" text-anchor="middle" fill="#065f46" font-size="10" font-weight="800">(${fmt(x2)}, ${fmt(y2)})</text>
+        `;
+      } else {
+        const px2 = mapX(x2);
+        out += `
+          <line x1="${px2}" y1="${mapY(0)}" x2="${px2}" y2="${pad.top + 10}" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" />
+          <text x="${px2}" y="${pad.top + 18}" text-anchor="middle" fill="#b45309" font-size="10" font-weight="800">x₂=${fmt(x2)} → y₂=?</text>
+        `;
+      }
+
+      graphSvg.innerHTML = out;
+
+      // -----------------------------------------------------------------------
+      // 3. TABLA SINCRONIZADA DE VALORES DIRECTOS
+      // -----------------------------------------------------------------------
+      const sampleXs = [1, 2, 4, 6, 8, 10];
+      if (!sampleXs.includes(x1)) sampleXs.push(x1);
+      if (!sampleXs.includes(x2)) sampleXs.push(x2);
+      sampleXs.sort((a, b) => a - b);
+
+      const headerCells = sampleXs.map(xv => {
+        const isTarget = xv === x2;
+        return `<td class="py-2.5 px-3 text-center font-mono font-bold ${isTarget ? 'bg-emerald-50 text-emerald-900' : 'text-slate-800'}">${fmt(xv)}</td>`;
+      }).join("");
+
+      const yCells = sampleXs.map(xv => {
+        const isTarget = xv === x2;
+        const yVal = locked && isTarget ? "?" : fmt(k * xv);
+        return `<td class="py-2.5 px-3 text-center font-mono font-bold ${isTarget ? 'bg-emerald-50 text-emerald-800' : 'text-blue-800'}">${yVal}</td>`;
+      }).join("");
+
+      const ratioCells = sampleXs.map(xv => {
+        const isTarget = xv === x2;
+        return `<td class="py-2 px-3 text-center font-mono text-slate-500 ${isTarget ? 'bg-emerald-50' : ''}">${locked && isTarget ? "?" : fmt(k)}</td>`;
+      }).join("");
+
+      document.getElementById("directTableBody").innerHTML = `
+        <tr class="bg-slate-50">
+          <th class="py-2.5 px-4 font-bold text-slate-700 w-44">${sc.xName} (x)</th>
+          ${headerCells}
+        </tr>
+        <tr>
+          <th class="py-2.5 px-4 font-bold text-blue-900">${sc.yName} (y = k·x)</th>
+          ${yCells}
+        </tr>
+        <tr class="bg-blue-50/40">
+          <th class="py-2 px-4 font-semibold text-slate-600">Cociente (y / x = k)</th>
+          ${ratioCells}
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // PESTAÑA B: PROPORCIONALIDAD INVERSA (x * y = k)
+    // =========================================================================
+    function renderInverseTab() {
+      const sc = INVERSE_SCENARIOS[state.inverseScenario];
+      const k = state.inverseK;
+      const x1 = state.inverseX1;
+      const x2 = state.inverseX2;
+      const y1 = k / x1;
+      const y2 = k / x2;
+      const locked = state.resultLocked;
+
+      document.getElementById("inverseVizTitle").textContent = `Sincronización Visual: ${sc.title}`;
+      document.getElementById("labelInverseK").textContent = `${sc.kName} k (${sc.kUnit}):`;
+      document.getElementById("labelInverseX1").textContent = `${sc.xName} inicial x₁ (${sc.xUnit}):`;
+      document.getElementById("labelInverseX2").textContent = `${sc.xName} comparado x₂ (${sc.xUnit}):`;
+      document.getElementById("inverseKHelper").textContent = sc.helper(k);
+      document.getElementById("inverseSceneLabel").textContent = `${sc.kName} = ${fmt(k)} ${sc.kUnit}`;
+      document.getElementById("inverseProdPill").textContent = `x · y = ${fmt(k)}`;
+
+      // Renderizar fórmula KaTeX directamente en contenedor dedicado
+      const formulaContainer = document.getElementById("inverseFormulaMath");
+      const texStr = locked
+        ? `x_1 \\cdot y_1 = x_2 \\cdot y_2 = k \\implies ${fmt(x1)} \\cdot ${fmt(y1)} = ${fmt(x2)} \\cdot ? = ${fmt(k)}`
+        : `x_1 \\cdot y_1 = x_2 \\cdot y_2 = k \\implies ${fmt(x1)} \\cdot ${fmt(y1)} = ${fmt(x2)} \\cdot ${fmt(y2)} = ${fmt(k)}`;
+      renderKatexTo(formulaContainer, texStr, true);
+
+      // -----------------------------------------------------------------------
+      // 1. ESCENA TEMÁTICA INVERSA (SVG IZQUIERDO)
+      // -----------------------------------------------------------------------
+      const sceneSvg = document.getElementById("inverseSceneSvg");
+      if (state.inverseScenario === "rectangulo") {
+        const targetB = locked ? x1 : x2;
+        const targetH = locked ? y1 : y2;
+        const maxDim = Math.max(targetB, targetH, 12);
+        const scale = 175 / maxDim;
+        const rw = targetB * scale;
+        const rh = targetH * scale;
+        const rx0 = 56, ry0 = 215 - rh;
+
+        let gridLines = "";
+        if (targetB <= 20 && targetH <= 20) {
+          for (let i = 1; i < targetB; i++) {
+            const gx = rx0 + i * scale;
+            gridLines += `<line x1="${gx}" y1="${ry0}" x2="${gx}" y2="${ry0 + rh}" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1" />`;
+          }
+          for (let j = 1; j < targetH; j++) {
+            const gy = ry0 + j * scale;
+            gridLines += `<line x1="${rx0}" y1="${gy}" x2="${rx0 + rw}" y2="${gy}" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1" />`;
+          }
+        }
+
+        sceneSvg.innerHTML = `
+          <rect x="${rx0}" y="${ry0}" width="${rw}" height="${rh}" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.2" rx="3" />
+          ${gridLines}
+          <text x="${rx0 + rw / 2}" y="${ry0 + rh + 18}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">
+            Base b = ${fmt(targetB)} u
+          </text>
+          <text x="${rx0 - 10}" y="${ry0 + rh / 2}" transform="rotate(-90, ${rx0 - 10}, ${ry0 + rh / 2})" text-anchor="middle" fill="#047857" font-size="11" font-weight="800">
+            Altura h = ${fmt(targetH)} u
+          </text>
+          <text x="140" y="264" text-anchor="middle" fill="#312e81" font-size="11" font-weight="800">
+            Área Constante = ${fmt(targetB)} × ${fmt(targetH)} = ${fmt(k)} u²
+          </text>
+        `;
+      } else {
+        const maxValY = Math.max(y1, locked ? y1 : y2, 10);
+        const hBar1 = (y1 / maxValY) * 140;
+        const hBar2 = locked ? 70 : (y2 / maxValY) * 140;
+
+        sceneSvg.innerHTML = `
+          <rect x="14" y="20" width="252" height="240" rx="12" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="140" y="44" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">
+            ${sc.kName} = ${fmt(k)} ${sc.kUnit}
+          </text>
+
+          <rect x="52" y="${205 - hBar1}" width="56" height="${Math.max(8, hBar1)}" rx="6" fill="#4f46e5" />
+          <text x="80" y="${198 - hBar1}" text-anchor="middle" fill="#312e81" font-size="10.5" font-weight="800">${fmt(y1)} ${sc.yUnit}</text>
+          <text x="80" y="224" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">${fmt(x1)} ${sc.xUnit}</text>
+
+          <rect x="172" y="${205 - hBar2}" width="56" height="${Math.max(8, hBar2)}" rx="6" fill="${locked ? '#f59e0b' : '#059669'}" ${locked ? 'fill-opacity="0.45" stroke="#d97706" stroke-dasharray="4 3"' : ''} />
+          <text x="200" y="${198 - hBar2}" text-anchor="middle" fill="${locked ? '#b45309' : '#065f46'}" font-size="10.5" font-weight="800">
+            ${locked ? `? ${sc.yUnit}` : `${fmt(y2)} ${sc.yUnit}`}
+          </text>
+          <text x="200" y="224" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">${fmt(x2)} ${sc.xUnit}</text>
+
+          <text x="140" y="248" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">
+            A mayor ${sc.xName.toLowerCase()}, menor ${sc.yName.toLowerCase()}
+          </text>
+        `;
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. GRÁFICA CARTESIANA HIPÉRBOLA y = k / x (SVG DERECHO)
+      // -----------------------------------------------------------------------
+      const graphSvg = document.getElementById("inverseGraphSvg");
+      const W = 500, H = 280;
+      const pad = { top: 24, right: 28, bottom: 44, left: 54 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxX = Math.max(16, x2 + 3);
+      const maxY = Math.max(k / 1, y1 * 1.25, 16);
+      const clampedMaxY = Math.min(maxY, k * 1.1);
+
+      const mapX = (x) => pad.left + (x / maxX) * plotW;
+      const mapY = (y) => pad.top + plotH - (Math.min(clampedMaxY, y) / clampedMaxY) * plotH;
+
+      let out = "";
+      for (let i = 0; i <= 5; i++) {
+        const xv = (maxX * i) / 5;
+        const yv = (clampedMaxY * i) / 5;
+        const px = mapX(xv);
+        const py = mapY(yv);
+        out += `
+          <line x1="${pad.left}" y1="${py}" x2="${W - pad.right}" y2="${py}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? 'none' : '3 3'}" />
+          <text x="${pad.left - 8}" y="${py + 3.5}" text-anchor="end" fill="#64748b" font-size="9.5">${fmt(yv, 1)}</text>
+          <line x1="${px}" y1="${pad.top}" x2="${px}" y2="${pad.top + plotH}" stroke="#f1f5f9" />
+          <text x="${px}" y="${pad.top + plotH + 16}" text-anchor="middle" fill="#64748b" font-size="9.5">${fmt(xv, 1)}</text>
+        `;
+      }
+
+      out += `
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+        <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+        <text x="14" y="${pad.top + plotH / 2}" transform="rotate(-90, 14, ${pad.top + plotH / 2})" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="700">${sc.yName} (${sc.yUnit})</text>
+        <text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="700">${sc.xName} (${sc.xUnit})</text>
+      `;
+
+      // Rectángulos de área constante k bajo la hipérbola
+      if (state.showInverseAreaRects) {
+        const px1 = mapX(x1), py1 = mapY(y1);
+        out += `
+          <rect x="${mapX(0)}" y="${py1}" width="${px1 - mapX(0)}" height="${mapY(0) - py1}" fill="#4f46e5" fill-opacity="0.12" stroke="#4f46e5" stroke-dasharray="3 2" />
+        `;
+        if (!locked) {
+          const px2 = mapX(x2), py2 = mapY(y2);
+          out += `
+            <rect x="${mapX(0)}" y="${py2}" width="${px2 - mapX(0)}" height="${mapY(0) - py2}" fill="#10b981" fill-opacity="0.12" stroke="#059669" stroke-dasharray="3 2" />
+          `;
+        }
+      }
+
+      // Curva de la Hipérbola y = k / x
+      const minCurveX = Math.max(0.4, k / clampedMaxY);
+      const curvePts = [];
+      const steps = 90;
+      for (let i = 0; i <= steps; i++) {
+        const xv = minCurveX + ((maxX - minCurveX) * i) / steps;
+        const yv = k / xv;
+        curvePts.push(`${i === 0 ? "M" : "L"} ${mapX(xv).toFixed(1)} ${mapY(yv).toFixed(1)}`);
+      }
+      out += `<path d="${curvePts.join(" ")}" fill="none" stroke="#4338ca" stroke-width="2.6" />`;
+
+      // Punto 1 (x1, y1)
+      const px1 = mapX(x1), py1 = mapY(y1);
+      out += `
+        <circle cx="${px1}" cy="${py1}" r="5.5" fill="#4338ca" stroke="#ffffff" stroke-width="1.8" />
+        <text x="${px1 + 8}" y="${py1 - 6}" fill="#312e81" font-size="10" font-weight="800">(${fmt(x1)}, ${fmt(y1)})</text>
+      `;
+
+      // Punto 2 (x2, y2)
+      if (!locked) {
+        const px2 = mapX(x2), py2 = mapY(y2);
+        out += `
+          <circle cx="${px2}" cy="${py2}" r="6" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+          <text x="${px2 + 8}" y="${py2 - 6}" fill="#065f46" font-size="10" font-weight="800">(${fmt(x2)}, ${fmt(y2)})</text>
+        `;
+      } else {
+        const px2 = mapX(x2);
+        out += `
+          <line x1="${px2}" y1="${mapY(0)}" x2="${px2}" y2="${pad.top + 14}" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" />
+          <text x="${px2}" y="${pad.top + 14}" text-anchor="middle" fill="#b45309" font-size="10" font-weight="800">x₂=${fmt(x2)} → y₂=?</text>
+        `;
+      }
+
+      graphSvg.innerHTML = out;
+
+      // -----------------------------------------------------------------------
+      // 3. TABLA SINCRONIZADA DE VALORES INVERSOS
+      // -----------------------------------------------------------------------
+      const sampleXs = [1, 2, 3, 4, 6, 8, 12];
+      if (!sampleXs.includes(x1)) sampleXs.push(x1);
+      if (!sampleXs.includes(x2)) sampleXs.push(x2);
+      sampleXs.sort((a, b) => a - b);
+
+      const xCells = sampleXs.map(xv => {
+        const isTarget = xv === x2;
+        return `<td class="py-2.5 px-3 text-center font-mono font-bold ${isTarget ? 'bg-emerald-50 text-emerald-900' : 'text-slate-800'}">${fmt(xv)}</td>`;
+      }).join("");
+
+      const yCells = sampleXs.map(xv => {
+        const isTarget = xv === x2;
+        const yVal = locked && isTarget ? "?" : fmt(k / xv);
+        return `<td class="py-2.5 px-3 text-center font-mono font-bold ${isTarget ? 'bg-emerald-50 text-emerald-800' : 'text-indigo-800'}">${yVal}</td>`;
+      }).join("");
+
+      const prodCells = sampleXs.map(xv => {
+        const isTarget = xv === x2;
+        return `<td class="py-2 px-3 text-center font-mono text-slate-500 ${isTarget ? 'bg-emerald-50' : ''}">${locked && isTarget ? "?" : fmt(k)}</td>`;
+      }).join("");
+
+      document.getElementById("inverseTableBody").innerHTML = `
+        <tr class="bg-slate-50">
+          <th class="py-2.5 px-4 font-bold text-slate-700 w-44">${sc.xName} (x)</th>
+          ${xCells}
+        </tr>
+        <tr>
+          <th class="py-2.5 px-4 font-bold text-indigo-900">${sc.yName} (y = k / x)</th>
+          ${yCells}
+        </tr>
+        <tr class="bg-indigo-50/40">
+          <th class="py-2 px-4 font-semibold text-slate-600">Producto (x · y = k)</th>
+          ${prodCells}
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // PESTAÑA C: COMPARADOR DIRECTA VS. INVERSA Y REGLA DE TRES SIMPLE
+    // =========================================================================
+    function renderRule3Tab() {
+      const isDir = state.r3IsDirect;
+      const A = state.r3A, B = state.r3B, C = state.r3C;
+      const ansDir = (B * C) / A;
+      const ansInv = (A * B) / C;
+      const activeAns = isDir ? ansDir : ansInv;
+      const wrongAns = isDir ? ansInv : ansDir;
+      const locked = state.resultLocked;
+
+      document.getElementById("r3UnknownOutput").textContent = locked ? "?" : fmt(activeAns);
+
+      // Alerta dinámica de error típico (sin signos $)
+      document.getElementById("r3WarningText").innerHTML = locked
+        ? "Analiza primero si al aumentar la primera magnitud la segunda aumenta (<strong>Directa</strong>) o disminuye (<strong>Inversa</strong>)."
+        : (isDir
+          ? `Si aplicaras por error una regla de tres inversa, calcularías (${fmt(A)} × ${fmt(B)}) ÷ ${fmt(C)} = <strong>${fmt(wrongAns)}</strong>, lo cual invierte el sentido real de la proporción.`
+          : `Si aplicaras por error una regla de tres directa, calcularías (${fmt(B)} × ${fmt(C)}) ÷ ${fmt(A)} = <strong>${fmt(wrongAns)}</strong>, obteniendo un resultado opuesto a la realidad física.`);
+
+      // Fórmula KaTeX paso a paso renderizada directamente
+      const stepTitle = document.getElementById("r3FormulaStepTitle");
+      const stepMath = document.getElementById("r3FormulaMath");
+      if (locked) {
+        stepTitle.textContent = "Planteamiento Proporcional";
+        renderKatexTo(stepMath, `${fmt(A)} \\longrightarrow ${fmt(B)} \\qquad | \\qquad ${fmt(C)} \\longrightarrow X = ?`, true);
+      } else if (isDir) {
+        stepTitle.textContent = "Regla de Tres Simple Directa (Multiplicación en Cruz)";
+        renderKatexTo(stepMath, `\\frac{A}{B} = \\frac{C}{X} \\implies X = \\frac{B \\cdot C}{A} = \\frac{${fmt(B)} \\times ${fmt(C)}}{${fmt(A)}} = ${fmt(ansDir)}`, true);
+      } else {
+        stepTitle.textContent = "Regla de Tres Simple Inversa (Multiplicación Horizontal)";
+        renderKatexTo(stepMath, `A \\cdot B = C \\cdot X \\implies X = \\frac{A \\cdot B}{C} = \\frac{${fmt(A)} \\times ${fmt(B)}}{${fmt(C)}} = ${fmt(ansInv)}`, true);
+      }
+
+      // Diagrama SVG Comparativo: Esquema de Flechas (Izquierda) + Mini Curvas (Derecha)
+      const svg = document.getElementById("rule3CompareSvg");
+      const arrowMarkup = isDir
+        ? `
+          <line x1="126" y1="112" x2="226" y2="196" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="4 3" />
+          <line x1="126" y1="196" x2="226" y2="112" stroke="#059669" stroke-width="2.8" />
+          <text x="176" y="236" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">
+            Cruzado: X = (B × C) ÷ A
+          </text>
+        `
+        : `
+          <line x1="126" y1="112" x2="226" y2="112" stroke="#059669" stroke-width="2.8" />
+          <line x1="126" y1="196" x2="226" y2="196" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="4 3" />
+          <text x="176" y="236" text-anchor="middle" fill="#312e81" font-size="11" font-weight="800">
+            Horizontal: X = (A × B) ÷ C
+          </text>
+        `;
+
+      const gx0 = 385, gy0 = 240, gw = 255, gh = 175;
+      const ptCX = gx0 + 165;
+      const ptDirY = gy0 - 135;
+      const ptInvY = gy0 - 48;
+
+      svg.innerHTML = `
+        <rect x="16" y="16" width="320" height="276" rx="12" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="176" y="42" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="800">
+          Esquema de Operación (${isDir ? "Directa" : "Inversa"})
+        </text>
+        <text x="96" y="72" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">${escapeHtml(state.r3MagX.slice(0, 14))}</text>
+        <text x="256" y="72" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">${escapeHtml(state.r3MagY.slice(0, 14))}</text>
+
+        ${arrowMarkup}
+
+        <rect x="66" y="92" width="60" height="36" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+        <text x="96" y="114" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">A = ${fmt(A)}</text>
+
+        <rect x="226" y="92" width="60" height="36" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+        <text x="256" y="114" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">B = ${fmt(B)}</text>
+
+        <rect x="66" y="178" width="60" height="36" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8" />
+        <text x="96" y="200" text-anchor="middle" fill="#312e81" font-size="12" font-weight="800">C = ${fmt(C)}</text>
+
+        <rect x="226" y="178" width="60" height="36" rx="8" fill="#059669" />
+        <text x="256" y="200" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">
+          ${locked ? "X = ?" : `X = ${fmt(activeAns)}`}
+        </text>
+
+        <rect x="352" y="16" width="312" height="276" rx="12" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="508" y="42" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="800">
+          Comportamiento Gráfico Comparado
+        </text>
+
+        <line x1="${gx0}" y1="${gy0 - gh}" x2="${gx0}" y2="${gy0}" stroke="#334155" stroke-width="1.5" />
+        <line x1="${gx0}" y1="${gy0}" x2="${gx0 + gw}" y2="${gy0}" stroke="#334155" stroke-width="1.5" />
+
+        <line x1="${gx0}" y1="${gy0}" x2="${gx0 + gw - 15}" y2="${gy0 - gh + 10}" stroke="#2563eb" stroke-width="${isDir ? 3 : 1.5}" opacity="${isDir ? 1 : 0.35}" />
+        <text x="${gx0 + gw - 12}" y="${gy0 - gh + 18}" text-anchor="end" fill="#1d4ed8" font-size="9.5" font-weight="700" opacity="${isDir ? 1 : 0.5}">Directa (y = k·x)</text>
+
+        <path d="M ${gx0 + 22} ${gy0 - gh + 12} Q ${gx0 + 55} ${gy0 - 45} ${gx0 + gw - 10} ${gy0 - 22}" fill="none" stroke="#4f46e5" stroke-width="${!isDir ? 3 : 1.5}" opacity="${!isDir ? 1 : 0.35}" />
+        <text x="${gx0 + gw - 10}" y="${gy0 - 28}" text-anchor="end" fill="#4338ca" font-size="9.5" font-weight="700" opacity="${!isDir ? 1 : 0.5}">Inversa (y = k/x)</text>
+
+        ${!locked ? `
+          <circle cx="${ptCX}" cy="${isDir ? ptDirY : ptInvY}" r="6" fill="#059669" stroke="#ffffff" stroke-width="2" />
+          <text x="${ptCX}" y="${(isDir ? ptDirY : ptInvY) - 10}" text-anchor="middle" fill="#065f46" font-size="10" font-weight="800">
+            X = ${fmt(activeAns)}
+          </text>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (100% ARTICULADO Y CON BLOQUEO DE RESULTADO)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllInputsFromState();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultado oculto hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").textContent = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) state.saberScore += 1;
+          document.getElementById("headerScoreDisplay").textContent = `${state.saberScore} / ${state.saberTotal} aciertos`;
+
+          state.resultLocked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Resultado desbloqueado en el gráfico";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `<strong>${isCorrect ? "¡Excelente!" : "Analicemos el error:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}`;
+
+          addLogEntry(q.topicTag, q.options[q.correctIndex], isCorrect ? "Reto Saber: Correcto" : "Reto Saber: Revisado");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV
+    // =========================================================================
+    function addLogEntry(relType, params, conclusion) {
+      state.logEntries.push({
+        num: state.logEntries.length + 1,
+        relType,
+        params,
+        conclusion
+      });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-6 text-center text-slate-400">
+              Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2.5 px-4 font-bold text-slate-400">${r.num}</td>
+          <td class="py-2.5 px-4 font-bold text-blue-900">${escapeHtml(r.relType)}</td>
+          <td class="py-2.5 px-4 font-mono text-slate-700">${escapeHtml(r.params)}</td>
+          <td class="py-2.5 px-4 font-semibold text-emerald-800">${escapeHtml(r.conclusion)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = [
+        "# Laboratorio de Aritmetica - Modulo 4: Razones, Proporcionalidad Directa e Inversa",
+        `Retos_Saber_Aciertos,${state.saberScore}/${state.saberTotal}`,
+        "Numero,Tipo_Relacion,Constante_Parametros,Resultado_Conclusion"
+      ];
+      state.logEntries.forEach(r => {
+        lines.push(`${r.num},"${r.relType.replace(/"/g, '""')}","${r.params.replace(/"/g, '""')}","${r.conclusion.replace(/"/g, '""')}"`);
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_proporcionalidad_modulo4.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora de proporcionalidad exportada en CSV.");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE INPUTS Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllInputsFromState() {
+      document.getElementById("directScenarioSelect").value = state.directScenario;
+      document.getElementById("sliderDirectK").value = state.directK;
+      document.getElementById("inputDirectK").value = state.directK;
+      document.getElementById("sliderDirectX1").value = state.directX1;
+      document.getElementById("inputDirectX1").value = state.directX1;
+      document.getElementById("sliderDirectX2").value = state.directX2;
+      document.getElementById("inputDirectX2").value = state.directX2;
+
+      document.getElementById("inverseScenarioSelect").value = state.inverseScenario;
+      document.getElementById("sliderInverseK").value = state.inverseK;
+      document.getElementById("inputInverseK").value = state.inverseK;
+      document.getElementById("sliderInverseX1").value = state.inverseX1;
+      document.getElementById("inputInverseX1").value = state.inverseX1;
+      document.getElementById("sliderInverseX2").value = state.inverseX2;
+      document.getElementById("inputInverseX2").value = state.inverseX2;
+
+      document.getElementById("inputR3MagX").value = state.r3MagX;
+      document.getElementById("inputR3MagY").value = state.r3MagY;
+      document.getElementById("inputR3A").value = state.r3A;
+      document.getElementById("inputR3B").value = state.r3B;
+      document.getElementById("inputR3C").value = state.r3C;
+
+      if (state.r3IsDirect) {
+        document.getElementById("btnR3Direct").className = "py-2.5 px-2.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer leading-tight";
+        document.getElementById("btnR3Inverse").className = "py-2.5 px-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer leading-tight";
+      } else {
+        document.getElementById("btnR3Inverse").className = "py-2.5 px-2.5 rounded-lg text-xs font-bold bg-indigo-700 text-white shadow-xs transition cursor-pointer leading-tight";
+        document.getElementById("btnR3Direct").className = "py-2.5 px-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer leading-tight";
+      }
+    }
+
+    function updateAll() {
+      renderTopKpis();
+      if (state.activeTab === "direct") renderDirectTab();
+      if (state.activeTab === "inverse") renderInverseTab();
+      if (state.activeTab === "rule3") renderRule3Tab();
+    }
+
+    // Pestañas principales
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Listeners Pestaña A (Directa)
+    document.getElementById("directScenarioSelect").addEventListener("change", (e) => {
+      const key = e.target.value;
+      const sc = DIRECT_SCENARIOS[key];
+      state.directScenario = key;
+      state.directK = sc.k;
+      state.directX1 = sc.x1;
+      state.directX2 = sc.x2;
+      syncAllInputsFromState();
+      updateAll();
+    });
+
+    document.getElementById("sliderDirectK").addEventListener("input", (e) => {
+      state.directK = Number(e.target.value);
+      document.getElementById("inputDirectK").value = state.directK;
+      updateAll();
+    });
+    document.getElementById("inputDirectK").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isNaN(v) && v > 0) {
+        state.directK = Math.min(50, v);
+        document.getElementById("sliderDirectK").value = Math.min(15, state.directK);
+        updateAll();
+      }
+    });
+
+    document.getElementById("sliderDirectX1").addEventListener("input", (e) => {
+      state.directX1 = Number(e.target.value);
+      document.getElementById("inputDirectX1").value = state.directX1;
+      updateAll();
+    });
+    document.getElementById("inputDirectX1").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isNaN(v) && v > 0) {
+        state.directX1 = Math.min(50, v);
+        document.getElementById("sliderDirectX1").value = Math.min(12, state.directX1);
+        updateAll();
+      }
+    });
+
+    document.getElementById("sliderDirectX2").addEventListener("input", (e) => {
+      state.directX2 = Number(e.target.value);
+      document.getElementById("inputDirectX2").value = state.directX2;
+      updateAll();
+    });
+    document.getElementById("inputDirectX2").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isNaN(v) && v > 0) {
+        state.directX2 = Math.min(50, v);
+        document.getElementById("sliderDirectX2").value = Math.min(12, state.directX2);
+        updateAll();
+      }
+    });
+
+    document.getElementById("chkDirectSlopeTri").addEventListener("change", (e) => {
+      state.showDirectSlopeTri = e.target.checked;
+      renderDirectTab();
+    });
+
+    // Listeners Pestaña B (Inversa)
+    document.getElementById("inverseScenarioSelect").addEventListener("change", (e) => {
+      const key = e.target.value;
+      const sc = INVERSE_SCENARIOS[key];
+      state.inverseScenario = key;
+      state.inverseK = sc.k;
+      state.inverseX1 = sc.x1;
+      state.inverseX2 = sc.x2;
+      syncAllInputsFromState();
+      updateAll();
+    });
+
+    document.getElementById("sliderInverseK").addEventListener("input", (e) => {
+      state.inverseK = Number(e.target.value);
+      document.getElementById("inputInverseK").value = state.inverseK;
+      updateAll();
+    });
+    document.getElementById("inputInverseK").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isNaN(v) && v > 0) {
+        state.inverseK = Math.min(500, v);
+        document.getElementById("sliderInverseK").value = Math.min(120, state.inverseK);
+        updateAll();
+      }
+    });
+
+    document.getElementById("sliderInverseX1").addEventListener("input", (e) => {
+      state.inverseX1 = Number(e.target.value);
+      document.getElementById("inputInverseX1").value = state.inverseX1;
+      updateAll();
+    });
+    document.getElementById("inputInverseX1").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isNaN(v) && v > 0) {
+        state.inverseX1 = Math.min(50, v);
+        document.getElementById("sliderInverseX1").value = Math.min(16, state.inverseX1);
+        updateAll();
+      }
+    });
+
+    document.getElementById("sliderInverseX2").addEventListener("input", (e) => {
+      state.inverseX2 = Number(e.target.value);
+      document.getElementById("inputInverseX2").value = state.inverseX2;
+      updateAll();
+    });
+    document.getElementById("inputInverseX2").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isNaN(v) && v > 0) {
+        state.inverseX2 = Math.min(50, v);
+        document.getElementById("sliderInverseX2").value = Math.min(16, state.inverseX2);
+        updateAll();
+      }
+    });
+
+    document.getElementById("chkInverseAreaRects").addEventListener("change", (e) => {
+      state.showInverseAreaRects = e.target.checked;
+      renderInverseTab();
+    });
+
+    // Listeners Pestaña C (Regla de Tres)
+    document.getElementById("btnR3Direct").addEventListener("click", () => {
+      state.r3IsDirect = true;
+      syncAllInputsFromState();
+      updateAll();
+    });
+
+    document.getElementById("btnR3Inverse").addEventListener("click", () => {
+      state.r3IsDirect = false;
+      syncAllInputsFromState();
+      updateAll();
+    });
+
+    document.getElementById("inputR3MagX").addEventListener("input", (e) => {
+      state.r3MagX = e.target.value || "Magnitud X";
+      renderRule3Tab();
+    });
+
+    document.getElementById("inputR3MagY").addEventListener("input", (e) => {
+      state.r3MagY = e.target.value || "Magnitud Y";
+      renderRule3Tab();
+    });
+
+    ["inputR3A", "inputR3B", "inputR3C"].forEach((id, idx) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v) && v > 0) {
+          if (idx === 0) state.r3A = v;
+          if (idx === 1) state.r3B = v;
+          if (idx === 2) state.r3C = v;
+          updateAll();
+        }
+      });
+    });
+
+    // Listeners Retos Saber, Reinicio y Bitácora
+    document.getElementById("btnNewSaberChallenge").addEventListener("click", () => {
+      loadSaberChallenge(state.saberIdx + 1);
+    });
+
+    document.getElementById("btnNextSaber").addEventListener("click", () => {
+      loadSaberChallenge(state.saberIdx + 1);
+    });
+
+    document.getElementById("btnCloseSaberCard").addEventListener("click", () => {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    });
+
+    document.getElementById("btnQuickReset").addEventListener("click", () => {
+      state.resultLocked = false;
+      if (state.activeTab === "direct") {
+        const sc = DIRECT_SCENARIOS[state.directScenario];
+        state.directK = sc.k; state.directX1 = sc.x1; state.directX2 = sc.x2;
+      } else if (state.activeTab === "inverse") {
+        const sc = INVERSE_SCENARIOS[state.inverseScenario];
+        state.inverseK = sc.k; state.inverseX1 = sc.x1; state.inverseX2 = sc.x2;
+      } else {
+        state.r3A = 4; state.r3B = 12; state.r3C = 6;
+      }
+      syncAllInputsFromState();
+      updateAll();
+      showToast("Parámetros reiniciados.");
+    });
+
+    document.getElementById("btnRecordFinding").addEventListener("click", () => {
+      if (state.resultLocked) {
+        showToast("Responde primero el reto activo antes de guardar.");
+        return;
+      }
+      if (state.activeTab === "direct") {
+        const y2 = state.directK * state.directX2;
+        addLogEntry("Proporcionalidad Directa", `k = ${fmt(state.directK)}, x₂ = ${fmt(state.directX2)}`, `y₂ = ${fmt(y2)} (y/x = ${fmt(state.directK)})`);
+      } else if (state.activeTab === "inverse") {
+        const y2 = state.inverseK / state.inverseX2;
+        addLogEntry("Proporcionalidad Inversa", `k = ${fmt(state.inverseK)}, x₂ = ${fmt(state.inverseX2)}`, `y₂ = ${fmt(y2)} (x·y = ${fmt(state.inverseK)})`);
+      } else {
+        const ans = state.r3IsDirect ? (state.r3B * state.r3C) / state.r3A : (state.r3A * state.r3B) / state.r3C;
+        addLogEntry(`Regla de Tres ${state.r3IsDirect ? "Directa" : "Inversa"}`, `${fmt(state.r3A)}→${fmt(state.r3B)} | ${fmt(state.r3C)}→X`, `X = ${fmt(ans)}`);
+      }
+      showToast("Hallazgo guardado en la bitácora.");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => {
+      state.logEntries = [];
+      renderLogTable();
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      renderAllStaticKatex();
+      syncAllInputsFromState();
+      switchTab("direct");
+    });
+  </script>
+</body>
+</html>

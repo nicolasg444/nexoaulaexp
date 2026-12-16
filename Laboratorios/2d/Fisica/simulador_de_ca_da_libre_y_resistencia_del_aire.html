@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Física · Caída Libre y Resistencia del Aire</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta académica azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #3b82f6;
+      --primary-soft: #eff6ff;
+      --obj-a: #2563eb;
+      --obj-a-soft: #eff6ff;
+      --obj-b: #0f766e;
+      --obj-b-soft: #f0fdfa;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #334155;
+      --text-strong: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warning: #ea580c;
+      --warning-bg: #fff7ed;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background-color: var(--navy);
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.48rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .header-btn.active {
+      background: #3b82f6;
+      border-color: #93c5fd;
+    }
+
+    /* =========================================================
+       CONTENEDOR PRINCIPAL Y TARJETAS
+       ========================================================= */
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       PANEL HISTÓRICO: PADRES DE LA FÍSICA
+       ========================================================= */
+    .history-panel {
+      display: none;
+      overflow: hidden;
+      border-color: #bfdbfe;
+    }
+
+    .history-panel.visible {
+      display: block;
+    }
+
+    .history-panel-header {
+      background: linear-gradient(90deg, #eff6ff, #f8fafc);
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .history-panel-header h2 {
+      font-size: 1rem;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .scientist-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.85rem 1.15rem 0;
+    }
+
+    .scientist-tab {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.48rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .scientist-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .scientist-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .scientist-body {
+      padding: 1rem 1.15rem 1.15rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .scientist-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+
+    .scientist-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 0.4rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+    }
+
+    .scientist-quote {
+      font-style: italic;
+      font-size: 0.86rem;
+      color: var(--navy);
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* =========================================================
+       PANEL DE MODO RETO
+       ========================================================= */
+    .challenge-panel {
+      display: none;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem 1.15rem;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .challenge-panel.visible {
+      display: flex;
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .challenge-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .stat-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid #dbeafe;
+    }
+
+    .challenge-prompt {
+      font-size: 0.93rem;
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .challenge-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .challenge-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.48rem 0.7rem;
+      font-size: 0.9rem;
+      width: 140px;
+      color: var(--text-strong);
+      outline: none;
+    }
+
+    .challenge-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .challenge-feedback {
+      font-size: 0.88rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .challenge-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .challenge-feedback.miss {
+      background: var(--warning-bg);
+      color: #9a3412;
+      border-color: #fed7aa;
+    }
+
+    /* =========================================================
+       ÁREA DE TRABAJO PRINCIPAL
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 375px;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    /* Tarjeta del Lienzo de Simulación */
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .env-badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 470px;
+      background: #ffffff;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Telemetría comparativa A vs B */
+    .telemetry-dual {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .telemetry-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .telemetry-box.box-a {
+      border-top: 3px solid var(--obj-a);
+    }
+
+    .telemetry-box.box-b {
+      border-top: 3px solid var(--obj-b);
+    }
+
+    .telemetry-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .badge-a { color: var(--obj-a); }
+    .badge-b { color: var(--obj-b); }
+
+    .telemetry-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .metric-item {
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      border-radius: 8px;
+      padding: 0.45rem 0.55rem;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-unit {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-left: 2px;
+      font-weight: 500;
+    }
+
+    /* Tarjeta de Gráfica en Vivo */
+    .chart-card {
+      overflow: hidden;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 230px;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .chart-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .chart-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .chart-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* =========================================================
+       PANEL LATERAL DE CONTROLES
+       ========================================================= */
+    .controls-card {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.42rem 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .preset-btn.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-strong);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Pestañas de configuración Objeto A / Objeto B */
+    .obj-config-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .obj-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .obj-tab {
+      border: none;
+      background: #f1f5f9;
+      color: var(--muted);
+      padding: 0.55rem;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .obj-tab.active-a {
+      background: #ffffff;
+      color: var(--obj-a);
+      box-shadow: inset 0 3px 0 var(--obj-a);
+    }
+
+    .obj-tab.active-b {
+      background: #ffffff;
+      color: var(--obj-b);
+      box-shadow: inset 0 3px 0 var(--obj-b);
+    }
+
+    .obj-panel {
+      padding: 0.85rem;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    /* Velocidad de simulación */
+    .speed-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+
+    .speed-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.42rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    /* Checkboxes */
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Botones de acción */
+    .actions-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       SECCIÓN INFERIOR: HISTORIAL Y ECUACIONES
+       ========================================================= */
+    .bottom-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.62rem 0.85rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.4rem;
+    }
+
+    /* Panel desplegable de ecuaciones */
+    details.equations-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.equations-card summary {
+      padding: 0.9rem 1.15rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.equations-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.equations-card summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    details.equations-card[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .equations-content {
+      padding: 1rem 1.15rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.8rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.45rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.02rem;
+      color: var(--navy);
+      margin: 0.25rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .scientist-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      main {
+        padding: 0.8rem;
+      }
+
+      .telemetry-dual {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-wrapper {
+        height: 390px;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="3" x2="12" y2="17" stroke-dasharray="2 3" />
+            <circle cx="12" cy="18" r="3" fill="#93c5fd" stroke="#ffffff" />
+            <path d="M5 21h14" />
+          </svg>
+        </div>
+        <div>
+          <h1>Laboratorio de Física · Caída Libre y Resistencia del Aire</h1>
+          <p>Módulo 2 · Comparación simultánea en vacío y fluidos reales</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist" aria-label="Modo de simulación">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto</button>
+        </div>
+        <button id="btn-toggle-history" class="header-btn" aria-expanded="false">
+          Padres de la Física (Historia)
+        </button>
+        <button id="btn-jump-equations" class="header-btn">
+          Ecuaciones
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- RINCÓN HISTÓRICO: PADRES DE LA FÍSICA -->
+    <section id="history-panel" class="card history-panel" aria-label="Padres de la Física">
+      <div class="history-panel-header">
+        <h2>Rincón Histórico · Padres de la Física y la Caída Libre</h2>
+        <button id="btn-close-history" class="btn btn-outline">Ocultar panel</button>
+      </div>
+      <div class="scientist-tabs" role="tablist">
+        <button class="scientist-tab active" data-scientist="aristoteles">Aristóteles</button>
+        <button class="scientist-tab" data-scientist="galileo">Galileo Galilei</button>
+        <button class="scientist-tab" data-scientist="newton">Isaac Newton</button>
+        <button class="scientist-tab" data-scientist="scott">David Scott · Apolo 15</button>
+      </div>
+      <div id="scientist-body" class="scientist-body"></div>
+    </section>
+
+    <!-- PANEL DE MODO RETO -->
+    <section id="challenge-panel" class="card challenge-panel" aria-live="polite">
+      <div class="challenge-top">
+        <div class="challenge-stats">
+          <span class="stat-pill">Tipo: <strong id="challenge-type-label">--</strong></span>
+          <span class="stat-pill">Aciertos: <strong id="hits-count">0</strong></span>
+          <span class="stat-pill">Intentos: <strong id="attempts-count">0</strong></span>
+        </div>
+        <button id="btn-new-challenge" class="btn btn-outline">Nuevo Reto</button>
+      </div>
+      <p id="challenge-prompt" class="challenge-prompt"></p>
+      <div id="challenge-controls" class="challenge-controls"></div>
+      <div id="challenge-feedback" class="challenge-feedback">
+        Analiza los parámetros físicos y responde antes de comprobar tu predicción.
+      </div>
+    </section>
+
+    <!-- ÁREA DE TRABAJO PRINCIPAL -->
+    <section class="workspace">
+      <!-- COLUMNA IZQUIERDA: LIENZO, TELEMETRÍA Y GRÁFICA -->
+      <div class="stage-column">
+        <!-- Lienzo de doble carril -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span>Cámara de Caída Simultánea (Objeto A vs. Objeto B)</span>
+              <span id="env-badge" class="env-badge">Aire (Tierra) · ρ = 1.225 kg/m³</span>
+            </div>
+            <span id="sim-clock-badge" class="env-badge" style="background:#f1f5f9;color:#334155;border-color:#cbd5e1;">t = 0.00 s</span>
+          </div>
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Simulación de caída libre en doble carril"></canvas>
+          </div>
+        </div>
+
+        <!-- Telemetría en vivo A vs B -->
+        <div class="telemetry-dual">
+          <div class="telemetry-box box-a">
+            <div class="telemetry-box-header">
+              <span class="badge-a">● Objeto A: <span id="tel-name-a">Esfera de acero</span></span>
+              <span id="tel-status-a" style="font-size:0.76rem;color:var(--muted);">Listo</span>
+            </div>
+            <div class="telemetry-metrics">
+              <div class="metric-item">
+                <span class="metric-label">Altura y</span>
+                <span class="metric-val"><span id="tel-a-y">100.0</span><span class="metric-unit">m</span></span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Velocidad v</span>
+                <span class="metric-val"><span id="tel-a-v">0.00</span><span class="metric-unit">m/s</span></span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Aceleración a</span>
+                <span class="metric-val"><span id="tel-a-a">9.81</span><span class="metric-unit">m/s²</span></span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Arrastre Fd</span>
+                <span class="metric-val"><span id="tel-a-fd">0.00</span><span class="metric-unit">N</span></span>
+              </div>
+              <div class="metric-item" style="grid-column: span 2;">
+                <span class="metric-label">Vel. Terminal Teórica (vₜ)</span>
+                <span class="metric-val"><span id="tel-a-vt">--</span><span class="metric-unit" id="tel-a-vt-unit">m/s</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="telemetry-box box-b">
+            <div class="telemetry-box-header">
+              <span class="badge-b">● Objeto B: <span id="tel-name-b">Pluma de ave</span></span>
+              <span id="tel-status-b" style="font-size:0.76rem;color:var(--muted);">Listo</span>
+            </div>
+            <div class="telemetry-metrics">
+              <div class="metric-item">
+                <span class="metric-label">Altura y</span>
+                <span class="metric-val"><span id="tel-b-y">100.0</span><span class="metric-unit">m</span></span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Velocidad v</span>
+                <span class="metric-val"><span id="tel-b-v">0.00</span><span class="metric-unit">m/s</span></span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Aceleración a</span>
+                <span class="metric-val"><span id="tel-b-a">9.81</span><span class="metric-unit">m/s²</span></span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Arrastre Fd</span>
+                <span class="metric-val"><span id="tel-b-fd">0.00</span><span class="metric-unit">N</span></span>
+              </div>
+              <div class="metric-item" style="grid-column: span 2;">
+                <span class="metric-label">Vel. Terminal Teórica (vₜ)</span>
+                <span class="metric-val"><span id="tel-b-vt">--</span><span class="metric-unit" id="tel-b-vt-unit">m/s</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfica en Tiempo Real -->
+        <div class="card chart-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span>Gráfica en Tiempo Real</span>
+            </div>
+            <div class="chart-toggle" role="tablist">
+              <button id="chart-btn-v" class="chart-btn active">Velocidad vs. Tiempo v(t)</button>
+              <button id="chart-btn-y" class="chart-btn">Altura vs. Tiempo y(t)</button>
+            </div>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráfica en tiempo real de velocidad o altura"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA: PANEL DE CONTROLES -->
+      <aside class="card controls-card" aria-label="Controles de parámetros">
+        <h2>Configuración del Experimento</h2>
+
+        <!-- Presets de Entorno -->
+        <div>
+          <div class="control-section-title">Entorno / Medio</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-env="earth">Aire (Tierra)</button>
+            <button class="preset-btn" data-env="vacuum">Vacío Perfecto (Galileo)</button>
+            <button class="preset-btn" data-env="moon">Luna (Apolo 15)</button>
+            <button class="preset-btn" data-env="mars">Marte</button>
+            <button class="preset-btn span-2" data-env="water">Agua (Fluido denso · ρ = 1000 kg/m³)</button>
+          </div>
+        </div>
+
+        <!-- Sliders globales -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-h0">Altura inicial (h₀)</label>
+            <span id="val-h0" class="control-value">100 m</span>
+          </div>
+          <input id="slider-h0" type="range" min="10" max="500" step="5" value="100" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-g">Gravedad (g)</label>
+            <span id="val-g" class="control-value">9.81 m/s²</span>
+          </div>
+          <input id="slider-g" type="range" min="1" max="25" step="0.01" value="9.81" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-rho">Densidad del medio (ρ)</label>
+            <span id="val-rho" class="control-value">1.225 kg/m³</span>
+          </div>
+          <input id="slider-rho" type="range" min="0" max="5" step="0.005" value="1.225" />
+        </div>
+
+        <!-- Configuración independiente de Objeto A y Objeto B -->
+        <div>
+          <div class="control-section-title">Propiedades de los Objetos</div>
+          <div class="obj-config-box">
+            <div class="obj-tabs">
+              <button id="cfg-tab-a" class="obj-tab active-a">Objeto A (Azul)</button>
+              <button id="cfg-tab-b" class="obj-tab">Objeto B (Esmeralda)</button>
+            </div>
+            <div class="obj-panel">
+              <div class="control-group">
+                <label for="select-obj-preset" class="control-label-row">Tipo de objeto</label>
+                <select id="select-obj-preset">
+                  <option value="steel">Esfera de acero</option>
+                  <option value="feather">Pluma de ave</option>
+                  <option value="basketball">Pelota de baloncesto</option>
+                  <option value="hammer">Martillo</option>
+                  <option value="skydiver">Paracaidista (abierto)</option>
+                  <option value="custom">Esfera personalizada</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="slider-mass">Masa (m)</label>
+                  <span id="val-mass" class="control-value">5.00 kg</span>
+                </div>
+                <input id="slider-mass" type="range" min="0.005" max="100" step="0.005" value="5" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="slider-area">Área transversal (A)</label>
+                  <span id="val-area" class="control-value">0.015 m²</span>
+                </div>
+                <input id="slider-area" type="range" min="0.002" max="15" step="0.002" value="0.015" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="slider-cd">Coef. de arrastre (C_d)</label>
+                  <span id="val-cd" class="control-value">0.47</span>
+                </div>
+                <input id="slider-cd" type="range" min="0.05" max="2.2" step="0.01" value="0.47" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Velocidad de reproducción -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <span>Velocidad de simulación</span>
+          </div>
+          <div class="speed-selector">
+            <button class="speed-btn active" data-speed="1">1x</button>
+            <button class="speed-btn" data-speed="0.5">0.5x</button>
+            <button class="speed-btn" data-speed="0.25">0.25x</button>
+          </div>
+        </div>
+
+        <!-- Opciones visuales -->
+        <div class="toggles-group">
+          <label class="toggle-item">
+            <input id="chk-vectors" type="checkbox" checked />
+            <span>Mostrar vectores de fuerza (P y F_d)</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-strobe" type="checkbox" checked />
+            <span>Marcas estroboscópicas de Galileo</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-grid" type="checkbox" checked />
+            <span>Mostrar cuadrícula métrica</span>
+          </label>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="actions-group">
+          <button id="btn-drop" class="btn btn-primary">Soltar Objetos</button>
+          <button id="btn-pause" class="btn btn-secondary" disabled>Pausar</button>
+          <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SECCIÓN INFERIOR: HISTORIAL Y ECUACIONES -->
+    <section class="bottom-section">
+      <!-- Historial de ensayos -->
+      <div class="card">
+        <div class="section-header">
+          <h3>Historial Comparativo de Ensayos</h3>
+          <button id="btn-clear-history" class="btn btn-outline">Limpiar historial</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Entorno</th>
+                <th>h₀ (m)</th>
+                <th>Objeto A</th>
+                <th>t_A (s)</th>
+                <th>v_A imp. (m/s)</th>
+                <th>Objeto B</th>
+                <th>t_B (s)</th>
+                <th>v_B imp. (m/s)</th>
+                <th>Δt (s)</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr class="empty-row">
+                <td colspan="10">Aún no se han completado ensayos. Pulsa "Soltar Objetos" para registrar resultados.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel desplegable de Ecuaciones -->
+      <details id="equations-details" class="equations-card">
+        <summary>Ecuaciones del Modelo Físico (Caída Libre Ideal vs. Resistencia del Aire)</summary>
+        <div class="equations-content">
+          <div class="eq-box">
+            <h4>Caída Libre Ideal (Vacío · ρ = 0)</h4>
+            <p class="eq-formula">a(t) = g (constante)</p>
+            <p class="eq-formula">v(t) = g · t</p>
+            <p class="eq-formula">y(t) = h₀ − ½ · g · t²</p>
+            <p class="eq-formula">t_caída = √(2 · h₀ / g)</p>
+            <p class="eq-note">Como demostró Galileo, en ausencia de aire la masa no aparece en las ecuaciones: todos los cuerpos caen igual.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Fuerza de Arrastre Cuadrática (Newton)</h4>
+            <p class="eq-formula">P = m · g (hacia abajo)</p>
+            <p class="eq-formula">F_d = ½ · ρ · C_d · A · v² (hacia arriba)</p>
+            <p class="eq-formula">F_neta = m · a = m · g − F_d</p>
+            <p class="eq-note">Al aumentar la rapidez v, la resistencia del aire crece cuadráticamente hasta oponerse por completo al peso.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Velocidad Terminal (a = 0)</h4>
+            <p class="eq-formula">m · g = ½ · ρ · C_d · A · vₜ²</p>
+            <p class="eq-formula">vₜ = √[ (2 · m · g) / (ρ · C_d · A) ]</p>
+            <p class="eq-note">Cuando F_d = P, la fuerza neta se anula y el objeto desciende a velocidad constante (vₜ), dejando marcas estroboscópicas equidistantes.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         CATÁLOGOS DE ENTORNOS, OBJETOS Y PADRES DE LA FÍSICA
+         ========================================================= */
+      const ENVIRONMENTS = {
+        earth: { id: "earth", name: "Aire (Tierra)", g: 9.81, rho: 1.225 },
+        vacuum: { id: "vacuum", name: "Vacío Perfecto (Galileo)", g: 9.81, rho: 0 },
+        moon: { id: "moon", name: "Luna (Apolo 15)", g: 1.62, rho: 0 },
+        mars: { id: "mars", name: "Marte", g: 3.71, rho: 0.02 },
+        water: { id: "water", name: "Agua (Fluido denso)", g: 9.81, rho: 1000 }
+      };
+
+      const OBJECT_PRESETS = {
+        steel: { id: "steel", name: "Esfera de acero", mass: 5.0, area: 0.015, cd: 0.47 },
+        feather: { id: "feather", name: "Pluma de ave", mass: 0.008, area: 0.018, cd: 1.25 },
+        basketball: { id: "basketball", name: "Pelota de baloncesto", mass: 0.62, area: 0.045, cd: 0.50 },
+        hammer: { id: "hammer", name: "Martillo", mass: 1.32, area: 0.012, cd: 0.85 },
+        skydiver: { id: "skydiver", name: "Paracaidista (abierto)", mass: 80.0, area: 12.0, cd: 1.40 },
+        custom: { id: "custom", name: "Esfera personalizada", mass: 2.0, area: 0.05, cd: 0.47 }
+      };
+
+      const SCIENTISTS = {
+        aristoteles: {
+          era: "384 – 322 a. C. · Grecia Clásica",
+          title: "Aristóteles y la intuición cotidiana",
+          desc: "Aristóteles observó que una piedra cae mucho más rápido que una hoja o una pluma, por lo que propuso que la velocidad de caída era proporcional al peso del objeto. Su idea dominó casi 2000 años porque en el aire terrestre la resistencia aerodinámica enmascara la verdadera naturaleza de la gravedad.",
+          quote: "«Los cuerpos más pesados caen con mayor rapidez hacia su lugar natural.» — Física (Libro IV)",
+          actionLabel: null
+        },
+        galileo: {
+          era: "1564 – 1642 · Renacimiento Italiano",
+          title: "Galileo Galilei y la caída en el vacío",
+          desc: "Mediante experimentos con planos inclinados y su célebre experimento mental (a menudo asociado a la Torre de Pisa), Galileo demostró que la aceleración de caída es igual para todos los cuerpos si se elimina la resistencia del aire. Además descubrió que las distancias recorridas en tiempos iguales siguen la proporción 1, 3, 5, 7… (marcas estroboscópicas).",
+          quote: "«En un medio totalmente desprovisto de resistencia, todos los cuerpos caerían con la misma velocidad.» — Dos nuevas ciencias (1638)",
+          actionLabel: "Recrear experimento de Galileo",
+          actionFn: () => {
+            applyEnvironment("vacuum");
+            setObjectFromPreset("A", "steel");
+            setObjectFromPreset("B", "feather");
+            state.h0 = 100;
+            sliderH0.value = 100;
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        },
+        newton: {
+          era: "1643 – 1727 · Revolución Científica",
+          title: "Isaac Newton y la resistencia de fluidos",
+          desc: "En sus Principia Mathematica (1687), Newton formuló la Segunda Ley del Movimiento (F = m·a) y estudió matemáticamente el movimiento en medios resistentes, sentando las bases de la ley cuadrática de arrastre (F_d = ½ρC_dAv²). Esto explica exactamente por qué existe la velocidad terminal cuando el arrastre iguala al peso.",
+          quote: "«El cambio de movimiento es proporcional a la fuerza motriz impresa.» — Philosophiæ Naturalis Principia Mathematica",
+          actionLabel: null
+        },
+        scott: {
+          era: "2 de agosto de 1971 · Misión Apolo 15",
+          title: "David Scott: El martillo y la pluma en la Luna",
+          desc: "Frente a las cámaras de televisión en la superficie lunar (sin atmósfera y con g = 1.62 m/s²), el comandante del Apolo 15 dejó caer simultáneamente un martillo geológico de aluminio y una pluma de halcón. Ambos tocaron el suelo lunar en el mismo instante, confirmando visualmente a Galileo tres siglos después.",
+          quote: "«¿Qué les parece? ¡El señor Galileo tenía razón en sus hallazgos!» — Comandante David Scott",
+          actionLabel: "Recrear Apolo 15",
+          actionFn: () => {
+            applyEnvironment("moon");
+            setObjectFromPreset("A", "hammer");
+            setObjectFromPreset("B", "feather");
+            state.h0 = 20;
+            sliderH0.value = 20;
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        }
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      function createBodyState(presetId, color) {
+        const p = OBJECT_PRESETS[presetId];
+        return {
+          preset: p.id,
+          name: p.name,
+          color,
+          mass: p.mass,
+          area: p.area,
+          cd: p.cd,
+          y: 100,
+          v: 0,
+          a: 9.81,
+          fd: 0,
+          landed: false,
+          landTime: null,
+          landVel: null,
+          strobes: [],
+          nextStrobeT: 0
+        };
+      }
+
+      const state = {
+        mode: "free", // "free" | "challenge"
+        envId: "earth",
+        h0: 100,
+        g: 9.81,
+        rho: 1.225,
+        timeScale: 1.0,
+        showVectors: true,
+        showStrobe: true,
+        showGrid: true,
+        chartMode: "v", // "v" | "y"
+        editingObj: "A", // "A" | "B"
+
+        isRunning: false,
+        isPaused: false,
+        simTime: 0,
+        lastTs: null,
+        rafId: null,
+
+        bodyA: createBodyState("steel", "#2563eb"),
+        bodyB: createBodyState("feather", "#0f766e"),
+
+        samples: [], // { t, yA, vA, yB, vB }
+        history: [],
+
+        // Modo reto
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const btnToggleHistory = document.getElementById("btn-toggle-history");
+      const btnCloseHistory = document.getElementById("btn-close-history");
+      const btnJumpEquations = document.getElementById("btn-jump-equations");
+      const equationsDetails = document.getElementById("equations-details");
+
+      const historyPanel = document.getElementById("history-panel");
+      const scientistTabs = document.querySelectorAll(".scientist-tab");
+      const scientistBody = document.getElementById("scientist-body");
+
+      const challengePanel = document.getElementById("challenge-panel");
+      const challengeTypeLabel = document.getElementById("challenge-type-label");
+      const hitsCountEl = document.getElementById("hits-count");
+      const attemptsCountEl = document.getElementById("attempts-count");
+      const challengePromptEl = document.getElementById("challenge-prompt");
+      const challengeControlsEl = document.getElementById("challenge-controls");
+      const challengeFeedbackEl = document.getElementById("challenge-feedback");
+      const btnNewChallenge = document.getElementById("btn-new-challenge");
+
+      const envBadge = document.getElementById("env-badge");
+      const simClockBadge = document.getElementById("sim-clock-badge");
+
+      const envBtns = document.querySelectorAll(".preset-btn[data-env]");
+      const sliderH0 = document.getElementById("slider-h0");
+      const sliderG = document.getElementById("slider-g");
+      const sliderRho = document.getElementById("slider-rho");
+      const valH0 = document.getElementById("val-h0");
+      const valG = document.getElementById("val-g");
+      const valRho = document.getElementById("val-rho");
+
+      const cfgTabA = document.getElementById("cfg-tab-a");
+      const cfgTabB = document.getElementById("cfg-tab-b");
+      const selectObjPreset = document.getElementById("select-obj-preset");
+      const sliderMass = document.getElementById("slider-mass");
+      const sliderArea = document.getElementById("slider-area");
+      const sliderCd = document.getElementById("slider-cd");
+      const valMass = document.getElementById("val-mass");
+      const valArea = document.getElementById("val-area");
+      const valCd = document.getElementById("val-cd");
+
+      const speedBtns = document.querySelectorAll(".speed-btn");
+      const chkVectors = document.getElementById("chk-vectors");
+      const chkStrobe = document.getElementById("chk-strobe");
+      const chkGrid = document.getElementById("chk-grid");
+
+      const btnDrop = document.getElementById("btn-drop");
+      const btnPause = document.getElementById("btn-pause");
+      const btnReset = document.getElementById("btn-reset");
+
+      const chartBtnV = document.getElementById("chart-btn-v");
+      const chartBtnY = document.getElementById("chart-btn-y");
+
+      const historyTbody = document.getElementById("history-tbody");
+      const btnClearHistory = document.getElementById("btn-clear-history");
+
+      // Telemetría
+      const telEls = {
+        A: {
+          name: document.getElementById("tel-name-a"),
+          status: document.getElementById("tel-status-a"),
+          y: document.getElementById("tel-a-y"),
+          v: document.getElementById("tel-a-v"),
+          a: document.getElementById("tel-a-a"),
+          fd: document.getElementById("tel-a-fd"),
+          vt: document.getElementById("tel-a-vt"),
+          vtUnit: document.getElementById("tel-a-vt-unit")
+        },
+        B: {
+          name: document.getElementById("tel-name-b"),
+          status: document.getElementById("tel-status-b"),
+          y: document.getElementById("tel-b-y"),
+          v: document.getElementById("tel-b-v"),
+          a: document.getElementById("tel-b-a"),
+          fd: document.getElementById("tel-b-fd"),
+          vt: document.getElementById("tel-b-vt"),
+          vtUnit: document.getElementById("tel-b-vt-unit")
+        }
+      };
+
+      /* =========================================================
+         MOTOR FÍSICO (RK4 EXACTO)
+         ========================================================= */
+      function computeDragForce(body, v, rho) {
+        return 0.5 * rho * body.cd * body.area * v * Math.abs(v);
+      }
+
+      function computeAcceleration(body, v, g, rho) {
+        const fd = computeDragForce(body, v, rho);
+        return g - fd / body.mass;
+      }
+
+      function computeTerminalVelocity(body, g, rho) {
+        if (rho <= 0 || body.cd <= 0 || body.area <= 0) return Infinity;
+        return Math.sqrt((2 * body.mass * g) / (rho * body.cd * body.area));
+      }
+
+      function stepBodyRK4(body, dt, g, rho, currentT) {
+        if (body.landed) return;
+
+        const y0 = body.y;
+        const v0 = body.v;
+
+        // k1
+        const a1 = computeAcceleration(body, v0, g, rho);
+        const dy1 = -v0;
+        const dv1 = a1;
+
+        // k2
+        const v2 = v0 + 0.5 * dt * dv1;
+        const a2 = computeAcceleration(body, v2, g, rho);
+        const dy2 = -v2;
+        const dv2 = a2;
+
+        // k3
+        const v3 = v0 + 0.5 * dt * dv2;
+        const a3 = computeAcceleration(body, v3, g, rho);
+        const dy3 = -v3;
+        const dv3 = a3;
+
+        // k4
+        const v4 = v0 + dt * dv3;
+        const a4 = computeAcceleration(body, v4, g, rho);
+        const dy4 = -v4;
+        const dv4 = a4;
+
+        const yNext = y0 + (dt / 6) * (dy1 + 2 * dy2 + 2 * dy3 + dy4);
+        const vNext = v0 + (dt / 6) * (dv1 + 2 * dv2 + 2 * dv3 + dv4);
+
+        if (yNext <= 0) {
+          // Interpolación lineal fina del instante exacto de impacto
+          const frac = y0 > 0 ? y0 / Math.max(1e-9, y0 - yNext) : 0;
+          body.y = 0;
+          body.v = v0 + frac * (vNext - v0);
+          body.fd = computeDragForce(body, body.v, rho);
+          body.a = computeAcceleration(body, body.v, g, rho);
+          body.landed = true;
+          body.landTime = currentT + frac * dt;
+          body.landVel = body.v;
+        } else {
+          body.y = yNext;
+          body.v = vNext;
+          body.fd = computeDragForce(body, body.v, rho);
+          body.a = computeAcceleration(body, body.v, g, rho);
+
+          // Marcas estroboscópicas de Galileo a intervalos regulares
+          const strobeStep = getStrobeInterval();
+          if (currentT + dt >= body.nextStrobeT) {
+            body.strobes.push(body.y);
+            body.nextStrobeT += strobeStep;
+          }
+        }
+      }
+
+      function getStrobeInterval() {
+        const tApprox = Math.sqrt((2 * state.h0) / Math.max(0.5, state.g));
+        return Math.max(0.2, Math.min(1.0, tApprox / 9));
+      }
+
+      /* =========================================================
+         CONFIGURACIÓN DE CANVAS HiDPI
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+        chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawSim();
+        drawChart();
+      }
+
+      /* =========================================================
+         DIBUJO DEL LIENZO DE SIMULACIÓN (DOBLE CARRIL)
+         ========================================================= */
+      function drawSim() {
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        const pad = { left: 64, right: 24, top: 34, bottom: 58 };
+        const plotH = Math.max(40, h - pad.top - pad.bottom);
+        const groundY = h - pad.bottom;
+
+        const yToPx = (yMeters) => groundY - (yMeters / state.h0) * plotH;
+
+        // 1. Fondo tematizado según el entorno
+        drawEnvironmentBackground(simCtx, w, h, groundY);
+
+        // 2. Cuadrícula y regla graduada de altura
+        const tickCount = 5;
+        const stepM = state.h0 / tickCount;
+        simCtx.save();
+        for (let i = 0; i <= tickCount; i++) {
+          const ym = i * stepM;
+          const py = yToPx(ym);
+
+          if (state.showGrid && i > 0) {
+            simCtx.strokeStyle = state.envId === "vacuum" || state.envId === "moon"
+              ? "rgba(255,255,255,0.12)"
+              : "rgba(100,116,139,0.18)";
+            simCtx.lineWidth = 1;
+            simCtx.beginPath();
+            simCtx.moveTo(pad.left, py);
+            simCtx.lineTo(w - pad.right, py);
+            simCtx.stroke();
+          }
+
+          // Marca en regla lateral
+          simCtx.strokeStyle = state.envId === "vacuum" || state.envId === "moon" ? "#94a3b8" : "#64748b";
+          simCtx.lineWidth = 1.2;
+          simCtx.beginPath();
+          simCtx.moveTo(pad.left - 6, py);
+          simCtx.lineTo(pad.left, py);
+          simCtx.stroke();
+
+          simCtx.fillStyle = state.envId === "vacuum" || state.envId === "moon" ? "#cbd5e1" : "#475569";
+          simCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "right";
+          simCtx.textBaseline = "middle";
+          simCtx.fillText(`${Math.round(ym)} m`, pad.left - 10, py);
+        }
+
+        // Eje vertical de la regla
+        simCtx.strokeStyle = state.envId === "vacuum" || state.envId === "moon" ? "#64748b" : "#94a3b8";
+        simCtx.lineWidth = 1.5;
+        simCtx.beginPath();
+        simCtx.moveTo(pad.left, pad.top);
+        simCtx.lineTo(pad.left, groundY);
+        simCtx.stroke();
+        simCtx.restore();
+
+        // 3. Separador sutil entre Carril A y Carril B
+        const laneAreaW = w - pad.left - pad.right;
+        const midX = pad.left + laneAreaW / 2;
+        const laneAX = pad.left + laneAreaW * 0.27;
+        const laneBX = pad.left + laneAreaW * 0.73;
+
+        simCtx.save();
+        simCtx.setLineDash([4, 6]);
+        simCtx.strokeStyle = state.envId === "vacuum" || state.envId === "moon"
+          ? "rgba(255,255,255,0.18)"
+          : "rgba(100,116,139,0.25)";
+        simCtx.beginPath();
+        simCtx.moveTo(midX, pad.top);
+        simCtx.lineTo(midX, groundY);
+        simCtx.stroke();
+        simCtx.restore();
+
+        // Etiquetas superiores de carriles
+        simCtx.save();
+        simCtx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.fillStyle = state.envId === "vacuum" || state.envId === "moon" ? "#93c5fd" : "#1e3a8a";
+        simCtx.fillText(`Carril A · ${state.bodyA.name}`, laneAX, 18);
+        simCtx.fillStyle = state.envId === "vacuum" || state.envId === "moon" ? "#5eead4" : "#0f766e";
+        simCtx.fillText(`Carril B · ${state.bodyB.name}`, laneBX, 18);
+        simCtx.restore();
+
+        // 4. Marcas estroboscópicas de Galileo
+        if (state.showStrobe) {
+          drawStrobeMarks(simCtx, laneAX, state.bodyA, yToPx);
+          drawStrobeMarks(simCtx, laneBX, state.bodyB, yToPx);
+        }
+
+        // 5. Dibujo de Objeto A y Objeto B
+        const pyA = yToPx(state.bodyA.y);
+        const pyB = yToPx(state.bodyB.y);
+
+        drawBodyIcon(simCtx, laneAX, pyA, state.bodyA);
+        drawBodyIcon(simCtx, laneBX, pyB, state.bodyB);
+
+        // 6. Vectores de fuerza (Peso P y Arrastre Fd)
+        if (state.showVectors) {
+          drawForceVectors(simCtx, laneAX, pyA, state.bodyA);
+          drawForceVectors(simCtx, laneBX, pyB, state.bodyB);
+        }
+
+        // 7. Indicadores de impacto en el suelo
+        drawImpactSummary(simCtx, laneAX, laneBX, midX, groundY, h);
+      }
+
+      function drawEnvironmentBackground(ctx, w, h, groundY) {
+        const grad = ctx.createLinearGradient(0, 0, 0, groundY);
+        if (state.envId === "vacuum") {
+          grad.addColorStop(0, "#0f172a");
+          grad.addColorStop(1, "#1e293b");
+        } else if (state.envId === "moon") {
+          grad.addColorStop(0, "#111827");
+          grad.addColorStop(1, "#1f2937");
+        } else if (state.envId === "mars") {
+          grad.addColorStop(0, "#fff7ed");
+          grad.addColorStop(1, "#ffedd5");
+        } else if (state.envId === "water") {
+          grad.addColorStop(0, "#e0f2fe");
+          grad.addColorStop(1, "#bae6fd");
+        } else {
+          // Aire Tierra
+          grad.addColorStop(0, "#eff6ff");
+          grad.addColorStop(1, "#ffffff");
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, groundY);
+
+        // Suelo
+        if (state.envId === "moon") {
+          ctx.fillStyle = "#4b5563";
+        } else if (state.envId === "mars") {
+          ctx.fillStyle = "#c2410c";
+        } else if (state.envId === "vacuum") {
+          ctx.fillStyle = "#334155";
+        } else if (state.envId === "water") {
+          ctx.fillStyle = "#0369a1";
+        } else {
+          ctx.fillStyle = "#cbd5e1";
+        }
+        ctx.fillRect(0, groundY, w, h - groundY);
+
+        // Línea de superficie
+        ctx.strokeStyle = state.envId === "vacuum" || state.envId === "moon" ? "#94a3b8" : "#64748b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(w, groundY);
+        ctx.stroke();
+      }
+
+      function drawStrobeMarks(ctx, cx, body, yToPx) {
+        ctx.save();
+        ctx.fillStyle = body.color;
+        ctx.globalAlpha = 0.4;
+        for (const ym of body.strobes) {
+          const py = yToPx(ym);
+          ctx.beginPath();
+          ctx.arc(cx, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawBodyIcon(ctx, cx, cy, body) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        if (body.preset === "steel" || body.preset === "custom") {
+          const r = body.preset === "steel" ? 13 : 12;
+          const grad = ctx.createRadialGradient(-4, -4, 2, 0, 0, r);
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.35, body.color);
+          grad.addColorStop(1, "#0f172a");
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+        } else if (body.preset === "feather") {
+          // Pluma estilizada
+          ctx.rotate(-0.35);
+          ctx.beginPath();
+          ctx.moveTo(-16, 4);
+          ctx.quadraticCurveTo(0, -10, 17, -2);
+          ctx.quadraticCurveTo(2, 8, -16, 4);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fill();
+          ctx.strokeStyle = body.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // Raquis central
+          ctx.beginPath();
+          ctx.moveTo(-18, 5);
+          ctx.lineTo(16, -2);
+          ctx.strokeStyle = body.color;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else if (body.preset === "basketball") {
+          const r = 14;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fillStyle = "#ea580c";
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = "#7c2d12";
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-r, 0);
+          ctx.lineTo(r, 0);
+          ctx.moveTo(0, -r);
+          ctx.lineTo(0, r);
+          ctx.strokeStyle = "#431407";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        } else if (body.preset === "hammer") {
+          // Mango
+          ctx.fillStyle = "#b45309";
+          ctx.fillRect(-3, -2, 6, 17);
+          // Cabeza metálica
+          ctx.fillStyle = "#475569";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1;
+          ctx.fillRect(-13, -11, 26, 10);
+          ctx.strokeRect(-13, -11, 26, 10);
+        } else if (body.preset === "skydiver") {
+          // Cúpula del paracaídas
+          ctx.beginPath();
+          ctx.arc(0, -16, 18, Math.PI, 0);
+          ctx.closePath();
+          ctx.fillStyle = body.color;
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          // Cuerdas
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-16, -16);
+          ctx.lineTo(0, 2);
+          ctx.moveTo(16, -16);
+          ctx.lineTo(0, 2);
+          ctx.moveTo(0, -16);
+          ctx.lineTo(0, 2);
+          ctx.stroke();
+          // Paracaidista
+          ctx.beginPath();
+          ctx.arc(0, 4, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#1e293b";
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawForceVectors(ctx, cx, cy, body) {
+        const weight = body.mass * state.g;
+        const fd = body.fd;
+
+        // Longitud normalizada (máximo 52px para el peso)
+        const baseLen = 46;
+        const fdLen = weight > 0 ? Math.min(baseLen * 1.15, (fd / weight) * baseLen) : 0;
+
+        // Flecha de Peso hacia abajo (rojo)
+        drawArrow(ctx, cx + 22, cy, cx + 22, cy + baseLen, "#dc2626");
+        ctx.save();
+        ctx.font = "bold 10px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillStyle = state.envId === "vacuum" || state.envId === "moon" ? "#fca5a5" : "#b91c1c";
+        ctx.textAlign = "left";
+        ctx.fillText(`P=${formatForce(weight)}`, cx + 28, cy + baseLen - 4);
+
+        // Flecha de Arrastre hacia arriba (azul/cian)
+        if (fdLen > 3) {
+          drawArrow(ctx, cx + 22, cy, cx + 22, cy - fdLen, "#0284c7");
+          ctx.fillStyle = state.envId === "vacuum" || state.envId === "moon" ? "#7dd3fc" : "#0369a1";
+          ctx.fillText(`Fd=${formatForce(fd)}`, cx + 28, cy - fdLen + 4);
+        }
+
+        // Etiqueta de Velocidad Terminal cuando Fd >= 98.5% del Peso
+        if (state.rho > 0 && !body.landed && weight > 0 && fd / weight >= 0.985) {
+          ctx.fillStyle = "#16a34a";
+          ctx.fillRect(cx - 56, cy - 36, 112, 18);
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("Velocidad Terminal", cx, cy - 27);
+        }
+        ctx.restore();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color) {
+        const head = 6;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawImpactSummary(ctx, laneAX, laneBX, midX, groundY, h) {
+        const textColor = state.envId === "earth" ? "#0f172a" : "#ffffff";
+        ctx.save();
+        ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = textColor;
+
+        if (state.bodyA.landed) {
+          ctx.fillText(
+            `A: t = ${state.bodyA.landTime.toFixed(2)} s · v = ${state.bodyA.landVel.toFixed(1)} m/s`,
+            laneAX,
+            groundY + 22
+          );
+        }
+        if (state.bodyB.landed) {
+          ctx.fillText(
+            `B: t = ${state.bodyB.landTime.toFixed(2)} s · v = ${state.bodyB.landVel.toFixed(1)} m/s`,
+            laneBX,
+            groundY + 22
+          );
+        }
+        if (state.bodyA.landed && state.bodyB.landed) {
+          const dt = Math.abs(state.bodyA.landTime - state.bodyB.landTime);
+          ctx.fillStyle = state.envId === "earth" ? "#1e3a8a" : "#fde047";
+          ctx.fillText(
+            dt < 0.01 ? "Empate simultáneo (Δt = 0.00 s)" : `Diferencia de llegada: Δt = ${dt.toFixed(2)} s`,
+            midX,
+            groundY + 42
+          );
+        }
+        ctx.restore();
+      }
+
+      function formatForce(val) {
+        if (val < 1) return `${val.toFixed(3)}N`;
+        if (val < 100) return `${val.toFixed(1)}N`;
+        return `${Math.round(val)}N`;
+      }
+
+      /* =========================================================
+         DIBUJO DE LA GRÁFICA EN TIEMPO REAL
+         ========================================================= */
+      function drawChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        const pad = { left: 52, right: 20, top: 20, bottom: 32 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        // Determinar escalas dinámicas
+        let maxT = Math.max(3, state.simTime * 1.05);
+        let maxVal = state.chartMode === "y" ? state.h0 : 20;
+
+        if (state.chartMode === "v") {
+          for (const s of state.samples) {
+            maxVal = Math.max(maxVal, s.vA, s.vB);
+          }
+          maxVal = Math.ceil((maxVal * 1.15) / 5) * 5;
+        }
+
+        // Cuadrícula y ejes
+        chartCtx.strokeStyle = "#e2e8f0";
+        chartCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (plotH * i) / 4;
+          chartCtx.beginPath();
+          chartCtx.moveTo(pad.left, y);
+          chartCtx.lineTo(w - pad.right, y);
+          chartCtx.stroke();
+
+          const valLabel = maxVal * (1 - i / 4);
+          chartCtx.fillStyle = "#64748b";
+          chartCtx.font = "10px -apple-system, BlinkMacSystemFont, sans-serif";
+          chartCtx.textAlign = "right";
+          chartCtx.textBaseline = "middle";
+          chartCtx.fillText(valLabel.toFixed(0), pad.left - 8, y);
+        }
+
+        // Ejes principales
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.lineWidth = 1.4;
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        // Etiquetas de ejes
+        chartCtx.fillStyle = "#475569";
+        chartCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        chartCtx.textAlign = "center";
+        chartCtx.fillText(`Tiempo t (0 – ${maxT.toFixed(1)} s)`, pad.left + plotW / 2, h - 10);
+
+        chartCtx.save();
+        chartCtx.translate(14, pad.top + plotH / 2);
+        chartCtx.rotate(-Math.PI / 2);
+        chartCtx.fillText(state.chartMode === "v" ? "Velocidad (m/s)" : "Altura (m)", 0, 0);
+        chartCtx.restore();
+
+        // Trazar curvas de A y B
+        if (state.samples.length > 1) {
+          plotSeries(chartCtx, state.samples, "A", maxT, maxVal, pad, plotW, plotH, "#2563eb");
+          plotSeries(chartCtx, state.samples, "B", maxT, maxVal, pad, plotW, plotH, "#0f766e");
+        }
+
+        // Leyenda
+        chartCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        chartCtx.textAlign = "right";
+        chartCtx.fillStyle = "#2563eb";
+        chartCtx.fillText("— Objeto A", w - pad.right - 85, pad.top + 10);
+        chartCtx.fillStyle = "#0f766e";
+        chartCtx.fillText("— Objeto B", w - pad.right, pad.top + 10);
+      }
+
+      function plotSeries(ctx, samples, which, maxT, maxVal, pad, plotW, plotH, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        let started = false;
+        for (const s of samples) {
+          const val = state.chartMode === "v" ? (which === "A" ? s.vA : s.vB) : (which === "A" ? s.yA : s.yB);
+          const px = pad.left + (s.t / maxT) * plotW;
+          const py = pad.top + plotH - (val / Math.max(1e-6, maxVal)) * plotH;
+          if (!started) {
+            ctx.moveTo(px, py);
+            started = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* =========================================================
+         TELEMETRÍA E HISTORIAL
+         ========================================================= */
+      function updateTelemetryUI() {
+        simClockBadge.textContent = `t = ${state.simTime.toFixed(2)} s`;
+
+        [["A", state.bodyA], ["B", state.bodyB]].forEach(([key, body]) => {
+          const el = telEls[key];
+          el.name.textContent = body.name;
+          el.y.textContent = body.y.toFixed(1);
+          el.v.textContent = body.v.toFixed(2);
+          el.a.textContent = body.a.toFixed(2);
+          el.fd.textContent = body.fd < 10 ? body.fd.toFixed(3) : body.fd.toFixed(1);
+
+          const vt = computeTerminalVelocity(body, state.g, state.rho);
+          if (!isFinite(vt)) {
+            el.vt.textContent = "∞ (Vacío)";
+            el.vtUnit.textContent = "";
+          } else {
+            el.vt.textContent = vt.toFixed(2);
+            el.vtUnit.textContent = "m/s";
+          }
+
+          if (body.landed) {
+            el.status.textContent = `Impacto: ${body.landTime.toFixed(2)} s`;
+            el.status.style.color = "#16a34a";
+          } else if (state.isRunning) {
+            el.status.textContent = "Cayendo…";
+            el.status.style.color = "#2563eb";
+          } else {
+            el.status.textContent = "Listo";
+            el.status.style.color = "#64748b";
+          }
+        });
+      }
+
+      function renderHistoryTable() {
+        if (state.history.length === 0) {
+          historyTbody.innerHTML =
+            '<tr class="empty-row"><td colspan="10">Aún no se han completado ensayos. Pulsa "Soltar Objetos" para registrar resultados.</td></tr>';
+          return;
+        }
+        historyTbody.innerHTML = state.history
+          .map(
+            (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.envName}</td>
+            <td>${r.h0}</td>
+            <td>${r.nameA}</td>
+            <td>${r.tA.toFixed(2)}</td>
+            <td>${r.vA.toFixed(1)}</td>
+            <td>${r.nameB}</td>
+            <td>${r.tB.toFixed(2)}</td>
+            <td>${r.vB.toFixed(1)}</td>
+            <td><strong>${r.dt.toFixed(2)}</strong></td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      /* =========================================================
+         BUCLE DE SIMULACIÓN
+         ========================================================= */
+      function stopAnimation() {
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        state.isRunning = false;
+        state.isPaused = false;
+        btnPause.disabled = true;
+        btnPause.textContent = "Pausar";
+      }
+
+      function resetSimulation() {
+        stopAnimation();
+        state.simTime = 0;
+        [state.bodyA, state.bodyB].forEach((b) => {
+          b.y = state.h0;
+          b.v = 0;
+          b.a = state.g;
+          b.fd = 0;
+          b.landed = false;
+          b.landTime = null;
+          b.landVel = null;
+          b.strobes = [state.h0];
+          b.nextStrobeT = getStrobeInterval();
+        });
+        state.samples = [{ t: 0, yA: state.h0, vA: 0, yB: state.h0, vB: 0 }];
+        updateTelemetryUI();
+        drawSim();
+        drawChart();
+      }
+
+      function startSimulation() {
+        resetSimulation();
+        state.isRunning = true;
+        state.isPaused = false;
+        state.lastTs = null;
+        btnPause.disabled = false;
+        btnPause.textContent = "Pausar";
+        state.rafId = requestAnimationFrame(stepLoop);
+      }
+
+      function stepLoop(ts) {
+        if (!state.isRunning || state.isPaused) return;
+        if (state.lastTs === null) state.lastTs = ts;
+
+        const dtReal = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+        const dtSim = dtReal * state.timeScale;
+
+        // Sub-pasos finos para máxima estabilidad incluso en agua (rho=1000) o plumas muy ligeras
+        const subSteps = 20;
+        const subDt = dtSim / subSteps;
+        for (let i = 0; i < subSteps; i++) {
+          stepBodyRK4(state.bodyA, subDt, state.g, state.rho, state.simTime);
+          stepBodyRK4(state.bodyB, subDt, state.g, state.rho, state.simTime);
+          state.simTime += subDt;
+          if (state.bodyA.landed && state.bodyB.landed) break;
+        }
+
+        state.samples.push({
+          t: state.simTime,
+          yA: state.bodyA.y,
+          vA: state.bodyA.v,
+          yB: state.bodyB.y,
+          vB: state.bodyB.v
+        });
+
+        updateTelemetryUI();
+        drawSim();
+        drawChart();
+
+        if (state.bodyA.landed && state.bodyB.landed) {
+          stopAnimation();
+          const envName = ENVIRONMENTS[state.envId]?.name || "Personalizado";
+          state.history.push({
+            envName,
+            h0: state.h0,
+            nameA: state.bodyA.name,
+            tA: state.bodyA.landTime,
+            vA: state.bodyA.landVel,
+            nameB: state.bodyB.name,
+            tB: state.bodyB.landTime,
+            vB: state.bodyB.landVel,
+            dt: Math.abs(state.bodyA.landTime - state.bodyB.landTime)
+          });
+          renderHistoryTable();
+
+          if (state.mode === "challenge" && state.challenge && !state.challenge.resolved) {
+            evaluateChallengeOnDrop();
+          }
+          return;
+        }
+
+        state.rafId = requestAnimationFrame(stepLoop);
+      }
+
+      /* =========================================================
+         RINCÓN HISTÓRICO
+         ========================================================= */
+      function renderScientist(key) {
+        const s = SCIENTISTS[key];
+        scientistTabs.forEach((t) => t.classList.toggle("active", t.dataset.scientist === key));
+
+        scientistBody.innerHTML = `
+          <div>
+            <div class="scientist-meta">${s.era}</div>
+            <div class="scientist-title">${s.title}</div>
+            <p class="scientist-desc">${s.desc}</p>
+            <div class="scientist-quote">${s.quote}</div>
+          </div>
+          ${s.actionLabel ? `<button id="btn-scientist-action" class="btn btn-primary" style="grid-column:auto;white-space:nowrap;">${s.actionLabel}</button>` : ""}
+        `;
+
+        const actionBtn = document.getElementById("btn-scientist-action");
+        if (actionBtn && s.actionFn) {
+          actionBtn.addEventListener("click", s.actionFn);
+        }
+      }
+
+      /* =========================================================
+         MODO RETO (3 TIPOS DE DESAFÍOS)
+         ========================================================= */
+      function generateChallenge() {
+        const type = Math.floor(Math.random() * 3) + 1;
+        challengeFeedbackEl.className = "challenge-feedback";
+
+        if (type === 1) {
+          // Tipo 1: Predecir quién llega primero o si empatan
+          const useVacuum = Math.random() < 0.45;
+          applyEnvironment(useVacuum ? (Math.random() < 0.5 ? "vacuum" : "moon") : "earth");
+          const presets = ["steel", "feather", "basketball", "hammer", "skydiver"];
+          const pA = presets[Math.floor(Math.random() * presets.length)];
+          let pB = presets[Math.floor(Math.random() * presets.length)];
+          while (pB === pA) pB = presets[Math.floor(Math.random() * presets.length)];
+
+          setObjectFromPreset("A", pA);
+          setObjectFromPreset("B", pB);
+          state.h0 = 80;
+          sliderH0.value = 80;
+          syncControlsUI();
+          resetSimulation();
+
+          state.challenge = { type: 1, prediction: null, resolved: false };
+          challengeTypeLabel.textContent = "Predicción de llegada";
+          challengePromptEl.textContent = `En ${ENVIRONMENTS[state.envId].name}, soltaremos "${state.bodyA.name}" (A) y "${state.bodyB.name}" (B) desde ${state.h0} m. ¿Cuál llegará primero al suelo?`;
+          challengeControlsEl.innerHTML = `
+            <button class="btn btn-outline ch-pred-btn" data-pred="A">Gana Objeto A</button>
+            <button class="btn btn-outline ch-pred-btn" data-pred="B">Gana Objeto B</button>
+            <button class="btn btn-outline ch-pred-btn" data-pred="tie">Empatan</button>
+          `;
+          challengeFeedbackEl.textContent = "Elige tu predicción y luego pulsa 'Soltar Objetos' para comprobarlo.";
+
+          document.querySelectorAll(".ch-pred-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.challenge.prediction = btn.dataset.pred;
+              document.querySelectorAll(".ch-pred-btn").forEach((b) => {
+                b.style.background = b === btn ? "#2563eb" : "#ffffff";
+                b.style.color = b === btn ? "#ffffff" : "#1e3a8a";
+              });
+              challengeFeedbackEl.textContent = "Predicción registrada. ¡Ahora pulsa 'Soltar Objetos'!";
+            });
+          });
+        } else if (type === 2) {
+          // Tipo 2: Igualar velocidad terminal de B con A en aire
+          applyEnvironment("earth");
+          setObjectFromPreset("A", "basketball");
+          setObjectFromPreset("B", "custom");
+          state.bodyB.mass = 4.0;
+          state.bodyB.area = 0.02;
+          state.bodyB.cd = 0.50;
+          state.h0 = 200;
+          sliderH0.value = 200;
+          state.editingObj = "B";
+          syncControlsUI();
+          resetSimulation();
+
+          const targetVt = computeTerminalVelocity(state.bodyA, state.g, state.rho);
+          state.challenge = { type: 2, targetVt, resolved: false };
+          challengeTypeLabel.textContent = "Igualar Velocidad Terminal";
+          challengePromptEl.textContent = `Ajusta la masa o el área transversal del Objeto B (en la pestaña Objeto B) para que su velocidad terminal teórica sea igual a la del Objeto A (${targetVt.toFixed(2)} m/s, tolerancia ±1.5 m/s).`;
+          challengeControlsEl.innerHTML = `<button id="btn-verify-vt" class="btn btn-primary" style="grid-column:auto;">Comprobar Velocidad Terminal</button>`;
+          challengeFeedbackEl.textContent = "Modifica los sliders de Objeto B y pulsa 'Comprobar Velocidad Terminal'.";
+
+          document.getElementById("btn-verify-vt").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            state.attempts += 1;
+            const vtB = computeTerminalVelocity(state.bodyB, state.g, state.rho);
+            const diff = Math.abs(vtB - state.challenge.targetVt);
+            if (diff <= 1.5) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Correcto! vₜ(B) = ${vtB.toFixed(2)} m/s coincide con vₜ(A) = ${state.challenge.targetVt.toFixed(2)} m/s. Pulsa 'Soltar Objetos' para verlos caer a la par.`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Tu vₜ(B) actual es ${vtB.toFixed(2)} m/s (objetivo: ${state.challenge.targetVt.toFixed(2)} m/s). Recuerda: vₜ = √(2mg / ρCdA).`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        } else {
+          // Tipo 3: Calcular tiempo de caída en el vacío
+          const useMoon = Math.random() < 0.4;
+          applyEnvironment(useMoon ? "moon" : "vacuum");
+          setObjectFromPreset("A", "steel");
+          setObjectFromPreset("B", "feather");
+          const heights = [20, 45, 80, 125, 180, 245];
+          state.h0 = heights[Math.floor(Math.random() * heights.length)];
+          sliderH0.value = state.h0;
+          syncControlsUI();
+          resetSimulation();
+
+          const exactT = Math.sqrt((2 * state.h0) / state.g);
+          state.challenge = { type: 3, exactT, resolved: false };
+          challengeTypeLabel.textContent = "Cálculo en el Vacío";
+          challengePromptEl.textContent = `En ${ENVIRONMENTS[state.envId].name} (g = ${state.g.toFixed(2)} m/s², sin aire), ¿cuántos segundos tardarán en caer los objetos desde h₀ = ${state.h0} m? Usa t = √(2h₀/g).`;
+          challengeControlsEl.innerHTML = `
+            <input id="input-ch-time" class="challenge-input" type="number" step="0.01" placeholder="Ej. 4.52 s" />
+            <button id="btn-verify-time" class="btn btn-primary" style="grid-column:auto;">Verificar y Soltar</button>
+          `;
+          challengeFeedbackEl.textContent = "Ingresa tu cálculo en segundos (tolerancia ±0.20 s) y pulsa 'Verificar y Soltar'.";
+
+          document.getElementById("btn-verify-time").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            const val = parseFloat(document.getElementById("input-ch-time").value);
+            if (isNaN(val) || val <= 0) {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = "Por favor, escribe un número válido mayor que 0.";
+              return;
+            }
+            state.attempts += 1;
+            const diff = Math.abs(val - state.challenge.exactT);
+            if (diff <= 0.2) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Excelente cálculo! El tiempo teórico es ${state.challenge.exactT.toFixed(2)} s. Observa la simulación para confirmarlo.`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Tu respuesta (${val.toFixed(2)} s) está alejada del valor teórico (${state.challenge.exactT.toFixed(2)} s). Revisa t = √(2·${state.h0}/${state.g.toFixed(2)}).`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+            startSimulation();
+          });
+        }
+      }
+
+      function evaluateChallengeOnDrop() {
+        if (state.challenge.type !== 1) return;
+        if (!state.challenge.prediction) {
+          challengeFeedbackEl.className = "challenge-feedback miss";
+          challengeFeedbackEl.textContent = "Primero selecciona una predicción (Gana A, Gana B o Empatan) antes de soltar.";
+          return;
+        }
+        state.attempts += 1;
+        state.challenge.resolved = true;
+
+        const dt = state.bodyA.landTime - state.bodyB.landTime;
+        const actual = Math.abs(dt) < 0.05 ? "tie" : dt < 0 ? "A" : "B";
+
+        if (state.challenge.prediction === actual) {
+          state.hits += 1;
+          challengeFeedbackEl.className = "challenge-feedback hit";
+          challengeFeedbackEl.textContent =
+            actual === "tie"
+              ? "¡Acertaste! Al no haber resistencia del aire, ambos caen exactamente al mismo tiempo (Principio de Galileo)."
+              : `¡Acertaste! El Objeto ${actual} llegó primero gracias a su mayor relación peso/arrastre.`;
+        } else {
+          challengeFeedbackEl.className = "challenge-feedback miss";
+          challengeFeedbackEl.textContent =
+            actual === "tie"
+              ? "En realidad empataron: sin atmósfera (ρ = 0), la masa y la forma no afectan el tiempo de caída."
+              : `En realidad llegó primero el Objeto ${actual} (t_A = ${state.bodyA.landTime.toFixed(2)} s vs t_B = ${state.bodyB.landTime.toFixed(2)} s).`;
+        }
+        hitsCountEl.textContent = state.hits;
+        attemptsCountEl.textContent = state.attempts;
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE CONTROLES
+         ========================================================= */
+      function applyEnvironment(envId) {
+        const env = ENVIRONMENTS[envId];
+        if (!env) return;
+        state.envId = envId;
+        state.g = env.g;
+        state.rho = env.rho;
+        sliderG.value = env.g;
+        sliderRho.value = Math.min(5, env.rho);
+        syncControlsUI();
+      }
+
+      function setObjectFromPreset(which, presetId) {
+        const p = OBJECT_PRESETS[presetId];
+        if (!p) return;
+        const body = which === "A" ? state.bodyA : state.bodyB;
+        body.preset = p.id;
+        body.name = p.name;
+        body.mass = p.mass;
+        body.area = p.area;
+        body.cd = p.cd;
+      }
+
+      function syncControlsUI() {
+        valH0.textContent = `${state.h0} m`;
+        valG.textContent = `${state.g.toFixed(2)} m/s²`;
+        valRho.textContent = state.rho >= 10 ? `${state.rho.toFixed(0)} kg/m³` : `${state.rho.toFixed(3)} kg/m³`;
+
+        envBtns.forEach((b) => b.classList.toggle("active", b.dataset.env === state.envId));
+        const envName = ENVIRONMENTS[state.envId]?.name || "Entorno personalizado";
+        envBadge.textContent = `${envName} · ρ = ${valRho.textContent}`;
+
+        // Pestañas A/B
+        cfgTabA.className = "obj-tab" + (state.editingObj === "A" ? " active-a" : "");
+        cfgTabB.className = "obj-tab" + (state.editingObj === "B" ? " active-b" : "");
+
+        const body = state.editingObj === "A" ? state.bodyA : state.bodyB;
+        selectObjPreset.value = body.preset;
+        sliderMass.value = body.mass;
+        sliderArea.value = body.area;
+        sliderCd.value = body.cd;
+
+        valMass.textContent = body.mass < 0.1 ? `${body.mass.toFixed(3)} kg` : `${body.mass.toFixed(2)} kg`;
+        valArea.textContent = body.area < 0.1 ? `${body.area.toFixed(3)} m²` : `${body.area.toFixed(2)} m²`;
+        valCd.textContent = body.cd.toFixed(2);
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => {
+        state.mode = "free";
+        tabFree.classList.add("active");
+        tabChallenge.classList.remove("active");
+        challengePanel.classList.remove("visible");
+      });
+
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengePanel.classList.add("visible");
+        generateChallenge();
+      });
+
+      btnNewChallenge.addEventListener("click", generateChallenge);
+
+      btnToggleHistory.addEventListener("click", () => {
+        const open = historyPanel.classList.toggle("visible");
+        btnToggleHistory.classList.toggle("active", open);
+        btnToggleHistory.setAttribute("aria-expanded", String(open));
+      });
+
+      btnCloseHistory.addEventListener("click", () => {
+        historyPanel.classList.remove("visible");
+        btnToggleHistory.classList.remove("active");
+        btnToggleHistory.setAttribute("aria-expanded", "false");
+      });
+
+      btnJumpEquations.addEventListener("click", () => {
+        equationsDetails.open = true;
+        equationsDetails.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      scientistTabs.forEach((tab) => {
+        tab.addEventListener("click", () => renderScientist(tab.dataset.scientist));
+      });
+
+      envBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyEnvironment(btn.dataset.env);
+          resetSimulation();
+        });
+      });
+
+      sliderH0.addEventListener("input", () => {
+        state.h0 = parseInt(sliderH0.value, 10);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderG.addEventListener("input", () => {
+        state.g = parseFloat(sliderG.value);
+        state.envId = "custom";
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderRho.addEventListener("input", () => {
+        state.rho = parseFloat(sliderRho.value);
+        state.envId = state.rho === 0 ? "vacuum" : "custom";
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      cfgTabA.addEventListener("click", () => {
+        state.editingObj = "A";
+        syncControlsUI();
+      });
+
+      cfgTabB.addEventListener("click", () => {
+        state.editingObj = "B";
+        syncControlsUI();
+      });
+
+      selectObjPreset.addEventListener("change", () => {
+        setObjectFromPreset(state.editingObj, selectObjPreset.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      function onObjParamSlider() {
+        const body = state.editingObj === "A" ? state.bodyA : state.bodyB;
+        body.mass = parseFloat(sliderMass.value);
+        body.area = parseFloat(sliderArea.value);
+        body.cd = parseFloat(sliderCd.value);
+        syncControlsUI();
+        if (!state.isRunning) resetSimulation();
+      }
+
+      sliderMass.addEventListener("input", onObjParamSlider);
+      sliderArea.addEventListener("input", onObjParamSlider);
+      sliderCd.addEventListener("input", onObjParamSlider);
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.timeScale = parseFloat(btn.dataset.speed);
+          speedBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      chkVectors.addEventListener("change", () => {
+        state.showVectors = chkVectors.checked;
+        drawSim();
+      });
+
+      chkStrobe.addEventListener("change", () => {
+        state.showStrobe = chkStrobe.checked;
+        drawSim();
+      });
+
+      chkGrid.addEventListener("change", () => {
+        state.showGrid = chkGrid.checked;
+        drawSim();
+      });
+
+      chartBtnV.addEventListener("click", () => {
+        state.chartMode = "v";
+        chartBtnV.classList.add("active");
+        chartBtnY.classList.remove("active");
+        drawChart();
+      });
+
+      chartBtnY.addEventListener("click", () => {
+        state.chartMode = "y";
+        chartBtnY.classList.add("active");
+        chartBtnV.classList.remove("active");
+        drawChart();
+      });
+
+      btnDrop.addEventListener("click", startSimulation);
+
+      btnPause.addEventListener("click", () => {
+        if (!state.isRunning) return;
+        state.isPaused = !state.isPaused;
+        btnPause.textContent = state.isPaused ? "Reanudar" : "Pausar";
+        if (!state.isPaused) {
+          state.lastTs = null;
+          state.rafId = requestAnimationFrame(stepLoop);
+        }
+      });
+
+      btnReset.addEventListener("click", resetSimulation);
+
+      btnClearHistory.addEventListener("click", () => {
+        state.history = [];
+        renderHistoryTable();
+      });
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        renderScientist("aristoteles");
+        syncControlsUI();
+        resetSimulation();
+        resizeCanvases();
+      });
+    })();
+  </script>
+</body>
+</html>

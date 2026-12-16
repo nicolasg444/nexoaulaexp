@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Péndulo Simple y Conservación de Energía</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta académica azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --navy: #1e40af;
+      --navy-dark: #1e3a8a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #3b82f6;
+      --primary-soft: #eff6ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #334155;
+      --text-strong: #0f172a;
+      --muted: #64748b;
+
+      /* Acentos físicos */
+      --ec-color: #16a34a;
+      --ep-color: #2563eb;
+      --et-color: #ea580c;
+      --em-color: #0f172a;
+      --pend-b: #7c3aed;
+      --pend-b-soft: #f5f3ff;
+      --danger: #dc2626;
+      --success-bg: #f0fdf4;
+      --warning-bg: #fff7ed;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 0.45rem 0.82rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .header-btn.active {
+      background: var(--primary-light);
+      border-color: #93c5fd;
+    }
+
+    /* =========================================================
+       CONTENEDOR PRINCIPAL Y TARJETAS
+       ========================================================= */
+    main {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       RINCÓN HISTÓRICO
+       ========================================================= */
+    .history-panel {
+      display: none;
+      overflow: hidden;
+      border-color: #bfdbfe;
+    }
+
+    .history-panel.visible {
+      display: block;
+    }
+
+    .history-panel-header {
+      background: linear-gradient(90deg, #eff6ff, #f8fafc);
+      padding: 0.8rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .history-panel-header h2 {
+      font-size: 0.98rem;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .scientist-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.85rem 1.15rem 0;
+    }
+
+    .scientist-tab {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .scientist-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .scientist-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .scientist-body {
+      padding: 1rem 1.15rem 1.15rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .scientist-meta {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.2rem;
+    }
+
+    .scientist-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 0.35rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.89rem;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+    }
+
+    .scientist-quote {
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--navy);
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      padding: 0.48rem 0.75rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* =========================================================
+       PANEL DE MODO RETO
+       ========================================================= */
+    .challenge-panel {
+      display: none;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem 1.15rem;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .challenge-panel.visible {
+      display: flex;
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .challenge-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .stat-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid #dbeafe;
+    }
+
+    .challenge-prompt {
+      font-size: 0.92rem;
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .challenge-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .challenge-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.46rem 0.7rem;
+      font-size: 0.88rem;
+      width: 150px;
+      color: var(--text-strong);
+      outline: none;
+    }
+
+    .challenge-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .challenge-feedback {
+      font-size: 0.87rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .challenge-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .challenge-feedback.miss {
+      background: var(--warning-bg);
+      color: #9a3412;
+      border-color: #fed7aa;
+    }
+
+    /* =========================================================
+       LAYOUT DOS COLUMNAS: IZQUIERDA CONTROLES, DERECHA VISUALIZACIÓN
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 365px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    /* =========================================================
+       PANEL IZQUIERDO DE CONTROLES
+       ========================================================= */
+    .controls-card {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 0.12rem 0.48rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .control-value.purple {
+      background: var(--pend-b-soft);
+      color: var(--pend-b);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"].purple-slider {
+      background: #ede9fe;
+    }
+
+    input[type="range"].purple-slider::-webkit-slider-thumb {
+      background: var(--pend-b);
+    }
+
+    .planet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+      margin-top: 0.15rem;
+    }
+
+    .planet-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.38rem 0.45rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .planet-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .planet-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Interruptor Modo Comparación */
+    .compare-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .compare-box.active {
+      border-color: #c4b5fd;
+      background: var(--pend-b-soft);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      cursor: pointer;
+    }
+
+    .compare-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid #ddd6fe;
+    }
+
+    .compare-controls.visible {
+      display: flex;
+    }
+
+    .speed-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+
+    .speed-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.4rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .actions-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.62rem 0.8rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.72rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       PANEL DERECHO: VISUALIZACIÓN, ENERGÍA, GRÁFICA Y CRONÓMETRO
+       ========================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hint-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Telemetría en vivo */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .telemetry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.62rem 0.72rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .telemetry-value {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-unit {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .telemetry-sub {
+      font-size: 0.7rem;
+      color: var(--et-color);
+      font-weight: 600;
+    }
+
+    /* Energía + Cronómetro manual */
+    .mid-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 1rem;
+    }
+
+    .energy-card {
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .energy-card h3,
+    .stopwatch-card h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .energy-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .energy-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+
+    .energy-track {
+      width: 100%;
+      height: 11px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    .fill-ec { background: var(--ec-color); }
+    .fill-ep { background: var(--ep-color); }
+    .fill-et { background: var(--et-color); }
+    .fill-em { background: var(--em-color); }
+
+    /* Cronómetro manual */
+    .stopwatch-card {
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .stopwatch-display {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem;
+      letter-spacing: 0.02em;
+    }
+
+    .stopwatch-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .stopwatch-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    /* Gráfica en tiempo real */
+    .chart-wrapper {
+      width: 100%;
+      height: 220px;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .chart-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .chart-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 0.28rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .chart-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Tabla de historial */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.62rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.58rem 0.8rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.25rem;
+    }
+
+    /* Panel desplegable de Ecuaciones */
+    details.equations-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.equations-card summary {
+      padding: 0.9rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.equations-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.equations-card summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    details.equations-card[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .equations-content {
+      padding: 1rem 1.15rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.79rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.42rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.02rem;
+      color: var(--navy);
+      margin: 0.22rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .scientist-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      main {
+        padding: 0.8rem;
+      }
+
+      .mid-row {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .canvas-wrapper {
+        height: 350px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="4" x2="20" y2="4" />
+            <line x1="12" y1="4" x2="17" y2="16" />
+            <circle cx="17.5" cy="17.5" r="3" fill="#93c5fd" stroke="#ffffff" />
+            <path d="M7 17a7 7 0 0 0 10 0" stroke-dasharray="2 3" />
+          </svg>
+        </div>
+        <div>
+          <h1>Simulador de Péndulo Simple y Conservación de Energía</h1>
+          <p>Módulo 3 · Movimiento armónico, fotopuerta y dinámica exacta (RK4)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist" aria-label="Modo de uso">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto</button>
+        </div>
+        <button id="btn-toggle-history" class="header-btn" aria-expanded="false">
+          Padres de la Física
+        </button>
+        <button id="btn-jump-equations" class="header-btn">
+          Ecuaciones
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- RINCÓN HISTÓRICO -->
+    <section id="history-panel" class="card history-panel" aria-label="Padres de la Física del Péndulo">
+      <div class="history-panel-header">
+        <h2>Rincón Histórico · Padres de la Física del Péndulo</h2>
+        <button id="btn-close-history" class="btn btn-outline">Ocultar panel</button>
+      </div>
+      <div class="scientist-tabs" role="tablist">
+        <button class="scientist-tab active" data-scientist="galileo">Galileo Galilei (1583)</button>
+        <button class="scientist-tab" data-scientist="huygens">Christiaan Huygens (1656)</button>
+        <button class="scientist-tab" data-scientist="foucault">Léon Foucault (1851)</button>
+      </div>
+      <div id="scientist-body" class="scientist-body"></div>
+    </section>
+
+    <!-- PANEL DE MODO RETO -->
+    <section id="challenge-panel" class="card challenge-panel" aria-live="polite">
+      <div class="challenge-top">
+        <div class="challenge-stats">
+          <span class="stat-pill">Desafío: <strong id="challenge-type-label">--</strong></span>
+          <span class="stat-pill">Aciertos: <strong id="hits-count">0</strong></span>
+          <span class="stat-pill">Intentos: <strong id="attempts-count">0</strong></span>
+        </div>
+        <button id="btn-new-challenge" class="btn btn-outline">Nuevo Reto</button>
+      </div>
+      <p id="challenge-prompt" class="challenge-prompt"></p>
+      <div id="challenge-controls" class="challenge-controls"></div>
+      <div id="challenge-feedback" class="challenge-feedback">
+        Resuelve el desafío utilizando las ecuaciones y el simulador.
+      </div>
+    </section>
+
+    <!-- ÁREA PRINCIPAL EN DOS COLUMNAS -->
+    <section class="workspace">
+      <!-- COLUMNA IZQUIERDA: CONTROLES -->
+      <aside class="card controls-card" aria-label="Controles del péndulo">
+        <h2>Parámetros del Péndulo A</h2>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-L">Longitud de la cuerda (L)</label>
+            <span id="val-L" class="control-value">1.00 m</span>
+          </div>
+          <input id="slider-L" type="range" min="0.2" max="3.0" step="0.01" value="1.00" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-m">Masa de la lenteja (m)</label>
+            <span id="val-m" class="control-value">1.00 kg</span>
+          </div>
+          <input id="slider-m" type="range" min="0.1" max="5.0" step="0.1" value="1.0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-theta">Ángulo inicial (θ₀)</label>
+            <span id="val-theta" class="control-value">30°</span>
+          </div>
+          <input id="slider-theta" type="range" min="-85" max="85" step="1" value="30" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-g">Gravedad (g)</label>
+            <span id="val-g" class="control-value">9.81 m/s²</span>
+          </div>
+          <input id="slider-g" type="range" min="1.0" max="25.0" step="0.01" value="9.81" />
+          <div class="planet-grid">
+            <button class="planet-btn active" data-g="9.81">Tierra (9.81)</button>
+            <button class="planet-btn" data-g="1.62">Luna (1.62)</button>
+            <button class="planet-btn" data-g="3.71">Marte (3.71)</button>
+            <button class="planet-btn" data-g="24.79">Júpiter (24.79)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-b">Amortiguamiento / Fricción (b)</label>
+            <span id="val-b" class="control-value">0.00 s⁻¹</span>
+          </div>
+          <input id="slider-b" type="range" min="0" max="0.50" step="0.01" value="0.00" />
+        </div>
+
+        <!-- Modo Comparación (2 Péndulos) -->
+        <div id="compare-box" class="compare-box">
+          <label class="switch-row">
+            <span>Modo Comparación (2 Péndulos: A y B)</span>
+            <input id="chk-compare" type="checkbox" style="width:18px;height:18px;accent-color:#7c3aed;cursor:pointer;" />
+          </label>
+          <div id="compare-controls" class="compare-controls">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slider-LB">Longitud B (L_B)</label>
+                <span id="val-LB" class="control-value purple">1.00 m</span>
+              </div>
+              <input id="slider-LB" class="purple-slider" type="range" min="0.2" max="3.0" step="0.01" value="1.00" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slider-mB">Masa B (m_B)</label>
+                <span id="val-mB" class="control-value purple">3.00 kg</span>
+              </div>
+              <input id="slider-mB" class="purple-slider" type="range" min="0.1" max="5.0" step="0.1" value="3.0" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slider-thetaB">Ángulo inicial B (θ₀_B)</label>
+                <span id="val-thetaB" class="control-value purple">30°</span>
+              </div>
+              <input id="slider-thetaB" class="purple-slider" type="range" min="-85" max="85" step="1" value="30" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Velocidad de reproducción -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <span>Velocidad de reproducción</span>
+          </div>
+          <div class="speed-selector">
+            <button class="speed-btn active" data-speed="1">1x</button>
+            <button class="speed-btn" data-speed="0.5">0.5x</button>
+            <button class="speed-btn" data-speed="0.25">0.25x</button>
+          </div>
+        </div>
+
+        <!-- Capas visuales -->
+        <div class="toggles-group">
+          <label class="toggle-item">
+            <input id="chk-protractor" type="checkbox" checked />
+            <span>Transportador angular</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-vel-vec" type="checkbox" checked />
+            <span>Vector velocidad (v)</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-acc-vec" type="checkbox" />
+            <span>Vector aceleración tangencial / peso</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-trail" type="checkbox" checked />
+            <span>Estela de trayectoria</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-photogate" type="checkbox" checked />
+            <span>Fotopuerta (medidor de período)</span>
+          </label>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="actions-group">
+          <button id="btn-play" class="btn btn-primary">Iniciar</button>
+          <button id="btn-step" class="btn btn-secondary">Paso a paso</button>
+          <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+          <button id="btn-record" class="btn btn-outline" style="grid-column: 1 / -1;">Registrar ensayo en tabla</button>
+        </div>
+      </aside>
+
+      <!-- COLUMNA DERECHA: LIENZO, TELEMETRÍA, ENERGÍA, GRÁFICA E HISTORIAL -->
+      <div class="stage-column">
+        <!-- Lienzo principal HiDPI -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span>Laboratorio de Oscilación</span>
+              <span class="hint-badge">Arrastra la lenteja para cambiar θ₀</span>
+            </div>
+            <span id="photogate-badge" class="hint-badge" style="background:#f0fdf4;color:#15803d;border-color:#bbf7d0;">
+              Fotopuerta: esperando cruce…
+            </span>
+          </div>
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Simulación interactiva de péndulo simple"></canvas>
+          </div>
+        </div>
+
+        <!-- Telemetría en vivo -->
+        <div class="telemetry-grid" aria-label="Telemetría en vivo">
+          <div class="telemetry-card">
+            <span class="telemetry-label">Tiempo (t)</span>
+            <span class="telemetry-value"><span id="tel-t">0.00</span><span class="telemetry-unit">s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Ángulo (θ)</span>
+            <span class="telemetry-value"><span id="tel-theta">30.0</span><span class="telemetry-unit">°</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Velocidad (v)</span>
+            <span class="telemetry-value" style="color:var(--et-color);"><span id="tel-v">0.00</span><span class="telemetry-unit">m/s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Altura (h)</span>
+            <span class="telemetry-value" style="color:var(--ep-color);"><span id="tel-h">0.134</span><span class="telemetry-unit">m</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Período T₀ (teór.)</span>
+            <span class="telemetry-value"><span id="tel-t0">2.01</span><span class="telemetry-unit">s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">T medido (fotop.)</span>
+            <span class="telemetry-value" style="color:var(--ec-color);"><span id="tel-tm">--</span><span class="telemetry-unit" id="tel-tm-unit">s</span></span>
+            <span id="tel-err" class="telemetry-sub"></span>
+          </div>
+        </div>
+
+        <!-- Conservación de Energía y Cronómetro Manual -->
+        <div class="mid-row">
+          <div class="card energy-card">
+            <h3>Conservación de Energía (Péndulo A)</h3>
+            <div class="energy-bar-row">
+              <div class="energy-bar-meta">
+                <span style="color:var(--ec-color);">Energía Cinética (E_c)</span>
+                <span id="en-ec">0.00 J</span>
+              </div>
+              <div class="energy-track"><div id="bar-ec" class="energy-fill fill-ec"></div></div>
+            </div>
+            <div class="energy-bar-row">
+              <div class="energy-bar-meta">
+                <span style="color:var(--ep-color);">Energía Potencial (E_p)</span>
+                <span id="en-ep">0.00 J</span>
+              </div>
+              <div class="energy-track"><div id="bar-ep" class="energy-fill fill-ep"></div></div>
+            </div>
+            <div class="energy-bar-row">
+              <div class="energy-bar-meta">
+                <span style="color:var(--et-color);">Energía Térmica Disipada (E_t)</span>
+                <span id="en-et">0.00 J</span>
+              </div>
+              <div class="energy-track"><div id="bar-et" class="energy-fill fill-et"></div></div>
+            </div>
+            <div class="energy-bar-row">
+              <div class="energy-bar-meta">
+                <span style="color:var(--em-color);">Energía Mecánica Total (E = E_c + E_p)</span>
+                <span id="en-em">0.00 J</span>
+              </div>
+              <div class="energy-track"><div id="bar-em" class="energy-fill fill-em"></div></div>
+            </div>
+          </div>
+
+          <div class="card stopwatch-card">
+            <h3>Cronómetro Manual de Laboratorio</h3>
+            <div id="sw-display" class="stopwatch-display">00.00 s</div>
+            <p class="stopwatch-note">Sincronizado con el tiempo de simulación (ideal para medir 5 o 10 oscilaciones).</p>
+            <div class="stopwatch-btns">
+              <button id="sw-toggle" class="btn btn-primary" style="grid-column:auto;">Iniciar</button>
+              <button id="sw-reset" class="btn btn-secondary">Reiniciar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfica en Tiempo Real -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">Gráfica en Tiempo Real</div>
+            <div class="chart-toggle" role="tablist">
+              <button class="chart-btn active" data-chart="theta">Ángulo θ(t)</button>
+              <button class="chart-btn" data-chart="omega">Vel. angular ω(t)</button>
+              <button class="chart-btn" data-chart="energy">Energías E_c / E_p</button>
+            </div>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráfica en tiempo real del péndulo"></canvas>
+          </div>
+        </div>
+
+        <!-- Tabla de Historial Comparativo -->
+        <div class="card">
+          <div class="section-header">
+            <h3>Historial Comparativo de Ensayos</h3>
+            <button id="btn-clear-history" class="btn btn-outline">Limpiar tabla</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>L (m)</th>
+                  <th>m (kg)</th>
+                  <th>g (m/s²)</th>
+                  <th>θ₀ (°)</th>
+                  <th>T_teórico (s)</th>
+                  <th>T_medido (s)</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr class="empty-row">
+                  <td colspan="7">Pulsa "Registrar ensayo en tabla" tras medir un período para comparar resultados.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ECUACIONES FUNDAMENTALES -->
+    <details id="equations-details" class="equations-card">
+      <summary>Ecuaciones Fundamentales del Péndulo Simple y Conservación de Energía</summary>
+      <div class="equations-content">
+        <div class="eq-box">
+          <h4>Ecuación Diferencial Exacta (RK4)</h4>
+          <p class="eq-formula">d²θ/dt² = −(g / L) · sen(θ) − b · (dθ/dt)</p>
+          <p class="eq-note">Esta simulación resuelve la ecuación no lineal exacta mediante Runge-Kutta de 4.º orden, válida incluso para ángulos grandes.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Período de Ángulos Pequeños</h4>
+          <p class="eq-formula">T₀ = 2π · √(L / g)</p>
+          <p class="eq-formula">g = 4π² · L / T²</p>
+          <p class="eq-note">Para θ₀ &lt; 15°, sen(θ) ≈ θ y el período no depende ni de la masa m ni de la amplitud θ₀ (isocronismo).</p>
+        </div>
+        <div class="eq-box">
+          <h4>Energía Potencial y Cinética</h4>
+          <p class="eq-formula">h = L · (1 − cos θ)</p>
+          <p class="eq-formula">E_p = m · g · L · (1 − cos θ)</p>
+          <p class="eq-formula">E_c = ½ · m · v² = ½ · m · (L · ω)²</p>
+          <p class="eq-note">Sin fricción (b = 0), la energía mecánica E = E_c + E_p permanece estrictamente constante.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         DATOS HISTÓRICOS: PADRES DE LA FÍSICA DEL PÉNDULO
+         ========================================================= */
+      const SCIENTISTS = {
+        galileo: {
+          era: "1583 · Catedral de Pisa, Italia",
+          title: "Galileo Galilei y el descubrimiento del isocronismo",
+          desc: "Siendo estudiante, Galileo observó oscilar una lámpara de bronce en la catedral de Pisa y midió el tiempo de sus oscilaciones usando su propio pulso. Descubrió que el período no depende de la masa del objeto y, para ángulos pequeños, tampoco de la amplitud.",
+          quote: "«La naturaleza está escrita en lenguaje matemático.» — Galileo Galilei",
+          actionLabel: "Simular prueba de masa (Galileo)",
+          actionFn: () => {
+            exitMysteryPlanetIfNeeded();
+            state.compareMode = true;
+            chkCompare.checked = true;
+            state.pendA.L = 1.2;
+            state.pendA.m = 0.5;
+            state.pendA.theta0Deg = 25;
+            state.pendB.L = 1.2;
+            state.pendB.m = 4.5;
+            state.pendB.theta0Deg = 25;
+            state.g = 9.81;
+            state.b = 0;
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        },
+        huygens: {
+          era: "1656 · Países Bajos",
+          title: "Christiaan Huygens y el primer reloj de péndulo",
+          desc: "Huygens patentó el primer reloj de péndulo de alta precisión (reduciendo el error diario de 15 minutos a menos de 15 segundos) y publicó en 1673 la fórmula matemática exacta del período T = 2π√(L/g). Un péndulo de aproximadamente 0.994 m en la Tierra tarda exactamente 1 s en cada media oscilación (T = 2.00 s).",
+          quote: "«La medida precisa del tiempo es la clave de la astronomía y la navegación.» — Horologium Oscillatorium",
+          actionLabel: "Configurar péndulo de segundos (T = 2 s)",
+          actionFn: () => {
+            exitMysteryPlanetIfNeeded();
+            state.compareMode = false;
+            chkCompare.checked = false;
+            state.pendA.L = 0.99;
+            state.pendA.m = 1.0;
+            state.pendA.theta0Deg = 10;
+            state.g = 9.81;
+            state.b = 0;
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        },
+        foucault: {
+          era: "1851 · Panteón de París, Francia",
+          title: "Léon Foucault y la demostración de la rotación terrestre",
+          desc: "Foucault suspendió una esfera de latón de 28 kg con un cable de 67 metros desde la cúpula del Panteón de París. Como el plano de oscilación del péndulo se mantiene fijo respecto a las estrellas mientras la Tierra gira debajo, el público pudo ver por primera vez la rotación de nuestro planeta de forma directa.",
+          quote: "«Estáis invitados a ver girar la Tierra.» — Invitación pública de Léon Foucault (1851)",
+          actionLabel: null
+        }
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      function createPendulum(L, m, theta0Deg, color) {
+        const rad = (theta0Deg * Math.PI) / 180;
+        return {
+          L,
+          m,
+          theta0Deg,
+          theta: rad,
+          omega: 0,
+          color,
+          trail: [],
+          lastCrossingT: null,
+          measuredPeriod: null,
+          initialEnergy: 0
+        };
+      }
+
+      const state = {
+        mode: "free", // "free" | "challenge"
+        g: 9.81,
+        b: 0.0,
+        timeScale: 1.0,
+        compareMode: false,
+
+        showProtractor: true,
+        showVelVec: true,
+        showAccVec: false,
+        showTrail: true,
+        showPhotogate: true,
+        chartMode: "theta", // "theta" | "omega" | "energy"
+
+        isRunning: false,
+        simTime: 0,
+        lastTs: null,
+        rafId: null,
+        draggingWhich: null, // "A" | "B" | null
+
+        pendA: createPendulum(1.0, 1.0, 30, "#2563eb"),
+        pendB: createPendulum(1.0, 3.0, 30, "#7c3aed"),
+
+        samples: [],
+        history: [],
+
+        // Cronómetro manual
+        swRunning: false,
+        swTime: 0,
+
+        // Modo reto
+        challenge: null,
+        hideGravity: false,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const btnToggleHistory = document.getElementById("btn-toggle-history");
+      const btnCloseHistory = document.getElementById("btn-close-history");
+      const btnJumpEquations = document.getElementById("btn-jump-equations");
+      const equationsDetails = document.getElementById("equations-details");
+
+      const historyPanel = document.getElementById("history-panel");
+      const scientistTabs = document.querySelectorAll(".scientist-tab");
+      const scientistBody = document.getElementById("scientist-body");
+
+      const challengePanel = document.getElementById("challenge-panel");
+      const challengeTypeLabel = document.getElementById("challenge-type-label");
+      const hitsCountEl = document.getElementById("hits-count");
+      const attemptsCountEl = document.getElementById("attempts-count");
+      const challengePromptEl = document.getElementById("challenge-prompt");
+      const challengeControlsEl = document.getElementById("challenge-controls");
+      const challengeFeedbackEl = document.getElementById("challenge-feedback");
+      const btnNewChallenge = document.getElementById("btn-new-challenge");
+
+      const sliderL = document.getElementById("slider-L");
+      const sliderM = document.getElementById("slider-m");
+      const sliderTheta = document.getElementById("slider-theta");
+      const sliderG = document.getElementById("slider-g");
+      const sliderB = document.getElementById("slider-b");
+
+      const valL = document.getElementById("val-L");
+      const valM = document.getElementById("val-m");
+      const valTheta = document.getElementById("val-theta");
+      const valG = document.getElementById("val-g");
+      const valB = document.getElementById("val-b");
+      const planetBtns = document.querySelectorAll(".planet-btn");
+
+      const chkCompare = document.getElementById("chk-compare");
+      const compareBox = document.getElementById("compare-box");
+      const compareControls = document.getElementById("compare-controls");
+      const sliderLB = document.getElementById("slider-LB");
+      const sliderMB = document.getElementById("slider-mB");
+      const sliderThetaB = document.getElementById("slider-thetaB");
+      const valLB = document.getElementById("val-LB");
+      const valMB = document.getElementById("val-mB");
+      const valThetaB = document.getElementById("val-thetaB");
+
+      const speedBtns = document.querySelectorAll(".speed-btn");
+      const chkProtractor = document.getElementById("chk-protractor");
+      const chkVelVec = document.getElementById("chk-vel-vec");
+      const chkAccVec = document.getElementById("chk-acc-vec");
+      const chkTrail = document.getElementById("chk-trail");
+      const chkPhotogate = document.getElementById("chk-photogate");
+
+      const btnPlay = document.getElementById("btn-play");
+      const btnStep = document.getElementById("btn-step");
+      const btnReset = document.getElementById("btn-reset");
+      const btnRecord = document.getElementById("btn-record");
+
+      const photogateBadge = document.getElementById("photogate-badge");
+      const telT = document.getElementById("tel-t");
+      const telTheta = document.getElementById("tel-theta");
+      const telV = document.getElementById("tel-v");
+      const telH = document.getElementById("tel-h");
+      const telT0 = document.getElementById("tel-t0");
+      const telTm = document.getElementById("tel-tm");
+      const telTmUnit = document.getElementById("tel-tm-unit");
+      const telErr = document.getElementById("tel-err");
+
+      const enEc = document.getElementById("en-ec");
+      const enEp = document.getElementById("en-ep");
+      const enEt = document.getElementById("en-et");
+      const enEm = document.getElementById("en-em");
+      const barEc = document.getElementById("bar-ec");
+      const barEp = document.getElementById("bar-ep");
+      const barEt = document.getElementById("bar-et");
+      const barEm = document.getElementById("bar-em");
+
+      const swDisplay = document.getElementById("sw-display");
+      const swToggle = document.getElementById("sw-toggle");
+      const swReset = document.getElementById("sw-reset");
+
+      const chartBtns = document.querySelectorAll(".chart-btn");
+      const historyTbody = document.getElementById("history-tbody");
+      const btnClearHistory = document.getElementById("btn-clear-history");
+
+      /* =========================================================
+         MOTOR FÍSICO: RK4 EXACTO + FOTOPUERTA
+         ========================================================= */
+      function computeEnergies(p, g) {
+        const h = p.L * (1 - Math.cos(p.theta));
+        const v = p.L * p.omega;
+        const ep = p.m * g * h;
+        const ec = 0.5 * p.m * v * v;
+        const em = ec + ep;
+        const et = Math.max(0, p.initialEnergy - em);
+        return { h, v, ec, ep, em, et };
+      }
+
+      function stepPendulumRK4(p, dt, g, b, currentT) {
+        const prevTheta = p.theta;
+        const prevOmega = p.omega;
+
+        const acc = (th, om) => -(g / p.L) * Math.sin(th) - b * om;
+
+        const k1_th = prevOmega;
+        const k1_om = acc(prevTheta, prevOmega);
+
+        const k2_th = prevOmega + 0.5 * dt * k1_om;
+        const k2_om = acc(prevTheta + 0.5 * dt * k1_th, prevOmega + 0.5 * dt * k1_om);
+
+        const k3_th = prevOmega + 0.5 * dt * k2_om;
+        const k3_om = acc(prevTheta + 0.5 * dt * k2_th, prevOmega + 0.5 * dt * k2_om);
+
+        const k4_th = prevOmega + dt * k3_om;
+        const k4_om = acc(prevTheta + dt * k3_th, prevOmega + dt * k3_om);
+
+        p.theta = prevTheta + (dt / 6) * (k1_th + 2 * k2_th + 2 * k3_th + k4_th);
+        p.omega = prevOmega + (dt / 6) * (k1_om + 2 * k2_om + 2 * k3_om + k4_om);
+
+        // Detección de cruce por fotopuerta en θ = 0 (en dirección positiva para medir período completo T)
+        if (prevTheta <= 0 && p.theta > 0 && Math.abs(p.omega) > 1e-4) {
+          const frac = Math.abs(prevTheta) / Math.max(1e-9, p.theta - prevTheta);
+          const crossT = currentT + frac * dt;
+          if (p.lastCrossingT !== null) {
+            p.measuredPeriod = crossT - p.lastCrossingT;
+          }
+          p.lastCrossingT = crossT;
+        }
+      }
+
+      function advancePhysics(dtSim) {
+        const subSteps = 12;
+        const subDt = dtSim / subSteps;
+
+        for (let i = 0; i < subSteps; i++) {
+          stepPendulumRK4(state.pendA, subDt, state.g, state.b, state.simTime);
+          if (state.compareMode) {
+            stepPendulumRK4(state.pendB, subDt, state.g, state.b, state.simTime);
+          }
+          state.simTime += subDt;
+          if (state.swRunning) {
+            state.swTime += subDt;
+          }
+        }
+
+        // Guardar estela
+        recordTrailPoint(state.pendA);
+        if (state.compareMode) recordTrailPoint(state.pendB);
+
+        // Guardar muestra para gráfica (ventana deslizante de los últimos 12 s)
+        const enA = computeEnergies(state.pendA, state.g);
+        state.samples.push({
+          t: state.simTime,
+          thetaA: (state.pendA.theta * 180) / Math.PI,
+          omegaA: state.pendA.omega,
+          thetaB: (state.pendB.theta * 180) / Math.PI,
+          omegaB: state.pendB.omega,
+          ecA: enA.ec,
+          epA: enA.ep
+        });
+        while (state.samples.length > 0 && state.simTime - state.samples[0].t > 12) {
+          state.samples.shift();
+        }
+      }
+
+      function recordTrailPoint(p) {
+        p.trail.push(p.theta);
+        if (p.trail.length > 75) p.trail.shift();
+      }
+
+      /* =========================================================
+         GEOMETRÍA DEL LIENZO Y ARRASTRE DIRECTO
+         ========================================================= */
+      function getSimGeometry() {
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        const pivotX = w / 2;
+        const pivotY = 48;
+        const maxL = state.compareMode ? Math.max(state.pendA.L, state.pendB.L, 1.5) : Math.max(state.pendA.L, 1.2);
+        const availH = h - pivotY - 52;
+        const ppm = Math.min(180, availH / maxL);
+        return { w, h, pivotX, pivotY, ppm };
+      }
+
+      function getBobPos(p, geom) {
+        const rPx = p.L * geom.ppm;
+        return {
+          x: geom.pivotX + rPx * Math.sin(p.theta),
+          y: geom.pivotY + rPx * Math.cos(p.theta),
+          radius: 10 + Math.cbrt(p.m) * 6.5
+        };
+      }
+
+      function getPointerPos(evt) {
+        const rect = simCanvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function onPointerDown(evt) {
+        const pt = getPointerPos(evt);
+        const geom = getSimGeometry();
+        const bobA = getBobPos(state.pendA, geom);
+        const distA = Math.hypot(pt.x - bobA.x, pt.y - bobA.y);
+
+        if (state.compareMode) {
+          const bobB = getBobPos(state.pendB, geom);
+          const distB = Math.hypot(pt.x - bobB.x, pt.y - bobB.y);
+          if (distB <= bobB.radius + 14 && distB < distA) {
+            state.draggingWhich = "B";
+            pauseSimulation();
+            return;
+          }
+        }
+
+        if (distA <= bobA.radius + 16) {
+          state.draggingWhich = "A";
+          pauseSimulation();
+        }
+      }
+
+      function onPointerMove(evt) {
+        if (!state.draggingWhich) return;
+        evt.preventDefault();
+        const pt = getPointerPos(evt);
+        const geom = getSimGeometry();
+        let angleRad = Math.atan2(pt.x - geom.pivotX, pt.y - geom.pivotY);
+        const maxRad = (85 * Math.PI) / 180;
+        angleRad = Math.max(-maxRad, Math.min(maxRad, angleRad));
+        const deg = Math.round((angleRad * 180) / Math.PI);
+
+        const p = state.draggingWhich === "A" ? state.pendA : state.pendB;
+        p.theta0Deg = deg;
+        p.theta = (deg * Math.PI) / 180;
+        p.omega = 0;
+        p.trail = [];
+        p.lastCrossingT = null;
+        p.measuredPeriod = null;
+        p.initialEnergy = p.m * state.g * p.L * (1 - Math.cos(p.theta));
+
+        syncControlsUI();
+        updateTelemetryAndEnergy();
+        drawSim();
+      }
+
+      function onPointerUp() {
+        state.draggingWhich = null;
+      }
+
+      /* =========================================================
+         DIBUJO DEL LIENZO PRINCIPAL HiDPI
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+        chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawSim();
+        drawChart();
+      }
+
+      function drawSim() {
+        const geom = getSimGeometry();
+        const { w, h, pivotX, pivotY, ppm } = geom;
+
+        simCtx.clearRect(0, 0, w, h);
+        const bgGrad = simCtx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, "#f8fafc");
+        bgGrad.addColorStop(1, "#ffffff");
+        simCtx.fillStyle = bgGrad;
+        simCtx.fillRect(0, 0, w, h);
+
+        // 1. Nivel de referencia h = 0 (para Péndulo A)
+        const refY = pivotY + state.pendA.L * ppm;
+        simCtx.save();
+        simCtx.setLineDash([5, 5]);
+        simCtx.strokeStyle = "#cbd5e1";
+        simCtx.lineWidth = 1.3;
+        simCtx.beginPath();
+        simCtx.moveTo(24, refY);
+        simCtx.lineTo(w - 24, refY);
+        simCtx.stroke();
+        simCtx.fillStyle = "#64748b";
+        simCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "left";
+        simCtx.fillText("Referencia h = 0 m", 28, refY - 6);
+        simCtx.restore();
+
+        // Línea vertical de equilibrio (θ = 0°)
+        simCtx.save();
+        simCtx.setLineDash([3, 5]);
+        simCtx.strokeStyle = "#94a3b8";
+        simCtx.lineWidth = 1.2;
+        simCtx.beginPath();
+        simCtx.moveTo(pivotX, pivotY);
+        simCtx.lineTo(pivotX, Math.min(h - 16, refY + 28));
+        simCtx.stroke();
+        simCtx.restore();
+
+        // 2. Transportador angular semicircular
+        if (state.showProtractor) {
+          drawProtractor(simCtx, pivotX, pivotY);
+        }
+
+        // 3. Fotopuerta en el punto más bajo de Péndulo A
+        if (state.showPhotogate) {
+          drawPhotogate(simCtx, pivotX, refY);
+        }
+
+        // 4. Soporte metálico superior
+        simCtx.save();
+        const beamGrad = simCtx.createLinearGradient(0, pivotY - 18, 0, pivotY);
+        beamGrad.addColorStop(0, "#475569");
+        beamGrad.addColorStop(1, "#1e293b");
+        simCtx.fillStyle = beamGrad;
+        simCtx.fillRect(pivotX - 95, pivotY - 16, 190, 14);
+        simCtx.restore();
+
+        // 5. Péndulo B (si modo comparación está activo)
+        if (state.compareMode) {
+          drawPendulum(simCtx, state.pendB, geom, "B", false);
+        }
+
+        // 6. Péndulo A
+        drawPendulum(simCtx, state.pendA, geom, "A", true);
+
+        // 7. Pivote central
+        simCtx.save();
+        simCtx.beginPath();
+        simCtx.arc(pivotX, pivotY, 6, 0, Math.PI * 2);
+        simCtx.fillStyle = "#0f172a";
+        simCtx.fill();
+        simCtx.lineWidth = 2;
+        simCtx.strokeStyle = "#ffffff";
+        simCtx.stroke();
+        simCtx.restore();
+      }
+
+      function drawProtractor(ctx, cx, cy) {
+        const r = 74;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI);
+        ctx.fillStyle = "rgba(239, 246, 255, 0.72)";
+        ctx.fill();
+        ctx.strokeStyle = "#93c5fd";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        for (let deg = -90; deg <= 90; deg += 15) {
+          const rad = (deg * Math.PI) / 180;
+          const x1 = cx + (r - (deg % 30 === 0 ? 10 : 6)) * Math.sin(rad);
+          const y1 = cy + (r - (deg % 30 === 0 ? 10 : 6)) * Math.cos(rad);
+          const x2 = cx + r * Math.sin(rad);
+          const y2 = cy + r * Math.cos(rad);
+
+          ctx.strokeStyle = deg === 0 ? "#1e40af" : "#64748b";
+          ctx.lineWidth = deg % 30 === 0 ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          if (deg % 30 === 0 && Math.abs(deg) <= 60) {
+            const lx = cx + (r - 20) * Math.sin(rad);
+            const ly = cy + (r - 20) * Math.cos(rad);
+            ctx.fillStyle = "#1e3a8a";
+            ctx.font = "bold 9px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`${deg}°`, lx, ly);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawPhotogate(ctx, cx, cy) {
+        const isTriggered = Math.abs(state.pendA.theta) < 0.04;
+        ctx.save();
+        ctx.fillStyle = isTriggered ? "#16a34a" : "#475569";
+        ctx.fillRect(cx - 22, cy + 16, 44, 7);
+        ctx.fillRect(cx - 22, cy - 10, 6, 28);
+        ctx.fillRect(cx + 16, cy - 10, 6, 28);
+
+        // Haz láser de la fotopuerta
+        ctx.strokeStyle = isTriggered ? "rgba(22, 163, 74, 0.9)" : "rgba(220, 38, 38, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 16, cy);
+        ctx.lineTo(cx + 16, cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPendulum(ctx, p, geom, label, drawVectors) {
+        const { pivotX, pivotY, ppm } = geom;
+        const bob = getBobPos(p, geom);
+
+        // Estela
+        if (state.showTrail && p.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = p.color;
+          ctx.globalAlpha = 0.28;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i < p.trail.length; i++) {
+            const th = p.trail[i];
+            const tx = pivotX + p.L * ppm * Math.sin(th);
+            const ty = pivotY + p.L * ppm * Math.cos(th);
+            if (i === 0) ctx.moveTo(tx, ty);
+            else ctx.lineTo(tx, ty);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Cuerda tensa
+        ctx.save();
+        ctx.strokeStyle = label === "A" ? "#334155" : "#7c3aed";
+        ctx.lineWidth = label === "A" ? 2.4 : 2;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY);
+        ctx.lineTo(bob.x, bob.y);
+        ctx.stroke();
+
+        // Lenteja esférica
+        const grad = ctx.createRadialGradient(
+          bob.x - bob.radius * 0.3,
+          bob.y - bob.radius * 0.3,
+          2,
+          bob.x,
+          bob.y,
+          bob.radius
+        );
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.35, p.color);
+        grad.addColorStop(1, label === "A" ? "#1e3a8a" : "#4c1d95");
+
+        ctx.beginPath();
+        ctx.arc(bob.x, bob.y, bob.radius, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        // Etiqueta A o B
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, bob.x, bob.y);
+        ctx.restore();
+
+        // Vectores dinámicos (para Péndulo A)
+        if (drawVectors) {
+          // Vector velocidad tangencial (v)
+          if (state.showVelVec) {
+            const v = p.L * p.omega;
+            if (Math.abs(v) > 0.05) {
+              const scale = 18;
+              const vx = v * Math.cos(p.theta) * scale;
+              const vy = -v * Math.sin(p.theta) * scale;
+              drawArrow(ctx, bob.x, bob.y, bob.x + vx, bob.y + vy, "#ea580c", "v");
+            }
+          }
+
+          // Vector peso (mg) y aceleración tangencial (a_t)
+          if (state.showAccVec) {
+            const at = -state.g * Math.sin(p.theta);
+            const scaleA = 5.5;
+            const ax = at * Math.cos(p.theta) * scaleA;
+            const ay = -at * Math.sin(p.theta) * scaleA;
+            if (Math.abs(at) > 0.1) {
+              drawArrow(ctx, bob.x, bob.y, bob.x + ax, bob.y + ay, "#16a34a", "aₜ");
+            }
+            drawArrow(ctx, bob.x, bob.y, bob.x, bob.y + 38, "#dc2626", "mg");
+          }
+        }
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+        const head = 7;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, x2 + Math.cos(angle) * 12, y2 + Math.sin(angle) * 12);
+        }
+        ctx.restore();
+      }
+
+      /* =========================================================
+         GRÁFICA EN TIEMPO REAL
+         ========================================================= */
+      function drawChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        const pad = { left: 48, right: 18, top: 20, bottom: 28 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        const tMax = Math.max(6, state.simTime);
+        const tMin = Math.max(0, tMax - 12);
+
+        let minY = -90;
+        let maxY = 90;
+        if (state.chartMode === "omega") {
+          minY = -6;
+          maxY = 6;
+        } else if (state.chartMode === "energy") {
+          minY = 0;
+          maxY = Math.max(1, state.pendA.initialEnergy * 1.15);
+        }
+
+        // Cuadrícula horizontal
+        chartCtx.strokeStyle = "#e2e8f0";
+        chartCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (plotH * i) / 4;
+          chartCtx.beginPath();
+          chartCtx.moveTo(pad.left, y);
+          chartCtx.lineTo(w - pad.right, y);
+          chartCtx.stroke();
+
+          const val = maxY - ((maxY - minY) * i) / 4;
+          chartCtx.fillStyle = "#64748b";
+          chartCtx.font = "10px -apple-system, BlinkMacSystemFont, sans-serif";
+          chartCtx.textAlign = "right";
+          chartCtx.textBaseline = "middle";
+          chartCtx.fillText(val.toFixed(state.chartMode === "theta" ? 0 : 1), pad.left - 7, y);
+        }
+
+        // Ejes
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.lineWidth = 1.3;
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        const mapX = (t) => pad.left + ((t - tMin) / Math.max(0.1, tMax - tMin)) * plotW;
+        const mapY = (v) => pad.top + plotH - ((v - minY) / Math.max(1e-6, maxY - minY)) * plotH;
+
+        if (state.samples.length > 1) {
+          if (state.chartMode === "theta") {
+            drawLineSeries(chartCtx, state.samples, (s) => s.thetaA, mapX, mapY, "#2563eb");
+            if (state.compareMode) {
+              drawLineSeries(chartCtx, state.samples, (s) => s.thetaB, mapX, mapY, "#7c3aed");
+            }
+          } else if (state.chartMode === "omega") {
+            drawLineSeries(chartCtx, state.samples, (s) => s.omegaA, mapX, mapY, "#ea580c");
+            if (state.compareMode) {
+              drawLineSeries(chartCtx, state.samples, (s) => s.omegaB, mapX, mapY, "#7c3aed");
+            }
+          } else {
+            drawLineSeries(chartCtx, state.samples, (s) => s.ecA, mapX, mapY, "#16a34a");
+            drawLineSeries(chartCtx, state.samples, (s) => s.epA, mapX, mapY, "#2563eb");
+          }
+        }
+
+        // Etiqueta inferior
+        chartCtx.fillStyle = "#475569";
+        chartCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        chartCtx.textAlign = "center";
+        chartCtx.fillText(`Tiempo (${tMin.toFixed(1)} s – ${tMax.toFixed(1)} s)`, pad.left + plotW / 2, h - 9);
+      }
+
+      function drawLineSeries(ctx, samples, getter, mapX, mapY, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        for (let i = 0; i < samples.length; i++) {
+          const x = mapX(samples[i].t);
+          const y = mapY(getter(samples[i]));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* =========================================================
+         TELEMETRÍA, ENERGÍA Y CRONÓMETRO
+         ========================================================= */
+      function updateTelemetryAndEnergy() {
+        const p = state.pendA;
+        const en = computeEnergies(p, state.g);
+        const deg = (p.theta * 180) / Math.PI;
+        const t0 = 2 * Math.PI * Math.sqrt(p.L / state.g);
+
+        telT.textContent = state.simTime.toFixed(2);
+        telTheta.textContent = deg.toFixed(1);
+        telV.textContent = Math.abs(en.v).toFixed(2);
+        telH.textContent = en.h.toFixed(3);
+        telT0.textContent = state.hideGravity ? "???" : t0.toFixed(2);
+
+        if (p.measuredPeriod !== null) {
+          telTm.textContent = p.measuredPeriod.toFixed(3);
+          telTmUnit.textContent = "s";
+          photogateBadge.textContent = `Fotopuerta: T = ${p.measuredPeriod.toFixed(3)} s`;
+          if (!state.hideGravity) {
+            const errPct = ((p.measuredPeriod - t0) / t0) * 100;
+            telErr.textContent = Math.abs(errPct) >= 0.2 ? `Dif. vs T₀: ${errPct > 0 ? "+" : ""}${errPct.toFixed(1)}%` : "≈ T₀";
+          } else {
+            telErr.textContent = "";
+          }
+        } else {
+          telTm.textContent = "--";
+          telTmUnit.textContent = "";
+          telErr.textContent = "";
+          photogateBadge.textContent = "Fotopuerta: esperando cruce…";
+        }
+
+        // Barras de energía
+        const maxE = Math.max(0.001, p.initialEnergy);
+        enEc.textContent = `${en.ec.toFixed(2)} J`;
+        enEp.textContent = `${en.ep.toFixed(2)} J`;
+        enEt.textContent = `${en.et.toFixed(2)} J`;
+        enEm.textContent = `${en.em.toFixed(2)} J`;
+
+        barEc.style.width = `${Math.min(100, (en.ec / maxE) * 100)}%`;
+        barEp.style.width = `${Math.min(100, (en.ep / maxE) * 100)}%`;
+        barEt.style.width = `${Math.min(100, (en.et / maxE) * 100)}%`;
+        barEm.style.width = `${Math.min(100, (en.em / maxE) * 100)}%`;
+
+        // Cronómetro manual
+        swDisplay.textContent = `${state.swTime.toFixed(2).padStart(5, "0")} s`;
+      }
+
+      /* =========================================================
+         BUCLE DE ANIMACIÓN
+         ========================================================= */
+      function startSimulation() {
+        if (state.isRunning) return;
+        state.isRunning = true;
+        state.lastTs = null;
+        btnPlay.textContent = "Pausar";
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      function pauseSimulation() {
+        state.isRunning = false;
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        btnPlay.textContent = "Iniciar";
+      }
+
+      function resetSimulation() {
+        pauseSimulation();
+        state.simTime = 0;
+        [state.pendA, state.pendB].forEach((p) => {
+          p.theta = (p.theta0Deg * Math.PI) / 180;
+          p.omega = 0;
+          p.trail = [];
+          p.lastCrossingT = null;
+          p.measuredPeriod = null;
+          p.initialEnergy = p.m * state.g * p.L * (1 - Math.cos(p.theta));
+        });
+        state.samples = [];
+        updateTelemetryAndEnergy();
+        drawSim();
+        drawChart();
+      }
+
+      function loop(ts) {
+        if (!state.isRunning) return;
+        if (state.lastTs === null) state.lastTs = ts;
+        const dtReal = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+
+        advancePhysics(dtReal * state.timeScale);
+        updateTelemetryAndEnergy();
+        drawSim();
+        drawChart();
+
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      /* =========================================================
+         RINCÓN HISTÓRICO Y MODO RETO
+         ========================================================= */
+      function renderScientist(key) {
+        const s = SCIENTISTS[key];
+        scientistTabs.forEach((t) => t.classList.toggle("active", t.dataset.scientist === key));
+        scientistBody.innerHTML = `
+          <div>
+            <div class="scientist-meta">${s.era}</div>
+            <div class="scientist-title">${s.title}</div>
+            <p class="scientist-desc">${s.desc}</p>
+            <div class="scientist-quote">${s.quote}</div>
+          </div>
+          ${s.actionLabel ? `<button id="btn-scientist-action" class="btn btn-primary" style="grid-column:auto;white-space:nowrap;">${s.actionLabel}</button>` : ""}
+        `;
+        const btn = document.getElementById("btn-scientist-action");
+        if (btn && s.actionFn) btn.addEventListener("click", s.actionFn);
+      }
+
+      function exitMysteryPlanetIfNeeded() {
+        if (state.hideGravity) {
+          state.hideGravity = false;
+          sliderG.disabled = false;
+          planetBtns.forEach((b) => (b.disabled = false));
+        }
+      }
+
+      function generateChallenge() {
+        exitMysteryPlanetIfNeeded();
+        const type = Math.floor(Math.random() * 3) + 1;
+        challengeFeedbackEl.className = "challenge-feedback";
+
+        if (type === 1) {
+          // 1. Ajusta el Reloj
+          const planets = [
+            { name: "Tierra", g: 9.81 },
+            { name: "Luna", g: 1.62 },
+            { name: "Marte", g: 3.71 }
+          ];
+          const pl = planets[Math.floor(Math.random() * planets.length)];
+          const targetL = +(0.4 + Math.random() * 2.0).toFixed(2);
+          const targetT = 2 * Math.PI * Math.sqrt(targetL / pl.g);
+
+          state.g = pl.g;
+          state.b = 0;
+          state.pendA.theta0Deg = 12;
+          state.pendA.L = 1.5;
+          syncControlsUI();
+          resetSimulation();
+
+          state.challenge = { type: 1, targetT, targetL, resolved: false };
+          challengeTypeLabel.textContent = "Ajusta el Reloj";
+          challengePromptEl.textContent = `En ${pl.name} (g = ${pl.g} m/s²), ajusta la longitud L del Péndulo A para lograr un período exacto de T = ${targetT.toFixed(2)} s (tolerancia ±3%).`;
+          challengeControlsEl.innerHTML = `<button id="btn-verify-clock" class="btn btn-primary" style="grid-column:auto;">Comprobar Longitud L</button>`;
+          challengeFeedbackEl.textContent = "Usa L = g·T² / (4π²), mueve el slider de longitud L y pulsa comprobar.";
+
+          document.getElementById("btn-verify-clock").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            state.attempts += 1;
+            const curT = 2 * Math.PI * Math.sqrt(state.pendA.L / state.g);
+            const err = Math.abs(curT - state.challenge.targetT) / state.challenge.targetT;
+            if (err <= 0.03) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Excelente! Con L = ${state.pendA.L.toFixed(2)} m obtienes T = ${curT.toFixed(2)} s (objetivo: ${state.challenge.targetT.toFixed(2)} s).`;
+              startSimulation();
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Con L = ${state.pendA.L.toFixed(2)} m el período es ${curT.toFixed(2)} s (objetivo: ${state.challenge.targetT.toFixed(2)} s). Ajusta L e intenta de nuevo.`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        } else if (type === 2) {
+          // 2. Planeta Desconocido
+          const mysteryG = +(2.0 + Math.random() * 14.0).toFixed(2);
+          state.g = mysteryG;
+          state.b = 0;
+          state.pendA.L = 1.2;
+          state.pendA.theta0Deg = 12;
+          state.hideGravity = true;
+          sliderG.disabled = true;
+          planetBtns.forEach((b) => (b.disabled = true));
+          syncControlsUI();
+          resetSimulation();
+          startSimulation();
+
+          state.challenge = { type: 2, mysteryG, resolved: false };
+          challengeTypeLabel.textContent = "Planeta Desconocido";
+          challengePromptEl.textContent = `Estás en el "Planeta X ???". Mide el período T con la fotopuerta o el cronómetro manual (con L = ${state.pendA.L.toFixed(2)} m) y calcula la gravedad usando g = 4π²L / T².`;
+          challengeControlsEl.innerHTML = `
+            <input id="input-mystery-g" class="challenge-input" type="number" step="0.01" placeholder="g en m/s²" />
+            <button id="btn-verify-g" class="btn btn-primary" style="grid-column:auto;">Comprobar g</button>
+          `;
+          challengeFeedbackEl.textContent = "Observa el valor de T_medido en la telemetría, calcula g e ingrésalo (tolerancia ±5%).";
+
+          document.getElementById("btn-verify-g").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            const guess = parseFloat(document.getElementById("input-mystery-g").value);
+            if (isNaN(guess) || guess <= 0) {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = "Ingresa un valor numérico válido mayor que 0.";
+              return;
+            }
+            state.attempts += 1;
+            const err = Math.abs(guess - state.challenge.mysteryG) / state.challenge.mysteryG;
+            if (err <= 0.05) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              exitMysteryPlanetIfNeeded();
+              syncControlsUI();
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Correcto! La gravedad del Planeta X es ${state.challenge.mysteryG.toFixed(2)} m/s² (tu cálculo: ${guess.toFixed(2)} m/s²).`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Tu cálculo (${guess.toFixed(2)} m/s²) está alejado. Recuerda usar g = 4π²·${state.pendA.L.toFixed(2)} / T².`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        } else {
+          // 3. Prueba de Galileo
+          const questions = [
+            {
+              q: "Si duplicamos la masa (m) de la lenteja manteniendo igual la longitud (L) y el ángulo pequeño (15°), ¿qué ocurre con el período T?",
+              correct: "igual",
+              options: [
+                { id: "mayor", text: "Aumenta (oscila más lento)" },
+                { id: "menor", text: "Disminuye (oscila más rápido)" },
+                { id: "igual", text: "Permanece exactamente igual" }
+              ],
+              feedbackOk: "¡Correcto! Como descubrió Galileo, la masa no influye en el período del péndulo simple."
+            },
+            {
+              q: "Si aumentamos la longitud de la cuerda (L) de 1 m a 4 m en la Tierra, ¿qué ocurre con el período T?",
+              correct: "duplica",
+              options: [
+                { id: "duplica", text: "Se duplica (T es proporcional a √L)" },
+                { id: "cuadruplica", text: "Se cuadruplica" },
+                { id: "igual", text: "No cambia" }
+              ],
+              feedbackOk: "¡Correcto! Al cuadruplicar L, √4 = 2, por lo que el período T se duplica exactamente."
+            }
+          ];
+          const item = questions[Math.floor(Math.random() * questions.length)];
+          state.challenge = { type: 3, item, resolved: false };
+          challengeTypeLabel.textContent = "Prueba de Galileo";
+          challengePromptEl.textContent = item.q;
+          challengeControlsEl.innerHTML = item.options
+            .map((o) => `<button class="btn btn-outline galileo-opt" data-opt="${o.id}">${o.text}</button>`)
+            .join("");
+          challengeFeedbackEl.textContent = "Selecciona tu respuesta; puedes activar el Modo Comparación para comprobarlo.";
+
+          document.querySelectorAll(".galileo-opt").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              if (state.challenge.resolved) return;
+              state.attempts += 1;
+              if (btn.dataset.opt === item.correct) {
+                state.hits += 1;
+                state.challenge.resolved = true;
+                challengeFeedbackEl.className = "challenge-feedback hit";
+                challengeFeedbackEl.textContent = item.feedbackOk;
+              } else {
+                challengeFeedbackEl.className = "challenge-feedback miss";
+                challengeFeedbackEl.textContent = "No es correcto. Prueba simularlo con el Modo Comparación (2 Péndulos) y vuelve a intentarlo.";
+              }
+              hitsCountEl.textContent = state.hits;
+              attemptsCountEl.textContent = state.attempts;
+            });
+          });
+        }
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE CONTROLES E HISTORIAL
+         ========================================================= */
+      function syncControlsUI() {
+        sliderL.value = state.pendA.L;
+        sliderM.value = state.pendA.m;
+        sliderTheta.value = state.pendA.theta0Deg;
+        sliderG.value = state.g;
+        sliderB.value = state.b;
+
+        valL.textContent = `${state.pendA.L.toFixed(2)} m`;
+        valM.textContent = `${state.pendA.m.toFixed(2)} kg`;
+        valTheta.textContent = `${state.pendA.theta0Deg}°`;
+        valG.textContent = state.hideGravity ? "Planeta X ???" : `${state.g.toFixed(2)} m/s²`;
+        valB.textContent = `${state.b.toFixed(2)} s⁻¹`;
+
+        planetBtns.forEach((btn) => {
+          const pg = parseFloat(btn.dataset.g);
+          btn.classList.toggle("active", !state.hideGravity && Math.abs(pg - state.g) < 0.02);
+        });
+
+        compareBox.classList.toggle("active", state.compareMode);
+        compareControls.classList.toggle("visible", state.compareMode);
+
+        sliderLB.value = state.pendB.L;
+        sliderMB.value = state.pendB.m;
+        sliderThetaB.value = state.pendB.theta0Deg;
+        valLB.textContent = `${state.pendB.L.toFixed(2)} m`;
+        valMB.textContent = `${state.pendB.m.toFixed(2)} kg`;
+        valThetaB.textContent = `${state.pendB.theta0Deg}°`;
+      }
+
+      function renderHistoryTable() {
+        if (state.history.length === 0) {
+          historyTbody.innerHTML =
+            '<tr class="empty-row"><td colspan="7">Pulsa "Registrar ensayo en tabla" tras medir un período para comparar resultados.</td></tr>';
+          return;
+        }
+        historyTbody.innerHTML = state.history
+          .map(
+            (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.L.toFixed(2)}</td>
+            <td>${r.m.toFixed(2)}</td>
+            <td>${r.gLabel}</td>
+            <td>${r.theta0}°</td>
+            <td>${r.t0Label}</td>
+            <td><strong>${r.tmLabel}</strong></td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => {
+        exitMysteryPlanetIfNeeded();
+        state.mode = "free";
+        tabFree.classList.add("active");
+        tabChallenge.classList.remove("active");
+        challengePanel.classList.remove("visible");
+        syncControlsUI();
+      });
+
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengePanel.classList.add("visible");
+        generateChallenge();
+      });
+
+      btnNewChallenge.addEventListener("click", generateChallenge);
+
+      btnToggleHistory.addEventListener("click", () => {
+        const open = historyPanel.classList.toggle("visible");
+        btnToggleHistory.classList.toggle("active", open);
+        btnToggleHistory.setAttribute("aria-expanded", String(open));
+      });
+
+      btnCloseHistory.addEventListener("click", () => {
+        historyPanel.classList.remove("visible");
+        btnToggleHistory.classList.remove("active");
+        btnToggleHistory.setAttribute("aria-expanded", "false");
+      });
+
+      btnJumpEquations.addEventListener("click", () => {
+        equationsDetails.open = true;
+        equationsDetails.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      scientistTabs.forEach((tab) => {
+        tab.addEventListener("click", () => renderScientist(tab.dataset.scientist));
+      });
+
+      sliderL.addEventListener("input", () => {
+        state.pendA.L = parseFloat(sliderL.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderM.addEventListener("input", () => {
+        state.pendA.m = parseFloat(sliderM.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderTheta.addEventListener("input", () => {
+        state.pendA.theta0Deg = parseInt(sliderTheta.value, 10);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderG.addEventListener("input", () => {
+        state.g = parseFloat(sliderG.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderB.addEventListener("input", () => {
+        state.b = parseFloat(sliderB.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      planetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.g = parseFloat(btn.dataset.g);
+          syncControlsUI();
+          resetSimulation();
+        });
+      });
+
+      chkCompare.addEventListener("change", () => {
+        state.compareMode = chkCompare.checked;
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderLB.addEventListener("input", () => {
+        state.pendB.L = parseFloat(sliderLB.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderMB.addEventListener("input", () => {
+        state.pendB.m = parseFloat(sliderMB.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderThetaB.addEventListener("input", () => {
+        state.pendB.theta0Deg = parseInt(sliderThetaB.value, 10);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.timeScale = parseFloat(btn.dataset.speed);
+          speedBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      chkProtractor.addEventListener("change", () => { state.showProtractor = chkProtractor.checked; drawSim(); });
+      chkVelVec.addEventListener("change", () => { state.showVelVec = chkVelVec.checked; drawSim(); });
+      chkAccVec.addEventListener("change", () => { state.showAccVec = chkAccVec.checked; drawSim(); });
+      chkTrail.addEventListener("change", () => { state.showTrail = chkTrail.checked; drawSim(); });
+      chkPhotogate.addEventListener("change", () => { state.showPhotogate = chkPhotogate.checked; drawSim(); });
+
+      btnPlay.addEventListener("click", () => {
+        if (state.isRunning) pauseSimulation();
+        else startSimulation();
+      });
+
+      btnStep.addEventListener("click", () => {
+        pauseSimulation();
+        advancePhysics(0.05);
+        updateTelemetryAndEnergy();
+        drawSim();
+        drawChart();
+      });
+
+      btnReset.addEventListener("click", resetSimulation);
+
+      btnRecord.addEventListener("click", () => {
+        const p = state.pendA;
+        const t0 = 2 * Math.PI * Math.sqrt(p.L / state.g);
+        state.history.push({
+          L: p.L,
+          m: p.m,
+          gLabel: state.hideGravity ? "???" : state.g.toFixed(2),
+          theta0: p.theta0Deg,
+          t0Label: state.hideGravity ? "???" : t0.toFixed(2),
+          tmLabel: p.measuredPeriod !== null ? p.measuredPeriod.toFixed(3) : "--"
+        });
+        renderHistoryTable();
+      });
+
+      btnClearHistory.addEventListener("click", () => {
+        state.history = [];
+        renderHistoryTable();
+      });
+
+      swToggle.addEventListener("click", () => {
+        state.swRunning = !state.swRunning;
+        swToggle.textContent = state.swRunning ? "Detener" : "Iniciar";
+      });
+
+      swReset.addEventListener("click", () => {
+        state.swRunning = false;
+        state.swTime = 0;
+        swToggle.textContent = "Iniciar";
+        updateTelemetryAndEnergy();
+      });
+
+      chartBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.chartMode = btn.dataset.chart;
+          chartBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          drawChart();
+        });
+      });
+
+      // Eventos de arrastre en el canvas (mouse y táctil)
+      simCanvas.addEventListener("mousedown", onPointerDown);
+      window.addEventListener("mousemove", onPointerMove);
+      window.addEventListener("mouseup", onPointerUp);
+      simCanvas.addEventListener("touchstart", onPointerDown, { passive: false });
+      window.addEventListener("touchmove", onPointerMove, { passive: false });
+      window.addEventListener("touchend", onPointerUp);
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        renderScientist("galileo");
+        syncControlsUI();
+        resetSimulation();
+        resizeCanvases();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Estadística — Módulo 6: Técnicas de Conteo y Distribución Binomial</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX para fórmulas matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Tooltip flotante dinámico -->
+  <div id="chartTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-xl px-3 py-2.5 shadow-xl border border-slate-700 backdrop-blur-sm max-w-xs"></div>
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md border-b border-blue-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Tablero de Galton / Combinatoria -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="1.5" fill="currentColor" />
+              <circle cx="9" cy="10" r="1.5" fill="currentColor" />
+              <circle cx="15" cy="10" r="1.5" fill="currentColor" />
+              <circle cx="6" cy="15" r="1.5" fill="currentColor" />
+              <circle cx="12" cy="15" r="1.5" fill="currentColor" />
+              <circle cx="18" cy="15" r="1.5" fill="currentColor" />
+              <path stroke-linecap="round" d="M4 20h16M7 18v2m5-4v4m5-2v2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                MÓDULO 6 · COMBINATORIA Y MODELOS DISCRETOS
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Bachillerato · Grados 10° y 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Estadística — Técnicas de Conteo y Distribución Binomial
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Permutaciones, Combinaciones, Principio Multiplicativo y Tablero de Galton $B(n, p)$
+            </p>
+          </div>
+        </div>
+
+        <!-- Selector de Modo Principal (Pestañas A y B) -->
+        <div class="bg-blue-950/60 p-1.5 rounded-2xl border border-blue-400/25 flex flex-wrap gap-1.5">
+          <button id="btnMainModeA" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+            Modo A: Técnicas de Conteo
+          </button>
+          <button id="btnMainModeB" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white transition cursor-pointer">
+            Modo B: Tablero de Galton &amp; Binomial
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- MODO A: LABORATORIO DE TÉCNICAS DE CONTEO                             -->
+    <!-- ===================================================================== -->
+    <div id="viewModeA" class="space-y-6">
+
+      <!-- Barra de Contextos Escolares -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Contextos de Aplicación</span>
+            <p class="text-xs text-slate-500">Explora situaciones reales para decidir cuándo importa el orden y cuándo hay repetición</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-ctx="comite" class="ctx-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+              1. Comité Estudiantil
+            </button>
+            <button type="button" data-ctx="claves" class="ctx-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+              2. Contraseñas / Placas
+            </button>
+            <button type="button" data-ctx="medallas" class="ctx-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+              3. Medallas en Competencia
+            </button>
+            <button type="button" data-ctx="menu" class="ctx-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+              4. Menú Escolar (Multiplicativo)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cuerpo Modo A: Controles (4 col) + Clasificación, Fórmulas y Muestra Explícita (8 col) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- PANEL IZQUIERDO MODO A -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              1. Parámetros del Conteo
+            </h2>
+            <span id="ctxBadgeLabel" class="text-[11px] font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+              Subconjuntos
+            </span>
+          </div>
+
+          <!-- Descripción del problema activo -->
+          <div id="ctxDescriptionBox" class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed">
+            Se desea elegir un comité de <strong>$r$</strong> representantes sin jerarquía de cargos entre un grupo de <strong>$n$</strong> estudiantes candidatos.
+          </div>
+
+          <!-- Controles estándar n, r, Orden y Repetición (ocultos en modo Menú Multiplicativo) -->
+          <div id="standardCountingControls" class="space-y-4">
+            <!-- Deslizador n -->
+            <div class="bg-blue-50/50 rounded-xl border border-blue-200/80 p-3.5 space-y-2">
+              <div class="flex justify-between items-center">
+                <label for="sliderCountN" class="text-xs font-bold text-blue-950">
+                  Total de elementos disponibles ($n$):
+                </label>
+                <span id="labelCountN" class="text-sm font-extrabold text-blue-800 bg-white px-2.5 py-0.5 rounded-lg border border-blue-200">5</span>
+              </div>
+              <input id="sliderCountN" type="range" min="2" max="10" step="1" value="5" class="w-full accent-blue-700 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-500">
+                <span>$n = 2$</span>
+                <span>$n = 6$</span>
+                <span>$n = 10$</span>
+              </div>
+            </div>
+
+            <!-- Deslizador r -->
+            <div class="bg-blue-50/50 rounded-xl border border-blue-200/80 p-3.5 space-y-2">
+              <div class="flex justify-between items-center">
+                <label for="sliderCountR" class="text-xs font-bold text-blue-950">
+                  Elementos seleccionados ($r$):
+                </label>
+                <span id="labelCountR" class="text-sm font-extrabold text-blue-800 bg-white px-2.5 py-0.5 rounded-lg border border-blue-200">3</span>
+              </div>
+              <input id="sliderCountR" type="range" min="1" max="5" step="1" value="3" class="w-full accent-blue-600 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-500">
+                <span>$r = 1$</span>
+                <span id="maxRHint">Máx: $r = n$</span>
+              </div>
+            </div>
+
+            <!-- Interruptor Pedagógico 1: ¿Importa el orden? -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+              <span class="block text-xs font-bold text-slate-800">¿Importa el orden de selección?</span>
+              <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/70 rounded-xl">
+                <button id="btnOrderYes" type="button" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                  Sí importa (Arreglos)
+                </button>
+                <button id="btnOrderNo" type="button" class="py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+                  No importa (Grupos)
+                </button>
+              </div>
+              <p id="orderHelperText" class="text-[11px] text-slate-500">
+                Elegir $\{A, B, C\}$ es exactamente el mismo grupo que $\{C, B, A\}$.
+              </p>
+            </div>
+
+            <!-- Interruptor Pedagógico 2: ¿Se permite repetición? -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+              <span class="block text-xs font-bold text-slate-800">¿Se permite repetir elementos?</span>
+              <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/70 rounded-xl">
+                <button id="btnRepNo" type="button" class="py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+                  No (Sin repetición)
+                </button>
+                <button id="btnRepYes" type="button" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                  Sí (Con repetición)
+                </button>
+              </div>
+              <p id="repHelperText" class="text-[11px] text-slate-500">
+                Cada elemento del conjunto de $n$ puede elegirse como máximo una vez.
+              </p>
+            </div>
+          </div>
+
+          <!-- Controles específicos para el contexto 4: Principio Multiplicativo (Menú Escolar) -->
+          <div id="menuMultiplicativeControls" class="hidden space-y-3 bg-blue-50/60 rounded-xl border border-blue-200 p-3.5">
+            <span class="block text-xs font-bold text-blue-950 uppercase tracking-wide">
+              Principio Fundamental del Conteo ($n_1 \times n_2 \times n_3$)
+            </span>
+
+            <div class="space-y-2">
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>1. Bebidas ($n_1$):</span>
+                  <span id="menuN1Val" class="font-bold text-blue-800">3 opciones</span>
+                </div>
+                <input id="sliderMenu1" type="range" min="1" max="5" value="3" class="w-full accent-blue-700 cursor-pointer" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>2. Plato Fuerte ($n_2$):</span>
+                  <span id="menuN2Val" class="font-bold text-blue-800">4 opciones</span>
+                </div>
+                <input id="sliderMenu2" type="range" min="1" max="5" value="4" class="w-full accent-blue-700 cursor-pointer" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>3. Postre / Fruta ($n_3$):</span>
+                  <span id="menuN3Val" class="font-bold text-blue-800">2 opciones</span>
+                </div>
+                <input id="sliderMenu3" type="range" min="1" max="5" value="2" class="w-full accent-blue-700 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- PANEL DERECHO MODO A: CLASIFICACIÓN, FÓRMULAS Y MUESTRA EXPLÍCITA -->
+        <section class="lg:col-span-8 space-y-5">
+
+          <!-- Tarjeta de Clasificación Automática y Fórmula KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Técnica Identificada</span>
+                <h2 id="countingTechniqueTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">
+                  Combinación sin Repetición $C(n, r)$
+                </h2>
+              </div>
+              <div class="bg-blue-900 text-white px-4 py-2.5 rounded-2xl text-right shadow-sm">
+                <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Total de Formas Posibles</span>
+                <span id="countingTotalResult" class="text-2xl font-extrabold tracking-tight">10</span>
+              </div>
+            </div>
+
+            <!-- Desarrollo Factorial Paso a Paso -->
+            <div id="countingFormulaBox" class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 text-center space-y-2 overflow-x-auto">
+              <!-- Renderizado con KaTeX -->
+            </div>
+
+            <!-- Explicación del efecto de colapso de orden -->
+            <div id="orderCollapseNote" class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div id="orderCollapseText">
+                <!-- Explicación dinámica -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Visualizador de Muestra Explícita (Tarjetas de arreglos/subconjuntos reales) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-800">
+                  2. Visualizador Explícito del Espacio de Resultados
+                </h3>
+                <p id="sampleGridSubtitle" class="text-xs text-slate-500">
+                  Mostrando los 10 resultados posibles generados
+                </p>
+              </div>
+              <div id="availableElementsLegend" class="flex flex-wrap items-center gap-1.5 text-xs">
+                <!-- Fichas de elementos disponibles A, B, C... -->
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5">
+              <div id="explicitOutcomesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 max-h-[370px] overflow-y-auto pr-1">
+                <!-- Tarjetas generadas dinámicamente -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Preguntas de Indagación Modo A -->
+          <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 sm:p-5 space-y-2">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Retos Saber 11°</span>
+              <h3 class="text-sm sm:text-base font-bold text-blue-950">Preguntas de Indagación — Técnicas de Conteo</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">
+              <strong>1. Relación entre Permutación y Combinación:</strong> Fija $n = 5$ y $r = 3$ sin repetición. Compara el resultado cuando <em>Sí importa el orden</em> ($P(5,3) = 60$) frente a cuando <em>No importa el orden</em> ($C(5,3) = 10$). ¿Por qué $P(5,3)$ es exactamente $3! = 6$ veces mayor que $C(5,3)$?
+            </p>
+            <p class="text-xs sm:text-sm text-slate-700">
+              <strong>2. Seguridad en Contraseñas:</strong> Selecciona el contexto <em>Contraseñas / Placas</em> con $n = 6$ símbolos y longitud $r = 4$. Compara cuántas claves existen si se permite repetir caracteres ($6^4$) frente a si no se permite repetir ($P(6,4)$).
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODO B: TABLERO DE GALTON Y DISTRIBUCIÓN BINOMIAL B(n, p)             -->
+    <!-- ===================================================================== -->
+    <div id="viewModeB" class="hidden space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- PANEL IZQUIERDO MODO B: PARÁMETROS BINOMIALES Y SIMULACIÓN FÍSICA -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              1. Parámetros $B(n, p)$
+            </h2>
+            <span id="badgeGaltonTotalBalls" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+              Esferas: 0
+            </span>
+          </div>
+
+          <!-- Número de filas / ensayos n -->
+          <div class="bg-blue-50/50 rounded-xl border border-blue-200 p-3.5 space-y-2">
+            <div class="flex justify-between items-center">
+              <label for="sliderBinomN" class="text-xs font-bold text-blue-950">
+                Niveles de clavos / Ensayos ($n$):
+              </label>
+              <span id="labelBinomN" class="text-sm font-extrabold text-blue-800 bg-white px-2.5 py-0.5 rounded-lg border border-blue-200">10</span>
+            </div>
+            <input id="sliderBinomN" type="range" min="3" max="16" step="1" value="10" class="w-full accent-blue-700 cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-500">
+              <span>$n = 3$ filas</span>
+              <span>$n = 10$ filas</span>
+              <span>$n = 16$ filas</span>
+            </div>
+          </div>
+
+          <!-- Probabilidad de desvío a la derecha p -->
+          <div class="bg-blue-50/50 rounded-xl border border-blue-200 p-3.5 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <label for="sliderBinomP" class="text-xs font-bold text-blue-950">
+                Prob. desvío derecha ($p$):
+              </label>
+              <span id="labelBinomP" class="text-sm font-extrabold text-blue-800 bg-white px-2.5 py-0.5 rounded-lg border border-blue-200">0.50</span>
+            </div>
+            <input id="sliderBinomP" type="range" min="0.10" max="0.90" step="0.05" value="0.50" class="w-full accent-blue-600 cursor-pointer" />
+
+            <!-- Botones rápidos de sesgo -->
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+              <button type="button" data-p="0.25" class="quick-p-btn py-1 px-1.5 text-[11px] font-semibold bg-white hover:bg-blue-100 text-slate-700 border border-slate-300 rounded-lg transition cursor-pointer">
+                $p=0.25$ (Izq)
+              </button>
+              <button type="button" data-p="0.50" class="quick-p-btn py-1 px-1.5 text-[11px] font-bold bg-blue-700 text-white border border-blue-700 rounded-lg transition cursor-pointer">
+                $p=0.50$ (Sim)
+              </button>
+              <button type="button" data-p="0.75" class="quick-p-btn py-1 px-1.5 text-[11px] font-semibold bg-white hover:bg-blue-100 text-slate-700 border border-slate-300 rounded-lg transition cursor-pointer">
+                $p=0.75$ (Der)
+              </button>
+            </div>
+          </div>
+
+          <!-- Controles de Lanzamiento de Esferas -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800 uppercase tracking-wide">Simulación Física</span>
+              <button id="btnResetGalton" type="button" class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">
+                Reiniciar Contenedores
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="btnDrop1" type="button" class="py-2 px-2 bg-white hover:bg-blue-50 text-blue-900 font-bold text-xs rounded-xl border border-slate-300 hover:border-blue-400 shadow-2xs transition cursor-pointer">
+                +1 Esfera
+              </button>
+              <button id="btnDrop25" type="button" class="py-2 px-2 bg-white hover:bg-blue-50 text-blue-900 font-bold text-xs rounded-xl border border-slate-300 hover:border-blue-400 shadow-2xs transition cursor-pointer">
+                +25 Esferas
+              </button>
+              <button id="btnDrop200" type="button" class="py-2 px-2 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer">
+                +200 Esferas
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1 border-t border-slate-200">
+              <button id="btnGaltonPlayPause" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span id="galtonPlayText">▶ Play Continuo</span>
+              </button>
+              <select id="galtonSpeedSelect" class="text-xs font-semibold bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none">
+                <option value="slow">Lenta</option>
+                <option value="normal" selected>Normal</option>
+                <option value="fast">Rápida</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Selector de Evento de Probabilidad Acumulada -->
+          <div class="bg-amber-50/70 rounded-xl border border-amber-200 p-3.5 space-y-2.5">
+            <span class="block text-xs font-bold text-amber-950 uppercase tracking-wide">
+              Evento de Probabilidad Resaltado
+            </span>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="eventOpSelect" class="block text-[11px] font-semibold text-slate-700 mb-0.5">Condición:</label>
+                <select id="eventOpSelect" class="w-full text-xs font-bold bg-white border border-amber-300 rounded-lg px-2 py-1.5 text-slate-800 focus:outline-none">
+                  <option value="eq">Exactamente P(X = k)</option>
+                  <option value="le" selected>Acumulada P(X ≤ k)</option>
+                  <option value="ge">Cola derecha P(X ≥ k)</option>
+                </select>
+              </div>
+              <div>
+                <label for="sliderEventK" class="block text-[11px] font-semibold text-slate-700 mb-0.5">Valor de $k$: <span id="labelEventK" class="font-extrabold text-amber-800">5</span></label>
+                <input id="sliderEventK" type="range" min="0" max="10" step="1" value="5" class="w-full accent-amber-600 cursor-pointer mt-1" />
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- PANEL CENTRAL MODO B: KPIS + LIENZO TABLERO DE GALTON + HISTOGRAMA BINOMIAL -->
+        <section class="lg:col-span-8 space-y-5">
+
+          <!-- Tarjetas KPI Binomiales -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500">Media Esperada ($\mu = np$)</span>
+              <p id="kpiBinomMean" class="text-2xl font-extrabold text-blue-900 mt-1">5.00</p>
+              <p id="kpiBinomMeanEmp" class="text-[11px] text-slate-400 mt-0.5">Empírica: -</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500">Varianza ($\sigma^2 = npq$)</span>
+              <p id="kpiBinomVar" class="text-2xl font-extrabold text-slate-800 mt-1">2.50</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Dispersión cuadrática</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500">Desv. Estándar ($\sigma$)</span>
+              <p id="kpiBinomSd" class="text-2xl font-extrabold text-indigo-800 mt-1">1.58</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">$\sqrt{np(1-p)}$</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-amber-500 border border-slate-200 shadow-sm">
+              <span id="kpiEventTitle" class="text-xs font-semibold text-amber-800">Evento $P(X \le 5)$</span>
+              <p id="kpiEventTheo" class="text-2xl font-extrabold text-amber-600 mt-1">62.3 %</p>
+              <p id="kpiEventEmp" class="text-[11px] text-slate-500 mt-0.5">Empírica: -</p>
+            </div>
+          </div>
+
+          <!-- Lienzo Canvas Unificado: Tablero de Galton Arriba + Histograma Binomial Abajo -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Simulación Física: Tablero de Galton y Distribución Binomial $B(n, p)$
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  Cada esfera realiza $n$ ensayos de Bernoulli independientes con probabilidad $p$ hacia la derecha
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+                  <input id="chkShowNormalApprox" type="checkbox" checked class="accent-blue-600 rounded" />
+                  <span>Curva Normal $N(np, npq)$</span>
+                </label>
+
+                <button id="btnExportBinomCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xs transition cursor-pointer">
+                  Exportar CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="p-3 sm:p-4">
+              <div id="galtonCanvasWrapper" class="w-full bg-slate-50/70 rounded-xl border border-slate-200/80 overflow-hidden">
+                <canvas id="galtonCanvas" class="w-full block"></canvas>
+              </div>
+
+              <!-- Leyenda -->
+              <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                  <span class="w-3 h-3 rounded-xs bg-blue-600 inline-block"></span> Frecuencia Relativa Empírica ($f_k / N$)
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                  <span class="w-3 h-3 rounded-xs bg-amber-500 inline-block"></span> Contenedor en Evento Seleccionado
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Probabilidad Teórica $P(X=k)$
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                  <span class="w-4 h-0.5 border-t-2 border-dashed border-emerald-600 inline-block"></span> Aproximación Normal
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fórmula Binomial en Vivo + Preguntas Tipo Saber 11 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <div class="md:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-blue-800">Modelo Matemático Binomial</h3>
+              <div id="binomialFormulaDisplay" class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 text-center text-xs overflow-x-auto">
+                <!-- KaTeX -->
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Cada trayectoria hasta el contenedor $k$ requiere exactamente $k$ desvíos a la derecha y $n-k$ a la izquierda, existiendo $\binom{n}{k}$ caminos posibles.
+              </p>
+            </div>
+
+            <div class="md:col-span-7 bg-blue-50/80 border border-blue-200 rounded-2xl p-4 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="bg-blue-700 text-white text-xs font-bold px-2.5 py-0.5 rounded-lg">Retos Saber 11°</span>
+                <h3 class="text-sm font-bold text-blue-950">Indagación en el Tablero de Galton</h3>
+              </div>
+              <div class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                <p><strong>1. Simetría y Triángulo de Pascal:</strong> Con $n = 6$ y $p = 0.50$, lanza $+200$ esferas. Observa cómo las alturas teóricas siguen la fila $6$ del Triángulo de Pascal ($1, 6, 15, 20, 15, 6, 1$ divididos entre $64$).</p>
+                <p><strong>2. Efecto del sesgo ($p \neq 0.5$):</strong> Cambia a $p = 0.25$ y luego a $p = 0.75$. ¿Hacia dónde se desplaza el pico de la distribución y por qué deja de ser simétrica?</p>
+                <p><strong>3. Aproximación Normal:</strong> Aumenta los niveles a $n = 16$ con $p = 0.50$ y activa la <em>Curva Normal</em>. Comprueba cómo la distribución discreta binomial se ajusta a la campana de Gauss continua.</p>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Módulo 6: Técnicas de Conteo y Distribución Binomial
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES MATEMÁTICAS EXACTAS (FACTORIALES, COMBINATORIA, BINOMIAL)
+    // =========================================================================
+    const FACT_CACHE = [1];
+    function factorial(num) {
+      if (num < 0) return 1;
+      for (let i = FACT_CACHE.length; i <= num; i++) {
+        FACT_CACHE[i] = FACT_CACHE[i - 1] * i;
+      }
+      return FACT_CACHE[num];
+    }
+
+    function nCr(n, r) {
+      if (r < 0 || r > n) return 0;
+      if (r === 0 || r === n) return 1;
+      r = Math.min(r, n - r);
+      let res = 1;
+      for (let i = 1; i <= r; i++) {
+        res = (res * (n - i + 1)) / i;
+      }
+      return Math.round(res);
+    }
+
+    function nPr(n, r) {
+      if (r < 0 || r > n) return 0;
+      let res = 1;
+      for (let i = 0; i < r; i++) {
+        res *= (n - i);
+      }
+      return res;
+    }
+
+    function binomialPmf(n, k, p) {
+      if (k < 0 || k > n) return 0;
+      return nCr(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+    }
+
+    function normalPdf(x, mu, sigma) {
+      if (sigma <= 0) return 0;
+      const z = (x - mu) / sigma;
+      return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
+    }
+
+    function triggerMathRender(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      mainMode: "A", // 'A' (Conteo) | 'B' (Galton & Binomial)
+
+      // Estado Modo A: Técnicas de Conteo
+      contextKey: "comite",
+      n: 5,
+      r: 3,
+      orderMatters: false,
+      allowRepetition: false,
+      menuN1: 3,
+      menuN2: 4,
+      menuN3: 2,
+
+      // Estado Modo B: Tablero de Galton y Distribución Binomial
+      binomN: 10,
+      binomP: 0.50,
+      bins: new Array(11).fill(0),
+      totalBalls: 0,
+      activeBalls: [],      // Esferas animándose físicamente en caída
+      recentPaths: [],      // Últimas 5 trayectorias resaltadas
+      isGaltonPlaying: false,
+      galtonSpeed: "normal",
+      spawnTimerId: null,
+      animFrameId: null,
+      eventOp: "le",        // 'eq' | 'le' | 'ge'
+      eventK: 5,
+      showNormalApprox: true
+    };
+
+    // =========================================================================
+    // MODO A: LÓGICA DE TÉCNICAS DE CONTEO Y MUESTRA EXPLÍCITA
+    // =========================================================================
+    const CONTEXT_DEFS = {
+      comite: {
+        badge: "Subconjuntos",
+        desc: "Se desea elegir un comité de <strong>$r$</strong> representantes sin jerarquía de cargos entre un grupo de <strong>$n$</strong> estudiantes candidatos.",
+        order: false,
+        rep: false,
+        symbols: ["Ana", "Beto", "Cata", "Dani", "Eli", "Fede", "Gaby", "Hugo", "Iris", "Juan"],
+        shortSymbols: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+        colors: ["#1d4ed8", "#0284c7", "#0d9488", "#4f46e5", "#059669", "#2563eb", "#7c3aed", "#0891b2", "#db2777", "#d97706"]
+      },
+      claves: {
+        badge: "Secuencias",
+        desc: "Se construye un código o clave de longitud <strong>$r$</strong> seleccionando caracteres de un alfabeto disponible de <strong>$n$</strong> símbolos.",
+        order: true,
+        rep: true,
+        symbols: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+        shortSymbols: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
+        colors: ["#1e3a8a", "#1d4ed8", "#2563eb", "#0284c7", "#0369a1", "#0d9488", "#0f766e", "#334155", "#475569", "#4f46e5"]
+      },
+      medallas: {
+        badge: "Podio / Orden",
+        desc: "En una final deportiva con <strong>$n$</strong> atletas compitiendo, se asignan <strong>$r$</strong> puestos distintos en el podio (1°, 2°, 3°...).",
+        order: true,
+        rep: false,
+        symbols: ["Atleta 1", "Atleta 2", "Atleta 3", "Atleta 4", "Atleta 5", "Atleta 6", "Atleta 7", "Atleta 8", "Atleta 9", "Atleta 10"],
+        shortSymbols: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+        colors: ["#d97706", "#64748b", "#b45309", "#1d4ed8", "#0284c7", "#0d9488", "#4f46e5", "#059669", "#7c3aed", "#e11d48"]
+      },
+      menu: {
+        badge: "Multiplicativo",
+        desc: "Un estudiante arma su almuerzo eligiendo <strong>1 bebida</strong> ($n_1$), <strong>1 plato fuerte</strong> ($n_2$) y <strong>1 postre</strong> ($n_3$).",
+        order: true,
+        rep: false
+      }
+    };
+
+    function generateExplicitSample(items, r, orderMatters, allowRepetition, limit = 60) {
+      const results = [];
+
+      function backtrack(startIdx, current) {
+        if (results.length >= limit) return;
+        if (current.length === r) {
+          results.push([...current]);
+          return;
+        }
+
+        if (orderMatters) {
+          for (let i = 0; i < items.length; i++) {
+            if (!allowRepetition && current.includes(items[i])) continue;
+            current.push(items[i]);
+            backtrack(0, current);
+            current.pop();
+            if (results.length >= limit) return;
+          }
+        } else {
+          for (let i = startIdx; i < items.length; i++) {
+            current.push(items[i]);
+            backtrack(allowRepetition ? i : i + 1, current);
+            current.pop();
+            if (results.length >= limit) return;
+          }
+        }
+      }
+
+      backtrack(0, []);
+      return results;
+    }
+
+    function updateCountingView() {
+      const ctx = CONTEXT_DEFS[state.contextKey];
+      document.getElementById("ctxBadgeLabel").textContent = ctx.badge;
+      document.getElementById("ctxDescriptionBox").innerHTML = ctx.desc;
+
+      const isMenu = state.contextKey === "menu";
+      document.getElementById("standardCountingControls").classList.toggle("hidden", isMenu);
+      document.getElementById("menuMultiplicativeControls").classList.toggle("hidden", !isMenu);
+
+      if (isMenu) {
+        const n1 = state.menuN1;
+        const n2 = state.menuN2;
+        const n3 = state.menuN3;
+        const total = n1 * n2 * n3;
+
+        document.getElementById("menuN1Val").textContent = `${n1} ${n1 === 1 ? "opción" : "opciones"}`;
+        document.getElementById("menuN2Val").textContent = `${n2} ${n2 === 1 ? "opción" : "opciones"}`;
+        document.getElementById("menuN3Val").textContent = `${n3} ${n3 === 1 ? "opción" : "opciones"}`;
+
+        document.getElementById("countingTechniqueTitle").innerHTML = "Principio Fundamental del Conteo (Multiplicativo)";
+        document.getElementById("countingTotalResult").textContent = total.toLocaleString("es-CO");
+        document.getElementById("countingFormulaBox").innerHTML = `
+          <div class="text-blue-950 text-sm sm:text-base font-bold">
+            $$\\text{Total de combinaciones de menú} = n_1 \\times n_2 \\times n_3 = ${n1} \\times ${n2} \\times ${n3} = \\mathbf{${total}}$$
+          </div>
+        `;
+        document.getElementById("orderCollapseText").innerHTML = `
+          <strong>Principio Multiplicativo:</strong> Si una elección consta de $k$ etapas independientes con $n_1, n_2, \\dots, n_k$ opciones respectivamente, el número total de resultados posibles es el producto $n_1 \\cdot n_2 \\cdots n_k$.
+        `;
+
+        // Generar muestras de menú
+        const drinks = ["Jugo", "Agua", "Limonada", "Avena", "Té"].slice(0, n1);
+        const mains = ["Pollo", "Carne", "Pescado", "Pasta", "Vegetariano"].slice(0, n2);
+        const desserts = ["Banano", "Manzana", "Gelatina", "Bocadillo", "Yogur"].slice(0, n3);
+
+        const combos = [];
+        for (const d of drinks) {
+          for (const m of mains) {
+            for (const p of desserts) {
+              if (combos.length < 60) combos.push([d, m, p]);
+            }
+          }
+        }
+
+        document.getElementById("availableElementsLegend").innerHTML = `
+          <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-semibold">${n1} Bebidas</span>
+          <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 font-semibold">${n2} Platos</span>
+          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">${n3} Postres</span>
+        `;
+
+        document.getElementById("sampleGridSubtitle").textContent = `Mostrando ${combos.length} de ${total} menús posibles`;
+        const grid = document.getElementById("explicitOutcomesGrid");
+        grid.innerHTML = combos.map((c, idx) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-1 hover:border-blue-400 transition">
+            <span class="text-[10px] font-bold text-slate-400">#${idx + 1}</span>
+            <div class="text-xs font-bold text-blue-950">${c[0]}</div>
+            <div class="text-[11px] text-teal-800 font-medium">+ ${c[1]}</div>
+            <div class="text-[11px] text-amber-800">+ ${c[2]}</div>
+          </div>
+        `).join("");
+
+        triggerMathRender(document.getElementById("viewModeA"));
+        return;
+      }
+
+      // Modo estándar: n, r, orderMatters, allowRepetition
+      const n = state.n;
+      const r = state.r;
+      const ord = state.orderMatters;
+      const rep = state.allowRepetition;
+
+      let totalCount = 0;
+      let titleTex = "";
+      let formulaTex = "";
+      let collapseMsg = "";
+
+      if (ord && !rep) {
+        // Permutación / Variación sin repetición
+        totalCount = nPr(n, r);
+        titleTex = r === n
+          ? "Permutación Lineal sin Repetición $P(n) = n!$"
+          : "Permutación / Variación sin Repetición $P(n, r)$";
+        formulaTex = `
+          $$P(${n}, ${r}) = \\frac{${n}!}{(${n} - ${r})!} = \\frac{${n}!}{${n - r}!} = \\mathbf{${totalCount.toLocaleString("es-CO")}}$$
+        `;
+        const combEquiv = nCr(n, r);
+        collapseMsg = `
+          <strong>El orden SÍ importa:</strong> Cada grupo de $r = ${r}$ elementos genera $r! = ${r}! = ${factorial(r)}$ arreglos ordenados distintos. Si desactivas <em>"¿Importa el orden?"</em>, estos $${totalCount.toLocaleString("es-CO")}$ arreglos colapsan en solo <strong>$${combEquiv.toLocaleString("es-CO")}$ combinaciones</strong>.
+        `;
+      } else if (ord && rep) {
+        // Variación con repetición n^r
+        totalCount = Math.pow(n, r);
+        titleTex = "Variación con Repetición $VR(n, r) = n^r$";
+        formulaTex = `
+          $$VR(${n}, ${r}) = n^r = ${n}^{${r}} = \\mathbf{${totalCount.toLocaleString("es-CO")}}$$
+        `;
+        collapseMsg = `
+          <strong>Orden + Repetición:</strong> En cada una de las $r = ${r}$ posiciones puedes elegir cualquiera de los $n = ${n}$ elementos disponibles (${Array(r).fill(n).join(" \\times ")}).
+        `;
+      } else if (!ord && !rep) {
+        // Combinación sin repetición C(n, r)
+        totalCount = nCr(n, r);
+        titleTex = "Combinación sin Repetición $C(n, r) = \\binom{n}{r}$";
+        formulaTex = `
+          $$C(${n}, ${r}) = \\binom{${n}}{${r}} = \\frac{${n}!}{${r}!(${n} - ${r})!} = \\frac{${n}!}{${r}! \\cdot ${n - r}!} = \\mathbf{${totalCount.toLocaleString("es-CO")}}$$
+        `;
+        const permEquiv = nPr(n, r);
+        collapseMsg = `
+          <strong>El orden NO importa:</strong> Todos los $r! = ${factorial(r)}$ reordenamientos de un mismo subconjunto cuentan como <strong>1 sola combinación</strong> (por ejemplo, $\{${ctx.shortSymbols[0]}, ${ctx.shortSymbols[Math.min(1, n - 1)]}\}$ y $\{${ctx.shortSymbols[Math.min(1, n - 1)]}, ${ctx.shortSymbols[0]}\}$ son el mismo grupo). Con orden serían $${permEquiv.toLocaleString("es-CO")}$.
+        `;
+      } else {
+        // Combinación con repetición CR(n, r) = C(n + r - 1, r)
+        totalCount = nCr(n + r - 1, r);
+        titleTex = "Combinación con Repetición $CR(n, r) = \\binom{n+r-1}{r}$";
+        formulaTex = `
+          $$CR(${n}, ${r}) = \\binom{${n} + ${r} - 1}{${r}} = \\binom{${n + r - 1}}{${r}} = \\frac{${n + r - 1}!}{${r}! \\cdot ${n - 1}!} = \\mathbf{${totalCount.toLocaleString("es-CO")}}$$
+        `;
+        collapseMsg = `
+          <strong>Multiconjuntos (Sin orden y con repetición):</strong> Puedes elegir el mismo elemento varias veces, pero el orden en que los tomes no altera el grupo resultante.
+        `;
+      }
+
+      document.getElementById("countingTechniqueTitle").innerHTML = titleTex;
+      document.getElementById("countingTotalResult").textContent = totalCount.toLocaleString("es-CO");
+      document.getElementById("countingFormulaBox").innerHTML = formulaTex;
+      document.getElementById("orderCollapseText").innerHTML = collapseMsg;
+
+      // Renderizar leyenda de elementos disponibles
+      const activeItems = [];
+      for (let i = 0; i < n; i++) {
+        activeItems.push({
+          idx: i,
+          short: ctx.shortSymbols[i],
+          full: ctx.symbols[i],
+          color: ctx.colors[i]
+        });
+      }
+
+      document.getElementById("availableElementsLegend").innerHTML = activeItems.map(it => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-semibold text-slate-700" title="${it.full}">
+          <span class="w-2 h-2 rounded-full" style="background:${it.color}"></span>${it.short}
+        </span>
+      `).join("");
+
+      // Generar muestra explícita (hasta 60 tarjetas)
+      const samples = generateExplicitSample(activeItems, r, ord, rep, 60);
+      const shownCount = samples.length;
+      document.getElementById("sampleGridSubtitle").textContent = totalCount > 60
+        ? `Mostrando los primeros 60 resultados de un total exacto de ${totalCount.toLocaleString("es-CO")}`
+        : `Mostrando todos los ${shownCount} resultados posibles`;
+
+      const openBracket = ord ? "(" : "{";
+      const closeBracket = ord ? ")" : "}";
+
+      document.getElementById("explicitOutcomesGrid").innerHTML = samples.map((tuple, idx) => {
+        const badges = tuple.map((el, posIdx) => `
+          <span class="inline-flex flex-col items-center">
+            ${ord && state.contextKey === "medallas" ? `<span class="text-[9px] text-slate-400 font-bold">${posIdx + 1}°</span>` : ""}
+            <span class="w-6 h-6 rounded-lg text-white text-xs font-extrabold flex items-center justify-center shadow-2xs" style="background:${el.color}" title="${el.full}">
+              ${el.short}
+            </span>
+          </span>
+        `).join("");
+
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 transition flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-400">
+              <span>#${idx + 1}</span>
+              <span class="font-mono text-slate-500">${openBracket}${tuple.map(t => t.short).join(",")}${closeBracket}</span>
+            </div>
+            <div class="flex items-center justify-center gap-1.5 py-0.5">
+              ${badges}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      triggerMathRender(document.getElementById("viewModeA"));
+    }
+
+    // =========================================================================
+    // MODO B: TABLERO DE GALTON Y DISTRIBUCIÓN BINOMIAL B(n, p)
+    // =========================================================================
+    const galtonCanvas = document.getElementById("galtonCanvas");
+    const galtonCtx = galtonCanvas.getContext("2d");
+
+    function resizeGaltonCanvas() {
+      const wrapper = document.getElementById("galtonCanvasWrapper");
+      if (!wrapper || wrapper.offsetParent === null) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rectW = wrapper.clientWidth;
+      const aspectH = Math.max(460, Math.min(560, Math.round(rectW * 0.66)));
+      galtonCanvas.width = rectW * dpr;
+      galtonCanvas.height = aspectH * dpr;
+      galtonCanvas.style.height = `${aspectH}px`;
+      galtonCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawGaltonScene();
+    }
+
+    function resetGaltonBins(silent = false) {
+      stopGaltonAutoPlay();
+      state.bins = new Array(state.binomN + 1).fill(0);
+      state.totalBalls = 0;
+      state.activeBalls = [];
+      state.recentPaths = [];
+      updateBinomialAnalytics();
+      drawGaltonScene();
+      if (!silent) showToast("Contenedores del Tablero de Galton reiniciados.");
+    }
+
+    function isBinInSelectedEvent(k) {
+      if (state.eventOp === "eq") return k === state.eventK;
+      if (state.eventOp === "le") return k <= state.eventK;
+      return k >= state.eventK;
+    }
+
+    function computeSelectedEventTheoreticalProb() {
+      let sum = 0;
+      for (let k = 0; k <= state.binomN; k++) {
+        if (isBinInSelectedEvent(k)) {
+          sum += binomialPmf(state.binomN, k, state.binomP);
+        }
+      }
+      return sum;
+    }
+
+    function computeSelectedEventEmpiricalProb() {
+      if (state.totalBalls === 0) return null;
+      let count = 0;
+      for (let k = 0; k <= state.binomN; k++) {
+        if (isBinInSelectedEvent(k)) {
+          count += state.bins[k];
+        }
+      }
+      return count / state.totalBalls;
+    }
+
+    function updateBinomialAnalytics() {
+      const n = state.binomN;
+      const p = state.binomP;
+      const q = 1 - p;
+      const mu = n * p;
+      const variance = n * p * q;
+      const sd = Math.sqrt(variance);
+
+      document.getElementById("badgeGaltonTotalBalls").textContent = `Esferas: ${state.totalBalls.toLocaleString("es-CO")}`;
+      document.getElementById("kpiBinomMean").textContent = mu.toFixed(2);
+      document.getElementById("kpiBinomVar").textContent = variance.toFixed(2);
+      document.getElementById("kpiBinomSd").textContent = sd.toFixed(2);
+
+      // Media empírica si hay esferas acumuladas
+      if (state.totalBalls > 0) {
+        let sumK = 0;
+        for (let k = 0; k <= n; k++) sumK += k * state.bins[k];
+        const empMean = sumK / state.totalBalls;
+        document.getElementById("kpiBinomMeanEmp").textContent = `Empírica: ${empMean.toFixed(2)}`;
+      } else {
+        document.getElementById("kpiBinomMeanEmp").textContent = "Empírica: -";
+      }
+
+      // Evento seleccionado
+      const opSymbol = state.eventOp === "eq" ? "=" : (state.eventOp === "le" ? "\\le" : "\\ge");
+      document.getElementById("kpiEventTitle").innerHTML = `Evento $P(X ${opSymbol} ${state.eventK})$`;
+      const theoProb = computeSelectedEventTheoreticalProb();
+      document.getElementById("kpiEventTheo").textContent = `${(theoProb * 100).toFixed(1)} %`;
+
+      const empProb = computeSelectedEventEmpiricalProb();
+      document.getElementById("kpiEventEmp").textContent = empProb !== null
+        ? `Empírica: ${(empProb * 100).toFixed(1)} %`
+        : "Empírica: -";
+
+      // Fórmula KaTeX en vivo
+      const pSingleK = binomialPmf(n, state.eventK, p);
+      document.getElementById("binomialFormulaDisplay").innerHTML = `
+        $$P(X = ${state.eventK}) = \\binom{${n}}{${state.eventK}} (${p.toFixed(2)})^{${state.eventK}} (${q.toFixed(2)})^{${n - state.eventK}} = ${(pSingleK * 100).toFixed(2)}\\%$$
+      `;
+
+      triggerMathRender(document.getElementById("viewModeB"));
+    }
+
+    // Genera una trayectoria completa de n niveles (0 = izquierda, 1 = derecha)
+    function sampleBernoulliPath(n, p) {
+      const steps = [];
+      let rightCount = 0;
+      for (let i = 0; i < n; i++) {
+        const goRight = Math.random() < p ? 1 : 0;
+        steps.push(goRight);
+        rightCount += goRight;
+      }
+      return { steps, binIndex: rightCount };
+    }
+
+    function spawnAnimatedBall() {
+      const pathObj = sampleBernoulliPath(state.binomN, state.binomP);
+      state.activeBalls.push({
+        steps: pathObj.steps,
+        binIndex: pathObj.binIndex,
+        progress: 0 // 0 a binomN + 0.8
+      });
+      ensureAnimationLoop();
+    }
+
+    function dropInstantBatch(count) {
+      if (count === 1) {
+        spawnAnimatedBall();
+        return;
+      }
+
+      const animatedPortion = Math.min(18, count);
+      const instantPortion = count - animatedPortion;
+
+      for (let i = 0; i < instantPortion; i++) {
+        const res = sampleBernoulliPath(state.binomN, state.binomP);
+        state.bins[res.binIndex] += 1;
+        state.totalBalls += 1;
+        if (i >= instantPortion - 3) {
+          state.recentPaths.push(res.steps);
+          if (state.recentPaths.length > 5) state.recentPaths.shift();
+        }
+      }
+
+      for (let i = 0; i < animatedPortion; i++) {
+        const pathObj = sampleBernoulliPath(state.binomN, state.binomP);
+        state.activeBalls.push({
+          steps: pathObj.steps,
+          binIndex: pathObj.binIndex,
+          progress: -i * 0.25 // ligera separación escalonada
+        });
+      }
+
+      updateBinomialAnalytics();
+      ensureAnimationLoop();
+    }
+
+    function ensureAnimationLoop() {
+      if (state.animFrameId !== null) return;
+      let lastTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const speedMult = state.galtonSpeed === "fast" ? 18 : (state.galtonSpeed === "slow" ? 6 : 11);
+        let needsUpdate = false;
+
+        for (let i = state.activeBalls.length - 1; i >= 0; i--) {
+          const b = state.activeBalls[i];
+          b.progress += dt * speedMult;
+          if (b.progress >= state.binomN + 0.6) {
+            state.bins[b.binIndex] += 1;
+            state.totalBalls += 1;
+            state.recentPaths.push(b.steps);
+            if (state.recentPaths.length > 5) state.recentPaths.shift();
+            state.activeBalls.splice(i, 1);
+            needsUpdate = true;
+          }
+        }
+
+        if (needsUpdate) {
+          updateBinomialAnalytics();
+        }
+
+        drawGaltonScene();
+
+        if (state.activeBalls.length > 0 || state.isGaltonPlaying) {
+          state.animFrameId = requestAnimationFrame(tick);
+        } else {
+          state.animFrameId = null;
+        }
+      }
+
+      state.animFrameId = requestAnimationFrame(tick);
+    }
+
+    function startGaltonAutoPlay() {
+      if (state.isGaltonPlaying) return;
+      state.isGaltonPlaying = true;
+      const btn = document.getElementById("btnGaltonPlayPause");
+      btn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer";
+      document.getElementById("galtonPlayText").textContent = "❚❚ Pausar";
+
+      const intervalMs = state.galtonSpeed === "fast" ? 45 : (state.galtonSpeed === "slow" ? 260 : 110);
+      state.spawnTimerId = setInterval(() => {
+        if (state.activeBalls.length < 65) {
+          spawnAnimatedBall();
+        }
+      }, intervalMs);
+      ensureAnimationLoop();
+    }
+
+    function stopGaltonAutoPlay() {
+      if (!state.isGaltonPlaying) return;
+      state.isGaltonPlaying = false;
+      clearInterval(state.spawnTimerId);
+      state.spawnTimerId = null;
+      const btn = document.getElementById("btnGaltonPlayPause");
+      btn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer";
+      document.getElementById("galtonPlayText").textContent = "▶ Play Continuo";
+    }
+
+    // Dibujo unificado en Canvas: Tablero de Galton superior + Histograma Binomial inferior
+    function drawGaltonScene() {
+      const dpr = window.devicePixelRatio || 1;
+      const W = galtonCanvas.width / dpr;
+      const H = galtonCanvas.height / dpr;
+      if (W <= 0 || H <= 0) return;
+
+      const ctx = galtonCtx;
+      ctx.clearRect(0, 0, W, H);
+
+      const n = state.binomN;
+      const p = state.binomP;
+      const numBins = n + 1;
+
+      const padLeft = 48;
+      const padRight = 28;
+      const plotW = W - padLeft - padRight;
+      const binW = plotW / numBins;
+
+      // División vertical: 46% superior para los clavos, 54% inferior para los contenedores e histograma
+      const boardTopY = 30;
+      const boardBottomY = H * 0.46;
+      const histTopY = boardBottomY + 14;
+      const histBottomY = H - 36;
+      const histH = histBottomY - histTopY;
+
+      // Función que devuelve la coordenada X del centro del contenedor k (0..n)
+      const binCenterX = (k) => padLeft + (k + 0.5) * binW;
+
+      // Helper para obtener posición (x, y) en la fila row (0..n) tras rightSoFar desvíos a la derecha
+      // En la fila r (0 = clavo superior único, n = nivel de entrada a contenedores), hay r + 1 posiciones
+      function getPegCoord(row, rightSoFar) {
+        const y = boardTopY + (row / n) * (boardBottomY - boardTopY - 12);
+        // Alinear perfectamente para que en row = n coincida con binCenterX(rightSoFar)
+        const offsetFromCenter = rightSoFar - row / 2;
+        const x = W / 2 + offsetFromCenter * binW;
+        return { x, y };
+      }
+
+      // 1. Embudo superior de entrada
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 22, 8);
+      ctx.lineTo(W / 2 - 8, boardTopY - 8);
+      ctx.moveTo(W / 2 + 22, 8);
+      ctx.lineTo(W / 2 + 8, boardTopY - 8);
+      ctx.stroke();
+
+      // 2. Trayectorias recientes tenues en el tablero
+      state.recentPaths.forEach((steps, pathIdx) => {
+        const alpha = 0.12 + (pathIdx / state.recentPaths.length) * 0.25;
+        ctx.strokeStyle = `rgba(37, 99, 235, ${alpha})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        let rightCount = 0;
+        const startPt = getPegCoord(0, 0);
+        ctx.moveTo(startPt.x, startPt.y - 6);
+        for (let r = 0; r < n; r++) {
+          const pt = getPegCoord(r, rightCount);
+          ctx.lineTo(pt.x, pt.y);
+          rightCount += steps[r];
+        }
+        const endPt = getPegCoord(n, rightCount);
+        ctx.lineTo(endPt.x, boardBottomY);
+        ctx.stroke();
+      });
+
+      // 3. Clavos triangulares del Tablero de Galton (filas 0 a n-1)
+      const pegRadius = Math.max(2.2, Math.min(4.2, binW * 0.11));
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c <= r; c++) {
+          const pt = getPegCoord(r, c);
+          ctx.fillStyle = "#334155";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pegRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 4. Esferas activas cayendo y rebotando
+      const ballRadius = Math.max(3.5, Math.min(6.2, binW * 0.17));
+      state.activeBalls.forEach((b) => {
+        if (b.progress < 0) return;
+        const stepIdx = Math.min(n - 1, Math.floor(b.progress));
+        const frac = b.progress - Math.floor(b.progress);
+
+        let rightBefore = 0;
+        for (let i = 0; i < stepIdx; i++) rightBefore += b.steps[i];
+
+        if (b.progress < n) {
+          const p0 = getPegCoord(stepIdx, rightBefore);
+          const p1 = getPegCoord(stepIdx + 1, rightBefore + b.steps[stepIdx]);
+          // Interpolación parabólica simulando salto sobre el clavo
+          const bx = p0.x + (p1.x - p0.x) * frac;
+          const arcBounce = Math.sin(frac * Math.PI) * 5;
+          const by = p0.y + (p1.y - p0.y) * frac - arcBounce;
+
+          ctx.fillStyle = "#2563eb";
+          ctx.beginPath();
+          ctx.arc(bx, by, ballRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        } else {
+          const endPt = getPegCoord(n, b.binIndex);
+          const dropFrac = b.progress - n;
+          const by = endPt.y + dropFrac * 24;
+          ctx.fillStyle = "#2563eb";
+          ctx.beginPath();
+          ctx.arc(endPt.x, by, ballRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // 5. Escala vertical Y y líneas guía del histograma inferior
+      const theoProbs = [];
+      const empProbs = [];
+      for (let k = 0; k <= n; k++) {
+        theoProbs.push(binomialPmf(n, k, p));
+        empProbs.push(state.totalBalls > 0 ? state.bins[k] / state.totalBalls : 0);
+      }
+      const maxProb = Math.max(...theoProbs, ...empProbs, 0.15);
+      const yScaleMax = Math.min(1, maxProb * 1.18);
+
+      ctx.font = "600 10px Inter, sans-serif";
+      ctx.textAlign = "right";
+      for (let t = 0; t <= 4; t++) {
+        const val = (yScaleMax * t) / 4;
+        const yPos = histBottomY - (val / yScaleMax) * histH;
+        ctx.strokeStyle = t === 0 ? "#475569" : "#e2e8f0";
+        ctx.lineWidth = t === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yPos);
+        ctx.lineTo(padLeft + plotW, yPos);
+        ctx.stroke();
+
+        ctx.fillStyle = "#64748b";
+        ctx.fillText(`${(val * 100).toFixed(0)}%`, padLeft - 7, yPos + 3.5);
+      }
+
+      // 6. Contenedores inferiores (barras empíricas + separadores verticales)
+      for (let k = 0; k <= n; k++) {
+        const x0 = padLeft + k * binW;
+        const cx = binCenterX(k);
+        const inEvent = isBinInSelectedEvent(k);
+
+        // Fondo tenue si el contenedor pertenece al evento seleccionado
+        if (inEvent) {
+          ctx.fillStyle = "rgba(245, 158, 11, 0.09)";
+          ctx.fillRect(x0 + 1, histTopY, binW - 2, histH);
+        }
+
+        // Barra empírica acumulada
+        const empP = empProbs[k];
+        if (empP > 0) {
+          const barH = (empP / yScaleMax) * histH;
+          ctx.fillStyle = inEvent ? "#f59e0b" : "#2563eb";
+          ctx.fillRect(x0 + 2, histBottomY - barH, Math.max(2, binW - 4), barH);
+        }
+
+        // Paredes divisorias de los contenedores
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x0, histTopY);
+        ctx.lineTo(x0, histBottomY);
+        ctx.stroke();
+
+        // Etiqueta k en eje X
+        ctx.fillStyle = inEvent ? "#b45309" : "#334155";
+        ctx.font = inEvent ? "700 10.5px Inter, sans-serif" : "600 10px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(k), cx, histBottomY + 15);
+      }
+
+      // Pared derecha final
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(padLeft + plotW, histTopY);
+      ctx.lineTo(padLeft + plotW, histBottomY);
+      ctx.stroke();
+
+      // Título eje X
+      ctx.fillStyle = "#475569";
+      ctx.font = "600 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Número de éxitos / desvíos a la derecha (k)", padLeft + plotW / 2, H - 6);
+
+      // 7. Curva de Aproximación Normal N(np, np(1-p)) opcional
+      if (state.showNormalApprox) {
+        const mu = n * p;
+        const sigma = Math.sqrt(n * p * (1 - p));
+        if (sigma > 0.1) {
+          ctx.strokeStyle = "#059669";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          const steps = 100;
+          for (let i = 0; i <= steps; i++) {
+            const xVal = -0.5 + ((n + 1) * i) / steps;
+            const px = padLeft + ((xVal + 0.5) / numBins) * plotW;
+            const pdfVal = normalPdf(xVal, mu, sigma);
+            const py = histBottomY - (pdfVal / yScaleMax) * histH;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      // 8. Polígono y puntos de Probabilidad Teórica Binomial P(X = k)
+      ctx.strokeStyle = "rgba(225, 29, 72, 0.55)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let k = 0; k <= n; k++) {
+        const cx = binCenterX(k);
+        const py = histBottomY - (theoProbs[k] / yScaleMax) * histH;
+        if (k === 0) ctx.moveTo(cx, py);
+        else ctx.lineTo(cx, py);
+      }
+      ctx.stroke();
+
+      for (let k = 0; k <= n; k++) {
+        const cx = binCenterX(k);
+        const py = histBottomY - (theoProbs[k] / yScaleMax) * histH;
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        ctx.arc(cx, py, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+    }
+
+    // Exportación CSV del Modo B (Distribución Binomial)
+    function exportBinomialCsv() {
+      const n = state.binomN;
+      const p = state.binomP;
+      const total = state.totalBalls;
+
+      const lines = [
+        "# Laboratorio de Estadistica - Modulo 6: Distribucion Binomial y Tablero de Galton",
+        `Parametro_n,${n}`,
+        `Probabilidad_p,${p.toFixed(4)}`,
+        `Esferas_Simuladas_N,${total}`,
+        "",
+        "Exitos_k,Coeficiente_Binomial_nCk,Frecuencia_Absoluta_fk,Frecuencia_Relativa_Empirica,Probabilidad_Teorica_Binomial"
+      ];
+
+      for (let k = 0; k <= n; k++) {
+        const comb = nCr(n, k);
+        const fk = state.bins[k];
+        const emp = total > 0 ? (fk / total).toFixed(6) : "0.000000";
+        const theo = binomialPmf(n, k, p).toFixed(6);
+        lines.push([k, comb, fk, emp, theo].join(","));
+      }
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `distribucion_binomial_n${n}_p${p.toFixed(2)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("Tabla de distribución binomial exportada en CSV.");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS Y CAMBIO ENTRE MODOS A Y B
+    // =========================================================================
+    const btnMainModeA = document.getElementById("btnMainModeA");
+    const btnMainModeB = document.getElementById("btnMainModeB");
+    const viewModeA = document.getElementById("viewModeA");
+    const viewModeB = document.getElementById("viewModeB");
+
+    function switchMainMode(mode) {
+      state.mainMode = mode;
+      if (mode === "A") {
+        stopGaltonAutoPlay();
+        btnMainModeA.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer";
+        btnMainModeB.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white transition cursor-pointer";
+        viewModeA.classList.remove("hidden");
+        viewModeB.classList.add("hidden");
+        updateCountingView();
+      } else {
+        btnMainModeB.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer";
+        btnMainModeA.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-blue-100 hover:text-white transition cursor-pointer";
+        viewModeB.classList.remove("hidden");
+        viewModeA.classList.add("hidden");
+        updateBinomialAnalytics();
+        requestAnimationFrame(resizeGaltonCanvas);
+      }
+    }
+
+    btnMainModeA.addEventListener("click", () => switchMainMode("A"));
+    btnMainModeB.addEventListener("click", () => switchMainMode("B"));
+
+    // Listeners Modo A: Contextos Escolares
+    document.querySelectorAll(".ctx-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-ctx");
+        state.contextKey = key;
+        const ctx = CONTEXT_DEFS[key];
+        state.orderMatters = ctx.order;
+        state.allowRepetition = ctx.rep;
+
+        document.querySelectorAll(".ctx-btn").forEach(b => {
+          b.className = b.getAttribute("data-ctx") === key
+            ? "ctx-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+            : "ctx-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer";
+        });
+
+        syncOrderAndRepButtons();
+        updateCountingView();
+      });
+    });
+
+    function syncOrderAndRepButtons() {
+      const btnOrderYes = document.getElementById("btnOrderYes");
+      const btnOrderNo = document.getElementById("btnOrderNo");
+      const btnRepNo = document.getElementById("btnRepNo");
+      const btnRepYes = document.getElementById("btnRepYes");
+
+      if (state.orderMatters) {
+        btnOrderYes.className = "py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+        btnOrderNo.className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        document.getElementById("orderHelperText").textContent = "El orden de posición sí distingue un arreglo de otro (ej. ABC ≠ CBA).";
+      } else {
+        btnOrderNo.className = "py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+        btnOrderYes.className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        document.getElementById("orderHelperText").textContent = "Elegir {A, B, C} es exactamente el mismo grupo que {C, B, A}.";
+      }
+
+      if (state.allowRepetition) {
+        btnRepYes.className = "py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+        btnRepNo.className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        document.getElementById("repHelperText").textContent = "Un mismo elemento puede seleccionarse múltiples veces.";
+      } else {
+        btnRepNo.className = "py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+        btnRepYes.className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        document.getElementById("repHelperText").textContent = "Cada elemento del conjunto de n puede elegirse como máximo una vez.";
+      }
+
+      // Ajustar límite máximo de r si no hay repetición (r <= n)
+      const sliderR = document.getElementById("sliderCountR");
+      sliderR.max = state.allowRepetition ? 8 : state.n;
+      if (!state.allowRepetition && state.r > state.n) {
+        state.r = state.n;
+        sliderR.value = state.r;
+        document.getElementById("labelCountR").textContent = state.r;
+      }
+      document.getElementById("maxRHint").textContent = state.allowRepetition ? "Máx: 8" : `Máx: r = ${state.n}`;
+    }
+
+    document.getElementById("sliderCountN").addEventListener("input", (e) => {
+      state.n = Number(e.target.value);
+      document.getElementById("labelCountN").textContent = state.n;
+      syncOrderAndRepButtons();
+      updateCountingView();
+    });
+
+    document.getElementById("sliderCountR").addEventListener("input", (e) => {
+      state.r = Number(e.target.value);
+      document.getElementById("labelCountR").textContent = state.r;
+      updateCountingView();
+    });
+
+    document.getElementById("btnOrderYes").addEventListener("click", () => {
+      state.orderMatters = true;
+      syncOrderAndRepButtons();
+      updateCountingView();
+    });
+
+    document.getElementById("btnOrderNo").addEventListener("click", () => {
+      state.orderMatters = false;
+      syncOrderAndRepButtons();
+      updateCountingView();
+    });
+
+    document.getElementById("btnRepNo").addEventListener("click", () => {
+      state.allowRepetition = false;
+      syncOrderAndRepButtons();
+      updateCountingView();
+    });
+
+    document.getElementById("btnRepYes").addEventListener("click", () => {
+      state.allowRepetition = true;
+      syncOrderAndRepButtons();
+      updateCountingView();
+    });
+
+    // Sliders menú multiplicativo
+    ["sliderMenu1", "sliderMenu2", "sliderMenu3"].forEach((id, idx) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (idx === 0) state.menuN1 = v;
+        if (idx === 1) state.menuN2 = v;
+        if (idx === 2) state.menuN3 = v;
+        updateCountingView();
+      });
+    });
+
+    // Listeners Modo B: Tablero de Galton y Distribución Binomial
+    document.getElementById("sliderBinomN").addEventListener("input", (e) => {
+      state.binomN = Number(e.target.value);
+      document.getElementById("labelBinomN").textContent = state.binomN;
+      const sliderK = document.getElementById("sliderEventK");
+      sliderK.max = state.binomN;
+      if (state.eventK > state.binomN) {
+        state.eventK = Math.floor(state.binomN / 2);
+        sliderK.value = state.eventK;
+        document.getElementById("labelEventK").textContent = state.eventK;
+      }
+      resetGaltonBins(true);
+    });
+
+    function setBinomProbP(newP) {
+      state.binomP = Number(newP.toFixed(2));
+      document.getElementById("sliderBinomP").value = state.binomP;
+      document.getElementById("labelBinomP").textContent = state.binomP.toFixed(2);
+
+      document.querySelectorAll(".quick-p-btn").forEach(btn => {
+        const bp = Number(btn.getAttribute("data-p"));
+        btn.className = Math.abs(bp - state.binomP) < 0.001
+          ? "quick-p-btn py-1 px-1.5 text-[11px] font-bold bg-blue-700 text-white border border-blue-700 rounded-lg transition cursor-pointer"
+          : "quick-p-btn py-1 px-1.5 text-[11px] font-semibold bg-white hover:bg-blue-100 text-slate-700 border border-slate-300 rounded-lg transition cursor-pointer";
+      });
+
+      resetGaltonBins(true);
+    }
+
+    document.getElementById("sliderBinomP").addEventListener("input", (e) => {
+      setBinomProbP(Number(e.target.value));
+    });
+
+    document.querySelectorAll(".quick-p-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setBinomProbP(Number(btn.getAttribute("data-p")));
+      });
+    });
+
+    document.getElementById("btnDrop1").addEventListener("click", () => dropInstantBatch(1));
+    document.getElementById("btnDrop25").addEventListener("click", () => dropInstantBatch(25));
+    document.getElementById("btnDrop200").addEventListener("click", () => dropInstantBatch(200));
+    document.getElementById("btnResetGalton").addEventListener("click", () => resetGaltonBins(false));
+
+    document.getElementById("btnGaltonPlayPause").addEventListener("click", () => {
+      if (state.isGaltonPlaying) stopGaltonAutoPlay();
+      else startGaltonAutoPlay();
+    });
+
+    document.getElementById("galtonSpeedSelect").addEventListener("change", (e) => {
+      state.galtonSpeed = e.target.value;
+      if (state.isGaltonPlaying) {
+        stopGaltonAutoPlay();
+        startGaltonAutoPlay();
+      }
+    });
+
+    document.getElementById("eventOpSelect").addEventListener("change", (e) => {
+      state.eventOp = e.target.value;
+      updateBinomialAnalytics();
+      drawGaltonScene();
+    });
+
+    document.getElementById("sliderEventK").addEventListener("input", (e) => {
+      state.eventK = Number(e.target.value);
+      document.getElementById("labelEventK").textContent = state.eventK;
+      updateBinomialAnalytics();
+      drawGaltonScene();
+    });
+
+    document.getElementById("chkShowNormalApprox").addEventListener("change", (e) => {
+      state.showNormalApprox = e.target.checked;
+      drawGaltonScene();
+    });
+
+    document.getElementById("btnExportBinomCsv").addEventListener("click", exportBinomialCsv);
+
+    window.addEventListener("resize", () => {
+      if (state.mainMode === "B") resizeGaltonCanvas();
+    });
+
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      syncOrderAndRepButtons();
+      updateCountingView();
+      updateBinomialAnalytics();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Estadística — Módulo 2: Tendencia Central y Medidas de Posición</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Tooltip flotante global -->
+  <div id="chartTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-xl px-3 py-2 shadow-xl border border-slate-700 backdrop-blur-sm max-w-xs"></div>
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md border-b border-blue-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono de Balanza / Tendencia Central -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15h18M12 15l-3 5h6l-3-5zM7 11a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zm-5-2a2 2 0 100-4 2 2 0 000 4z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                MÓDULO 2 • ESTADÍSTICA DESCRIPTIVA
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Bachillerato · Grados 7° a 9°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Estadística — Tendencia Central y Medidas de Posición
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Media (x̄), Mediana (Me), Moda (Mo), Cuartiles (Q₁, Q₂, Q₃) y Balanza Física de Equilibrio
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Resultados (.CSV)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- FILA SUPERIOR: PANEL DE CONTROLES (IZQ) + LIENZO INTERACTIVO Y KPIS (DER) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- =================================================================== -->
+      <!-- PANEL IZQUIERDO: CONTROLES Y GENERACIÓN DE DATOS (4 COLUMNAS)       -->
+      <!-- =================================================================== -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            1. Configuración y Muestra
+          </h2>
+          <span id="badgeSampleCount" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+            N = 15
+          </span>
+        </div>
+
+        <!-- Selector de Modo: No Agrupados vs Agrupados -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+            Enfoque de Análisis
+          </label>
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button id="btnModeUngrouped" type="button" class="py-2 px-2.5 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow-sm leading-tight">
+              Datos No Agrupados<br><span class="text-[10px] font-normal opacity-90">Balanza Física y Dotplot</span>
+            </button>
+            <button id="btnModeGrouped" type="button" class="py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 leading-tight">
+              Datos Agrupados<br><span class="text-[10px] font-normal opacity-80">Intervalos de Clase</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Escenarios Precargados -->
+        <div>
+          <label for="scenarioSelect" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+            Escenario Contextualizado
+          </label>
+          <select id="scenarioSelect" class="w-full bg-slate-50 text-slate-800 text-xs sm:text-sm font-medium rounded-xl px-3 py-2.5 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <option value="notas_matematicas">1. Notas de Matemáticas (N = 15)</option>
+            <option value="salarios_outlier">2. Salarios en Empresa (con Outlier)</option>
+            <option value="tiempos_100m">3. Tiempos de Carrera 100m (seg)</option>
+            <option value="modo_libre">4. Modo Libre / Generador Aleatorio</option>
+          </select>
+        </div>
+
+        <!-- Manipulación Manual y Outlier -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="rawDataInput" class="text-xs font-bold text-slate-700">
+              Valores de la muestra (editables)
+            </label>
+            <button id="btnResetScenario" type="button" class="text-[11px] font-semibold text-blue-700 hover:underline">
+              Restaurar escenario
+            </button>
+          </div>
+
+          <textarea id="rawDataInput" rows="3" class="w-full text-xs font-mono bg-white rounded-xl border border-slate-300 p-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" placeholder="Ej. 3.5, 4.0, 4.2, 5.0..."></textarea>
+
+          <!-- Botones rápidos de experimentación -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btnAddOutlier" type="button" class="py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-[11px] font-bold transition shadow-xs cursor-pointer" title="Añade un valor extremo alto para observar su efecto en la media vs la mediana">
+              + Outlier
+            </button>
+            <button id="btnRemoveLast" type="button" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+              − Último
+            </button>
+            <button id="btnClearData" type="button" class="py-1.5 px-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+              Reiniciar
+            </button>
+          </div>
+        </div>
+
+        <!-- Controles específicos para MODO AGRUPADO -->
+        <div id="groupedControlsBox" class="hidden bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="sliderIntervals" class="text-xs font-bold text-blue-950">
+              Número de intervalos (k): <span id="kLabel" class="text-blue-700 text-sm">5</span>
+            </label>
+            <button id="btnSturges" type="button" class="text-[11px] font-semibold bg-blue-700 hover:bg-blue-800 text-white px-2.5 py-1 rounded-lg transition shadow-xs cursor-pointer">
+              Regla de Sturges
+            </button>
+          </div>
+          <input id="sliderIntervals" type="range" min="3" max="12" value="5" class="w-full accent-blue-700 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-medium">
+            <span>3 clases</span>
+            <span>7 clases</span>
+            <span>12 clases</span>
+          </div>
+        </div>
+
+        <!-- Generador Personalizable de Muestras -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-900 uppercase tracking-wide flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Generador de Muestra
+            </span>
+            <span class="text-[10px] text-slate-500 font-medium">5 a 200 datos</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="genNInput" class="text-xs font-semibold text-slate-700">Tamaño de muestra (N):</label>
+              <input id="genNInput" type="number" min="5" max="200" value="25" class="w-16 text-right text-xs font-bold text-blue-900 bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <input id="genNSlider" type="range" min="5" max="200" step="1" value="25" class="w-full accent-blue-600 cursor-pointer" />
+          </div>
+
+          <div>
+            <label for="genDistSelect" class="block text-xs font-semibold text-slate-700 mb-1">Distribución:</label>
+            <select id="genDistSelect" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="symmetric">Simétrica (x̄ ≈ Me ≈ Mo)</option>
+              <option value="skew_right">Sesgada a la Derecha (x̄ &gt; Me)</option>
+              <option value="skew_left">Sesgada a la Izquierda (x̄ &lt; Me)</option>
+              <option value="bimodal">Bimodal (Dos picos de frecuencia)</option>
+              <option value="uniform">Uniforme (Dispersión pareja)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="genMinInput" class="block text-[11px] font-medium text-slate-600 mb-0.5">Mínimo</label>
+              <input id="genMinInput" type="number" value="10" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="genMaxInput" class="block text-[11px] font-medium text-slate-600 mb-0.5">Máximo</label>
+              <input id="genMaxInput" type="number" value="50" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="genDecimalsSelect" class="block text-[11px] font-medium text-slate-600 mb-0.5">Tipo</label>
+              <select id="genDecimalsSelect" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="0">Enteros</option>
+                <option value="1">1 Decimal</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btnGenerateSample" type="button" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold py-2 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Generar Muestra
+          </button>
+        </div>
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- PANEL CENTRAL: KPIS + VISUALIZACIÓN SVG INTERACTIVA (8 COLUMNAS)    -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- Tarjetas KPI de Tendencia Central, Posición y Simetría -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+          <!-- Media -->
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-600 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Media (x̄)</span>
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            </div>
+            <p id="kpiMean" class="text-xl sm:text-2xl font-extrabold text-blue-900 mt-1">-</p>
+            <p id="kpiMeanSub" class="text-[11px] text-slate-400 mt-0.5 truncate">Centro de masa</p>
+          </div>
+
+          <!-- Mediana -->
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Mediana (Me)</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            </div>
+            <p id="kpiMedian" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">-</p>
+            <p id="kpiMedianSub" class="text-[11px] text-slate-400 mt-0.5 truncate">50% de los datos (Q₂)</p>
+          </div>
+
+          <!-- Moda -->
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-amber-500 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Moda (Mo)</span>
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            </div>
+            <p id="kpiMode" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-1 truncate" title="-">-</p>
+            <p id="kpiModeSub" class="text-[11px] text-slate-400 mt-0.5 truncate">Mayor frecuencia</p>
+          </div>
+
+          <!-- Cuartiles e IQR -->
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-indigo-600 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Cuartiles &amp; IQR</span>
+              <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">Q₃−Q₁</span>
+            </div>
+            <p id="kpiIQR" class="text-xl sm:text-2xl font-extrabold text-indigo-900 mt-1">-</p>
+            <p id="kpiQuartilesSub" class="text-[11px] text-slate-500 mt-0.5 truncate">Q₁: - | Q₃: -</p>
+          </div>
+
+          <!-- Diagnóstico de Simetría / Sesgo -->
+          <div class="col-span-2 sm:col-span-2 xl:col-span-1 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-semibold text-slate-500">Forma / Simetría</span>
+            <div id="kpiSkewBadge" class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 w-fit">
+              Simétrica: x̄ ≈ Me
+            </div>
+            <p id="kpiSkewSub" class="text-[11px] text-slate-400 mt-1 truncate">x̄ − Me = 0.00</p>
+          </div>
+        </div>
+
+        <!-- CONTENEDOR DEL LIENZO INTERACTIVO SVG -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Barra superior de opciones de visualización -->
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div>
+              <h2 id="canvasHeaderTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                Balanza Estadística Física y Diagrama de Caja (Boxplot)
+              </h2>
+              <p id="canvasHeaderHint" class="text-[11px] text-slate-500">
+                Arrastra los puntos azules horizontalmente · Clic en la recta agrega · Doble clic elimina
+              </p>
+            </div>
+
+            <!-- Controles contextuales para Modo No Agrupado -->
+            <div id="ungroupedCanvasControls" class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none shadow-2xs">
+                <input id="chkShowDeviations" type="checkbox" checked class="accent-blue-600 rounded" />
+                <span>Ver Desviaciones (xᵢ − x̄)</span>
+              </label>
+            </div>
+
+            <!-- Controles contextuales para Modo Agrupado -->
+            <div id="groupedCanvasControls" class="hidden flex flex-wrap items-center gap-1.5">
+              <button id="btnGroupedViewHist" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+                Histograma + Polígono
+              </button>
+              <button id="btnGroupedViewOgive" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+                Ojiva (Cuartiles Q₁, Me, Q₃)
+              </button>
+            </div>
+          </div>
+
+          <!-- Lienzo SVG Principal -->
+          <div class="p-3 sm:p-5">
+            <div class="w-full bg-slate-50/70 rounded-xl border border-slate-200/80 p-2 relative">
+              <svg id="mainInteractiveSvg" viewBox="0 0 800 440" class="w-full h-auto max-h-[450px] select-none touch-none overflow-visible" role="img" aria-label="Laboratorio visual de tendencia central y posición"></svg>
+            </div>
+
+            <!-- Leyenda visual -->
+            <div id="canvasLegend" class="mt-3.5 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Media (x̄) / Fulcro
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-sm bg-emerald-600 inline-block"></span> Mediana (Me = Q₂)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Moda (Mo)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Valor Atípico (Outlier 1.5·IQR)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GUÍA DE INDAGACIÓN EN EL AULA (3 PREGUNTAS DINÁMICAS) -->
+        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center gap-2.5 mb-2.5">
+            <span class="bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Retos de Aula</span>
+            <h3 id="promptsTitle" class="text-sm sm:text-base font-bold text-blue-950">
+              Preguntas de Indagación para Estudiantes
+            </h3>
+          </div>
+          <div id="classroomPromptsList" class="space-y-2 text-xs sm:text-sm text-slate-700">
+            <!-- Generado dinámicamente -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FILA INFERIOR: PASO A PASO MATEMÁTICO + TABLA DE DATOS Y FRECUENCIAS  -->
+    <!-- ===================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- INSPECTOR PASO A PASO MATEMÁTICO (6 COLUMNAS) -->
+      <section class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              2. Paso a Paso Matemático
+            </h2>
+            <p class="text-xs text-slate-500">Sustitución en vivo con los datos actuales</p>
+          </div>
+
+          <!-- Pestañas de fórmula -->
+          <div class="flex gap-1 bg-slate-200/70 p-1 rounded-xl">
+            <button id="stepTabMean" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-800 shadow-2xs transition cursor-pointer">
+              Media (x̄)
+            </button>
+            <button id="stepTabMedian" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              Mediana (Me)
+            </button>
+            <button id="stepTabQuartiles" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              Cuartiles &amp; Moda
+            </button>
+          </div>
+        </div>
+
+        <div id="stepByStepContent" class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <!-- Contenido matemático generado dinámicamente -->
+        </div>
+      </section>
+
+      <!-- TABLA DE DATOS ORDENADOS O INTERVALOS AGRUPADOS (6 COLUMNAS) -->
+      <section class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 id="dataTableTitle" class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              3. Conjunto de Datos Ordenados
+            </h2>
+            <p id="dataTableSubtitle" class="text-xs text-slate-500">
+              Posiciones centrales resaltadas para identificar Me, Q₁ y Q₃
+            </p>
+          </div>
+        </div>
+
+        <div id="dataTableContainer" class="p-4 max-h-[380px] overflow-y-auto">
+          <!-- Tabla o cuadrícula de datos ordenados -->
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Módulo 2: Tendencia Central y Medidas de Posición
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ESCENARIOS PRECARGADOS Y ESTADO GLOBAL
+    // =========================================================================
+    const SCENARIOS = {
+      notas_matematicas: {
+        name: "Notas de Matemáticas (N = 15)",
+        mode: "ungrouped",
+        k: 5,
+        decimals: 1,
+        data: [2.5, 3.0, 3.2, 3.5, 3.5, 3.8, 3.8, 3.8, 4.0, 4.2, 4.4, 4.5, 4.7, 4.9, 5.0]
+      },
+      salarios_outlier: {
+        name: "Salarios en Empresa (Millones COP)",
+        mode: "ungrouped",
+        k: 5,
+        decimals: 1,
+        data: [1.4, 1.5, 1.5, 1.6, 1.7, 1.8, 1.8, 1.9, 2.0, 2.1, 2.2, 9.5]
+      },
+      tiempos_100m: {
+        name: "Tiempos de Carrera 100m (segundos)",
+        mode: "grouped",
+        k: 5,
+        decimals: 1,
+        data: [
+          11.2, 11.5, 11.8, 12.0, 12.1, 12.2, 12.4, 12.5, 12.5, 12.6,
+          12.7, 12.8, 12.9, 13.0, 13.1, 13.2, 13.4, 13.5, 13.8, 14.1,
+          14.3, 14.6, 14.9, 15.2
+        ]
+      },
+      modo_libre: {
+        name: "Modo Libre / Generador Aleatorio",
+        mode: "ungrouped",
+        k: 6,
+        decimals: 0,
+        generate: true
+      }
+    };
+
+    const state = {
+      mode: "ungrouped",         // 'ungrouped' | 'grouped'
+      groupedView: "hist",       // 'hist' | 'ogive'
+      activeStepTab: "mean",     // 'mean' | 'median' | 'quartiles'
+      showDeviations: true,
+      k: 5,
+      rawData: [],
+      draggingIdx: null,
+      axisBounds: { min: 0, max: 10 },
+      stats: null,
+      groupedStats: null
+    };
+
+    // Referencias DOM
+    const dom = {
+      btnModeUngrouped: document.getElementById("btnModeUngrouped"),
+      btnModeGrouped: document.getElementById("btnModeGrouped"),
+      scenarioSelect: document.getElementById("scenarioSelect"),
+      badgeSampleCount: document.getElementById("badgeSampleCount"),
+      rawDataInput: document.getElementById("rawDataInput"),
+      btnResetScenario: document.getElementById("btnResetScenario"),
+      btnAddOutlier: document.getElementById("btnAddOutlier"),
+      btnRemoveLast: document.getElementById("btnRemoveLast"),
+      btnClearData: document.getElementById("btnClearData"),
+      groupedControlsBox: document.getElementById("groupedControlsBox"),
+      sliderIntervals: document.getElementById("sliderIntervals"),
+      kLabel: document.getElementById("kLabel"),
+      btnSturges: document.getElementById("btnSturges"),
+
+      // Generador
+      genNInput: document.getElementById("genNInput"),
+      genNSlider: document.getElementById("genNSlider"),
+      genDistSelect: document.getElementById("genDistSelect"),
+      genMinInput: document.getElementById("genMinInput"),
+      genMaxInput: document.getElementById("genMaxInput"),
+      genDecimalsSelect: document.getElementById("genDecimalsSelect"),
+      btnGenerateSample: document.getElementById("btnGenerateSample"),
+
+      // KPIs
+      kpiMean: document.getElementById("kpiMean"),
+      kpiMeanSub: document.getElementById("kpiMeanSub"),
+      kpiMedian: document.getElementById("kpiMedian"),
+      kpiMedianSub: document.getElementById("kpiMedianSub"),
+      kpiMode: document.getElementById("kpiMode"),
+      kpiModeSub: document.getElementById("kpiModeSub"),
+      kpiIQR: document.getElementById("kpiIQR"),
+      kpiQuartilesSub: document.getElementById("kpiQuartilesSub"),
+      kpiSkewBadge: document.getElementById("kpiSkewBadge"),
+      kpiSkewSub: document.getElementById("kpiSkewSub"),
+
+      // Visualización
+      canvasHeaderTitle: document.getElementById("canvasHeaderTitle"),
+      canvasHeaderHint: document.getElementById("canvasHeaderHint"),
+      ungroupedCanvasControls: document.getElementById("ungroupedCanvasControls"),
+      chkShowDeviations: document.getElementById("chkShowDeviations"),
+      groupedCanvasControls: document.getElementById("groupedCanvasControls"),
+      btnGroupedViewHist: document.getElementById("btnGroupedViewHist"),
+      btnGroupedViewOgive: document.getElementById("btnGroupedViewOgive"),
+      mainInteractiveSvg: document.getElementById("mainInteractiveSvg"),
+      canvasLegend: document.getElementById("canvasLegend"),
+
+      // Retos, Paso a paso y Tabla
+      promptsTitle: document.getElementById("promptsTitle"),
+      classroomPromptsList: document.getElementById("classroomPromptsList"),
+      stepTabMean: document.getElementById("stepTabMean"),
+      stepTabMedian: document.getElementById("stepTabMedian"),
+      stepTabQuartiles: document.getElementById("stepTabQuartiles"),
+      stepByStepContent: document.getElementById("stepByStepContent"),
+      dataTableTitle: document.getElementById("dataTableTitle"),
+      dataTableSubtitle: document.getElementById("dataTableSubtitle"),
+      dataTableContainer: document.getElementById("dataTableContainer"),
+
+      // Export, Tooltip y Toast
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      chartTooltip: document.getElementById("chartTooltip"),
+      toastMessage: document.getElementById("toastMessage"),
+      toastText: document.getElementById("toastText")
+    };
+
+    // =========================================================================
+    // UTILIDADES Y NOTIFICACIONES
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      dom.toastText.textContent = msg;
+      dom.toastMessage.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        dom.toastMessage.classList.add("hidden");
+      }, 2800);
+    }
+
+    function fmt(val, dec = 2) {
+      if (val === null || val === undefined || Number.isNaN(val)) return "-";
+      if (Number.isInteger(val)) return val.toString();
+      return Number(val.toFixed(dec)).toString();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // =========================================================================
+    // CÁLCULOS ESTADÍSTICOS: DATOS NO AGRUPADOS
+    // =========================================================================
+    function computeMedianOfArray(sortedArr) {
+      const n = sortedArr.length;
+      if (n === 0) return null;
+      const mid = Math.floor(n / 2);
+      if (n % 2 === 1) {
+        return sortedArr[mid];
+      }
+      return (sortedArr[mid - 1] + sortedArr[mid]) / 2;
+    }
+
+    function computeUngroupedStats(arr) {
+      const n = arr.length;
+      if (n === 0) return null;
+
+      // Guardar objetos con su índice original para poder arrastrarlos sin perder identidad
+      const indexed = arr.map((val, origIdx) => ({ val, origIdx }));
+      const sortedObj = [...indexed].sort((a, b) => a.val - b.val);
+      const sorted = sortedObj.map(o => o.val);
+
+      const sum = sorted.reduce((acc, v) => acc + v, 0);
+      const mean = sum / n;
+      const median = computeMedianOfArray(sorted);
+
+      // Cuartiles Q1 y Q3 (método exclusivo / mitades inferior y superior)
+      let q1 = sorted[0];
+      let q3 = sorted[n - 1];
+      if (n >= 2) {
+        const half = Math.floor(n / 2);
+        const lowerHalf = sorted.slice(0, half);
+        const upperHalf = n % 2 === 0 ? sorted.slice(half) : sorted.slice(half + 1);
+        q1 = computeMedianOfArray(lowerHalf);
+        q3 = computeMedianOfArray(upperHalf);
+      }
+
+      const iqr = q3 - q1;
+      const lowerFence = q1 - 1.5 * iqr;
+      const upperFence = q3 + 1.5 * iqr;
+
+      const outliers = sorted.filter(v => v < lowerFence || v > upperFence);
+      const nonOutliers = sorted.filter(v => v >= lowerFence && v <= upperFence);
+      const whiskerMin = nonOutliers.length > 0 ? nonOutliers[0] : sorted[0];
+      const whiskerMax = nonOutliers.length > 0 ? nonOutliers[nonOutliers.length - 1] : sorted[n - 1];
+
+      // Moda(s)
+      const freqMap = new Map();
+      let maxFreq = 0;
+      for (const v of sorted) {
+        const key = Number(v.toFixed(4));
+        const c = (freqMap.get(key) || 0) + 1;
+        freqMap.set(key, c);
+        if (c > maxFreq) maxFreq = c;
+      }
+
+      let modes = [];
+      if (maxFreq > 1) {
+        for (const [valKey, freq] of freqMap.entries()) {
+          if (freq === maxFreq) modes.push(valKey);
+        }
+      }
+
+      // Suma de desviaciones respecto a la media
+      const sumNegDev = sorted.filter(v => v < mean).reduce((acc, v) => acc + (v - mean), 0);
+      const sumPosDev = sorted.filter(v => v > mean).reduce((acc, v) => acc + (v - mean), 0);
+
+      // Índices medianos en el arreglo ordenado
+      const medianIndices = n % 2 === 1
+        ? [Math.floor(n / 2)]
+        : [n / 2 - 1, n / 2];
+
+      return {
+        n,
+        sorted,
+        sortedObj,
+        sum,
+        mean,
+        median,
+        medianIndices,
+        q1,
+        q3,
+        iqr,
+        lowerFence,
+        upperFence,
+        whiskerMin,
+        whiskerMax,
+        outliers,
+        modes,
+        modeFreq: maxFreq,
+        min: sorted[0],
+        max: sorted[n - 1],
+        range: sorted[n - 1] - sorted[0],
+        sumNegDev,
+        sumPosDev
+      };
+    }
+
+    // =========================================================================
+    // CÁLCULOS ESTADÍSTICOS: DATOS AGRUPADOS EN INTERVALOS
+    // =========================================================================
+    function computeGroupedStats(arr, k) {
+      const n = arr.length;
+      if (n === 0) return null;
+
+      const sorted = [...arr].sort((a, b) => a - b);
+      const minVal = sorted[0];
+      const maxVal = sorted[n - 1];
+      const range = maxVal - minVal;
+      const effectiveRange = range === 0 ? 1 : range;
+      const amplitude = effectiveRange / k;
+
+      const intervals = [];
+      for (let i = 0; i < k; i++) {
+        const lower = minVal + i * amplitude;
+        const upper = minVal + (i + 1) * amplitude;
+        const midpoint = (lower + upper) / 2;
+        const isLast = i === k - 1;
+        intervals.push({
+          index: i,
+          label: `[${fmt(lower, 2)}, ${fmt(upper, 2)}${isLast ? "]" : ")"}`,
+          lower,
+          upper,
+          midpoint,
+          fi: 0,
+          Fi: 0,
+          hi: 0,
+          HiPct: 0,
+          xiFi: 0
+        });
+      }
+
+      for (const val of sorted) {
+        let idx = Math.floor((val - minVal) / amplitude);
+        if (idx < 0) idx = 0;
+        if (idx >= k) idx = k - 1;
+        intervals[idx].fi += 1;
+      }
+
+      let cumFi = 0;
+      let sumXiFi = 0;
+      let modalClassIdx = 0;
+
+      for (let i = 0; i < k; i++) {
+        const row = intervals[i];
+        cumFi += row.fi;
+        row.Fi = cumFi;
+        row.hi = row.fi / n;
+        row.HiPct = (cumFi / n) * 100;
+        row.xiFi = row.midpoint * row.fi;
+        sumXiFi += row.xiFi;
+
+        if (row.fi > intervals[modalClassIdx].fi) {
+          modalClassIdx = i;
+        }
+      }
+
+      const mean = sumXiFi / n;
+
+      // Función auxiliar para interpolar cualquier percentil P (0.25, 0.50, 0.75) en datos agrupados
+      function interpolateQuantile(proportion) {
+        const targetPos = proportion * n;
+        let targetIdx = intervals.findIndex(row => row.Fi >= targetPos);
+        if (targetIdx === -1) targetIdx = k - 1;
+        const row = intervals[targetIdx];
+        const prevFi = targetIdx === 0 ? 0 : intervals[targetIdx - 1].Fi;
+        const fi = Math.max(row.fi, 1);
+        const value = row.lower + ((targetPos - prevFi) / fi) * amplitude;
+        return {
+          value,
+          targetPos,
+          classIdx: targetIdx,
+          row,
+          prevFi,
+          fi: row.fi
+        };
+      }
+
+      const q1Data = interpolateQuantile(0.25);
+      const medData = interpolateQuantile(0.50);
+      const q3Data = interpolateQuantile(0.75);
+
+      // Moda agrupada (Fórmula de Czuber)
+      const modRow = intervals[modalClassIdx];
+      const fPrev = modalClassIdx === 0 ? 0 : intervals[modalClassIdx - 1].fi;
+      const fNext = modalClassIdx === k - 1 ? 0 : intervals[modalClassIdx + 1].fi;
+      const d1 = modRow.fi - fPrev;
+      const d2 = modRow.fi - fNext;
+      const denom = d1 + d2;
+      const modeVal = denom === 0
+        ? modRow.midpoint
+        : modRow.lower + (d1 / denom) * amplitude;
+
+      return {
+        n,
+        k,
+        minVal,
+        maxVal,
+        range,
+        amplitude,
+        intervals,
+        sumXiFi,
+        mean,
+        median: medData.value,
+        medData,
+        q1: q1Data.value,
+        q1Data,
+        q3: q3Data.value,
+        q3Data,
+        iqr: q3Data.value - q1Data.value,
+        mode: modeVal,
+        modalClassIdx,
+        modRow,
+        fPrev,
+        fNext,
+        d1,
+        d2
+      };
+    }
+
+    // =========================================================================
+    // PARSEO Y ACTUALIZACIÓN GLOBAL
+    // =========================================================================
+    function parseInputNumbers() {
+      const txt = dom.rawDataInput.value.trim();
+      if (!txt) return [];
+      return txt
+        .split(/[\s,;]+/)
+        .map(s => Number(s.trim()))
+        .filter(num => !Number.isNaN(num) && Number.isFinite(num));
+    }
+
+    function syncTextareaFromRawData() {
+      dom.rawDataInput.value = state.rawData.map(v => fmt(v, 2)).join(", ");
+    }
+
+    function updateAll(skipBoundsUpdate = false) {
+      const n = state.rawData.length;
+      dom.badgeSampleCount.textContent = `N = ${n}`;
+
+      if (n === 0) {
+        state.stats = null;
+        state.groupedStats = null;
+        renderEmptyState();
+        return;
+      }
+
+      state.stats = computeUngroupedStats(state.rawData);
+      state.groupedStats = computeGroupedStats(state.rawData, state.k);
+
+      // Mantener escala del eje estable mientras se arrastra un punto
+      if (!skipBoundsUpdate) {
+        const minV = state.stats.min;
+        const maxV = state.stats.max;
+        const span = Math.max(maxV - minV, 2);
+        const pad = span * 0.14;
+        state.axisBounds = {
+          min: Math.floor((minV - pad) * 10) / 10,
+          max: Math.ceil((maxV + pad) * 10) / 10
+        };
+      }
+
+      renderKpis();
+      renderMainSvg();
+      renderStepByStep();
+      renderDataTable();
+      renderClassroomPrompts();
+    }
+
+    function renderEmptyState() {
+      dom.kpiMean.textContent = "-";
+      dom.kpiMedian.textContent = "-";
+      dom.kpiMode.textContent = "-";
+      dom.kpiIQR.textContent = "-";
+      dom.kpiQuartilesSub.textContent = "Q₁: - | Q₃: -";
+      dom.kpiSkewBadge.textContent = "Sin datos";
+      dom.kpiSkewSub.textContent = "Ingresa valores";
+      dom.mainInteractiveSvg.innerHTML = `
+        <text x="400" y="220" text-anchor="middle" fill="#94a3b8" font-size="15" font-weight="500">
+          Ingresa valores o presiona "Generar Muestra" para iniciar el experimento
+        </text>
+      `;
+      dom.stepByStepContent.innerHTML = `<p class="text-slate-400">No hay datos cargados para mostrar el procedimiento.</p>`;
+      dom.dataTableContainer.innerHTML = `<p class="text-center text-slate-400 py-8 text-xs">Sin datos registrados.</p>`;
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE TARJETAS KPI Y DIAGNÓSTICO DE SIMETRÍA
+    // =========================================================================
+    function renderKpis() {
+      const isGrouped = state.mode === "grouped";
+      const s = isGrouped ? state.groupedStats : state.stats;
+
+      dom.kpiMean.textContent = fmt(s.mean, 2);
+      dom.kpiMeanSub.textContent = isGrouped ? "∑(xᵢ·fᵢ) / N" : `∑xᵢ / ${s.n} = ${fmt(s.sum, 1)}/${s.n}`;
+
+      dom.kpiMedian.textContent = fmt(s.median, 2);
+      dom.kpiMedianSub.textContent = isGrouped
+        ? `Clase ${s.medData.row.label}`
+        : (s.n % 2 === 1 ? `Posición central #${s.medianIndices[0] + 1}` : `Promedio pos. #${s.medianIndices[0] + 1} y #${s.medianIndices[1] + 1}`);
+
+      if (isGrouped) {
+        dom.kpiMode.textContent = fmt(s.mode, 2);
+        dom.kpiMode.title = `Moda interpolada (Czuber): ${fmt(s.mode, 2)}`;
+        dom.kpiModeSub.textContent = `Clase modal ${s.modRow.label}`;
+      } else {
+        if (s.modes.length === 0) {
+          dom.kpiMode.textContent = "Amodal";
+          dom.kpiMode.title = "Todos los valores tienen frecuencia 1";
+          dom.kpiModeSub.textContent = "Sin valores repetidos";
+        } else {
+          const modeText = s.modes.map(m => fmt(m, 2)).join(", ");
+          dom.kpiMode.textContent = modeText;
+          dom.kpiMode.title = modeText;
+          dom.kpiModeSub.textContent = `Frecuencia máx: ${s.modeFreq}`;
+        }
+      }
+
+      dom.kpiIQR.textContent = fmt(s.iqr, 2);
+      dom.kpiQuartilesSub.textContent = `Q₁: ${fmt(s.q1, 2)}  |  Q₃: ${fmt(s.q3, 2)}`;
+
+      // Diagnóstico de Simetría / Sesgo comparando Media vs Mediana
+      const diff = s.mean - s.median;
+      const spreadRef = Math.max(s.iqr, (isGrouped ? s.range : s.range) * 0.25, 0.05);
+      const ratio = diff / spreadRef;
+
+      if (Math.abs(ratio) <= 0.12) {
+        dom.kpiSkewBadge.className = "mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 w-fit";
+        dom.kpiSkewBadge.textContent = "Simétrica: x̄ ≈ Me";
+      } else if (diff > 0) {
+        dom.kpiSkewBadge.className = "mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 w-fit";
+        dom.kpiSkewBadge.textContent = "Sesgo Derecha: x̄ > Me";
+      } else {
+        dom.kpiSkewBadge.className = "mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-300 w-fit";
+        dom.kpiSkewBadge.textContent = "Sesgo Izquierda: x̄ < Me";
+      }
+      dom.kpiSkewSub.textContent = `x̄ − Me = ${diff >= 0 ? "+" : ""}${fmt(diff, 2)}`;
+    }
+
+    // =========================================================================
+    // RENDERIZADO SVG: MODO NO AGRUPADO (BALANZA FÍSICA + DOTPLOT + BOXPLOT)
+    // =========================================================================
+    function renderMainSvg() {
+      const svg = dom.mainInteractiveSvg;
+      if (state.mode === "ungrouped") {
+        renderUngroupedBalanceAndBoxplot(svg);
+      } else {
+        renderGroupedCharts(svg);
+      }
+    }
+
+    function valueToSvgX(val, padLeft, plotW) {
+      const { min, max } = state.axisBounds;
+      const span = Math.max(max - min, 0.001);
+      return padLeft + ((val - min) / span) * plotW;
+    }
+
+    function svgXToValue(svgX, padLeft, plotW) {
+      const { min, max } = state.axisBounds;
+      const span = Math.max(max - min, 0.001);
+      const ratio = Math.max(0, Math.min(1, (svgX - padLeft) / plotW));
+      return min + ratio * span;
+    }
+
+    function renderUngroupedBalanceAndBoxplot(svg) {
+      const s = state.stats;
+      const W = 800, H = 440;
+      const pad = { left: 52, right: 52, top: 34 };
+      const plotW = W - pad.left - pad.right;
+
+      const beamY = 232;      // Altura de la viga de la balanza física
+      const axisY = 308;      // Altura de la recta numérica
+      const boxCenterY = 374; // Altura central del diagrama de caja y bigotes
+
+      let out = "";
+
+      // 1. Líneas de referencia vertical (Moda, Mediana, Media)
+      const xMean = valueToSvgX(s.mean, pad.left, plotW);
+      const xMed = valueToSvgX(s.median, pad.left, plotW);
+
+      // Marcadores de Moda (si existe)
+      if (s.modes.length > 0 && s.modes.length <= 4) {
+        s.modes.forEach((mVal, idx) => {
+          const xMo = valueToSvgX(mVal, pad.left, plotW);
+          out += `
+            <line x1="${xMo}" y1="${pad.top + 8}" x2="${xMo}" y2="${axisY}" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85" />
+            <rect x="${xMo - 24}" y="${pad.top - 10 + (idx % 2) * 16}" width="48" height="16" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+            <text x="${xMo}" y="${pad.top + 1 + (idx % 2) * 16}" text-anchor="middle" fill="#b45309" font-size="9.5" font-weight="700">Mo ${fmt(mVal, 1)}</text>
+          `;
+        });
+      }
+
+      // Marcador vertical Mediana (Esmeralda)
+      out += `
+        <line x1="${xMed}" y1="${pad.top + 22}" x2="${xMed}" y2="${boxCenterY + 26}" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" />
+        <rect x="${xMed - 34}" y="${pad.top + 18}" width="68" height="18" rx="6" fill="#059669" />
+        <text x="${xMed}" y="${pad.top + 30}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">Me = ${fmt(s.median, 2)}</text>
+      `;
+
+      // Marcador vertical Media (Azul)
+      const meanLabelY = Math.abs(xMean - xMed) < 74 ? pad.top + 40 : pad.top + 18;
+      out += `
+        <line x1="${xMean}" y1="${meanLabelY + 18}" x2="${xMean}" y2="${beamY}" stroke="#1d4ed8" stroke-width="2" />
+        <rect x="${xMean - 34}" y="${meanLabelY}" width="68" height="18" rx="6" fill="#1d4ed8" />
+        <text x="${xMean}" y="${meanLabelY + 12}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">x̄ = ${fmt(s.mean, 2)}</text>
+      `;
+
+      // 2. Brazos de palanca / Desviaciones (x_i - x̄) si está activo
+      if (state.showDeviations && s.n <= 60) {
+        const yNeg = beamY + 15;
+        const yPos = beamY + 27;
+        s.sortedObj.forEach((item) => {
+          const px = valueToSvgX(item.val, pad.left, plotW);
+          const diff = item.val - s.mean;
+          if (Math.abs(diff) < 0.001) return;
+          const isLeft = diff < 0;
+          const lineY = isLeft ? yNeg : yPos;
+          const strokeCol = isLeft ? "#6366f1" : "#0ea5e9";
+          out += `
+            <line x1="${xMean}" y1="${lineY}" x2="${px}" y2="${lineY}" stroke="${strokeCol}" stroke-width="1.6" opacity="0.65" />
+            <circle cx="${px}" cy="${lineY}" r="2.2" fill="${strokeCol}" />
+          `;
+        });
+
+        out += `
+          <text x="${pad.left}" y="${beamY + 46}" fill="#475569" font-size="10" font-weight="600">
+            Equilibrio de momentos: ∑(xᵢ − x̄) = ${fmt(s.sumNegDev, 2)} + (${fmt(s.sumPosDev, 2)}) = 0.00
+          </text>
+        `;
+      }
+
+      // 3. Viga Física de la Balanza y Fulcro Triangular en x̄
+      const beamLeft = pad.left - 12;
+      const beamRight = W - pad.right + 12;
+      out += `
+        <!-- Viga horizontal de la balanza -->
+        <rect x="${beamLeft}" y="${beamY - 4}" width="${beamRight - beamLeft}" height="8" rx="4" fill="#334155" />
+        <!-- Fulcro triangular exactamente en la Media (x̄) -->
+        <polygon points="${xMean},${beamY + 4} ${xMean - 16},${beamY + 34} ${xMean + 16},${beamY + 34}" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5" />
+        <circle cx="${xMean}" cy="${beamY + 4}" r="3.5" fill="#ffffff" />
+        <text x="${xMean}" y="${beamY + 46}" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="800">▲ x̄</text>
+      `;
+
+      // 4. Apilamiento de Puntos Arrastrables (Dotplot sobre la viga)
+      const dotRadius = s.n > 80 ? 4.2 : (s.n > 40 ? 5.5 : 7.5);
+      const dotSpacing = dotRadius * 2.15;
+      const binTolerance = (state.axisBounds.max - state.axisBounds.min) / 55;
+
+      // Agrupar visualmente puntos muy cercanos en columnas verticales
+      const stacks = [];
+      const placedItems = s.sortedObj.map((item) => {
+        let stack = stacks.find(st => Math.abs(st.anchorVal - item.val) <= binTolerance);
+        if (!stack) {
+          stack = { anchorVal: item.val, count: 0 };
+          stacks.push(stack);
+        }
+        const level = stack.count;
+        stack.count += 1;
+
+        const cx = valueToSvgX(item.val, pad.left, plotW);
+        const cy = (beamY - 6) - dotRadius - level * dotSpacing;
+        const isOutlier = item.val < s.lowerFence || item.val > s.upperFence;
+        return { ...item, cx, cy, isOutlier };
+      });
+
+      placedItems.forEach((pt) => {
+        const fill = pt.isOutlier ? "#e11d48" : "#2563eb";
+        const stroke = pt.isOutlier ? "#881337" : "#ffffff";
+        out += `
+          <circle
+            cx="${pt.cx}"
+            cy="${pt.cy}"
+            r="${dotRadius}"
+            fill="${fill}"
+            stroke="${stroke}"
+            stroke-width="1.8"
+            class="draggable-dot cursor-grab active:cursor-grabbing transition-transform hover:scale-125"
+            data-orig-idx="${pt.origIdx}"
+            data-val="${pt.val}"
+          />
+        `;
+      });
+
+      // 5. Recta Numérica Interactiva (clic en área vacía agrega punto)
+      out += `
+        <rect id="axisClickZone" x="${pad.left}" y="${axisY - 14}" width="${plotW}" height="28" fill="transparent" class="cursor-crosshair" />
+        <line x1="${pad.left}" y1="${axisY}" x2="${W - pad.right}" y2="${axisY}" stroke="#475569" stroke-width="1.6" pointer-events="none" />
+      `;
+
+      const numTicks = 10;
+      const { min: axMin, max: axMax } = state.axisBounds;
+      for (let i = 0; i <= numTicks; i++) {
+        const tickVal = axMin + ((axMax - axMin) * i) / numTicks;
+        const tx = valueToSvgX(tickVal, pad.left, plotW);
+        out += `
+          <line x1="${tx}" y1="${axisY - 5}" x2="${tx}" y2="${axisY + 5}" stroke="#475569" stroke-width="1.4" pointer-events="none" />
+          <text x="${tx}" y="${axisY + 19}" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="600" pointer-events="none">${fmt(tickVal, 1)}</text>
+        `;
+      }
+
+      // 6. Diagrama de Caja y Bigotes (Boxplot) alineado a la misma escala X
+      const xWMin = valueToSvgX(s.whiskerMin, pad.left, plotW);
+      const xQ1 = valueToSvgX(s.q1, pad.left, plotW);
+      const xQ3 = valueToSvgX(s.q3, pad.left, plotW);
+      const xWMax = valueToSvgX(s.whiskerMax, pad.left, plotW);
+      const boxH = 32;
+      const boxTop = boxCenterY - boxH / 2;
+
+      out += `
+        <text x="${pad.left}" y="${boxTop - 10}" fill="#334155" font-size="11" font-weight="700">
+          Diagrama de Caja y Bigotes (Boxplot):
+        </text>
+        <!-- Bigote izquierdo -->
+        <line x1="${xWMin}" y1="${boxCenterY}" x2="${xQ1}" y2="${boxCenterY}" stroke="#1e293b" stroke-width="2" />
+        <line x1="${xWMin}" y1="${boxCenterY - 9}" x2="${xWMin}" y2="${boxCenterY + 9}" stroke="#1e293b" stroke-width="2" />
+        <!-- Bigote derecho -->
+        <line x1="${xQ3}" y1="${boxCenterY}" x2="${xWMax}" y2="${boxCenterY}" stroke="#1e293b" stroke-width="2" />
+        <line x1="${xWMax}" y1="${boxCenterY - 9}" x2="${xWMax}" y2="${boxCenterY + 9}" stroke="#1e293b" stroke-width="2" />
+
+        <!-- Caja IQR (Q1 a Q3) -->
+        <rect x="${xQ1}" y="${boxTop}" width="${Math.max(2, xQ3 - xQ1)}" height="${boxH}" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" class="boxplot-box cursor-pointer" />
+
+        <!-- Línea de Mediana dentro de la caja -->
+        <line x1="${xMed}" y1="${boxTop}" x2="${xMed}" y2="${boxTop + boxH}" stroke="#059669" stroke-width="3" />
+
+        <!-- Etiquetas Q1, Q3, Min y Max del Boxplot -->
+        <text x="${xQ1}" y="${boxTop + boxH + 14}" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">Q₁=${fmt(s.q1, 1)}</text>
+        <text x="${xQ3}" y="${boxTop + boxH + 14}" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">Q₃=${fmt(s.q3, 1)}</text>
+        <text x="${xWMin}" y="${boxTop - 5}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${fmt(s.whiskerMin, 1)}</text>
+        <text x="${xWMax}" y="${boxTop - 5}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${fmt(s.whiskerMax, 1)}</text>
+      `;
+
+      // Dibujar outliers individuales en el Boxplot
+      s.outliers.forEach((outVal) => {
+        const ox = valueToSvgX(outVal, pad.left, plotW);
+        out += `
+          <circle cx="${ox}" cy="${boxCenterY}" r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${ox}" y="${boxTop + boxH + 14}" text-anchor="middle" fill="#be123c" font-size="9.5" font-weight="700">${fmt(outVal, 1)}</text>
+        `;
+      });
+
+      svg.innerHTML = out;
+
+      // Eventos interactivos en los puntos arrastrables
+      svg.querySelectorAll(".draggable-dot").forEach((dotEl) => {
+        const origIdx = Number(dotEl.getAttribute("data-orig-idx"));
+        const val = Number(dotEl.getAttribute("data-val"));
+
+        dotEl.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          state.draggingIdx = origIdx;
+          dotEl.setPointerCapture(e.pointerId);
+          hideTooltip();
+        });
+
+        dotEl.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          if (state.rawData.length <= 2) {
+            showToast("Se requieren al menos 2 datos en la muestra.");
+            return;
+          }
+          state.rawData.splice(origIdx, 1);
+          syncTextareaFromRawData();
+          updateAll();
+          showToast(`Punto ${fmt(val, 2)} eliminado.`);
+        });
+
+        dotEl.addEventListener("mousemove", (e) => {
+          if (state.draggingIdx !== null) return;
+          const dev = val - s.mean;
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-0.5">Dato x = ${fmt(val, 2)}</div>
+            <div>Desviación (x − x̄): <b>${dev >= 0 ? "+" : ""}${fmt(dev, 2)}</b></div>
+            <div class="text-[10px] text-slate-300 mt-1">Arrastra para mover · Doble clic para eliminar</div>
+          `);
+        });
+
+        dotEl.addEventListener("mouseleave", hideTooltip);
+      });
+
+      // Clic en espacio vacío de la recta numérica para agregar punto
+      const axisZone = svg.getElementById("axisClickZone");
+      if (axisZone) {
+        axisZone.addEventListener("click", (e) => {
+          const pt = getSvgMouseCoords(svg, e);
+          const newVal = svgXToValue(pt.x, pad.left, plotW);
+          const rounded = Number(newVal.toFixed(1));
+          state.rawData.push(rounded);
+          syncTextareaFromRawData();
+          updateAll(true);
+          showToast(`Nuevo punto agregado: ${fmt(rounded, 1)}`);
+        });
+      }
+
+      // Tooltip en la caja del Boxplot
+      const boxEl = svg.querySelector(".boxplot-box");
+      if (boxEl) {
+        boxEl.addEventListener("mousemove", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-1">Resumen de 5 Números</div>
+            <div>Mínimo (sin outliers): <b>${fmt(s.whiskerMin, 2)}</b></div>
+            <div>Cuartil 1 (Q₁): <b>${fmt(s.q1, 2)}</b></div>
+            <div>Mediana (Me): <b>${fmt(s.median, 2)}</b></div>
+            <div>Cuartil 3 (Q₃): <b>${fmt(s.q3, 2)}</b></div>
+            <div>Máximo (sin outliers): <b>${fmt(s.whiskerMax, 2)}</b></div>
+            <div class="mt-1 pt-1 border-t border-slate-700">Rango Intercuartílico (IQR): <b>${fmt(s.iqr, 2)}</b></div>
+          `);
+        });
+        boxEl.addEventListener("mouseleave", hideTooltip);
+      }
+    }
+
+    // Manejo global de arrastre horizontal en el SVG
+    function getSvgMouseCoords(svgElement, evt) {
+      const rect = svgElement.getBoundingClientRect();
+      const viewBox = svgElement.viewBox.baseVal;
+      const scaleX = viewBox.width / rect.width;
+      const scaleY = viewBox.height / rect.height;
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
+      };
+    }
+
+    dom.mainInteractiveSvg.addEventListener("pointermove", (e) => {
+      if (state.draggingIdx === null || state.mode !== "ungrouped") return;
+      const pt = getSvgMouseCoords(dom.mainInteractiveSvg, e);
+      const padLeft = 52;
+      const plotW = 800 - padLeft * 2;
+      const rawNewVal = svgXToValue(pt.x, padLeft, plotW);
+      const roundedVal = Number(rawNewVal.toFixed(1));
+
+      state.rawData[state.draggingIdx] = roundedVal;
+      syncTextareaFromRawData();
+      updateAll(true);
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (state.draggingIdx !== null) {
+        state.draggingIdx = null;
+        updateAll(false);
+      }
+    });
+
+    // =========================================================================
+    // RENDERIZADO SVG: MODO AGRUPADO (HISTOGRAMA Y OJIVA CON INTERPOLACIÓN)
+    // =========================================================================
+    function renderGroupedCharts(svg) {
+      const g = state.groupedStats;
+      if (state.groupedView === "hist") {
+        renderGroupedHistogram(svg, g);
+      } else {
+        renderGroupedOgive(svg, g);
+      }
+    }
+
+    function renderGroupedHistogram(svg, g) {
+      const W = 800, H = 440;
+      const pad = { top: 46, right: 36, bottom: 68, left: 62 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxFi = Math.max(...g.intervals.map(r => r.fi), 1);
+      const yMax = Math.ceil(maxFi * 1.18);
+
+      let out = "";
+
+      // Grid horizontal Y
+      for (let i = 0; i <= 5; i++) {
+        const val = (yMax * i) / 5;
+        const yPos = pad.top + plotH - (val / yMax) * plotH;
+        out += `
+          <line x1="${pad.left}" y1="${yPos}" x2="${W - pad.right}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
+          <text x="${pad.left - 10}" y="${yPos + 4}" text-anchor="end" fill="#64748b" font-size="11">${fmt(val, 1)}</text>
+        `;
+      }
+
+      // Ejes
+      out += `
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.6" />
+        <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.6" />
+        <text x="18" y="${pad.top + plotH / 2}" transform="rotate(-90, 18, ${pad.top + plotH / 2})" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">
+          Frecuencia Absoluta (fᵢ)
+        </text>
+      `;
+
+      const slotW = plotW / g.k;
+      const polyPts = [];
+
+      g.intervals.forEach((row, idx) => {
+        const barH = (row.fi / yMax) * plotH;
+        const x = pad.left + idx * slotW;
+        const y = pad.top + plotH - barH;
+        const cx = x + slotW / 2;
+        polyPts.push({ x: cx, y });
+
+        const isModal = idx === g.modalClassIdx;
+        const fillCol = isModal ? "#2563eb" : "#3b82f6";
+
+        out += `
+          <g class="hist-bar cursor-pointer" data-idx="${idx}">
+            <rect x="${x + 1}" y="${y}" width="${Math.max(2, slotW - 2)}" height="${barH}" fill="${fillCol}" fill-opacity="${isModal ? '0.92' : '0.72'}" stroke="#1e3a8a" stroke-width="1.2" rx="2" />
+            <text x="${cx}" y="${Math.max(pad.top + 14, y - 6)}" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700">${row.fi}</text>
+            <text x="${cx}" y="${pad.top + plotH + 18}" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="600">${escapeHtml(row.label)}</text>
+            <text x="${cx}" y="${pad.top + plotH + 33}" text-anchor="middle" fill="#64748b" font-size="9.5">xᵢ=${fmt(row.midpoint, 1)}</text>
+          </g>
+        `;
+      });
+
+      // Polígono de frecuencias
+      if (polyPts.length > 1) {
+        const d = polyPts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+        out += `<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" pointer-events="none" />`;
+        polyPts.forEach(p => {
+          out += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#ffffff" stroke="#475569" stroke-width="1.8" pointer-events="none" />`;
+        });
+      }
+
+      // Construcción visual de Interpolación Modal (Czuber) en la clase modal
+      const modIdx = g.modalClassIdx;
+      const modRow = g.intervals[modIdx];
+      const modX0 = pad.left + modIdx * slotW;
+      const modX1 = modX0 + slotW;
+      const modTopY = pad.top + plotH - (modRow.fi / yMax) * plotH;
+      const prevTopY = pad.top + plotH - (g.fPrev / yMax) * plotH;
+      const nextTopY = pad.top + plotH - (g.fNext / yMax) * plotH;
+
+      out += `
+        <!-- Diagonales geométricas de Czuber para la Moda Agrupada -->
+        <line x1="${modX0}" y1="${prevTopY}" x2="${modX1}" y2="${modTopY}" stroke="#f59e0b" stroke-width="2.2" pointer-events="none" />
+        <line x1="${modX0}" y1="${modTopY}" x2="${modX1}" y2="${nextTopY}" stroke="#f59e0b" stroke-width="2.2" pointer-events="none" />
+      `;
+
+      // Líneas verticales de Media, Mediana y Moda sobre la escala continua [minVal, maxVal]
+      const spanData = Math.max(g.maxVal - g.minVal, 0.001);
+      const valToX = (v) => pad.left + ((v - g.minVal) / spanData) * plotW;
+
+      const xMean = valToX(g.mean);
+      const xMed = valToX(g.median);
+      const xMo = valToX(g.mode);
+
+      out += `
+        <line x1="${xMean}" y1="${pad.top - 16}" x2="${xMean}" y2="${pad.top + plotH}" stroke="#1d4ed8" stroke-width="2.2" />
+        <rect x="${xMean - 30}" y="${pad.top - 34}" width="60" height="17" rx="5" fill="#1d4ed8" />
+        <text x="${xMean}" y="${pad.top - 22}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">x̄=${fmt(g.mean, 2)}</text>
+
+        <line x1="${xMed}" y1="${pad.top - 16}" x2="${xMed}" y2="${pad.top + plotH}" stroke="#059669" stroke-width="2.2" stroke-dasharray="5 3" />
+        <rect x="${xMed - 32}" y="${pad.top - 16}" width="64" height="17" rx="5" fill="#059669" />
+        <text x="${xMed}" y="${pad.top - 4}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">Me=${fmt(g.median, 2)}</text>
+
+        <line x1="${xMo}" y1="${modTopY}" x2="${xMo}" y2="${pad.top + plotH}" stroke="#d97706" stroke-width="2.2" stroke-dasharray="3 2" />
+        <circle cx="${xMo}" cy="${pad.top + plotH}" r="4.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+      `;
+
+      svg.innerHTML = out;
+
+      svg.querySelectorAll(".hist-bar").forEach(el => {
+        const idx = Number(el.getAttribute("data-idx"));
+        const r = g.intervals[idx];
+        el.addEventListener("mousemove", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-1">Intervalo ${escapeHtml(r.label)}</div>
+            <div>Marca de clase (xᵢ): <b>${fmt(r.midpoint, 2)}</b></div>
+            <div>Frecuencia (fᵢ): <b>${r.fi}</b> (${(r.hi * 100).toFixed(1)}%)</div>
+            <div>Frec. Acumulada (Fᵢ): <b>${r.Fi}</b> de ${g.n}</div>
+          `);
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderGroupedOgive(svg, g) {
+      const W = 800, H = 440;
+      const pad = { top: 38, right: 42, bottom: 64, left: 64 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      let out = "";
+
+      // Grid Y de 0 a N
+      for (let i = 0; i <= 4; i++) {
+        const fiVal = (g.n * i) / 4;
+        const pctVal = i * 25;
+        const yPos = pad.top + plotH - (i / 4) * plotH;
+        out += `
+          <line x1="${pad.left}" y1="${yPos}" x2="${W - pad.right}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
+          <text x="${pad.left - 10}" y="${yPos + 4}" text-anchor="end" fill="#475569" font-size="10.5" font-weight="600">${fmt(fiVal, 1)} (${pctVal}%)</text>
+        `;
+      }
+
+      // Ejes
+      out += `
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.6" />
+        <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.6" />
+        <text x="16" y="${pad.top + plotH / 2}" transform="rotate(-90, 16, ${pad.top + plotH / 2})" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">
+          Frecuencia Acumulada (Fᵢ)
+        </text>
+      `;
+
+      const stepW = plotW / g.k;
+      const pts = [{ x: pad.left, y: pad.top + plotH, val: g.minVal, Fi: 0 }];
+
+      g.intervals.forEach((row, idx) => {
+        pts.push({
+          x: pad.left + (idx + 1) * stepW,
+          y: pad.top + plotH - (row.Fi / g.n) * plotH,
+          val: row.upper,
+          Fi: row.Fi
+        });
+      });
+
+      const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+      const areaD = `${lineD} L ${pts[pts.length - 1].x} ${pad.top + plotH} L ${pts[0].x} ${pad.top + plotH} Z`;
+      out += `<path d="${areaD}" fill="#3b82f6" fill-opacity="0.10" />`;
+      out += `<path d="${lineD}" fill="none" stroke="#1d4ed8" stroke-width="2.8" />`;
+
+      // Proyecciones visuales de interpolación para Q1 (25%), Me (50%) y Q3 (75%)
+      const spanData = Math.max(g.maxVal - g.minVal, 0.001);
+      const valToX = (v) => pad.left + ((v - g.minVal) / spanData) * plotW;
+
+      const quantiles = [
+        { label: "Q₁", prop: 0.25, val: g.q1, color: "#4f46e5" },
+        { label: "Me", prop: 0.50, val: g.median, color: "#059669" },
+        { label: "Q₃", prop: 0.75, val: g.q3, color: "#0284c7" }
+      ];
+
+      quantiles.forEach((q) => {
+        const qx = valToX(q.val);
+        const qy = pad.top + plotH - q.prop * plotH;
+        out += `
+          <!-- Línea horizontal desde eje Y hasta la ojiva -->
+          <line x1="${pad.left}" y1="${qy}" x2="${qx}" y2="${qy}" stroke="${q.color}" stroke-width="1.8" stroke-dasharray="5 3" />
+          <!-- Línea vertical desde la ojiva hasta el eje X -->
+          <line x1="${qx}" y1="${qy}" x2="${qx}" y2="${pad.top + plotH}" stroke="${q.color}" stroke-width="2" stroke-dasharray="5 3" />
+          <circle cx="${qx}" cy="${qy}" r="5" fill="${q.color}" stroke="#ffffff" stroke-width="1.8" />
+          <rect x="${qx - 28}" y="${pad.top + plotH + 26}" width="56" height="18" rx="5" fill="${q.color}" />
+          <text x="${qx}" y="${pad.top + plotH + 38}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${q.label}=${fmt(q.val, 2)}</text>
+        `;
+      });
+
+      pts.forEach((p) => {
+        out += `
+          <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.6" />
+          <text x="${p.x}" y="${pad.top + plotH + 16}" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="600">${fmt(p.val, 1)}</text>
+          <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">${p.Fi}</text>
+        `;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // INSPECTOR PASO A PASO MATEMÁTICO EN VIVO
+    // =========================================================================
+    function renderStepByStep() {
+      const isGrouped = state.mode === "grouped";
+      const tab = state.activeStepTab;
+
+      if (!isGrouped) {
+        const s = state.stats;
+        if (tab === "mean") {
+          const previewNums = s.sorted.slice(0, 12).map(v => fmt(v, 2)).join(" + ") + (s.n > 12 ? " + …" : "");
+          dom.stepByStepContent.innerHTML = `
+            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5">
+              <p class="text-xs font-bold uppercase text-blue-800 mb-1">Fórmula de la Media Aritmética (Datos No Agrupados)</p>
+              <p class="font-mono text-sm font-bold text-blue-950">x̄ = (∑ xᵢ) / N = (x₁ + x₂ + … + xₙ) / N</p>
+            </div>
+            <div class="space-y-2">
+              <p><strong>Paso 1 — Sumar todos los valores (∑xᵢ):</strong></p>
+              <p class="font-mono text-xs bg-slate-100 p-2.5 rounded-lg text-slate-800 break-words">
+                ∑xᵢ = ${previewNums} = <strong>${fmt(s.sum, 2)}</strong>
+              </p>
+              <p><strong>Paso 2 — Dividir entre el total de datos (N = ${s.n}):</strong></p>
+              <p class="font-mono text-xs bg-slate-100 p-2.5 rounded-lg text-blue-900 font-bold">
+                x̄ = ${fmt(s.sum, 2)} / ${s.n} = ${fmt(s.mean, 3)} ≈ ${fmt(s.mean, 2)}
+              </p>
+              <p class="text-xs text-slate-500">
+                <strong>Propiedad física:</strong> La suma de desviaciones respecto a la media es siempre cero: ∑(xᵢ − x̄) = ${fmt(s.sumNegDev, 2)} + (${fmt(s.sumPosDev, 2)}) = <strong>0</strong>.
+              </p>
+            </div>
+          `;
+        } else if (tab === "median") {
+          const isOdd = s.n % 2 === 1;
+          const posDesc = isOdd
+            ? `Como N = ${s.n} es <strong>impar</strong>, la mediana ocupa exactamente la posición central <strong>(N + 1) / 2 = ${(s.n + 1) / 2}</strong>.`
+            : `Como N = ${s.n} es <strong>par</strong>, la mediana es el promedio de las dos posiciones centrales: <strong>N/2 = ${s.n / 2}</strong> y <strong>(N/2) + 1 = ${s.n / 2 + 1}</strong>.`;
+
+          const calcDesc = isOdd
+            ? `Me = x₍${(s.n + 1) / 2}₎ = <strong>${fmt(s.median, 2)}</strong>`
+            : `Me = (${fmt(s.sorted[s.n / 2 - 1], 2)} + ${fmt(s.sorted[s.n / 2], 2)}) / 2 = <strong>${fmt(s.median, 2)}</strong>`;
+
+          dom.stepByStepContent.innerHTML = `
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5">
+              <p class="text-xs font-bold uppercase text-emerald-800 mb-1">Procedimiento de la Mediana (Me)</p>
+              <p class="text-xs text-emerald-950">1. Ordenar los datos de menor a mayor. 2. Ubicar el centro que divide el 50 % inferior del 50 % superior.</p>
+            </div>
+            <div class="space-y-2">
+              <p><strong>Paso 1 — Análisis de paridad de N:</strong></p>
+              <p>${posDesc}</p>
+              <p><strong>Paso 2 — Valor obtenido en la lista ordenada:</strong></p>
+              <p class="font-mono text-xs bg-slate-100 p-2.5 rounded-lg text-emerald-900 font-bold">
+                ${calcDesc}
+              </p>
+              <p class="text-xs text-slate-500">
+                Nota: La mediana es una medida <strong>robusta</strong>; no cambia aunque aumentes el valor máximo hacia el infinito.
+              </p>
+            </div>
+          `;
+        } else {
+          dom.stepByStepContent.innerHTML = `
+            <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5">
+              <p class="text-xs font-bold uppercase text-indigo-800 mb-1">Cuartiles (Q₁, Q₂, Q₃), Rango Intercuartílico y Moda</p>
+              <p class="font-mono text-xs font-bold text-indigo-950">IQR = Q₃ − Q₁  |  Límites Atípicos: [Q₁ − 1.5·IQR , Q₃ + 1.5·IQR]</p>
+            </div>
+            <div class="space-y-2">
+              <p>• <strong>Primer Cuartil (Q₁ — 25 %):</strong> Mediana de la mitad inferior = <strong>${fmt(s.q1, 2)}</strong></p>
+              <p>• <strong>Segundo Cuartil (Q₂ — 50 %):</strong> Coincide con la Mediana = <strong>${fmt(s.median, 2)}</strong></p>
+              <p>• <strong>Tercer Cuartil (Q₃ — 75 %):</strong> Mediana de la mitad superior = <strong>${fmt(s.q3, 2)}</strong></p>
+              <p class="font-mono text-xs bg-slate-100 p-2 rounded-lg text-indigo-950 font-bold">
+                IQR = ${fmt(s.q3, 2)} − ${fmt(s.q1, 2)} = ${fmt(s.iqr, 2)}  ·  Vallas atípicas: [${fmt(s.lowerFence, 2)}, ${fmt(s.upperFence, 2)}]
+              </p>
+              <p>• <strong>Moda (Mo):</strong> ${s.modes.length === 0 ? "Conjunto amodal (ningún valor se repite)." : `Valor(es) con mayor frecuencia (${s.modeFreq} veces): <strong>${s.modes.map(m => fmt(m, 2)).join(", ")}</strong>`}</p>
+            </div>
+          `;
+        }
+      } else {
+        // MODO AGRUPADO
+        const g = state.groupedStats;
+        if (tab === "mean") {
+          dom.stepByStepContent.innerHTML = `
+            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5">
+              <p class="text-xs font-bold uppercase text-blue-800 mb-1">Media Ponderada por Marca de Clase (Datos Agrupados)</p>
+              <p class="font-mono text-sm font-bold text-blue-950">x̄ = ∑(xᵢ · fᵢ) / N</p>
+            </div>
+            <div class="space-y-2">
+              <p><strong>Paso 1 — Multiplicar cada marca de clase (xᵢ) por su frecuencia (fᵢ):</strong></p>
+              <p class="font-mono text-xs bg-slate-100 p-2.5 rounded-lg">
+                ∑(xᵢ · fᵢ) = <strong>${fmt(g.sumXiFi, 2)}</strong>
+              </p>
+              <p><strong>Paso 2 — Dividir entre N = ${g.n}:</strong></p>
+              <p class="font-mono text-xs bg-slate-100 p-2.5 rounded-lg text-blue-900 font-bold">
+                x̄ = ${fmt(g.sumXiFi, 2)} / ${g.n} = ${fmt(g.mean, 2)}
+              </p>
+            </div>
+          `;
+        } else if (tab === "median") {
+          const m = g.medData;
+          dom.stepByStepContent.innerHTML = `
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5">
+              <p class="text-xs font-bold uppercase text-emerald-800 mb-1">Interpolación Lineal de la Mediana Agrupada</p>
+              <p class="font-mono text-xs sm:text-sm font-bold text-emerald-950">Me = Lᵢ + [ (N/2 − Fᵢ₋₁) / fᵢ ] · A</p>
+            </div>
+            <div class="space-y-2">
+              <p><strong>1. Posición mediana:</strong> N/2 = ${g.n}/2 = <strong>${fmt(m.targetPos, 1)}</strong> → Clase mediana: <strong>${escapeHtml(m.row.label)}</strong></p>
+              <p><strong>2. Parámetros de la clase:</strong> Lᵢ = ${fmt(m.row.lower, 2)}, Fᵢ₋₁ = ${m.prevFi}, fᵢ = ${m.fi}, Amplitud A = ${fmt(g.amplitude, 2)}</p>
+              <p class="font-mono text-xs bg-slate-100 p-2.5 rounded-lg text-emerald-950 font-bold">
+                Me = ${fmt(m.row.lower, 2)} + [ (${fmt(m.targetPos, 1)} − ${m.prevFi}) / ${m.fi} ] · ${fmt(g.amplitude, 2)} = ${fmt(g.median, 2)}
+              </p>
+            </div>
+          `;
+        } else {
+          dom.stepByStepContent.innerHTML = `
+            <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5">
+              <p class="text-xs font-bold uppercase text-indigo-800 mb-1">Cuartiles Agrupados y Moda (Fórmula de Czuber)</p>
+              <p class="font-mono text-xs font-bold text-indigo-950">Qₖ = Lᵢ + [ (k·N/4 − Fᵢ₋₁)/fᵢ ]·A  |  Mo = Lᵢ + [ d₁ / (d₁ + d₂) ]·A</p>
+            </div>
+            <div class="space-y-2">
+              <p>• <strong>Q₁ (Posición N/4 = ${fmt(g.q1Data.targetPos, 2)}):</strong> Clase ${escapeHtml(g.q1Data.row.label)} → <strong>Q₁ = ${fmt(g.q1, 2)}</strong></p>
+              <p>• <strong>Q₃ (Posición 3N/4 = ${fmt(g.q3Data.targetPos, 2)}):</strong> Clase ${escapeHtml(g.q3Data.row.label)} → <strong>Q₃ = ${fmt(g.q3, 2)}</strong></p>
+              <p>• <strong>IQR Agrupado:</strong> Q₃ − Q₁ = <strong>${fmt(g.iqr, 2)}</strong></p>
+              <p class="font-mono text-xs bg-slate-100 p-2.5 rounded-lg text-amber-900 font-bold">
+                Moda (Clase ${escapeHtml(g.modRow.label)}): d₁=${g.d1}, d₂=${g.d2} → Mo = ${fmt(g.modRow.lower, 2)} + [${g.d1}/(${g.d1}+${g.d2})]·${fmt(g.amplitude, 2)} = ${fmt(g.mode, 2)}
+              </p>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // =========================================================================
+    // TABLA DE DATOS ORDENADOS O INTERVALOS AGRUPADOS
+    // =========================================================================
+    function renderDataTable() {
+      if (state.mode === "ungrouped") {
+        dom.dataTableTitle.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> 3. Conjunto de Datos Ordenados (Posiciones 1 a ${state.stats.n})`;
+        dom.dataTableSubtitle.textContent = "En verde: posición central (Mediana). En rojo: valores atípicos (Outliers).";
+
+        const s = state.stats;
+        let chipsHtml = `<div class="flex flex-wrap gap-2">`;
+
+        s.sorted.forEach((val, idx) => {
+          const isMedPos = s.medianIndices.includes(idx);
+          const isOutlier = val < s.lowerFence || val > s.upperFence;
+
+          let cardClass = "bg-slate-50 border-slate-200 text-slate-800";
+          let badgeText = `#${idx + 1}`;
+          if (isMedPos) {
+            cardClass = "bg-emerald-50 border-emerald-400 text-emerald-950 ring-1 ring-emerald-400";
+            badgeText = `#${idx + 1} · Me`;
+          } else if (isOutlier) {
+            cardClass = "bg-rose-50 border-rose-300 text-rose-900";
+            badgeText = `#${idx + 1} · Out`;
+          }
+
+          chipsHtml += `
+            <div class="px-2.5 py-1.5 rounded-xl border ${cardClass} flex flex-col items-center min-w-[54px]">
+              <span class="text-[9.5px] font-semibold opacity-70">${badgeText}</span>
+              <span class="text-xs font-mono font-bold">${fmt(val, 2)}</span>
+            </div>
+          `;
+        });
+
+        chipsHtml += `</div>`;
+        dom.dataTableContainer.innerHTML = chipsHtml;
+      } else {
+        const g = state.groupedStats;
+        dom.dataTableTitle.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> 3. Tabla de Intervalos Agrupados (k = ${g.k})`;
+        dom.dataTableSubtitle.textContent = `Rango R = ${fmt(g.range, 2)} · Amplitud A = ${fmt(g.amplitude, 2)}`;
+
+        let html = `
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-blue-900 text-white">
+                <th class="py-2.5 px-3 font-semibold">Intervalo</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Marca (xᵢ)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">fᵢ</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Fᵢ</th>
+                <th class="py-2.5 px-3 font-semibold text-right">xᵢ · fᵢ</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+        `;
+
+        g.intervals.forEach((row, idx) => {
+          const isMedClass = idx === g.medData.classIdx;
+          const rowBg = isMedClass ? "bg-emerald-50/70 font-semibold" : "hover:bg-slate-50";
+          html += `
+            <tr class="${rowBg}">
+              <td class="py-2 px-3 font-mono">${escapeHtml(row.label)} ${isMedClass ? '<span class="text-[10px] bg-emerald-600 text-white px-1.5 py-0.5 rounded ml-1">Me</span>' : ''}</td>
+              <td class="py-2 px-3 text-right font-mono">${fmt(row.midpoint, 2)}</td>
+              <td class="py-2 px-3 text-right font-bold text-blue-900">${row.fi}</td>
+              <td class="py-2 px-3 text-right">${row.Fi}</td>
+              <td class="py-2 px-3 text-right font-mono">${fmt(row.xiFi, 2)}</td>
+            </tr>
+          `;
+        });
+
+        html += `
+            </tbody>
+            <tfoot class="bg-slate-100 font-bold border-t-2 border-slate-300">
+              <tr>
+                <td class="py-2 px-3">TOTAL</td>
+                <td class="py-2 px-3 text-right">-</td>
+                <td class="py-2 px-3 text-right text-blue-900">${g.n}</td>
+                <td class="py-2 px-3 text-right">-</td>
+                <td class="py-2 px-3 text-right font-mono">${fmt(g.sumXiFi, 2)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        `;
+        dom.dataTableContainer.innerHTML = html;
+      }
+    }
+
+    // =========================================================================
+    // PREGUNTAS DE INDAGACIÓN EN EL AULA
+    // =========================================================================
+    function renderClassroomPrompts() {
+      if (state.mode === "ungrouped") {
+        dom.promptsTitle.textContent = "Guía de Indagación: Sensibilidad de la Media vs. Robustez de la Mediana";
+        dom.classroomPromptsList.innerHTML = `
+          <p><strong>1. Experimento de equilibrio físico:</strong> En la balanza superior, arrastra hacia la derecha el punto más alto de la muestra. ¿Por qué el triángulo azul (<strong>Media x̄</strong>) debe desplazarse inmediatamente para mantener la viga equilibrada, mientras la línea verde (<strong>Mediana Me</strong>) permanece quieta?</p>
+          <p><strong>2. Efecto de los valores atípicos (Outliers):</strong> Carga el escenario <em>"2. Salarios en Empresa (con Outlier)"</em> o presiona el botón <strong>"+ Outlier"</strong>. ¿Cuál medida representa mejor el salario típico de la mayoría de trabajadores: la media o la mediana? Justifica usando el diagnóstico de sesgo.</p>
+          <p><strong>3. Lectura del Diagrama de Caja:</strong> Observa la caja azul entre <strong>Q₁</strong> y <strong>Q₃</strong>. ¿Qué porcentaje de los datos totales queda encerrado dentro de esa caja central (Rango Intercuartílico IQR)?</p>
+        `;
+      } else {
+        dom.promptsTitle.textContent = "Guía de Indagación: Estimación en Datos Agrupados e Interpolación";
+        dom.classroomPromptsList.innerHTML = `
+          <p><strong>1. Aproximación por marca de clase:</strong> En datos agrupados ya no conocemos cada dato individual, sino la marca de clase (xᵢ). Cambia el número de intervalos <strong>k</strong> entre 3 y 10 y observa cuánto varía la Media agrupada frente a la Media exacta de los datos originales.</p>
+          <p><strong>2. Lectura de cuartiles en la Ojiva:</strong> Cambia la vista superior a <strong>"Ojiva (Cuartiles Q₁, Me, Q₃)"</strong>. Traza visualmente desde el 25 %, 50 % y 75 % del eje vertical hacia la curva azul y verifica cómo se obtienen Q₁, Me y Q₃ sobre el eje horizontal.</p>
+          <p><strong>3. Relación de orden en distribuciones sesgadas:</strong> Genera una muestra de N = 150 datos con distribución <em>Sesgada a la Derecha</em>. Comprueba en el histograma que se cumple el orden <strong>Mo &lt; Me &lt; x̄</strong>.</p>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // GENERADOR DE MUESTRAS Y MANIPULACIÓN DE EVENTOS
+    // =========================================================================
+    function randomNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function generateSample() {
+      let n = parseInt(dom.genNInput.value, 10);
+      if (Number.isNaN(n) || n < 5) n = 5;
+      if (n > 200) n = 200;
+      dom.genNInput.value = n;
+      dom.genNSlider.value = n;
+
+      let minV = parseFloat(dom.genMinInput.value);
+      let maxV = parseFloat(dom.genMaxInput.value);
+      if (Number.isNaN(minV)) minV = 0;
+      if (Number.isNaN(maxV) || maxV <= minV) {
+        maxV = minV + 20;
+        dom.genMaxInput.value = maxV;
+      }
+
+      const dist = dom.genDistSelect.value;
+      const dec = parseInt(dom.genDecimalsSelect.value, 10) || 0;
+      const span = maxV - minV;
+      const arr = [];
+
+      for (let i = 0; i < n; i++) {
+        let u = 0.5;
+        if (dist === "uniform") {
+          u = Math.random();
+        } else if (dist === "symmetric") {
+          u = 0.5 + randomNormal() * 0.16;
+        } else if (dist === "skew_right") {
+          u = Math.min(1, -Math.log(1 - Math.random() * 0.96) / 3.5);
+        } else if (dist === "skew_left") {
+          u = Math.max(0, 1 - (-Math.log(1 - Math.random() * 0.96) / 3.5));
+        } else if (dist === "bimodal") {
+          const peak = Math.random() < 0.5 ? 0.28 : 0.72;
+          u = peak + randomNormal() * 0.09;
+        }
+        u = Math.max(0, Math.min(1, u));
+        const val = minV + u * span;
+        arr.push(dec === 0 ? Math.round(val) : Number(val.toFixed(1)));
+      }
+
+      state.rawData = arr;
+      syncTextareaFromRawData();
+      updateAll();
+      showToast(`Muestra generada con N = ${n} datos.`);
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      if (newMode === "ungrouped") {
+        dom.btnModeUngrouped.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow-sm leading-tight";
+        dom.btnModeGrouped.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 leading-tight";
+        dom.groupedControlsBox.classList.add("hidden");
+        dom.ungroupedCanvasControls.classList.remove("hidden");
+        dom.groupedCanvasControls.classList.add("hidden");
+        dom.canvasLegend.classList.remove("hidden");
+        dom.canvasHeaderTitle.textContent = "Balanza Estadística Física y Diagrama de Caja (Boxplot)";
+        dom.canvasHeaderHint.textContent = "Arrastra los puntos azules horizontalmente · Clic en la recta agrega · Doble clic elimina";
+      } else {
+        dom.btnModeGrouped.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow-sm leading-tight";
+        dom.btnModeUngrouped.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 leading-tight";
+        dom.groupedControlsBox.classList.remove("hidden");
+        dom.ungroupedCanvasControls.classList.add("hidden");
+        dom.groupedCanvasControls.classList.remove("hidden");
+        dom.canvasLegend.classList.add("hidden");
+        dom.canvasHeaderTitle.textContent = "Histograma Agrupado e Interpolación de Medidas";
+        dom.canvasHeaderHint.textContent = "Alterna entre el Histograma (Moda de Czuber) y la Ojiva (Cuartiles Q₁, Me, Q₃)";
+      }
+      updateAll();
+    }
+
+    function loadScenario(key) {
+      const sc = SCENARIOS[key];
+      if (!sc) return;
+      state.k = sc.k;
+      dom.sliderIntervals.value = sc.k;
+      dom.kLabel.textContent = sc.k;
+
+      if (sc.generate) {
+        generateSample();
+        setMode(sc.mode);
+        return;
+      }
+
+      state.rawData = [...sc.data];
+      syncTextareaFromRawData();
+      setMode(sc.mode);
+    }
+
+    // Exportación a CSV
+    function exportToCsv() {
+      if (state.rawData.length === 0) {
+        showToast("No hay datos para exportar.");
+        return;
+      }
+      const s = state.stats;
+      const g = state.groupedStats;
+
+      const lines = [
+        "# Laboratorio de Estadistica - Modulo 2: Tendencia Central y Medidas de Posicion",
+        `Modo_Activo,${state.mode === "ungrouped" ? "Datos_No_Agrupados" : "Datos_Agrupados"}`,
+        `N,${s.n}`,
+        `Media_No_Agrupada,${fmt(s.mean, 4)}`,
+        `Mediana_No_Agrupada,${fmt(s.median, 4)}`,
+        `Q1,${fmt(s.q1, 4)}`,
+        `Q3,${fmt(s.q3, 4)}`,
+        `IQR,${fmt(s.iqr, 4)}`,
+        `Media_Agrupada,${fmt(g.mean, 4)}`,
+        `Mediana_Agrupada,${fmt(g.median, 4)}`,
+        `Moda_Agrupada_Czuber,${fmt(g.mode, 4)}`,
+        "",
+        "# Datos Ordenados",
+        s.sorted.join(",")
+      ];
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tendencia_central_modulo2_N${s.n}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Resultados exportados en archivo CSV.");
+    }
+
+    // Tooltip flotante
+    function showTooltip(event, html) {
+      dom.chartTooltip.innerHTML = html;
+      dom.chartTooltip.classList.remove("hidden");
+      let left = event.clientX + 14;
+      let top = event.clientY + 14;
+      const rect = dom.chartTooltip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 10) left = event.clientX - rect.width - 14;
+      if (top + rect.height > window.innerHeight - 10) top = event.clientY - rect.height - 14;
+      dom.chartTooltip.style.left = `${left}px`;
+      dom.chartTooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      dom.chartTooltip.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // LISTENERS DE INTERFAZ
+    // =========================================================================
+    dom.btnModeUngrouped.addEventListener("click", () => setMode("ungrouped"));
+    dom.btnModeGrouped.addEventListener("click", () => setMode("grouped"));
+    dom.scenarioSelect.addEventListener("change", (e) => loadScenario(e.target.value));
+    dom.btnResetScenario.addEventListener("click", () => {
+      loadScenario(dom.scenarioSelect.value);
+      showToast("Escenario restaurado.");
+    });
+
+    dom.rawDataInput.addEventListener("input", () => {
+      state.rawData = parseInputNumbers();
+      updateAll();
+    });
+
+    dom.btnAddOutlier.addEventListener("click", () => {
+      if (state.rawData.length === 0) {
+        state.rawData = [10, 12, 13, 14, 15, 45];
+      } else {
+        const s = state.stats;
+        const jump = Math.max(s.range * 1.4, s.iqr * 3, 5);
+        const outlierVal = Number((s.max + jump).toFixed(1));
+        state.rawData.push(outlierVal);
+      }
+      syncTextareaFromRawData();
+      updateAll();
+      showToast("Dato atípico (+Outlier) añadido a la derecha.");
+    });
+
+    dom.btnRemoveLast.addEventListener("click", () => {
+      if (state.rawData.length <= 1) return;
+      state.rawData.pop();
+      syncTextareaFromRawData();
+      updateAll();
+    });
+
+    dom.btnClearData.addEventListener("click", () => {
+      state.rawData = [];
+      dom.rawDataInput.value = "";
+      updateAll();
+    });
+
+    dom.sliderIntervals.addEventListener("input", (e) => {
+      state.k = Number(e.target.value);
+      dom.kLabel.textContent = state.k;
+      updateAll();
+    });
+
+    dom.btnSturges.addEventListener("click", () => {
+      const n = state.rawData.length;
+      if (n < 2) return;
+      const kSturges = Math.max(3, Math.min(12, Math.round(1 + 3.322 * Math.log10(n))));
+      state.k = kSturges;
+      dom.sliderIntervals.value = kSturges;
+      dom.kLabel.textContent = kSturges;
+      updateAll();
+      showToast(`Regla de Sturges aplicada: k = ${kSturges} intervalos.`);
+    });
+
+    dom.genNSlider.addEventListener("input", (e) => {
+      dom.genNInput.value = e.target.value;
+    });
+    dom.genNInput.addEventListener("input", (e) => {
+      const v = Math.max(5, Math.min(200, parseInt(e.target.value, 10) || 5));
+      dom.genNSlider.value = v;
+    });
+    dom.btnGenerateSample.addEventListener("click", generateSample);
+
+    dom.chkShowDeviations.addEventListener("change", (e) => {
+      state.showDeviations = e.target.checked;
+      renderMainSvg();
+    });
+
+    dom.btnGroupedViewHist.addEventListener("click", () => {
+      state.groupedView = "hist";
+      dom.btnGroupedViewHist.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+      dom.btnGroupedViewOgive.className = "px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer";
+      renderMainSvg();
+    });
+
+    dom.btnGroupedViewOgive.addEventListener("click", () => {
+      state.groupedView = "ogive";
+      dom.btnGroupedViewOgive.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+      dom.btnGroupedViewHist.className = "px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer";
+      renderMainSvg();
+    });
+
+    function setStepTab(tabName) {
+      state.activeStepTab = tabName;
+      [dom.stepTabMean, dom.stepTabMedian, dom.stepTabQuartiles].forEach(btn => {
+        btn.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      });
+      const activeEl = tabName === "mean" ? dom.stepTabMean : (tabName === "median" ? dom.stepTabMedian : dom.stepTabQuartiles);
+      activeEl.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-800 shadow-2xs transition cursor-pointer";
+      renderStepByStep();
+    }
+
+    dom.stepTabMean.addEventListener("click", () => setStepTab("mean"));
+    dom.stepTabMedian.addEventListener("click", () => setStepTab("median"));
+    dom.stepTabQuartiles.addEventListener("click", () => setStepTab("quartiles"));
+
+    dom.btnExportCsv.addEventListener("click", exportToCsv);
+
+    // Carga inicial
+    window.addEventListener("DOMContentLoaded", () => {
+      loadScenario("notas_matematicas");
+    });
+  </script>
+</body>
+</html>

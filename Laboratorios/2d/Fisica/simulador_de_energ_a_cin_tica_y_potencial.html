@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Virtual de Física — Módulo 5: Energía Cinética y Potencial</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta académica azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #3b82f6;
+      --primary-soft: #eff6ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #334155;
+      --text-strong: #0f172a;
+      --muted: #64748b;
+
+      /* Colores semánticos de energías */
+      --ec-color: #2563eb;
+      --ep-color: #10b981;
+      --et-color: #f59e0b;
+      --tot-color: #0f172a;
+
+      --success-bg: #f0fdf4;
+      --warning-bg: #fffbeb;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO COMPACTO
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, #172554, var(--navy));
+      color: #ffffff;
+      padding: 0.8rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.44rem 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .header-btn.active {
+      background: var(--primary-light);
+      border-color: #93c5fd;
+    }
+
+    /* =========================================================
+       CONTENEDOR PRINCIPAL Y TARJETAS
+       ========================================================= */
+    main {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       RINCÓN HISTÓRICO: PADRES DE LA FÍSICA
+       ========================================================= */
+    .history-panel {
+      display: none;
+      overflow: hidden;
+      border-color: #bfdbfe;
+    }
+
+    .history-panel.visible {
+      display: block;
+    }
+
+    .history-panel-header {
+      background: linear-gradient(90deg, #eff6ff, #f8fafc);
+      padding: 0.8rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .history-panel-header h2 {
+      font-size: 0.98rem;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .scientist-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.85rem 1.15rem 0;
+    }
+
+    .scientist-tab {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.44rem 0.88rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .scientist-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .scientist-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .scientist-body {
+      padding: 1rem 1.15rem 1.15rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .scientist-meta {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.2rem;
+    }
+
+    .scientist-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 0.35rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.89rem;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+    }
+
+    .scientist-quote {
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--navy);
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      padding: 0.48rem 0.75rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* =========================================================
+       PANEL DE MODO RETO
+       ========================================================= */
+    .challenge-panel {
+      display: none;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem 1.15rem;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .challenge-panel.visible {
+      display: flex;
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .challenge-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .stat-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid #dbeafe;
+    }
+
+    .challenge-prompt {
+      font-size: 0.92rem;
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .challenge-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .challenge-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.46rem 0.7rem;
+      font-size: 0.88rem;
+      width: 165px;
+      color: var(--text-strong);
+      outline: none;
+    }
+
+    .challenge-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .challenge-feedback {
+      font-size: 0.87rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .challenge-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .challenge-feedback.miss {
+      background: var(--warning-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* =========================================================
+       WORKSPACE DOS COLUMNAS (IZQUIERDA LIENZO/GRÁFICAS, DERECHA CONTROLES)
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 365px;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =========================================================
+       TELEMETRÍA Y BARRAS DE ENERGÍA
+       ========================================================= */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .telemetry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.72rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .telemetry-value {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-unit {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .energy-bars-card {
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .energy-bars-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .energy-bars-header h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .energy-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .energy-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .energy-track {
+      width: 100%;
+      height: 13px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.04s linear;
+    }
+
+    .fill-ec { background: var(--ec-color); }
+    .fill-ep { background: var(--ep-color); }
+    .fill-et { background: var(--et-color); }
+    .fill-tot { background: var(--tot-color); }
+
+    /* Gráfica secundaria */
+    .chart-wrapper {
+      width: 100%;
+      height: 235px;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .chart-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .chart-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.28rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .chart-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* =========================================================
+       PANEL DERECHO DE CONTROLES
+       ========================================================= */
+    .controls-card {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.92rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-mini-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.32rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.38rem;
+    }
+
+    .preset-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.38rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.42rem 0.45rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 0.12rem 0.48rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .actions-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.62rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.72rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* =========================================================
+       SECCIÓN INFERIOR: HISTORIAL Y ECUACIONES
+       ========================================================= */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.56rem 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.25rem;
+    }
+
+    /* Panel desplegable de Ecuaciones */
+    details.equations-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.equations-card summary {
+      padding: 0.9rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.equations-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.equations-card summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    details.equations-card[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .equations-content {
+      padding: 1rem 1.15rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.79rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.42rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.03rem;
+      color: var(--navy);
+      margin: 0.22rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .scientist-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      main {
+        padding: 0.8rem;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .canvas-wrapper {
+        height: 340px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7c4 14 14 14 18 0" />
+            <circle cx="9" cy="14.5" r="2.6" fill="#93c5fd" stroke="#ffffff" />
+            <line x1="3" y1="20" x2="21" y2="20" stroke-dasharray="2 3" />
+          </svg>
+        </div>
+        <div>
+          <h1>Simulador de Energía Cinética, Potencial y Conservación</h1>
+          <p>Módulo 5 · Pista de patinaje física, montaña rusa y disipación térmica</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist" aria-label="Modo de uso">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto</button>
+        </div>
+        <button id="btn-toggle-history" class="header-btn" aria-expanded="false">Padres de la Física</button>
+        <button id="btn-jump-equations" class="header-btn">Ecuaciones</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- RINCÓN HISTÓRICO -->
+    <section id="history-panel" class="card history-panel" aria-label="Padres de la Física de la Energía">
+      <div class="history-panel-header">
+        <h2>Rincón Histórico · Padres de la Física y la Conservación de la Energía</h2>
+        <button id="btn-close-history" class="btn btn-outline">Ocultar panel</button>
+      </div>
+      <div class="scientist-tabs" role="tablist">
+        <button class="scientist-tab active" data-scientist="galileo">Galileo Galilei (1638)</button>
+        <button class="scientist-tab" data-scientist="chatelet">Émilie du Châtelet (1740)</button>
+        <button class="scientist-tab" data-scientist="joule">James Prescott Joule (1843)</button>
+        <button class="scientist-tab" data-scientist="helmholtz">Hermann von Helmholtz (1847)</button>
+      </div>
+      <div id="scientist-body" class="scientist-body"></div>
+    </section>
+
+    <!-- PANEL DE MODO RETO -->
+    <section id="challenge-panel" class="card challenge-panel" aria-live="polite">
+      <div class="challenge-top">
+        <div class="challenge-stats">
+          <span class="stat-pill">Desafío: <strong id="challenge-type-label">--</strong></span>
+          <span class="stat-pill">Completados: <strong id="hits-count">0</strong></span>
+          <span class="stat-pill">Intentos: <strong id="attempts-count">0</strong></span>
+        </div>
+        <button id="btn-new-challenge" class="btn btn-outline">Nuevo Reto</button>
+      </div>
+      <p id="challenge-prompt" class="challenge-prompt"></p>
+      <div id="challenge-controls" class="challenge-controls"></div>
+      <div id="challenge-feedback" class="challenge-feedback">
+        Analiza la conservación de la energía y usa el simulador para resolver el reto.
+      </div>
+    </section>
+
+    <!-- WORKSPACE PRINCIPAL -->
+    <section class="workspace">
+      <!-- COLUMNA IZQUIERDA: LIENZO, TELEMETRÍA, BARRAS Y GRÁFICAS -->
+      <div class="stage-column">
+        <!-- Lienzo principal HiDPI -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span>Pista de Energía Mecánica</span>
+              <span id="track-hint-badge" class="hint-badge">Arrastra la esfera sobre la pista para elegir altura inicial</span>
+            </div>
+            <span id="sim-clock-badge" class="hint-badge" style="background:#f1f5f9;color:#334155;border-color:#cbd5e1;">t = 0.00 s</span>
+          </div>
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Simulación interactiva de pista de energía"></canvas>
+          </div>
+        </div>
+
+        <!-- Telemetría en vivo -->
+        <div class="telemetry-grid" aria-label="Telemetría en tiempo real">
+          <div class="telemetry-card">
+            <span class="telemetry-label">Altura (h)</span>
+            <span class="telemetry-value"><span id="tel-h">0.00</span><span class="telemetry-unit">m</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Rapidez (v)</span>
+            <span class="telemetry-value"><span id="tel-v">0.00</span><span class="telemetry-unit">m/s</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Cinética (E_c)</span>
+            <span class="telemetry-value" style="color:var(--ec-color);"><span id="tel-ec">0.0</span><span class="telemetry-unit">J</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Potencial (E_p)</span>
+            <span class="telemetry-value" style="color:var(--ep-color);"><span id="tel-ep">0.0</span><span class="telemetry-unit">J</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Térmica (E_t)</span>
+            <span class="telemetry-value" style="color:var(--et-color);"><span id="tel-et">0.0</span><span class="telemetry-unit">J</span></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Total (E_total)</span>
+            <span class="telemetry-value" style="color:var(--tot-color);"><span id="tel-tot">0.0</span><span class="telemetry-unit">J</span></span>
+          </div>
+        </div>
+
+        <!-- Barras de Energía en vivo -->
+        <div class="card energy-bars-card">
+          <div class="energy-bars-header">
+            <h3>Balance Energético Instantáneo</h3>
+            <span id="conservation-badge" class="hint-badge" style="background:#f0fdf4;color:#15803d;border-color:#bbf7d0;">
+              E_c + E_p + E_t = Constante
+            </span>
+          </div>
+
+          <div class="energy-bar-row">
+            <div class="energy-bar-meta">
+              <span style="color:var(--ec-color);">Energía Cinética (E_c)</span>
+              <span id="bar-txt-ec">0.0 J (0%)</span>
+            </div>
+            <div class="energy-track"><div id="bar-ec" class="energy-fill fill-ec"></div></div>
+          </div>
+
+          <div class="energy-bar-row">
+            <div class="energy-bar-meta">
+              <span style="color:var(--ep-color);">Energía Potencial Gravitatoria (E_p)</span>
+              <span id="bar-txt-ep">0.0 J (0%)</span>
+            </div>
+            <div class="energy-track"><div id="bar-ep" class="energy-fill fill-ep"></div></div>
+          </div>
+
+          <div class="energy-bar-row">
+            <div class="energy-bar-meta">
+              <span style="color:var(--et-color);">Energía Térmica / Fricción (E_t)</span>
+              <span id="bar-txt-et">0.0 J (0%)</span>
+            </div>
+            <div class="energy-track"><div id="bar-et" class="energy-fill fill-et"></div></div>
+          </div>
+
+          <div class="energy-bar-row">
+            <div class="energy-bar-meta">
+              <span style="color:var(--tot-color);">Energía Total (E_total = E_c + E_p + E_t)</span>
+              <span id="bar-txt-tot">0.0 J (100%)</span>
+            </div>
+            <div class="energy-track"><div id="bar-tot" class="energy-fill fill-tot" style="width:100%;"></div></div>
+          </div>
+        </div>
+
+        <!-- Gráfica Dinámica Secundaria -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">Gráfica Dinámica</div>
+            <div class="chart-toggle" role="tablist">
+              <button class="chart-btn active" data-chart="time">Energía vs. Tiempo</button>
+              <button class="chart-btn" data-chart="pos">Energía vs. Posición (x)</button>
+              <button class="chart-btn" data-chart="vh">Rapidez vs. Altura</button>
+            </div>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráfica dinámica de energía y rapidez"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA: PANEL DE CONTROLES -->
+      <aside class="card controls-card" aria-label="Controles del simulador">
+        <h2>Controles de la Simulación</h2>
+
+        <!-- Selector de perfil de pista -->
+        <div>
+          <div class="section-mini-title">Perfil de la Pista</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-track="u">Valle Parabólico (U)</button>
+            <button class="preset-btn" data-track="coaster">Montaña Rusa</button>
+            <button class="preset-btn" data-track="plateau">Rampa y Meseta</button>
+            <button class="preset-btn" data-track="custom">Pista Personalizada</button>
+          </div>
+        </div>
+
+        <!-- Posición inicial x0 -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-x0">Posición inicial (x₀)</label>
+            <span id="val-x0" class="control-value">2.0 m</span>
+          </div>
+          <input id="slider-x0" type="range" min="1.2" max="18.8" step="0.1" value="2.0" />
+        </div>
+
+        <!-- Masa -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-mass">Masa del móvil (m)</label>
+            <span id="val-mass" class="control-value">20 kg</span>
+          </div>
+          <input id="slider-mass" type="range" min="1" max="100" step="1" value="20" />
+        </div>
+
+        <!-- Velocidad inicial -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-v0">Velocidad inicial (v₀)</label>
+            <span id="val-v0" class="control-value">0.0 m/s</span>
+          </div>
+          <input id="slider-v0" type="range" min="0" max="12" step="0.2" value="0" />
+        </div>
+
+        <!-- Fricción -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-mu">Coef. de fricción (μ)</label>
+            <span id="val-mu" class="control-value">0.00</span>
+          </div>
+          <input id="slider-mu" type="range" min="0" max="0.30" step="0.01" value="0" />
+        </div>
+
+        <!-- Gravedad -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-g">Gravedad (g)</label>
+            <span id="val-g" class="control-value">9.81 m/s²</span>
+          </div>
+          <input id="slider-g" type="range" min="1" max="25" step="0.01" value="9.81" />
+          <div class="preset-grid" style="margin-top:0.2rem;">
+            <button class="preset-btn active" data-g="9.81">Tierra (9.81)</button>
+            <button class="preset-btn" data-g="1.62">Luna (1.62)</button>
+            <button class="preset-btn" data-g="3.71">Marte (3.71)</button>
+            <button class="preset-btn" data-g="24.79">Júpiter (24.79)</button>
+          </div>
+        </div>
+
+        <!-- Velocidad de reproducción -->
+        <div>
+          <div class="section-mini-title">Velocidad de reproducción</div>
+          <div class="preset-grid-3">
+            <button class="preset-btn active" data-speed="1">1x</button>
+            <button class="preset-btn" data-speed="0.5">0.5x</button>
+            <button class="preset-btn" data-speed="0.25">0.25x</button>
+          </div>
+        </div>
+
+        <!-- Elementos visuales -->
+        <div class="toggles-group">
+          <label class="toggle-item">
+            <input id="chk-grid" type="checkbox" checked />
+            <span>Cuadrícula métrica y regla de altura h</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-hmax" type="checkbox" checked />
+            <span>Línea de altura máxima teórica (E_mec / mg)</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-pie" type="checkbox" checked />
+            <span>Gráfico circular (pie chart) junto al móvil</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-vec" type="checkbox" checked />
+            <span>Vector de velocidad tangencial</span>
+          </label>
+          <label class="toggle-item">
+            <input id="chk-strobe" type="checkbox" checked />
+            <span>Rastro estroboscópico (color según % E_c)</span>
+          </label>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="actions-group">
+          <button id="btn-play" class="btn btn-primary">Iniciar</button>
+          <button id="btn-step" class="btn btn-secondary">Paso a paso</button>
+          <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+          <button id="btn-record" class="btn btn-outline" style="grid-column:1 / -1;">Registrar en Historial</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- HISTORIAL COMPARATIVO -->
+    <section class="card">
+      <div class="section-header">
+        <h3>Historial Comparativo de Ensayos</h3>
+        <button id="btn-clear-history" class="btn btn-outline">Limpiar historial</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pista</th>
+              <th>m (kg)</th>
+              <th>g (m/s²)</th>
+              <th>μ</th>
+              <th>h (m)</th>
+              <th>v (m/s)</th>
+              <th>E_c (J)</th>
+              <th>E_p (J)</th>
+              <th>E_t (J)</th>
+              <th>E_total (J)</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr class="empty-row">
+              <td colspan="11">Aún no hay instantáneas guardadas. Pulsa "Registrar en Historial" en cualquier momento para comparar datos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL DESPLEGABLE DE ECUACIONES -->
+    <details id="equations-details" class="equations-card">
+      <summary>Ecuaciones Fundamentales de la Energía Mecánica y su Conservación</summary>
+      <div class="equations-content">
+        <div class="eq-box">
+          <h4>Energía Cinética (E_c)</h4>
+          <p class="eq-formula">E_c = ½ · m · v²</p>
+          <p class="eq-note">m: masa (kg), v: rapidez (m/s). Unidad SI: Joule (J = kg·m²/s²). Escala con el cuadrado de la velocidad.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Energía Potencial Gravitatoria (E_p)</h4>
+          <p class="eq-formula">E_p = m · g · h</p>
+          <p class="eq-note">g: aceleración gravitatoria (m/s²), h: altura respecto al nivel de referencia h = 0 m. Unidad SI: Joule (J).</p>
+        </div>
+        <div class="eq-box">
+          <h4>Energía Mecánica (E_m)</h4>
+          <p class="eq-formula">E_m = E_c + E_p</p>
+          <p class="eq-note">En ausencia de fricción (μ = 0), E_m permanece estrictamente constante: ΔE_c = −ΔE_p.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Energía Térmica y Conservación Total</h4>
+          <p class="eq-formula">E_t = W_fricción = ∫ μ · N · ds</p>
+          <p class="eq-formula">E_total = E_c + E_p + E_t = Constante</p>
+          <p class="eq-note">La fricción no destruye energía: transforma energía mecánica en calor (E_t), conservando la energía total del universo.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         CONSTANTES DEL MUNDO (x en [0, 20] m, h en [0, 10] m)
+         ========================================================= */
+      const WORLD_W = 20;
+      const WORLD_H = 10;
+
+      const TRACK_NAMES = {
+        u: "Valle Parabólico (U)",
+        coaster: "Montaña Rusa",
+        plateau: "Rampa y Meseta",
+        custom: "Pista Personalizada"
+      };
+
+      /* =========================================================
+         DATOS HISTÓRICOS: PADRES DE LA FÍSICA
+         ========================================================= */
+      const SCIENTISTS = {
+        galileo: {
+          era: "1638 · Dos Nuevas Ciencias",
+          title: "Galileo Galilei: Planos inclinados enfrentados y altura de retorno",
+          desc: "Galileo imaginó soltar una esfera por un plano inclinado pulido que asciende por otro plano enfrentado. Dedujo que, sin fricción, la esfera siempre alcanza exactamente la misma altura inicial independientemente de la inclinación del segundo plano: el germen directo de la conservación de la energía mecánica.",
+          quote: "«La velocidad adquirida al descender es suficiente para elevar el cuerpo exactamente hasta la misma altura de la que partió.»",
+          actionLabel: "Recrear Experimento de Galileo",
+          actionFn: () => {
+            setMode("free");
+            state.trackType = "u";
+            state.mu = 0;
+            state.g = 9.81;
+            state.mass = 20;
+            state.v0 = 0;
+            // En valle U: y = 8 * ((x - 10) / 8)^2 => h = 8 m en x = 2 m
+            state.x0 = 2.0;
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        },
+        chatelet: {
+          era: "1740 · Institutions de Physique",
+          title: "Émilie du Châtelet: La energía cinética escala con v² (vis viva)",
+          desc: "En el gran debate del siglo XVIII entre quienes defendían que la 'fuerza viva' era proporcional a m·v y quienes proponían m·v², Émilie du Châtelet sintetizó los experimentos de Willem 's Gravesande (esferas cayendo en arcilla) y demostró que duplicar la velocidad cuadruplica la energía cinética (E_c = ½mv²).",
+          quote: "«Un cuerpo con doble velocidad produce un efecto cuatro veces mayor; su fuerza viva es proporcional al cuadrado de su velocidad.»",
+          actionLabel: "Probar relación v²",
+          actionFn: () => {
+            setMode("free");
+            state.trackType = "plateau";
+            state.mu = 0;
+            state.g = 9.81;
+            state.mass = 10;
+            // Alternar entre v0 = 4 m/s (Ec = 80 J) y v0 = 8 m/s (Ec = 320 J) en tramo plano
+            state.x0 = 10.0;
+            state.v0 = Math.abs(state.v0 - 4) < 0.5 ? 8.0 : 4.0;
+            syncControlsUI();
+            resetSimulation();
+          }
+        },
+        joule: {
+          era: "1843 · Manchester, Inglaterra",
+          title: "James Prescott Joule: Equivalente mecánico del calor",
+          desc: "Mediante su célebre experimento de ruedas de paletas sumergidas en agua, Joule midió con precisión cómo el trabajo mecánico se transforma en calor. En honor a su descubrimiento, la unidad de energía en el Sistema Internacional lleva su nombre: el Joule (J).",
+          quote: "«La energía mecánica perdida por fricción nunca desaparece; reaparece exactamente como una cantidad equivalente de calor.»",
+          actionLabel: "Recrear Prueba de Joule",
+          actionFn: () => {
+            setMode("free");
+            state.trackType = "u";
+            state.mu = 0.14;
+            state.g = 9.81;
+            state.mass = 25;
+            state.v0 = 0;
+            state.x0 = 2.2;
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        },
+        helmholtz: {
+          era: "1847 · Berlín, Alemania",
+          title: "Hermann von Helmholtz: Formulación universal de la conservación",
+          desc: "En su memoria 'Sobre la conservación de la fuerza' (1847), Helmholtz unificó la mecánica, el calor, la electricidad y el magnetismo bajo un único principio universal: la energía total de un sistema aislado permanece constante, solo cambia de una forma a otra.",
+          quote: "«La cantidad total de energía en la naturaleza es constante; no puede ser creada ni destruida, solo transformada.»",
+          actionLabel: null
+        }
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL DE LA SIMULACIÓN
+         ========================================================= */
+      const state = {
+        mode: "free", // "free" | "challenge"
+        trackType: "u", // "u" | "coaster" | "plateau" | "custom"
+        customPts: [
+          { x: 1.5, y: 8.2 },
+          { x: 5.5, y: 2.0 },
+          { x: 10.0, y: 5.6 },
+          { x: 14.5, y: 1.4 },
+          { x: 18.5, y: 8.0 }
+        ],
+
+        // Parámetros iniciales
+        x0: 2.0,
+        v0: 0.0,
+        mass: 20,
+        g: 9.81,
+        mu: 0.0,
+        timeScale: 1.0,
+
+        // Opciones visuales
+        showGrid: true,
+        showHmax: true,
+        showPie: true,
+        showVec: true,
+        showStrobe: true,
+        chartMode: "time", // "time" | "pos" | "vh"
+
+        // Estado dinámico actual
+        x: 2.0,
+        v: 0.0, // velocidad escalar a lo largo de la pista (+ hacia la derecha)
+        t: 0.0,
+        et: 0.0, // energía térmica acumulada (J)
+        eTotal0: 0.0, // energía total inicial (J)
+        stoppedByFriction: false,
+
+        // Rastro estroboscópico y muestras para gráficas
+        strobes: [],
+        nextStrobeT: 0,
+        samples: [],
+        history: [],
+
+        // Animación e interacción
+        isRunning: false,
+        lastTs: null,
+        rafId: null,
+        dragging: null, // { type: "ball" } | { type: "ctrl", index: number } | null
+
+        // Modo reto
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const btnToggleHistory = document.getElementById("btn-toggle-history");
+      const btnCloseHistory = document.getElementById("btn-close-history");
+      const btnJumpEquations = document.getElementById("btn-jump-equations");
+      const equationsDetails = document.getElementById("equations-details");
+
+      const historyPanel = document.getElementById("history-panel");
+      const scientistTabs = document.querySelectorAll(".scientist-tab");
+      const scientistBody = document.getElementById("scientist-body");
+
+      const challengePanel = document.getElementById("challenge-panel");
+      const challengeTypeLabel = document.getElementById("challenge-type-label");
+      const hitsCountEl = document.getElementById("hits-count");
+      const attemptsCountEl = document.getElementById("attempts-count");
+      const challengePromptEl = document.getElementById("challenge-prompt");
+      const challengeControlsEl = document.getElementById("challenge-controls");
+      const challengeFeedbackEl = document.getElementById("challenge-feedback");
+      const btnNewChallenge = document.getElementById("btn-new-challenge");
+
+      const trackHintBadge = document.getElementById("track-hint-badge");
+      const simClockBadge = document.getElementById("sim-clock-badge");
+
+      const trackBtns = document.querySelectorAll(".preset-btn[data-track]");
+      const gBtns = document.querySelectorAll(".preset-btn[data-g]");
+      const speedBtns = document.querySelectorAll(".preset-btn[data-speed]");
+
+      const sliderX0 = document.getElementById("slider-x0");
+      const sliderMass = document.getElementById("slider-mass");
+      const sliderV0 = document.getElementById("slider-v0");
+      const sliderMu = document.getElementById("slider-mu");
+      const sliderG = document.getElementById("slider-g");
+
+      const valX0 = document.getElementById("val-x0");
+      const valMass = document.getElementById("val-mass");
+      const valV0 = document.getElementById("val-v0");
+      const valMu = document.getElementById("val-mu");
+      const valG = document.getElementById("val-g");
+
+      const chkGrid = document.getElementById("chk-grid");
+      const chkHmax = document.getElementById("chk-hmax");
+      const chkPie = document.getElementById("chk-pie");
+      const chkVec = document.getElementById("chk-vec");
+      const chkStrobe = document.getElementById("chk-strobe");
+
+      const btnPlay = document.getElementById("btn-play");
+      const btnStep = document.getElementById("btn-step");
+      const btnReset = document.getElementById("btn-reset");
+      const btnRecord = document.getElementById("btn-record");
+
+      const telH = document.getElementById("tel-h");
+      const telV = document.getElementById("tel-v");
+      const telEc = document.getElementById("tel-ec");
+      const telEp = document.getElementById("tel-ep");
+      const telEt = document.getElementById("tel-et");
+      const telTot = document.getElementById("tel-tot");
+
+      const barEc = document.getElementById("bar-ec");
+      const barEp = document.getElementById("bar-ep");
+      const barEt = document.getElementById("bar-et");
+      const barTxtEc = document.getElementById("bar-txt-ec");
+      const barTxtEp = document.getElementById("bar-txt-ep");
+      const barTxtEt = document.getElementById("bar-txt-et");
+      const barTxtTot = document.getElementById("bar-txt-tot");
+
+      const chartBtns = document.querySelectorAll(".chart-btn");
+      const historyTbody = document.getElementById("history-tbody");
+      const btnClearHistory = document.getElementById("btn-clear-history");
+
+      /* =========================================================
+         GEOMETRÍA DE LAS PISTAS: y(x), y'(x), y''(x) Y CURVATURA
+         ========================================================= */
+      function evalCatmullRom(x, pts) {
+        // Interpolación Catmull-Rom suave sobre los 5 puntos de control ordenados en x
+        const n = pts.length;
+        if (x <= pts[0].x) return pts[0].y;
+        if (x >= pts[n - 1].x) return pts[n - 1].y;
+
+        let i = 0;
+        while (i < n - 2 && x > pts[i + 1].x) i++;
+
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(n - 1, i + 2)];
+
+        const t = (x - p1.x) / Math.max(1e-6, p2.x - p1.x);
+        const t2 = t * t;
+        const t3 = t2 * t;
+
+        const y =
+          0.5 *
+          (2 * p1.y +
+            (-p0.y + p2.y) * t +
+            (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+            (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+
+        return Math.max(0.0, Math.min(9.5, y));
+      }
+
+      function trackY(x) {
+        const cx = Math.max(0.5, Math.min(WORLD_W - 0.5, x));
+        if (state.trackType === "u") {
+          // Valle parabólico simétrico: h = 0 en x = 10, h = 8 en x = 2 y x = 18
+          const u = (cx - 10) / 8;
+          return Math.min(9.5, 8.0 * u * u);
+        }
+        if (state.trackType === "coaster") {
+          // Montaña Rusa (Doble Colina): dos valles y una cresta intermedia en x ≈ 10 (h ≈ 4.6 m)
+          const u = (cx - 10) / 8.2;
+          const base = 6.2 * Math.pow(u, 4) - 2.6 * u * u + 1.1;
+          const hill = 3.5 * Math.exp(-Math.pow((cx - 10) / 2.2, 2));
+          return Math.max(0.2, Math.min(9.4, base + hill));
+        }
+        if (state.trackType === "plateau") {
+          // Rampa izquierda -> Meseta plana en h = 4.0 m -> Bajada derecha -> Suelo plano h = 0.5 m
+          const leftRamp = 4.0 + 4.2 / (1 + Math.exp(1.6 * (cx - 4.0)));
+          const rightDrop = 3.5 / (1 + Math.exp(1.5 * (cx - 13.5)));
+          return Math.max(0.4, Math.min(9.2, leftRamp - 3.5 + rightDrop));
+        }
+        return evalCatmullRom(cx, state.customPts);
+      }
+
+      function trackProps(x) {
+        const eps = 0.01;
+        const y0 = trackY(x);
+        const ym = trackY(x - eps);
+        const yp = trackY(x + eps);
+        const dy = (yp - ym) / (2 * eps);
+        const d2y = (yp - 2 * y0 + ym) / (eps * eps);
+        const dsDx = Math.sqrt(1 + dy * dy);
+        const cosT = 1 / dsDx;
+        const sinT = dy / dsDx;
+        // Curvatura con signo (+ cóncava hacia arriba -> aumenta normal)
+        const kappa = d2y / Math.pow(dsDx, 3);
+        return { y: y0, dy, d2y, dsDx, cosT, sinT, kappa };
+      }
+
+      /* =========================================================
+         MOTOR FÍSICO PRECISO (RK4 + CONSERVACIÓN ESTRICTA)
+         ========================================================= */
+      function computeCurrentEnergies() {
+        const h = trackY(state.x);
+        const ec = 0.5 * state.mass * state.v * state.v;
+        const ep = state.mass * state.g * h;
+        const et = state.et;
+        const tot = ec + ep + et;
+        return { h, ec, ep, et, tot };
+      }
+
+      function computeTangentialAccel(x, v) {
+        const p = trackProps(x);
+        // Gravedad a lo largo de la pista: -g * sin(θ)
+        let a = -state.g * p.sinT;
+
+        if (state.mu > 0) {
+          const normalPerMass = Math.max(0, state.g * p.cosT + v * v * p.kappa);
+          const aFric = state.mu * normalPerMass;
+          if (Math.abs(v) > 1e-4) {
+            a -= Math.sign(v) * aFric;
+          } else {
+            // En reposo: si la componente gravitatoria no supera la fricción, a = 0
+            if (Math.abs(a) <= aFric) {
+              a = 0;
+            } else {
+              a -= Math.sign(a) * aFric;
+            }
+          }
+        }
+        return a;
+      }
+
+      function stepPhysics(dtSim) {
+        if (state.stoppedByFriction) return;
+
+        const subSteps = 16;
+        const h = dtSim / subSteps;
+        const xMin = 1.0;
+        const xMax = WORLD_W - 1.0;
+
+        for (let i = 0; i < subSteps; i++) {
+          const x0 = state.x;
+          const v0 = state.v;
+
+          // Verificar reposo por fricción
+          const p0 = trackProps(x0);
+          if (state.mu > 0 && Math.abs(v0) < 1e-3) {
+            const gTang = Math.abs(state.g * p0.sinT);
+            const fMax = state.mu * Math.max(0, state.g * p0.cosT);
+            if (gTang <= fMax) {
+              state.v = 0;
+              state.stoppedByFriction = true;
+              break;
+            }
+          }
+
+          // Integración RK4 en (x, v) donde dx/dt = v / dsDx
+          const deriv = (xx, vv) => {
+            const pr = trackProps(xx);
+            return {
+              dx: vv / pr.dsDx,
+              dv: computeTangentialAccel(xx, vv)
+            };
+          };
+
+          const k1 = deriv(x0, v0);
+          const k2 = deriv(x0 + 0.5 * h * k1.dx, v0 + 0.5 * h * k1.dv);
+          const k3 = deriv(x0 + 0.5 * h * k2.dx, v0 + 0.5 * h * k2.dv);
+          const k4 = deriv(x0 + h * k3.dx, v0 + h * k3.dv);
+
+          let xNext = x0 + (h / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx);
+          let vNext = v0 + (h / 6) * (k1.dv + 2 * k2.dv + 2 * k3.dv + k4.dv);
+
+          // Rebote suave en los límites de la pista
+          if (xNext < xMin) {
+            xNext = xMin;
+            vNext = Math.abs(vNext);
+          } else if (xNext > xMax) {
+            xNext = xMax;
+            vNext = -Math.abs(vNext);
+          }
+
+          // Acumular trabajo de fricción en Et o proyectar energía si mu = 0
+          if (state.mu === 0) {
+            // Proyección energética exacta para evitar cualquier deriva numérica
+            const epNext = state.mass * state.g * trackY(xNext);
+            const ecExact = state.eTotal0 - epNext;
+            if (ecExact <= 0) {
+              vNext = 0;
+            } else {
+              const speedExact = Math.sqrt((2 * ecExact) / state.mass);
+              const dir = Math.abs(vNext) > 1e-6 ? Math.sign(vNext) : Math.sign(-trackProps(xNext).sinT);
+              vNext = dir * speedExact;
+            }
+          } else {
+            // Calcular trabajo disipado por fricción y asegurar E_c + E_p + E_t = E_total0
+            const epNext = state.mass * state.g * trackY(xNext);
+            const ecNext = 0.5 * state.mass * vNext * vNext;
+            const emNext = epNext + ecNext;
+            const etExact = Math.max(state.et, state.eTotal0 - emNext);
+            state.et = Math.min(state.eTotal0, etExact);
+          }
+
+          state.x = xNext;
+          state.v = vNext;
+          state.t += h;
+
+          // Rastro estroboscópico cada 0.22 s
+          if (state.t >= state.nextStrobeT) {
+            const en = computeCurrentEnergies();
+            const ecFrac = en.tot > 1e-6 ? en.ec / en.tot : 0;
+            state.strobes.push({ x: state.x, y: en.h, ecFrac });
+            if (state.strobes.length > 65) state.strobes.shift();
+            state.nextStrobeT += 0.22;
+          }
+
+          // Evaluar retos dinámicos en tiempo real
+          checkDynamicChallenges();
+        }
+
+        // Registrar muestra para las gráficas
+        const en = computeCurrentEnergies();
+        state.samples.push({
+          t: state.t,
+          x: state.x,
+          h: en.h,
+          v: Math.abs(state.v),
+          ec: en.ec,
+          ep: en.ep,
+          et: en.et,
+          tot: en.tot
+        });
+        if (state.samples.length > 500) state.samples.shift();
+      }
+
+      /* =========================================================
+         PROYECCIÓN CANVAS Y ARRASTRE DIRECTO
+         ========================================================= */
+      const PAD = { left: 52, right: 26, top: 26, bottom: 38 };
+
+      function getCanvasProjection() {
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        const plotW = Math.max(20, w - PAD.left - PAD.right);
+        const plotH = Math.max(20, h - PAD.top - PAD.bottom);
+        return {
+          w,
+          h,
+          plotW,
+          plotH,
+          toPxX: (wx) => PAD.left + (wx / WORLD_W) * plotW,
+          toPxY: (wy) => h - PAD.bottom - (wy / WORLD_H) * plotH,
+          toWorldX: (px) => ((px - PAD.left) / plotW) * WORLD_W,
+          toWorldY: (py) => ((h - PAD.bottom - py) / plotH) * WORLD_H
+        };
+      }
+
+      function getPointerPos(evt) {
+        const rect = simCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function onPointerDown(evt) {
+        const pt = getPointerPos(evt);
+        const proj = getCanvasProjection();
+
+        // 1. Verificar si se arrastra un punto de control en Pista Personalizada
+        if (state.trackType === "custom") {
+          for (let i = 0; i < state.customPts.length; i++) {
+            const cp = state.customPts[i];
+            const dist = Math.hypot(pt.x - proj.toPxX(cp.x), pt.y - proj.toPxY(cp.y));
+            if (dist <= 16) {
+              state.dragging = { type: "ctrl", index: i };
+              pauseSimulation();
+              return;
+            }
+          }
+        }
+
+        // 2. Verificar si se arrastra la esfera
+        const bx = proj.toPxX(state.x);
+        const by = proj.toPxY(trackY(state.x)) - 12;
+        if (Math.hypot(pt.x - bx, pt.y - by) <= 24) {
+          state.dragging = { type: "ball" };
+          pauseSimulation();
+        }
+      }
+
+      function onPointerMove(evt) {
+        if (!state.dragging) return;
+        evt.preventDefault();
+        const pt = getPointerPos(evt);
+        const proj = getCanvasProjection();
+
+        if (state.dragging.type === "ball") {
+          const wx = Math.max(1.2, Math.min(WORLD_W - 1.2, proj.toWorldX(pt.x)));
+          state.x0 = +wx.toFixed(1);
+          syncControlsUI();
+          resetSimulation();
+        } else if (state.dragging.type === "ctrl") {
+          const idx = state.dragging.index;
+          const wy = Math.max(0.4, Math.min(9.2, proj.toWorldY(pt.y)));
+          state.customPts[idx].y = +wy.toFixed(2);
+          resetSimulation();
+        }
+      }
+
+      function onPointerUp() {
+        state.dragging = null;
+      }
+
+      /* =========================================================
+         DIBUJO DEL LIENZO PRINCIPAL HiDPI
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+        chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawSim();
+        drawChart();
+      }
+
+      function drawSim() {
+        const proj = getCanvasProjection();
+        const { w, h, toPxX, toPxY } = proj;
+
+        simCtx.clearRect(0, 0, w, h);
+        const bgGrad = simCtx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, "#f8fafc");
+        bgGrad.addColorStop(1, "#ffffff");
+        simCtx.fillStyle = bgGrad;
+        simCtx.fillRect(0, 0, w, h);
+
+        // 1. Cuadrícula métrica y regla vertical h (0 a 10 m)
+        if (state.showGrid) {
+          simCtx.save();
+          simCtx.strokeStyle = "#e2e8f0";
+          simCtx.lineWidth = 1;
+          simCtx.fillStyle = "#64748b";
+          simCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+
+          for (let ym = 0; ym <= WORLD_H; ym += 2) {
+            const py = toPxY(ym);
+            simCtx.beginPath();
+            simCtx.moveTo(PAD.left, py);
+            simCtx.lineTo(w - PAD.right, py);
+            simCtx.stroke();
+
+            simCtx.textAlign = "right";
+            simCtx.textBaseline = "middle";
+            simCtx.fillText(`${ym} m`, PAD.left - 8, py);
+          }
+
+          for (let xm = 0; xm <= WORLD_W; xm += 2) {
+            const px = toPxX(xm);
+            simCtx.beginPath();
+            simCtx.moveTo(px, PAD.top);
+            simCtx.lineTo(px, h - PAD.bottom);
+            simCtx.stroke();
+
+            simCtx.textAlign = "center";
+            simCtx.textBaseline = "top";
+            simCtx.fillText(`${xm}m`, px, h - PAD.bottom + 8);
+          }
+          simCtx.restore();
+        }
+
+        // Ejes principales
+        simCtx.strokeStyle = "#64748b";
+        simCtx.lineWidth = 1.5;
+        simCtx.beginPath();
+        simCtx.moveTo(PAD.left, PAD.top);
+        simCtx.lineTo(PAD.left, h - PAD.bottom);
+        simCtx.lineTo(w - PAD.right, h - PAD.bottom);
+        simCtx.stroke();
+
+        // 2. Línea punteada de altura máxima teórica: h_max = E_mec / (m * g)
+        const en = computeCurrentEnergies();
+        if (state.showHmax) {
+          const eMec = en.ec + en.ep;
+          const hMaxTheo = eMec / Math.max(1e-6, state.mass * state.g);
+          if (hMaxTheo <= WORLD_H) {
+            const pyHmax = toPxY(hMaxTheo);
+            simCtx.save();
+            simCtx.setLineDash([6, 5]);
+            simCtx.strokeStyle = "#10b981";
+            simCtx.lineWidth = 1.6;
+            simCtx.beginPath();
+            simCtx.moveTo(PAD.left, pyHmax);
+            simCtx.lineTo(w - PAD.right, pyHmax);
+            simCtx.stroke();
+
+            simCtx.fillStyle = "#047857";
+            simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+            simCtx.textAlign = "right";
+            simCtx.textBaseline = "bottom";
+            simCtx.fillText(`h_máx teórica = ${hMaxTheo.toFixed(2)} m`, w - PAD.right - 4, pyHmax - 4);
+            simCtx.restore();
+          }
+        }
+
+        // 3. Relleno sutil bajo la pista y trazado de la curva
+        simCtx.save();
+        simCtx.beginPath();
+        const steps = 160;
+        for (let i = 0; i <= steps; i++) {
+          const wx = 1.0 + ((WORLD_W - 2.0) * i) / steps;
+          const px = toPxX(wx);
+          const py = toPxY(trackY(wx));
+          if (i === 0) simCtx.moveTo(px, py);
+          else simCtx.lineTo(px, py);
+        }
+        simCtx.lineTo(toPxX(WORLD_W - 1.0), toPxY(0));
+        simCtx.lineTo(toPxX(1.0), toPxY(0));
+        simCtx.closePath();
+        const trackFill = simCtx.createLinearGradient(0, PAD.top, 0, h - PAD.bottom);
+        trackFill.addColorStop(0, "rgba(37, 99, 235, 0.10)");
+        trackFill.addColorStop(1, "rgba(226, 232, 240, 0.35)");
+        simCtx.fillStyle = trackFill;
+        simCtx.fill();
+
+        // Línea principal de la pista
+        simCtx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const wx = 1.0 + ((WORLD_W - 2.0) * i) / steps;
+          const px = toPxX(wx);
+          const py = toPxY(trackY(wx));
+          if (i === 0) simCtx.moveTo(px, py);
+          else simCtx.lineTo(px, py);
+        }
+        simCtx.strokeStyle = state.mu > 0 ? "#b45309" : "#1e3a8a";
+        simCtx.lineWidth = 5;
+        simCtx.lineCap = "round";
+        simCtx.stroke();
+        simCtx.restore();
+
+        // 4. Puntos de control arrastrables en Pista Personalizada
+        if (state.trackType === "custom") {
+          for (let i = 0; i < state.customPts.length; i++) {
+            const cp = state.customPts[i];
+            const cx = toPxX(cp.x);
+            const cy = toPxY(cp.y);
+            simCtx.save();
+            simCtx.beginPath();
+            simCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+            simCtx.fillStyle = "#ffffff";
+            simCtx.fill();
+            simCtx.lineWidth = 3;
+            simCtx.strokeStyle = "#2563eb";
+            simCtx.stroke();
+            simCtx.restore();
+          }
+        }
+
+        // 5. Rastro estroboscópico coloreado según % de energía cinética
+        if (state.showStrobe && state.strobes.length > 0) {
+          for (const st of state.strobes) {
+            const sx = toPxX(st.x);
+            const sy = toPxY(st.y) - 10;
+            // Interpolación de color entre verde (Ep alta) y azul brillante (Ec alta)
+            const r = Math.round(16 + (37 - 16) * st.ecFrac);
+            const g = Math.round(185 + (99 - 185) * st.ecFrac);
+            const b = Math.round(129 + (235 - 129) * st.ecFrac);
+            simCtx.save();
+            simCtx.beginPath();
+            simCtx.arc(sx, sy, 4, 0, Math.PI * 2);
+            simCtx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.65)`;
+            simCtx.fill();
+            simCtx.restore();
+          }
+        }
+
+        // 6. Móvil (esfera metálica sobre la pista)
+        const props = trackProps(state.x);
+        const radius = 10 + Math.cbrt(state.mass) * 1.4;
+        const bx = toPxX(state.x);
+        const by = toPxY(props.y) - radius * 0.85;
+
+        simCtx.save();
+        const ballGrad = simCtx.createRadialGradient(bx - 4, by - 4, 2, bx, by, radius);
+        ballGrad.addColorStop(0, "#ffffff");
+        ballGrad.addColorStop(0.35, "#3b82f6");
+        ballGrad.addColorStop(1, "#1e3a8a");
+        simCtx.beginPath();
+        simCtx.arc(bx, by, radius, 0, Math.PI * 2);
+        simCtx.fillStyle = ballGrad;
+        simCtx.fill();
+        simCtx.lineWidth = 2;
+        simCtx.strokeStyle = "#ffffff";
+        simCtx.stroke();
+        simCtx.restore();
+
+        // 7. Vector de velocidad tangencial
+        if (state.showVec && Math.abs(state.v) > 0.15) {
+          const vecLen = Math.min(85, Math.abs(state.v) * 6.5);
+          const dir = Math.sign(state.v);
+          const vx = dir * props.cosT * vecLen;
+          const vy = -dir * props.sinT * vecLen; // eje Y canvas invertido
+          drawArrow(simCtx, bx, by, bx + vx, by + vy, "#2563eb", "v");
+        }
+
+        // 8. Gráfico circular (pie chart) flotando junto al móvil
+        if (state.showPie && en.tot > 1e-4) {
+          drawFloatingPieChart(simCtx, bx, by - radius - 26, 17, en);
+        }
+      }
+
+      function drawFloatingPieChart(ctx, cx, cy, r, en) {
+        const ySafe = Math.max(PAD.top + r + 4, cy);
+        const ecAng = (en.ec / en.tot) * Math.PI * 2;
+        const epAng = (en.ep / en.tot) * Math.PI * 2;
+        const etAng = (en.et / en.tot) * Math.PI * 2;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.18)";
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(cx, ySafe, r + 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        let start = -Math.PI / 2;
+        const slices = [
+          { ang: ecAng, color: "#2563eb" },
+          { ang: epAng, color: "#10b981" },
+          { ang: etAng, color: "#f59e0b" }
+        ];
+        for (const s of slices) {
+          if (s.ang <= 0.001) continue;
+          ctx.beginPath();
+          ctx.moveTo(cx, ySafe);
+          ctx.arc(cx, ySafe, r, start, start + s.ang);
+          ctx.closePath();
+          ctx.fillStyle = s.color;
+          ctx.fill();
+          start += s.ang;
+        }
+        ctx.restore();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+        const head = 7;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, x2 + Math.cos(angle) * 12, y2 + Math.sin(angle) * 12);
+        }
+        ctx.restore();
+      }
+
+      /* =========================================================
+         GRÁFICA SECUNDARIA (3 PESTAÑAS)
+         ========================================================= */
+      function drawChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        const pad = { left: 54, right: 20, top: 24, bottom: 30 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        let maxX = 10;
+        let maxY = Math.max(100, state.eTotal0 * 1.12);
+        let xLabel = "Tiempo t (s)";
+        let yLabel = "Energía (J)";
+
+        if (state.chartMode === "time") {
+          maxX = Math.max(6, state.t * 1.05);
+        } else if (state.chartMode === "pos") {
+          maxX = WORLD_W;
+          xLabel = "Posición x (m)";
+        } else {
+          maxX = WORLD_H;
+          maxY = Math.max(10, Math.sqrt((2 * state.eTotal0) / state.mass) * 1.15);
+          xLabel = "Altura h (m)";
+          yLabel = "Rapidez v (m/s)";
+        }
+
+        // Cuadrícula
+        chartCtx.strokeStyle = "#e2e8f0";
+        chartCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (plotH * i) / 4;
+          chartCtx.beginPath();
+          chartCtx.moveTo(pad.left, y);
+          chartCtx.lineTo(w - pad.right, y);
+          chartCtx.stroke();
+
+          chartCtx.fillStyle = "#64748b";
+          chartCtx.font = "10px -apple-system, BlinkMacSystemFont, sans-serif";
+          chartCtx.textAlign = "right";
+          chartCtx.textBaseline = "middle";
+          chartCtx.fillText((maxY * (1 - i / 4)).toFixed(state.chartMode === "vh" ? 1 : 0), pad.left - 7, y);
+        }
+
+        // Ejes
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.lineWidth = 1.3;
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        const mapX = (val) => pad.left + (val / Math.max(1e-6, maxX)) * plotW;
+        const mapY = (val) => pad.top + plotH - (Math.max(0, val) / Math.max(1e-6, maxY)) * plotH;
+
+        if (state.samples.length > 1) {
+          if (state.chartMode === "time") {
+            plotCurve(chartCtx, state.samples, (s) => s.t, (s) => s.ec, mapX, mapY, "#2563eb");
+            plotCurve(chartCtx, state.samples, (s) => s.t, (s) => s.ep, mapX, mapY, "#10b981");
+            plotCurve(chartCtx, state.samples, (s) => s.t, (s) => s.et, mapX, mapY, "#f59e0b");
+            plotCurve(chartCtx, state.samples, (s) => s.t, (s) => s.tot, mapX, mapY, "#0f172a");
+          } else if (state.chartMode === "pos") {
+            plotCurve(chartCtx, state.samples, (s) => s.x, (s) => s.ec, mapX, mapY, "#2563eb");
+            plotCurve(chartCtx, state.samples, (s) => s.x, (s) => s.ep, mapX, mapY, "#10b981");
+            plotCurve(chartCtx, state.samples, (s) => s.x, (s) => s.et, mapX, mapY, "#f59e0b");
+          } else {
+            plotCurve(chartCtx, state.samples, (s) => s.h, (s) => s.v, mapX, mapY, "#2563eb");
+          }
+        }
+
+        // Etiquetas
+        chartCtx.fillStyle = "#475569";
+        chartCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        chartCtx.textAlign = "center";
+        chartCtx.fillText(xLabel, pad.left + plotW / 2, h - 10);
+
+        chartCtx.save();
+        chartCtx.translate(13, pad.top + plotH / 2);
+        chartCtx.rotate(-Math.PI / 2);
+        chartCtx.fillText(yLabel, 0, 0);
+        chartCtx.restore();
+
+        // Leyenda superior
+        if (state.chartMode !== "vh") {
+          chartCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          chartCtx.textAlign = "right";
+          chartCtx.fillStyle = "#2563eb";
+          chartCtx.fillText("— Ec", w - pad.right - 140, 14);
+          chartCtx.fillStyle = "#10b981";
+          chartCtx.fillText("— Ep", w - pad.right - 95, 14);
+          chartCtx.fillStyle = "#f59e0b";
+          chartCtx.fillText("— Et", w - pad.right - 50, 14);
+          chartCtx.fillStyle = "#0f172a";
+          chartCtx.fillText("— Total", w - pad.right, 14);
+        }
+      }
+
+      function plotCurve(ctx, samples, getX, getY, mapX, mapY, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        for (let i = 0; i < samples.length; i++) {
+          const px = mapX(getX(samples[i]));
+          const py = mapY(getY(samples[i]));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* =========================================================
+         TELEMETRÍA, BARRAS E HISTORIAL
+         ========================================================= */
+      function updateTelemetryAndBars() {
+        const en = computeCurrentEnergies();
+        simClockBadge.textContent = `t = ${state.t.toFixed(2)} s`;
+
+        telH.textContent = en.h.toFixed(2);
+        telV.textContent = Math.abs(state.v).toFixed(2);
+        telEc.textContent = en.ec.toFixed(1);
+        telEp.textContent = en.ep.toFixed(1);
+        telEt.textContent = en.et.toFixed(1);
+        telTot.textContent = en.tot.toFixed(1);
+
+        const denom = Math.max(1e-6, en.tot);
+        const pEc = (en.ec / denom) * 100;
+        const pEp = (en.ep / denom) * 100;
+        const pEt = (en.et / denom) * 100;
+
+        barEc.style.width = `${Math.min(100, pEc)}%`;
+        barEp.style.width = `${Math.min(100, pEp)}%`;
+        barEt.style.width = `${Math.min(100, pEt)}%`;
+
+        barTxtEc.textContent = `${en.ec.toFixed(1)} J (${pEc.toFixed(0)}%)`;
+        barTxtEp.textContent = `${en.ep.toFixed(1)} J (${pEp.toFixed(0)}%)`;
+        barTxtEt.textContent = `${en.et.toFixed(1)} J (${pEt.toFixed(0)}%)`;
+        barTxtTot.textContent = `${en.tot.toFixed(1)} J (100%)`;
+      }
+
+      function renderHistoryTable() {
+        if (state.history.length === 0) {
+          historyTbody.innerHTML =
+            '<tr class="empty-row"><td colspan="11">Aún no hay instantáneas guardadas. Pulsa "Registrar en Historial" en cualquier momento para comparar datos.</td></tr>';
+          return;
+        }
+        historyTbody.innerHTML = state.history
+          .map(
+            (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.track}</td>
+            <td>${r.m}</td>
+            <td>${r.g.toFixed(2)}</td>
+            <td>${r.mu.toFixed(2)}</td>
+            <td>${r.h.toFixed(2)}</td>
+            <td>${r.v.toFixed(2)}</td>
+            <td style="color:var(--ec-color);font-weight:600;">${r.ec.toFixed(1)}</td>
+            <td style="color:var(--ep-color);font-weight:600;">${r.ep.toFixed(1)}</td>
+            <td style="color:var(--et-color);font-weight:600;">${r.et.toFixed(1)}</td>
+            <td><strong>${r.tot.toFixed(1)}</strong></td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      /* =========================================================
+         BUCLE DE ANIMACIÓN
+         ========================================================= */
+      function startSimulation() {
+        if (state.isRunning) return;
+        state.isRunning = true;
+        state.lastTs = null;
+        btnPlay.textContent = "Pausar";
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      function pauseSimulation() {
+        state.isRunning = false;
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        btnPlay.textContent = "Iniciar";
+      }
+
+      function resetSimulation() {
+        pauseSimulation();
+        state.x = state.x0;
+        state.v = state.v0;
+        state.t = 0;
+        state.et = 0;
+        state.stoppedByFriction = false;
+        const h0 = trackY(state.x);
+        state.eTotal0 = 0.5 * state.mass * state.v * state.v + state.mass * state.g * h0;
+        state.strobes = [];
+        state.nextStrobeT = 0.15;
+        state.samples = [
+          {
+            t: 0,
+            x: state.x,
+            h: h0,
+            v: Math.abs(state.v),
+            ec: 0.5 * state.mass * state.v * state.v,
+            ep: state.mass * state.g * h0,
+            et: 0,
+            tot: state.eTotal0
+          }
+        ];
+        updateTelemetryAndBars();
+        drawSim();
+        drawChart();
+      }
+
+      function loop(ts) {
+        if (!state.isRunning) return;
+        if (state.lastTs === null) state.lastTs = ts;
+        const dtReal = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+
+        stepPhysics(dtReal * state.timeScale);
+        updateTelemetryAndBars();
+        drawSim();
+        drawChart();
+
+        if (state.isRunning) {
+          state.rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      /* =========================================================
+         RINCÓN HISTÓRICO Y MODO RETO
+         ========================================================= */
+      function renderScientist(key) {
+        const s = SCIENTISTS[key];
+        scientistTabs.forEach((t) => t.classList.toggle("active", t.dataset.scientist === key));
+        scientistBody.innerHTML = `
+          <div>
+            <div class="scientist-meta">${s.era}</div>
+            <div class="scientist-title">${s.title}</div>
+            <p class="scientist-desc">${s.desc}</p>
+            <div class="scientist-quote">${s.quote}</div>
+          </div>
+          ${s.actionLabel ? `<button id="btn-scientist-action" class="btn btn-primary" style="grid-column:auto;white-space:nowrap;">${s.actionLabel}</button>` : ""}
+        `;
+        const btn = document.getElementById("btn-scientist-action");
+        if (btn && s.actionFn) btn.addEventListener("click", s.actionFn);
+      }
+
+      function generateChallenge() {
+        const type = Math.floor(Math.random() * 3) + 1;
+        challengeFeedbackEl.className = "challenge-feedback";
+
+        if (type === 1) {
+          // 1. Velocidad en el Valle (Sin Fricción)
+          state.trackType = "u";
+          state.mu = 0;
+          state.g = 9.81;
+          state.mass = 20;
+          state.v0 = 0;
+          state.x0 = 4.0;
+          syncControlsUI();
+          resetSimulation();
+
+          const targetV = +(6.0 + Math.random() * 5.5).toFixed(1); // entre 6.0 y 11.5 m/s
+          const targetH = (targetV * targetV) / (2 * state.g);
+          state.challenge = { type: 1, targetV, targetH, resolved: false, checkedBottom: false };
+
+          challengeTypeLabel.textContent = "Velocidad en el Valle (Sin Fricción)";
+          challengePromptEl.textContent = `En el Valle en U sin fricción (g = 9.81 m/s²), suelta la esfera desde el reposo (v₀ = 0) a la altura exacta para que alcance v = ${targetV.toFixed(1)} m/s en el fondo (h = 0). Usa v = √(2gh).`;
+          challengeControlsEl.innerHTML = `<span style="font-size:0.84rem;color:var(--muted);">Arrastra la esfera o usa el slider x₀ y pulsa "Iniciar".</span>`;
+          challengeFeedbackEl.textContent = "Ajusta la altura inicial h y suelta el móvil para medir su rapidez en el fondo.";
+        } else if (type === 2) {
+          // 2. Supera la Cresta
+          state.trackType = "coaster";
+          state.mu = 0.08;
+          state.g = 9.81;
+          state.mass = 25;
+          state.v0 = 0;
+          state.x0 = 4.2;
+          syncControlsUI();
+          resetSimulation();
+
+          state.challenge = { type: 2, resolved: false };
+          challengeTypeLabel.textContent = "Supera la Cresta";
+          challengePromptEl.textContent =
+            "En la Montaña Rusa con fricción (μ = 0.08), ajusta la posición inicial (más alta a la izquierda) o da una velocidad inicial v₀ para que el móvil cruce la colina intermedia (x > 11.5 m) sin quedarse corto.";
+          challengeControlsEl.innerHTML = `<span style="font-size:0.84rem;color:var(--muted);">Aumenta tu energía mecánica inicial y pulsa "Iniciar".</span>`;
+          challengeFeedbackEl.textContent = "Observa cómo la fricción reduce la altura máxima alcanzable. ¡Cruza la cresta central!";
+        } else {
+          // 3. Cazador de Calor (Joule)
+          state.trackType = "u";
+          state.mu = 0.12;
+          state.g = 9.81;
+          state.mass = 20;
+          state.v0 = 0;
+          state.x0 = 2.0; // h = 8.0 m
+          syncControlsUI();
+          resetSimulation();
+          startSimulation();
+
+          state.challenge = { type: 3, resolved: false };
+          challengeTypeLabel.textContent = "Cazador de Calor (Joule)";
+          challengePromptEl.textContent =
+            "En el Valle en U con fricción (μ = 0.12), observa cuánta energía térmica (E_t) se ha disipado en un instante (pausa cuando quieras) o calcula E_t = E_total − (E_c + E_p). Ingresa el valor actual de E_t en Joules (tolerancia ±5%).";
+          challengeControlsEl.innerHTML = `
+            <input id="input-joule-et" class="challenge-input" type="number" step="1" placeholder="Ej. 350 J" />
+            <button id="btn-verify-joule" class="btn btn-primary" style="grid-column:auto;">Verificar E_t</button>
+          `;
+          challengeFeedbackEl.textContent = "Pausa la simulación en el punto de retorno opuesto, calcula m·g·(h_inicial − h_final) y verifica tu respuesta.";
+
+          document.getElementById("btn-verify-joule").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            const guess = parseFloat(document.getElementById("input-joule-et").value);
+            if (isNaN(guess) || guess < 0) {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = "Ingresa un valor numérico válido en Joules.";
+              return;
+            }
+            state.attempts += 1;
+            const actualEt = state.et;
+            const tol = Math.max(15, actualEt * 0.06);
+            if (Math.abs(guess - actualEt) <= tol && actualEt > 10) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Correcto! La energía térmica disipada es ${actualEt.toFixed(1)} J (tu cálculo: ${guess.toFixed(1)} J).`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Aún no coincide (E_t actual = ${actualEt.toFixed(1)} J). Recuerda que en el punto de retorno v = 0, así que E_t = m·g·(h₀ − h_retorno).`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        }
+      }
+
+      function checkDynamicChallenges() {
+        if (state.mode !== "challenge" || !state.challenge || state.challenge.resolved) return;
+
+        if (state.challenge.type === 1) {
+          // Verificar rapidez al pasar por el fondo x ≈ 10
+          if (Math.abs(state.x - 10.0) < 0.15 && !state.challenge.checkedBottom) {
+            state.challenge.checkedBottom = true;
+            state.attempts += 1;
+            const vBottom = Math.abs(state.v);
+            if (Math.abs(vBottom - state.challenge.targetV) <= 0.35) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Excelente! Alcanzaste ${vBottom.toFixed(2)} m/s en el fondo (objetivo: ${state.challenge.targetV.toFixed(1)} m/s, h teórica = ${state.challenge.targetH.toFixed(2)} m).`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Alcanzaste ${vBottom.toFixed(2)} m/s en el fondo (objetivo: ${state.challenge.targetV.toFixed(1)} m/s). ${vBottom < state.challenge.targetV ? "Suelta desde mayor altura." : "Suelta desde menor altura."}`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          }
+        } else if (state.challenge.type === 2) {
+          if (state.x > 11.5) {
+            state.attempts += 1;
+            state.hits += 1;
+            state.challenge.resolved = true;
+            challengeFeedbackEl.className = "challenge-feedback hit";
+            challengeFeedbackEl.textContent = "¡Logrado! Tu energía mecánica inicial fue suficiente para vencer la fricción y cruzar la cresta intermedia.";
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          }
+        }
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE CONTROLES Y MODOS
+         ========================================================= */
+      function setMode(newMode) {
+        state.mode = newMode;
+        tabFree.classList.toggle("active", newMode === "free");
+        tabChallenge.classList.toggle("active", newMode === "challenge");
+        challengePanel.classList.toggle("visible", newMode === "challenge");
+        if (newMode === "challenge") generateChallenge();
+      }
+
+      function syncControlsUI() {
+        sliderX0.value = state.x0;
+        sliderMass.value = state.mass;
+        sliderV0.value = state.v0;
+        sliderMu.value = state.mu;
+        sliderG.value = state.g;
+
+        valX0.textContent = `${state.x0.toFixed(1)} m (h=${trackY(state.x0).toFixed(1)}m)`;
+        valMass.textContent = `${state.mass} kg`;
+        valV0.textContent = `${state.v0.toFixed(1)} m/s`;
+        valMu.textContent = state.mu.toFixed(2);
+        valG.textContent = `${state.g.toFixed(2)} m/s²`;
+
+        trackBtns.forEach((b) => b.classList.toggle("active", b.dataset.track === state.trackType));
+        gBtns.forEach((b) => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.g) - state.g) < 0.02));
+
+        trackHintBadge.textContent =
+          state.trackType === "custom"
+            ? "Arrastra los 5 puntos azules para moldear la pista, o arrastra la esfera"
+            : "Arrastra la esfera sobre la pista para elegir la altura inicial";
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => setMode("free"));
+      tabChallenge.addEventListener("click", () => setMode("challenge"));
+      btnNewChallenge.addEventListener("click", generateChallenge);
+
+      btnToggleHistory.addEventListener("click", () => {
+        const open = historyPanel.classList.toggle("visible");
+        btnToggleHistory.classList.toggle("active", open);
+        btnToggleHistory.setAttribute("aria-expanded", String(open));
+      });
+
+      btnCloseHistory.addEventListener("click", () => {
+        historyPanel.classList.remove("visible");
+        btnToggleHistory.classList.remove("active");
+        btnToggleHistory.setAttribute("aria-expanded", "false");
+      });
+
+      btnJumpEquations.addEventListener("click", () => {
+        equationsDetails.open = true;
+        equationsDetails.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      scientistTabs.forEach((t) => t.addEventListener("click", () => renderScientist(t.dataset.scientist)));
+
+      trackBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.trackType = btn.dataset.track;
+          syncControlsUI();
+          resetSimulation();
+        });
+      });
+
+      sliderX0.addEventListener("input", () => {
+        state.x0 = parseFloat(sliderX0.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderMass.addEventListener("input", () => {
+        state.mass = parseInt(sliderMass.value, 10);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderV0.addEventListener("input", () => {
+        state.v0 = parseFloat(sliderV0.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderMu.addEventListener("input", () => {
+        state.mu = parseFloat(sliderMu.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      sliderG.addEventListener("input", () => {
+        state.g = parseFloat(sliderG.value);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      gBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.g = parseFloat(btn.dataset.g);
+          syncControlsUI();
+          resetSimulation();
+        });
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.timeScale = parseFloat(btn.dataset.speed);
+          speedBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      chkGrid.addEventListener("change", () => { state.showGrid = chkGrid.checked; drawSim(); });
+      chkHmax.addEventListener("change", () => { state.showHmax = chkHmax.checked; drawSim(); });
+      chkPie.addEventListener("change", () => { state.showPie = chkPie.checked; drawSim(); });
+      chkVec.addEventListener("change", () => { state.showVec = chkVec.checked; drawSim(); });
+      chkStrobe.addEventListener("change", () => { state.showStrobe = chkStrobe.checked; drawSim(); });
+
+      btnPlay.addEventListener("click", () => {
+        if (state.isRunning) pauseSimulation();
+        else startSimulation();
+      });
+
+      btnStep.addEventListener("click", () => {
+        pauseSimulation();
+        stepPhysics(0.05);
+        updateTelemetryAndBars();
+        drawSim();
+        drawChart();
+      });
+
+      btnReset.addEventListener("click", resetSimulation);
+
+      btnRecord.addEventListener("click", () => {
+        const en = computeCurrentEnergies();
+        state.history.push({
+          track: TRACK_NAMES[state.trackType],
+          m: state.mass,
+          g: state.g,
+          mu: state.mu,
+          h: en.h,
+          v: Math.abs(state.v),
+          ec: en.ec,
+          ep: en.ep,
+          et: en.et,
+          tot: en.tot
+        });
+        renderHistoryTable();
+      });
+
+      btnClearHistory.addEventListener("click", () => {
+        state.history = [];
+        renderHistoryTable();
+      });
+
+      chartBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.chartMode = btn.dataset.chart;
+          chartBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          drawChart();
+        });
+      });
+
+      // Eventos de arrastre en el canvas (mouse y táctil)
+      simCanvas.addEventListener("mousedown", onPointerDown);
+      window.addEventListener("mousemove", onPointerMove);
+      window.addEventListener("mouseup", onPointerUp);
+      simCanvas.addEventListener("touchstart", onPointerDown, { passive: false });
+      window.addEventListener("touchmove", onPointerMove, { passive: false });
+      window.addEventListener("touchend", onPointerUp);
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        renderScientist("galileo");
+        syncControlsUI();
+        resetSimulation();
+        resizeCanvases();
+      });
+    })();
+  </script>
+</body>
+</html>

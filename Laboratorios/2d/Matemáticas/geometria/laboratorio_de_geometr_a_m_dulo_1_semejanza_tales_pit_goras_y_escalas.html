@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Geometría — Módulo 1: Semejanza, Teorema de Tales, Pitágoras Dinámico y Escalas</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (Renderizado puro con katex.renderToString, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes softPulseBlue {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); }
+    }
+    @keyframes softPulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    .pulse-var {
+      animation: softPulseBlue 0.85s ease-out 1;
+    }
+    .pulse-inv {
+      animation: softPulseGreen 0.85s ease-out 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Triángulo Rectángulo y Semejanza -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="4 20 20 20 4 5" stroke-linejoin="round" />
+              <line x1="4" y1="13" x2="11.5" y2="13" stroke-dasharray="2.5 2" stroke="#fcd34d" />
+              <rect x="4" y="16" width="4" height="4" stroke-width="1.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Geometría y Trigonometría • Grados 8° a 11°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Geometría — Módulo 1: Semejanza, Tales, Pitágoras y Escalas
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Guía de Exploración Paso a Paso, Invariantes Geométricos y Retos por Competencias ICFES
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Reto Saber, Marcador por Competencias y Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber 11</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">Aciertos: 0 / 0</span>
+              <span id="headerCompMini" class="block text-[10px] text-blue-200/90">IR: 0 · FE: 0 · AR: 0</span>
+            </div>
+            <button id="btnToggleSaber" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="thales" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Sombras Solares y Teorema de Tales
+        </button>
+        <button type="button" data-tab="pythagoras" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Pitágoras Dinámico y Demostración Visual
+        </button>
+        <button type="button" data-tab="scales" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Escalas: Perímetro (k) vs. Área (k²)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER 11 (BLOQUEO PEDAGÓGICO + COMPETENCIA ICFES) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Saber 11 — <span id="saberTopicTag">Geometría</span>
+          </span>
+          <span id="saberCompetencyBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border">
+            Interpretación y Representación
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Incógnita oculta hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnExitSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Salir del Reto
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <div id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: SOMBRAS SOLARES Y TEOREMA DE TALES                         -->
+    <!-- ===================================================================== -->
+    <div id="panelThales" class="space-y-5">
+      <!-- Guía de Exploración Paso a Paso (Misiones Activas) -->
+      <section id="missionPanelThales" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              Controles Solares y Alturas
+            </h2>
+            <button id="btnResetThales" type="button" class="text-xs font-bold text-blue-700 hover:underline cursor-pointer">Reiniciar</button>
+          </div>
+
+          <!-- Sliders -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-amber-900 mb-1">
+                <label for="sliderSunAngle">☀ Ángulo del Sol (20° a 70°):</label>
+                <span id="valSunAngle" class="bg-white px-2 py-0.5 rounded border border-amber-300 font-extrabold">45°</span>
+              </div>
+              <input id="sliderSunAngle" type="range" min="20" max="70" step="1" value="45" class="w-full accent-amber-500 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderTowerH">🏢 Altura del Edificio H (4 a 24 m):</label>
+                <span id="valTowerH" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">12.0 m</span>
+              </div>
+              <input id="sliderTowerH" type="range" min="4" max="24" step="1" value="12" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-slate-700 mb-1">
+                <label for="sliderPostH">📏 Altura Poste/Persona h (1.0 a 3.0 m):</label>
+                <span id="valPostH" class="bg-white px-2 py-0.5 rounded border border-slate-300 font-extrabold">2.0 m</span>
+              </div>
+              <input id="sliderPostH" type="range" min="1.0" max="3.0" step="0.2" value="2.0" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Interruptores Pedagógicos -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5 text-xs">
+            <label class="flex items-center gap-2.5 cursor-pointer font-bold text-blue-950">
+              <input id="chkOverlayTri" type="checkbox" class="w-4 h-4 accent-blue-700 rounded" />
+              <span>Superponer Triángulos Semejantes (Criterio AA)</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer font-bold text-slate-700">
+              <input id="chkHideH" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+              <span>Modo Incógnita (Ocultar H para despejar)</span>
+            </label>
+          </div>
+
+          <!-- Panel Invariantes vs. Variables -->
+          <div class="grid grid-cols-1 gap-2.5 text-xs">
+            <div id="thalesVarBox" class="rounded-xl border-2 border-blue-200 bg-blue-50/70 p-3 transition-all">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold uppercase text-blue-900">🔄 Magnitudes que VARÍAN</span>
+                <span class="text-[10px] font-bold bg-blue-200 text-blue-900 px-2 py-0.5 rounded-full">Al mover el Sol</span>
+              </div>
+              <div class="flex justify-between font-mono font-bold text-blue-950">
+                <span>Sombra S = <span id="lblShadowS">12.0</span> m</span>
+                <span>Sombra s = <span id="lblShadowSmall">2.0</span> m</span>
+              </div>
+            </div>
+
+            <div id="thalesInvBox" class="rounded-xl border-2 border-emerald-300 bg-emerald-50/80 p-3 transition-all">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-extrabold uppercase text-emerald-900">🔒 Razón INVARIANTE (k)</span>
+                <span class="text-[10px] font-bold bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full">Constante solar</span>
+              </div>
+              <div id="thalesRatioKatex" class="text-center text-emerald-950 pt-0.5"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Escena SVG + Panel Algebraico KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Estación de Sombras Solares y Triángulos Semejantes (Tales)
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  Los rayos del Sol llegan paralelos: forman el mismo ángulo en el suelo con el edificio y con el poste
+                </p>
+              </div>
+              <span id="thalesCriterioBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
+                Rayos paralelos (90° y θ)
+              </span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60">
+              <svg id="thalesSvg" viewBox="0 0 680 340" class="w-full h-auto max-h-[355px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Escena interactiva de sombras solares y Teorema de Tales"></svg>
+            </div>
+          </div>
+
+          <!-- Panel Algebraico KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+              Proporción de Tales y Despeje Paso a Paso
+            </h3>
+            <div id="thalesFormulaKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950"></div>
+            <div id="thalesSolveKatex" class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3.5 text-center overflow-x-auto text-emerald-950"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: PITÁGORAS DINÁMICO Y DEMOSTRACIÓN VISUAL                   -->
+    <!-- ===================================================================== -->
+    <div id="panelPythagoras" class="hidden space-y-5">
+      <!-- Guía de Exploración Paso a Paso (Misiones Activas) -->
+      <section id="missionPanelPyth" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Lados y Ángulo γ
+            </h2>
+            <button id="btnFix90" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              Fijar 90° exacto
+            </button>
+          </div>
+
+          <!-- Ternas Pitagóricas Clásicas -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Ternas Pitagóricas Clásicas</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-terna="3,4" class="terna-btn py-1.5 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">3, 4, 5</button>
+              <button type="button" data-terna="5,12" class="terna-btn py-1.5 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">5, 12, 13</button>
+              <button type="button" data-terna="6,8" class="terna-btn py-1.5 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">6, 8, 10</button>
+              <button type="button" data-terna="8,15" class="terna-btn py-1.5 px-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">8, 15, 17</button>
+            </div>
+          </div>
+
+          <!-- Sliders a, b, gamma -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderPythA">Lado a (3 a 10):</label>
+                <span id="valPythA" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">3</span>
+              </div>
+              <input id="sliderPythA" type="range" min="3" max="15" step="1" value="3" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-indigo-950 mb-1">
+                <label for="sliderPythB">Lado b (3 a 10):</label>
+                <span id="valPythB" class="bg-white px-2 py-0.5 rounded border border-indigo-200 font-extrabold">4</span>
+              </div>
+              <input id="sliderPythB" type="range" min="3" max="15" step="1" value="4" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-amber-950 mb-1">
+                <label for="sliderPythGamma">Ángulo comprendido γ (50° a 130°):</label>
+                <span id="valPythGamma" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300 font-extrabold">90°</span>
+              </div>
+              <input id="sliderPythGamma" type="range" min="50" max="130" step="1" value="90" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Deslizador Innovador: Comprobar Llenado de Áreas (solo activo en 90°) -->
+          <div id="pythFillBox" class="bg-emerald-50/80 rounded-xl border-2 border-emerald-300 p-3.5 space-y-2 text-xs transition-all">
+            <div class="flex justify-between font-extrabold text-emerald-950">
+              <label for="sliderPythFill">🧩 Comprobar Llenado de Áreas:</label>
+              <span id="valPythFill" class="bg-white px-2 py-0.5 rounded border border-emerald-300">0%</span>
+            </div>
+            <input id="sliderPythFill" type="range" min="0" max="100" step="5" value="0" class="w-full accent-emerald-600 cursor-pointer" />
+            <p class="text-[11px] text-emerald-900">Desliza hasta 100% para ver cómo a² y b² llenan exactamente c².</p>
+          </div>
+
+          <!-- Alerta de Clasificación del Triángulo -->
+          <div id="pythClassAlert" class="rounded-xl p-3.5 text-xs font-semibold border leading-relaxed"></div>
+        </aside>
+
+        <!-- Escena SVG Pitágoras + Panel Algebraico KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Cuadrados sobre los Lados (Arrastra el vértice superior A)
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  Observa en vivo cómo cambia el área c² frente a la suma constante a² + b²
+                </p>
+              </div>
+              <span id="pythTypeBadge" class="text-xs font-extrabold px-3 py-1 rounded-xl border shrink-0">Rectángulo (90°)</span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60">
+              <svg id="pythSvg" viewBox="0 0 680 380" class="w-full h-auto max-h-[395px] select-none touch-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Demostración dinámica del Teorema de Pitágoras"></svg>
+            </div>
+          </div>
+
+          <!-- Panel KaTeX Paso a Paso -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+              Comparación de Áreas y Cálculo de c
+            </h3>
+            <div id="pythCompareKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950"></div>
+            <div id="pythCalcKatex" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-center overflow-x-auto text-slate-900"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: ESCALAS: PERÍMETRO (k) VS. ÁREA (k²) — TRAMPA SABER 11     -->
+    <!-- ===================================================================== -->
+    <div id="panelScales" class="hidden space-y-5">
+      <!-- Guía de Exploración Paso a Paso (Misiones Activas) -->
+      <section id="missionPanelScales" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              Figura y Factor de Escala
+            </h2>
+            <span id="scaleFactorBadge" class="text-xs font-extrabold bg-indigo-50 text-indigo-900 px-2.5 py-1 rounded-full border border-indigo-200">k = 2.0</span>
+          </div>
+
+          <!-- Selector de Figura -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Tipo de Figura</span>
+            <div class="grid grid-cols-1 gap-1.5">
+              <button type="button" data-shape="rect" class="shape-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer">1. Terreno Rectangular (4 m × 3 m)</button>
+              <button type="button" data-shape="tri" class="shape-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">2. Triángulo Rectángulo (4 m × 3 m)</button>
+              <button type="button" data-shape="circle" class="shape-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">3. Círculo / Pizza o Plaza (radio 2 m)</button>
+            </div>
+          </div>
+
+          <!-- Factor de Escala k -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-2.5 text-xs">
+            <div class="flex justify-between font-bold text-blue-950">
+              <label for="sliderScaleK">Factor de Escala k (0.5 a 3.5):</label>
+              <span id="valScaleK" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">2.0</span>
+            </div>
+            <input id="sliderScaleK" type="range" min="0.5" max="3.5" step="0.5" value="2.0" class="w-full accent-blue-700 cursor-pointer" />
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" data-quickk="2" class="quick-k-btn py-1.5 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 font-bold cursor-pointer">Fijar k = 2 (×4 área)</button>
+              <button type="button" data-quickk="3" class="quick-k-btn py-1.5 rounded-lg bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 font-bold cursor-pointer">Fijar k = 3 (×9 área)</button>
+            </div>
+          </div>
+
+          <!-- Casilla Teselado -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-xs">
+            <label class="flex items-center gap-2.5 cursor-pointer font-bold text-indigo-950">
+              <input id="chkShowTessellation" type="checkbox" class="w-4 h-4 accent-indigo-700 rounded" />
+              <span>Mostrar Copias Internas (Teselado k²)</span>
+            </label>
+          </div>
+
+          <!-- Alerta Error Clásico Saber 11 -->
+          <div class="bg-rose-50/90 border border-rose-300 rounded-xl p-3.5 text-xs text-rose-950 space-y-1.5 leading-relaxed">
+            <strong class="block text-rose-900">⚠ Cuidado con el Error Clásico Saber 11</strong>
+            <p>Muchos estudiantes creen que si duplican los lados (k = 2), el área también se duplica. ¡Falso! El perímetro crece como <strong>k</strong>, pero el área crece como <strong>k²</strong> (se cuadruplica).</p>
+          </div>
+        </aside>
+
+        <!-- Escena SVG Escalas + Comparador KaTeX y Barras (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Comparación Geométrica: Escala 1 vs. Escala k
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  Cuenta visualmente cuántas copias de la figura original caben dentro de la figura escalada
+                </p>
+              </div>
+              <span id="scaleCopiesPill" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0"></span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60">
+              <svg id="scalesSvg" viewBox="0 0 680 340" class="w-full h-auto max-h-[355px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Comparación visual de perímetro y área al escalar una figura"></svg>
+            </div>
+          </div>
+
+          <!-- Panel Comparativo KaTeX + Barras Proporcionales -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div id="scalePerimBox" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center space-y-1.5">
+                <span class="block text-xs font-extrabold uppercase text-blue-900">Perímetro (Lineal: ×k)</span>
+                <div id="scalePerimKatex" class="text-blue-950 overflow-x-auto"></div>
+              </div>
+              <div id="scaleAreaBox" class="bg-emerald-50/80 rounded-xl border border-emerald-300 p-3.5 text-center space-y-1.5">
+                <span class="block text-xs font-extrabold uppercase text-emerald-900">Área (Cuadrática: ×k²)</span>
+                <div id="scaleAreaKatex" class="text-emerald-950 overflow-x-auto"></div>
+              </div>
+            </div>
+
+            <!-- Barras Proporcionales Animadas -->
+            <div class="space-y-2 text-xs">
+              <div>
+                <div class="flex justify-between font-bold text-blue-900 mb-1">
+                  <span>Factor de crecimiento del Perímetro (k)</span>
+                  <span id="barPerimLabel">2.0×</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                  <div id="barPerimFill" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 16%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-emerald-900 mb-1">
+                  <span>Factor de crecimiento del Área (k²)</span>
+                  <span id="barAreaLabel">4.0×</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                  <div id="barAreaFill" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 32%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE RETOS SABER 11 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Retos Tipo Saber 11
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático por competencia ICFES listo para exportar en bitacora_geometria_modulo1.csv</p>
+        </div>
+        <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+          Limpiar
+        </button>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Fecha/Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Reto</th>
+              <th class="py-2.5 px-4 font-semibold">Competencia ICFES</th>
+              <th class="py-2.5 px-4 font-semibold">Tu Respuesta / Clave</th>
+              <th class="py-2.5 px-4 font-semibold">Estado</th>
+              <th class="py-2.5 px-4 font-semibold">Puntaje</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="6" class="py-6 text-center text-slate-400">
+                Resuelve un <strong>Reto Tipo Saber</strong> para registrar tu desempeño por competencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 8° a 11° — Módulo 1 de Geometría: Semejanza, Teorema de Tales, Pitágoras Dinámico y Escalas
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HELPER KATEX PURO (CERO SIGNOS $ CRUDOS EN TODA LA APLICACIÓN)
+    // =========================================================================
+    function renderLatex(latex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(latex, { displayMode, throwOnError: false });
+        } catch (err) {
+          return escapeHtml(latex);
+        }
+      }
+      return escapeHtml(latex);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function triggerPulse(elId, clsName) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove(clsName);
+      void el.offsetWidth;
+      el.classList.add(clsName);
+    }
+
+    // =========================================================================
+    // DEFINICIÓN DE MISIONES ACTIVAS (GUÍA DE EXPLORACIÓN PASO A PASO)
+    // =========================================================================
+    const MISSIONS = {
+      thales: [
+        {
+          id: "t1",
+          text: "Paso 1: Desliza el Ángulo del Sol para ver cómo se alargan o acortan ambas sombras al mismo tiempo.",
+          reward: "¡Bien! Ambas sombras cambian, pero su razón S/s se mantiene constante.",
+          done: false
+        },
+        {
+          id: "t2",
+          text: "Paso 2: Activa la casilla 'Superponer Triángulos Semejantes' para confirmar que tienen los mismos ángulos.",
+          reward: "¡Exacto! Comparten el ángulo solar y el ángulo de 90° (Criterio AA).",
+          done: false
+        },
+        {
+          id: "t3",
+          text: "Paso 3: Cambia la Altura del Edificio (H) y observa cómo cambia la razón k en el panel verde.",
+          reward: "¡Excelente! La razón k = H/h solo cambia si alteras las alturas.",
+          done: false
+        }
+      ],
+      pythagoras: [
+        {
+          id: "p1",
+          text: "Paso 1: Mueve el deslizador del Ángulo γ (o arrastra el vértice A) lejos de 90° y observa cuándo a² + b² es mayor o menor que c².",
+          reward: "¡Genial! Acutángulo (<90°) da a²+b² > c²; obtusángulo (>90°) da a²+b² < c².",
+          done: false
+        },
+        {
+          id: "p2",
+          text: "Paso 2: Pulsa 'Fijar 90° exacto' y desliza 'Comprobar Llenado de Áreas' hasta 100%.",
+          reward: "¡Demostrado! Las áreas de a² y b² llenan exactamente el cuadrado c².",
+          done: false
+        },
+        {
+          id: "p3",
+          text: "Paso 3: Selecciona una Terna Pitagórica clásica (como 5, 12, 13) para ver lados enteros exactos.",
+          reward: "¡Perfecto! Las ternas pitagóricas son muy frecuentes en la Prueba Saber 11.",
+          done: false
+        }
+      ],
+      scales: [
+        {
+          id: "s1",
+          text: "Paso 1: Desliza el Factor de Escala (k) hasta 2.0 y compara cuánto creció el perímetro vs. el área.",
+          reward: "¡Ojo al dato! Con k = 2, el perímetro se duplica (×2) pero el área se cuadruplica (×4).",
+          done: false
+        },
+        {
+          id: "s2",
+          text: "Paso 2: Activa 'Mostrar Copias Internas (Teselado k²)' para contar cuántas figuras originales caben dentro.",
+          reward: "¡Visualizado! Caben exactamente k² figuras originales dentro de la escalada.",
+          done: false
+        },
+        {
+          id: "s3",
+          text: "Paso 3: Cambia el tipo de figura (Triángulo o Círculo) y sube k a 3.0 para comprobar que el área se multiplica por 9.",
+          reward: "¡Comprobado! Sin importar la forma, si k = 3, el área siempre crece k² = 9 veces.",
+          done: false
+        }
+      ]
+    };
+
+    function completeMission(tabKey, idx) {
+      const m = MISSIONS[tabKey][idx];
+      if (!m || m.done) return;
+      m.done = true;
+      renderMissionPanel(tabKey);
+    }
+
+    function renderMissionPanel(tabKey) {
+      const containerId = tabKey === "thales" ? "missionPanelThales" : (tabKey === "pythagoras" ? "missionPanelPyth" : "missionPanelScales");
+      const container = document.getElementById(containerId);
+      const list = MISSIONS[tabKey];
+      const doneCount = list.filter(x => x.done).length;
+      const pct = Math.round((doneCount / list.length) * 100);
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Guía de Exploración Paso a Paso</span>
+            <span class="text-xs font-bold text-slate-600">Progreso: <strong class="text-blue-900">${doneCount}/${list.length}</strong></span>
+          </div>
+          <div class="w-full sm:w-44 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${list.map(m => `
+            <div class="p-2.5 rounded-xl border text-xs transition-all ${m.done ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <div class="flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ${m.done ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-800'}">
+                  ${m.done ? "✓" : "•"}
+                </span>
+                <div>
+                  <p class="font-semibold leading-snug">${escapeHtml(m.text)}</p>
+                  ${m.done ? `<p class="text-[11px] text-emerald-800 font-bold mt-1">${escapeHtml(m.reward)}</p>` : ""}
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // BANCO DE 9 RETOS TIPO SABER 11 (3 POR PESTAÑA, 3 POR COMPETENCIA ICFES)
+    // =========================================================================
+    const COMP_STYLES = {
+      "Interpretación y Representación": { code: "IR", cls: "bg-blue-100 text-blue-900 border-blue-300" },
+      "Formulación y Ejecución": { code: "FE", cls: "bg-indigo-100 text-indigo-900 border-indigo-300" },
+      "Argumentación": { code: "AR", cls: "bg-purple-100 text-purple-900 border-purple-300" }
+    };
+
+    const SABER_CHALLENGES = [
+      // --- PESTAÑA 1: TALES (3 retos) ---
+      {
+        id: "R1",
+        tab: "thales",
+        topicTag: "Teorema de Tales (Sombras)",
+        competency: "Formulación y Ejecución",
+        statement: `A cierta hora del día, un poste vertical de altura ${renderLatex("h = 2\\text{ m}")} proyecta una sombra de ${renderLatex("s = 2\\text{ m}")}. En ese mismo instante, un edificio cercano proyecta una sombra de ${renderLatex("S = 18\\text{ m}")}. ¿Cuál es la altura ${renderLatex("H")} del edificio?`,
+        setup: () => {
+          state.sunAngle = 45; state.towerH = 18; state.postH = 2.0; state.overlayTri = true; state.hideH = true;
+        },
+        options: ["18 metros", "9 metros", "20 metros", "36 metros"],
+        correctIndex: 0, // A
+        strategy: "Plantea la proporción H/S = h/s. Como h = s = 2 m (ángulo de 45°), la altura del edificio debe ser igual a su sombra.",
+        distractorNotes: [
+          "¡Correcto! H / 18 = 2 / 2 → H = 18 m.",
+          "Error: dividiste 18 entre 2 olvidando multiplicar por la altura del poste h = 2.",
+          "Error aditivo: sumaste 18 + 2 en lugar de aplicar proporcionalidad.",
+          "Error: multiplicaste 18 × 2 sin dividir entre la sombra s = 2."
+        ]
+      },
+      {
+        id: "R2",
+        tab: "thales",
+        topicTag: "Criterio de Semejanza AA",
+        competency: "Interpretación y Representación",
+        statement: "En la escena solar, al activar 'Superponer Triángulos Semejantes', el triángulo pequeño del poste encaja dentro del triángulo grande del edificio. ¿Qué garantiza geométricamente que ambos triángulos sean semejantes?",
+        setup: () => {
+          state.sunAngle = 35; state.towerH = 14; state.postH = 2.0; state.overlayTri = true; state.hideH = false;
+        },
+        options: [
+          "Que ambos tienen exactamente la misma área.",
+          "Que comparten el ángulo solar y ambos forman 90° con el suelo (Criterio AA).",
+          "Que sus sombras miden lo mismo.",
+          "Que la altura del edificio es siempre el doble de la del poste."
+        ],
+        correctIndex: 1, // B
+        strategy: "En Saber 11, rayos paralelos + objetos perpendiculares al suelo siempre implican dos ángulos iguales (Criterio AA).",
+        distractorNotes: [
+          "Falso: triángulos semejantes tienen la misma forma, no la misma área.",
+          "¡Correcto! Dos pares de ángulos congruentes (90° y el ángulo solar θ) bastan para demostrar semejanza (Criterio AA).",
+          "Incorrecto: las sombras son proporcionales, no iguales.",
+          "Falso: la razón k = H/h puede ser cualquier número positivo."
+        ]
+      },
+      {
+        id: "R3",
+        tab: "thales",
+        topicTag: "Invariante de Semejanza",
+        competency: "Argumentación",
+        statement: `Un estudiante afirma: "Si el Sol sube de ${renderLatex("30^\\circ")} a ${renderLatex("60^\\circ")}, las sombras se acortan y por eso la razón de semejanza ${renderLatex("k = S/s")} también disminuye". ¿Es correcta esta afirmación?`,
+        setup: () => {
+          state.sunAngle = 60; state.towerH = 12; state.postH = 2.0; state.overlayTri = false; state.hideH = false;
+        },
+        options: [
+          "Sí, porque al acortarse S el cociente S/s se hace más pequeño.",
+          "Sí, porque el ángulo del Sol duplica la razón k.",
+          "No, porque S y s se acortan en la misma proporción y k = S/s = H/h permanece invariante.",
+          "No, porque al subir el Sol las sombras se hacen más largas."
+        ],
+        correctIndex: 2, // C
+        strategy: "Identifica invariantes: S/s = H/h solo depende de las alturas fijas del edificio y del poste, no de la hora del día.",
+        distractorNotes: [
+          "Error: olvidaste que el denominador s también se acorta en el mismo factor.",
+          "Incorrecto: el ángulo solar afecta a ambas sombras por igual.",
+          "¡Correcto! Como H y h no cambian, k = H/h = S/s es invariante ante cambios del ángulo solar.",
+          "Falso: a mayor elevación solar, las sombras son más cortas."
+        ]
+      },
+
+      // --- PESTAÑA 2: PITÁGORAS (3 retos) ---
+      {
+        id: "R4",
+        tab: "pythagoras",
+        topicTag: "Terna Pitagórica en Escalera",
+        competency: "Formulación y Ejecución",
+        statement: `Una escalera se apoya contra una pared vertical formando un ángulo recto (${renderLatex("\\gamma = 90^\\circ")}) con el piso. Si la base está a ${renderLatex("a = 5\\text{ m}")} de la pared y alcanza una altura de ${renderLatex("b = 12\\text{ m}")}, ¿cuál es la longitud exacta ${renderLatex("c")} de la escalera?`,
+        setup: () => {
+          state.pythA = 5; state.pythB = 12; state.pythGamma = 90; state.pythFill = 0;
+        },
+        options: [
+          "17 metros (5 + 12)",
+          "11 metros",
+          "15 metros",
+          "13 metros (√(25 + 144) = √169)"
+        ],
+        correctIndex: 3, // D
+        strategy: "Reconoce ternas pitagóricas clásicas: (5, 12, 13) ahorra tiempo valioso en el examen Saber 11.",
+        distractorNotes: [
+          "Error clásico: sumaste los catetos a + b en lugar de sumar sus cuadrados y extraer raíz.",
+          "Error aritmético: la hipotenusa siempre debe ser mayor que cada cateto (11 < 12).",
+          "Confundiste la terna (5, 12, 13) con otra.",
+          "¡Correcto! c = √(5² + 12²) = √(25 + 144) = √169 = 13 metros."
+        ]
+      },
+      {
+        id: "R5",
+        tab: "pythagoras",
+        topicTag: "Clasificación por Áreas (Obtusángulo)",
+        competency: "Interpretación y Representación",
+        statement: `Observa un triángulo cuyos lados miden ${renderLatex("a = 6")}, ${renderLatex("b = 8")} y cuyo ángulo comprendido es ${renderLatex("\\gamma = 110^\\circ")} (mayor que ${renderLatex("90^\\circ")}). ¿Qué relación existe entre la suma de áreas ${renderLatex("a^2 + b^2")} y el área ${renderLatex("c^2")}?`,
+        setup: () => {
+          state.pythA = 6; state.pythB = 8; state.pythGamma = 110; state.pythFill = 0;
+        },
+        options: [
+          renderLatex("a^2 + b^2 < c^2 \\text{ (el lado } c \\text{ supera a 10)}"),
+          renderLatex("a^2 + b^2 = c^2 \\text{ (el lado } c \\text{ mide 10)}"),
+          renderLatex("a^2 + b^2 > c^2 \\text{ (el lado } c \\text{ es menor que 10)}"),
+          "No es posible comparar las áreas sin conocer la altura."
+        ],
+        correctIndex: 0, // A
+        strategy: "Al abrir el ángulo γ por encima de 90°, el lado opuesto c se estira, haciendo que c² supere a a² + b².",
+        distractorNotes: [
+          "¡Correcto! En todo triángulo obtusángulo (γ > 90°), el cuadrado del lado mayor supera la suma de los otros dos: a² + b² < c².",
+          "Error: la igualdad a² + b² = c² solo se cumple exactamente cuando γ = 90°.",
+          "Confusión: a² + b² > c² corresponde a triángulos acutángulos (γ < 90°).",
+          "Falso: las áreas de los cuadrados sobre los lados siempre son comparables."
+        ]
+      },
+      {
+        id: "R6",
+        tab: "pythagoras",
+        topicTag: "Validación de Escuadra en Obra",
+        competency: "Argumentación",
+        statement: `Un maestro de obra marca un triángulo con lados de ${renderLatex("a = 6\\text{ m}")}, ${renderLatex("b = 8\\text{ m}")} y diagonal ${renderLatex("c = 9.5\\text{ m}")}, asegurando que la esquina quedó exactamente a escuadra (${renderLatex("90^\\circ")}). ¿Qué argumento refuta su afirmación?`,
+        setup: () => {
+          state.pythA = 6; state.pythB = 8; state.pythGamma = 84; state.pythFill = 0;
+        },
+        options: [
+          "Sí quedó a 90° porque 9.5 está muy cerca de 10.",
+          `No quedó a 90°: para que sea recto debe cumplirse ${renderLatex("6^2 + 8^2 = 100 = 10^2")}, pero ${renderLatex("9.5^2 = 90.25 < 100")} (ángulo agudo).`,
+          "No quedó a 90° porque la diagonal debería medir 6 + 8 = 14 m.",
+          "Sí quedó a 90° porque 6 y 8 son números pares."
+        ],
+        correctIndex: 1, // B
+        strategy: "Usa el recíproco de Pitágoras: si c² < a² + b², la esquina está cerrada (< 90°); si c² > a² + b², está abierta (> 90°).",
+        distractorNotes: [
+          "Error de rigor: en geometría, una diferencia en c² indica que el ángulo no es 90°.",
+          "¡Correcto! Como 90.25 < 100 (c² < a² + b²), el ángulo comprendido es menor que 90° (acutángulo).",
+          "Error: 14 m colapsaría el triángulo en una línea recta (desigualdad triangular).",
+          "Argumento irrelevante: la paridad de los lados no garantiza un ángulo recto."
+        ]
+      },
+
+      // --- PESTAÑA 3: ESCALAS k vs k^2 (3 retos) ---
+      {
+        id: "R7",
+        tab: "scales",
+        topicTag: "Costo de Pintura al Duplicar Lados",
+        competency: "Formulación y Ejecución",
+        statement: `Pintar un mural rectangular de ${renderLatex("4\\text{ m} \\times 3\\text{ m}")} cuesta 50.000 COP. Si se decide pintar un mural semejante duplicando tanto el largo como el ancho (${renderLatex("k = 2")}), ¿cuánto costará la pintura del nuevo mural?`,
+        setup: () => {
+          state.scaleShape = "rect"; state.scaleK = 2.0; state.showTess = true;
+        },
+        options: [
+          "100.000 COP (el doble)",
+          "150.000 COP (el triple)",
+          "200.000 COP (4 veces el costo original)",
+          "400.000 COP (8 veces el costo original)"
+        ],
+        correctIndex: 2, // C
+        strategy: "La pintura cubre ÁREA, no perímetro. Si las dimensiones se multiplican por k = 2, el área (y el costo) se multiplica por k² = 4.",
+        distractorNotes: [
+          "Trampa clásica Saber 11: duplicaste el costo como si la pintura dependiera del perímetro (k = 2).",
+          "Error: 3× no corresponde a k² = 2² = 4.",
+          "¡Correcto! Al duplicar lados (k = 2), el área se multiplica por k² = 4: 4 × 50.000 = 200.000 COP.",
+          "Confundiste factor de área (k² = 4) con factor de volumen (k³ = 8)."
+        ]
+      },
+      {
+        id: "R8",
+        tab: "scales",
+        topicTag: "Pizzas Circulares (Escala k = 3)",
+        competency: "Interpretación y Representación",
+        statement: `Una pizzería ofrece una pizza pequeña de radio ${renderLatex("r = 2\\text{ dm}")} y una pizza familiar cuyo radio es el triple (${renderLatex("k = 3")}). ¿Cuántas pizzas pequeñas equivalen en superficie (área) a una pizza familiar?`,
+        setup: () => {
+          state.scaleShape = "circle"; state.scaleK = 3.0; state.showTess = true;
+        },
+        options: [
+          "3 pizzas pequeñas",
+          "6 pizzas pequeñas",
+          "12 pizzas pequeñas",
+          "9 pizzas pequeñas (k² = 3² = 9)"
+        ],
+        correctIndex: 3, // D
+        strategy: "El área del círculo es π·r². Si el radio se triplica (3r), el área es π(3r)² = 9·πr².",
+        distractorNotes: [
+          "Error lineal: 3 es el factor de la circunferencia (borde), no del área.",
+          "Error: multiplicaste 3 × 2 en lugar de elevar 3².",
+          "Error aritmético.",
+          "¡Correcto! La razón de áreas es k² = 3² = 9 pizzas pequeñas."
+        ]
+      },
+      {
+        id: "R9",
+        tab: "scales",
+        topicTag: "Validación de Perímetro vs. Área",
+        competency: "Argumentación",
+        statement: `Al ampliar un terreno triangular por un factor de escala ${renderLatex("k = 3")}, un estudiante sostiene: "La malla necesaria para cercar el borde se triplica, y el césped necesario para cubrir el piso también se triplica". ¿Cuál es el diagnóstico correcto?`,
+        setup: () => {
+          state.scaleShape = "tri"; state.scaleK = 3.0; state.showTess = true;
+        },
+        options: [
+          "Es parcialmente correcta: la malla (perímetro) sí se triplica (×3), pero el césped (área) se multiplica por 9 (k² = 3²).",
+          "Es totalmente correcta porque ambas magnitudes son proporcionales a k.",
+          "Es totalmente falsa: la malla se multiplica por 9 y el césped se triplica.",
+          "Es parcialmente correcta: la malla se multiplica por 6 y el césped por 9."
+        ],
+        correctIndex: 0, // A
+        strategy: "Diferencia siempre magnitudes 1D (borde, malla, perímetro → ×k) de magnitudes 2D (piso, césped, pintura, área → ×k²).",
+        distractorNotes: [
+          "¡Correcto! El perímetro es lineal (×3), mientras que el área es cuadrática (×3² = ×9).",
+          "Falso: solo el perímetro es proporcional a k; el área es proporcional a k².",
+          "Invertiste la relación entre perímetro y área.",
+          "Error: el perímetro crece exactamente por k = 3, no por 6."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const state = {
+      activeTab: "thales", // 'thales' | 'pythagoras' | 'scales'
+
+      // Tab 1: Tales
+      sunAngle: 45,
+      towerH: 12,
+      postH: 2.0,
+      overlayTri: false,
+      hideH: false,
+
+      // Tab 2: Pitágoras
+      pythA: 3,
+      pythB: 4,
+      pythGamma: 90,
+      pythFill: 0,
+      draggingPyth: false,
+
+      // Tab 3: Escalas
+      scaleShape: "rect", // 'rect' | 'tri' | 'circle'
+      scaleK: 2.0,
+      showTess: false,
+
+      // Reto Tipo Saber 11
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+      compScores: { IR: 0, FE: 0, AR: 0 },
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelThales").classList.toggle("hidden", tabName !== "thales");
+      document.getElementById("panelPythagoras").classList.toggle("hidden", tabName !== "pythagoras");
+      document.getElementById("panelScales").classList.toggle("hidden", tabName !== "scales");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: SOMBRAS SOLARES Y TEOREMA DE TALES
+    // =========================================================================
+    function renderThalesTab() {
+      const { sunAngle, towerH: H, postH: h, overlayTri, hideH } = state;
+      const locked = state.resultLocked;
+      const hideTowerH = hideH || locked;
+
+      const rad = (sunAngle * Math.PI) / 180;
+      const tanA = Math.tan(rad);
+      const S = H / tanA;
+      const s = h / tanA;
+      const k = H / h;
+
+      document.getElementById("valSunAngle").textContent = `${sunAngle}°`;
+      document.getElementById("valTowerH").textContent = hideTowerH ? "? m" : `${fmtNum(H, 1)} m`;
+      document.getElementById("valPostH").textContent = `${fmtNum(h, 1)} m`;
+      document.getElementById("lblShadowS").textContent = fmtNum(S, 2);
+      document.getElementById("lblShadowSmall").textContent = fmtNum(s, 2);
+
+      document.getElementById("thalesRatioKatex").innerHTML = renderLatex(
+        hideTowerH
+          ? `k = \\frac{S}{s} = \\frac{${fmtNum(S, 2)}}{${fmtNum(s, 2)}} = ${fmtNum(k, 2)}`
+          : `k = \\frac{H}{h} = \\frac{S}{s} = ${fmtNum(k, 2)}`,
+        false
+      );
+
+      // Panel KaTeX
+      document.getElementById("thalesFormulaKatex").innerHTML = renderLatex(
+        `\\frac{H}{S} = \\frac{h}{s} \\implies \\frac{${hideTowerH ? "H" : fmtNum(H, 1)}}{${fmtNum(S, 2)}} = \\frac{${fmtNum(h, 1)}}{${fmtNum(s, 2)}}`,
+        true
+      );
+      document.getElementById("thalesSolveKatex").innerHTML = renderLatex(
+        hideTowerH
+          ? `H = \\frac{S \\cdot h}{s} = \\frac{${fmtNum(S, 2)} \\cdot ${fmtNum(h, 1)}}{${fmtNum(s, 2)}} = ?`
+          : `H = \\frac{S \\cdot h}{s} = \\frac{${fmtNum(S, 2)} \\cdot ${fmtNum(h, 1)}}{${fmtNum(s, 2)}} = ${fmtNum(H, 2)}\\text{ m}`,
+        true
+      );
+
+      drawThalesSvg(sunAngle, H, h, S, s, overlayTri, hideTowerH);
+    }
+
+    function drawThalesSvg(angleDeg, H, h, S, s, overlayTri, hideTowerH) {
+      const svg = document.getElementById("thalesSvg");
+      const W = 680, Hsvg = 340, groundY = 278;
+
+      // Escala vertical y horizontal adaptativa para que todo quepa limpio
+      const scaleY = 185 / 24; // 24 m -> 185 px
+      const bH = H * scaleY;
+      const pH = Math.max(22, h * scaleY * 2.2); // poste ligeramente ampliado visualmente si es muy pequeño, manteniendo proporción en sombra
+      const effScaleP = pH / h;
+
+      const bX = 110;
+      const bW = 46;
+      const maxSpx = 270;
+      const bShadowPx = Math.min(maxSpx, Math.max(45, bH / Math.tan((angleDeg * Math.PI) / 180)));
+      const pX = 480;
+      const pShadowPx = Math.min(140, Math.max(22, pH / Math.tan((angleDeg * Math.PI) / 180)));
+
+      // Posición visual del Sol arriba a la izquierda según ángulo
+      const sunX = 56;
+      const sunY = Math.max(36, 130 - (angleDeg - 20) * 1.7);
+
+      let out = `
+        <!-- Cielo suave y suelo -->
+        <rect x="0" y="0" width="${W}" height="${groundY}" fill="#f8fafc" />
+        <rect x="0" y="${groundY}" width="${W}" height="${Hsvg - groundY}" fill="#e2e8f0" />
+        <line x1="0" y1="${groundY}" x2="${W}" y2="${groundY}" stroke="#475569" stroke-width="2.5" />
+
+        <!-- Sol -->
+        <circle cx="${sunX}" cy="${sunY}" r="22" fill="#fbbf24" stroke="#d97706" stroke-width="2.5" />
+        <text x="${sunX}" y="${sunY + 4}" text-anchor="middle" fill="#78350f" font-size="11" font-weight="800">${angleDeg}°</text>
+
+        <!-- Edificio -->
+        <rect x="${bX - bW}" y="${groundY - bH}" width="${bW}" height="${bH}" fill="#1e3a8a" stroke="#0f172a" stroke-width="2" rx="3" />
+        <text x="${bX - bW - 10}" y="${groundY - bH / 2}" text-anchor="end" fill="#1e3a8a" font-size="12" font-weight="800">${hideTowerH ? "H = ?" : `H = ${fmtNum(H, 1)} m`}</text>
+
+        <!-- Sombra del Edificio -->
+        <line x1="${bX}" y1="${groundY}" x2="${bX + bShadowPx}" y2="${groundY}" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+        <text x="${bX + bShadowPx / 2}" y="${groundY + 22}" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="800">S = ${fmtNum(S, 1)} m</text>
+
+        <!-- Rayo solar del Edificio -->
+        <line x1="${bX}" y1="${groundY - bH}" x2="${bX + bShadowPx}" y2="${groundY}" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" />
+        <rect x="${bX}" y="${groundY - 12}" width="12" height="12" fill="none" stroke="#1e3a8a" stroke-width="1.5" />
+
+        <!-- Poste / Persona de referencia -->
+        <line x1="${pX}" y1="${groundY}" x2="${pX}" y2="${groundY - pH}" stroke="#4338ca" stroke-width="5" stroke-linecap="round" />
+        <circle cx="${pX}" cy="${groundY - pH - 5}" r="4.5" fill="#4338ca" />
+        <text x="${pX - 10}" y="${groundY - pH / 2}" text-anchor="end" fill="#312e81" font-size="11.5" font-weight="800">h = ${fmtNum(h, 1)} m</text>
+
+        <!-- Sombra del Poste -->
+        <line x1="${pX}" y1="${groundY}" x2="${pX + pShadowPx}" y2="${groundY}" stroke="#4f46e5" stroke-width="6" stroke-linecap="round" />
+        <text x="${pX + pShadowPx / 2}" y="${groundY + 22}" text-anchor="middle" fill="#4338ca" font-size="11.5" font-weight="800">s = ${fmtNum(s, 1)} m</text>
+
+        <!-- Rayo solar del Poste -->
+        <line x1="${pX}" y1="${groundY - pH}" x2="${pX + pShadowPx}" y2="${groundY}" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" />
+        <rect x="${pX}" y="${groundY - 10}" width="10" height="10" fill="none" stroke="#4338ca" stroke-width="1.5" />
+      `;
+
+      // Superposición de triángulos semejantes (Criterio AA)
+      if (overlayTri) {
+        const tipX = bX + bShadowPx;
+        const smallS = Math.min(bShadowPx * 0.85, bShadowPx * (h / H));
+        const smallH = Math.min(bH * 0.85, bH * (h / H));
+        out += `
+          <polygon points="${bX},${groundY} ${bX},${groundY - bH} ${tipX},${groundY}" fill="#2563eb" fill-opacity="0.12" stroke="#2563eb" stroke-width="1.8" />
+          <polygon points="${tipX - smallS},${groundY} ${tipX - smallS},${groundY - smallH} ${tipX},${groundY}" fill="#10b981" fill-opacity="0.32" stroke="#059669" stroke-width="2.2" />
+          <text x="${tipX - 24}" y="${groundY - 8}" text-anchor="end" fill="#065f46" font-size="10.5" font-weight="800">θ = ${angleDeg}°</text>
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 2: PITÁGORAS DINÁMICO Y DEMOSTRACIÓN VISUAL
+    // =========================================================================
+    function renderPythagorasTab() {
+      const a = state.pythA, b = state.pythB, gamma = state.pythGamma, fillPct = state.pythFill;
+      const locked = state.resultLocked;
+      const isRight = gamma === 90;
+      const isAcute = gamma < 90;
+
+      const rad = (gamma * Math.PI) / 180;
+      const a2 = a * a, b2 = b * b;
+      const sumAB = a2 + b2;
+      const c2 = a2 + b2 - 2 * a * b * Math.cos(rad);
+      const c = Math.sqrt(Math.max(0.01, c2));
+
+      document.getElementById("valPythA").textContent = a;
+      document.getElementById("valPythB").textContent = b;
+      document.getElementById("valPythGamma").textContent = `${gamma}°`;
+      document.getElementById("valPythFill").textContent = `${fillPct}%`;
+
+      // Habilitar/deshabilitar deslizador de llenado según 90°
+      const fillBox = document.getElementById("pythFillBox");
+      const fillSlider = document.getElementById("sliderPythFill");
+      fillSlider.disabled = !isRight;
+      fillBox.classList.toggle("opacity-50", !isRight);
+
+      // Badge y alerta de clasificación
+      const badge = document.getElementById("pythTypeBadge");
+      const alertEl = document.getElementById("pythClassAlert");
+
+      if (locked) {
+        badge.textContent = "🔒 Clasificación oculta";
+        badge.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-amber-100 text-amber-900 border-amber-300 shrink-0";
+        alertEl.className = "rounded-xl p-3.5 text-xs font-semibold border bg-amber-50 border-amber-300 text-amber-950";
+        alertEl.textContent = "Responde el Reto Tipo Saber para revelar la comparación exacta de áreas.";
+      } else if (isRight) {
+        badge.textContent = "✓ Triángulo Rectángulo (90°)";
+        badge.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-emerald-100 text-emerald-900 border-emerald-300 shrink-0";
+        alertEl.className = "rounded-xl p-3.5 text-xs font-semibold border bg-emerald-50 border-emerald-300 text-emerald-950";
+        alertEl.innerHTML = "<strong>¡Pitágoras Exacto!</strong> Con γ = 90° se cumple exactamente a² + b² = c². Usa el deslizador de llenado arriba.";
+      } else if (isAcute) {
+        badge.textContent = `Acutángulo (${gamma}° < 90°)`;
+        badge.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-amber-100 text-amber-900 border-amber-300 shrink-0";
+        alertEl.className = "rounded-xl p-3.5 text-xs font-semibold border bg-amber-50 border-amber-300 text-amber-950";
+        alertEl.innerHTML = `<strong>Triángulo Acutángulo:</strong> Al cerrar γ por debajo de 90°, el lado c se encoge y resulta <strong>a² + b² &gt; c²</strong>.`;
+      } else {
+        badge.textContent = `Obtusángulo (${gamma}° > 90°)`;
+        badge.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-rose-100 text-rose-900 border-rose-300 shrink-0";
+        alertEl.className = "rounded-xl p-3.5 text-xs font-semibold border bg-rose-50 border-rose-300 text-rose-950";
+        alertEl.innerHTML = `<strong>Triángulo Obtusángulo:</strong> Al abrir γ por encima de 90°, el lado c se estira y resulta <strong>a² + b² &lt; c²</strong>.`;
+      }
+
+      // Panel KaTeX
+      if (locked) {
+        document.getElementById("pythCompareKatex").innerHTML = renderLatex(`a^2 + b^2 = ${a2} + ${b2} = ${sumAB} \\quad \\text{vs.} \\quad c^2 = ?`, true);
+        document.getElementById("pythCalcKatex").innerHTML = renderLatex("c = ?", false);
+      } else if (isRight) {
+        document.getElementById("pythCompareKatex").innerHTML = renderLatex(`a^2 + b^2 = ${a}^2 + ${b}^2 = ${a2} + ${b2} = ${sumAB} = c^2`, true);
+        document.getElementById("pythCalcKatex").innerHTML = renderLatex(`c = \\sqrt{a^2 + b^2} = \\sqrt{${sumAB}} = ${fmtNum(c, 2)}`, false);
+      } else {
+        const sym = isAcute ? ">" : "<";
+        document.getElementById("pythCompareKatex").innerHTML = renderLatex(`a^2 + b^2 = ${sumAB} \\; ${sym} \\; ${fmtNum(c2, 2)} = c^2`, true);
+        document.getElementById("pythCalcKatex").innerHTML = renderLatex(`c^2 = a^2 + b^2 - 2ab\\cos(${gamma}^\\circ) = ${fmtNum(c2, 2)} \\implies c = ${fmtNum(c, 2)}`, false);
+      }
+
+      drawPythagorasSvg(a, b, gamma, c, a2, b2, c2, fillPct, locked);
+    }
+
+    function drawPythagorasSvg(a, b, gamma, c, a2, b2, c2, fillPct, locked) {
+      const svg = document.getElementById("pythSvg");
+      const rad = (gamma * Math.PI) / 180;
+      const isRight = gamma === 90;
+
+      // Escala dinámica para que los 3 cuadrados quepan en 680x380
+      const maxSpan = Math.max(a + b, c * 1.45, 10);
+      const scale = Math.min(18, 165 / maxSpan);
+
+      // Vértice C (ángulo gamma) en (Cx, Cy), B a la derecha sobre la horizontal, A arriba según gamma
+      const Cx = 285, Cy = 240;
+      const Bx = Cx + b * scale, By = Cy;
+      const Ax = Cx + a * Math.cos(rad) * scale;
+      const Ay = Cy - a * Math.sin(rad) * scale;
+
+      // Helper para construir el cuadrado exterior sobre el segmento P1 -> P2
+      const buildSquare = (x1, y1, x2, y2, dir) => {
+        const dx = x2 - x1, dy = y2 - y1;
+        // Vector perpendicular exterior
+        const nx = dir * (-dy), ny = dir * dx;
+        const x3 = x2 + nx, y3 = y2 + ny;
+        const x4 = x1 + nx, y4 = y1 + ny;
+        return {
+          pts: `${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${x3.toFixed(1)},${y3.toFixed(1)} ${x4.toFixed(1)},${y4.toFixed(1)}`,
+          cx: (x1 + x2 + x3 + x4) / 4,
+          cy: (y1 + y2 + y3 + y4) / 4
+        };
+      };
+
+      const sqB = buildSquare(Cx, Cy, Bx, By, 1);   // debajo de CB
+      const sqA = buildSquare(Ax, Ay, Cx, Cy, 1);   // izquierda de CA
+      const sqC = buildSquare(Bx, By, Ax, Ay, 1);   // exterior de AB
+
+      const cStroke = isRight ? "#059669" : (gamma < 90 ? "#d97706" : "#e11d48");
+      const cFill = isRight ? "#d1fae5" : (gamma < 90 ? "#fef3c7" : "#ffe4e6");
+
+      let out = `
+        <!-- Cuadrado sobre b -->
+        <polygon points="${sqB.pts}" fill="#e0e7ff" stroke="#4338ca" stroke-width="2" />
+        <text x="${sqB.cx.toFixed(1)}" y="${(sqB.cy + 4).toFixed(1)}" text-anchor="middle" fill="#312e81" font-size="11.5" font-weight="800">b² = ${b2}</text>
+
+        <!-- Cuadrado sobre a -->
+        <polygon points="${sqA.pts}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" />
+        <text x="${sqA.cx.toFixed(1)}" y="${(sqA.cy + 4).toFixed(1)}" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="800">a² = ${a2}</text>
+
+        <!-- Cuadrado sobre c -->
+        <polygon points="${sqC.pts}" fill="${cFill}" stroke="${cStroke}" stroke-width="2.2" />
+        <text x="${sqC.cx.toFixed(1)}" y="${(sqC.cy + 4).toFixed(1)}" text-anchor="middle" fill="${cStroke}" font-size="12" font-weight="800">
+          ${locked ? "c² = ?" : `c² = ${fmtNum(c2, 1)}`}
+        </text>
+
+        <!-- Triángulo ABC -->
+        <polygon points="${Ax.toFixed(1)},${Ay.toFixed(1)} ${Cx},${Cy} ${Bx.toFixed(1)},${By}" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" />
+        <text x="${Cx + 14}" y="${Cy - 10}" fill="#b45309" font-size="11" font-weight="800">γ=${gamma}°</text>
+
+        <!-- Vértice arrastrable A -->
+        <circle id="pythVertexA" cx="${Ax.toFixed(1)}" cy="${Ay.toFixed(1)}" r="8.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2.2" class="cursor-grab active:cursor-grabbing" />
+        <text x="${Ax.toFixed(1)}" y="${(Ay - 14).toFixed(1)}" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="800">A (Arrastra)</text>
+      `;
+
+      // Barra comparativa de llenado de áreas a la derecha (cuando gamma = 90°)
+      if (isRight && !locked) {
+        const bx = 525, by = 60, bw = 128, bh = 210;
+        const fracA = a2 / (a2 + b2);
+        const hA = bh * fracA;
+        const hB = bh - hA;
+        const fillH = (fillPct / 100) * bh;
+        const drawA = Math.min(fillH, hA);
+        const drawB = Math.max(0, fillH - hA);
+
+        out += `
+          <rect x="${bx - 12}" y="26" width="${bw + 24}" height="288" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="${bx + bw / 2}" y="46" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">Llenado de c² (${a2 + b2} u²)</text>
+          <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#ffffff" stroke="#059669" stroke-width="2" />
+          <rect x="${bx + 2}" y="${by + bh - drawA}" width="${bw - 4}" height="${drawA}" fill="#3b82f6" fill-opacity="0.85" />
+          <rect x="${bx + 2}" y="${by + bh - drawA - drawB}" width="${bw - 4}" height="${drawB}" fill="#6366f1" fill-opacity="0.85" />
+          <text x="${bx + bw / 2}" y="${by + bh + 22}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">
+            ${fillPct === 100 ? "✓ 100% Exacto" : `${fillPct}% llenado`}
+          </text>
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function initPythDragging() {
+      const svg = document.getElementById("pythSvg");
+      const Cx = 285, Cy = 240;
+
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.id === "pythVertexA") {
+          state.draggingPyth = true;
+          svg.setPointerCapture(e.pointerId);
+        }
+      });
+
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.draggingPyth) return;
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((e.clientX - rect.left) / rect.width) * 680;
+        const svgY = ((e.clientY - rect.top) / rect.height) * 380;
+        const dx = svgX - Cx;
+        const dy = Cy - svgY;
+        let deg = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+        deg = Math.max(50, Math.min(130, deg));
+        state.pythGamma = deg;
+        document.getElementById("sliderPythGamma").value = deg;
+        if (deg !== 90) completeMission("pythagoras", 0);
+        renderPythagorasTab();
+      });
+
+      svg.addEventListener("pointerup", () => { state.draggingPyth = false; });
+      svg.addEventListener("pointercancel", () => { state.draggingPyth = false; });
+    }
+
+    // =========================================================================
+    // TAB 3: ESCALAS: PERÍMETRO (k) VS. ÁREA (k²)
+    // =========================================================================
+    function renderScalesTab() {
+      const { scaleShape: shape, scaleK: k, showTess } = state;
+      const locked = state.resultLocked;
+
+      document.getElementById("scaleFactorBadge").textContent = `k = ${k.toFixed(1)}`;
+      document.getElementById("valScaleK").textContent = k.toFixed(1);
+
+      document.querySelectorAll(".shape-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-shape") === shape;
+        btn.className = isCurr
+          ? "shape-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+          : "shape-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      let p0 = 14, a0 = 12, unitP = "m", unitA = "m²";
+      if (shape === "rect") { p0 = 14; a0 = 12; }
+      else if (shape === "tri") { p0 = 12; a0 = 6; }
+      else { p0 = 4 * Math.PI; a0 = 4 * Math.PI; }
+
+      const k2 = k * k;
+      const pNew = p0 * k;
+      const aNew = a0 * k2;
+
+      document.getElementById("scaleCopiesPill").textContent = locked
+        ? "Copias internas: ?"
+        : `Caben ${fmtNum(k2, 2)} copias originales (k² = ${fmtNum(k2, 2)})`;
+
+      // KaTeX
+      if (locked) {
+        document.getElementById("scalePerimKatex").innerHTML = renderLatex("P_{\\text{nuevo}} = k \\cdot P_0 = ?", false);
+        document.getElementById("scaleAreaKatex").innerHTML = renderLatex("A_{\\text{nuevo}} = k^2 \\cdot A_0 = ?", false);
+      } else {
+        document.getElementById("scalePerimKatex").innerHTML = renderLatex(
+          `P_{\\text{nuevo}} = ${fmtNum(k, 1)} \\cdot ${fmtNum(p0, 2)} = ${fmtNum(pNew, 2)}\\text{ ${unitP}}`,
+          false
+        );
+        document.getElementById("scaleAreaKatex").innerHTML = renderLatex(
+          `A_{\\text{nuevo}} = ${fmtNum(k, 1)}^2 \\cdot ${fmtNum(a0, 2)} = ${fmtNum(k2, 2)} \\cdot ${fmtNum(a0, 2)} = ${fmtNum(aNew, 2)}\\text{ ${unitA}}`,
+          false
+        );
+      }
+
+      // Barras proporcionales (máx referencia 12.25x para k=3.5)
+      document.getElementById("barPerimLabel").textContent = `${fmtNum(k, 1)}×`;
+      document.getElementById("barAreaLabel").textContent = locked ? "?" : `${fmtNum(k2, 2)}×`;
+      document.getElementById("barPerimFill").style.width = `${Math.min(100, (k / 12.5) * 100)}%`;
+      document.getElementById("barAreaFill").style.width = locked ? "0%" : `${Math.min(100, (k2 / 12.5) * 100)}%`;
+
+      drawScalesSvg(shape, k, showTess, locked);
+    }
+
+    function drawScalesSvg(shape, k, showTess, locked) {
+      const svg = document.getElementById("scalesSvg");
+      let out = `
+        <line x1="230" y1="24" x2="230" y2="316" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="5 4" />
+        <text x="115" y="34" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="800">Original (Escala 1)</text>
+        <text x="455" y="34" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="800">Escalada (Factor k = ${k.toFixed(1)})</text>
+      `;
+
+      const unit = 20; // 1 m -> 20 px
+
+      if (shape === "rect") {
+        const w0 = 4 * unit, h0 = 3 * unit;
+        const x0 = 115 - w0 / 2, y0 = 175 - h0 / 2;
+        const w1 = w0 * k, h1 = h0 * k;
+        const x1 = 455 - w1 / 2, y1 = 175 - h1 / 2;
+
+        out += `
+          <rect x="${x0}" y="${y0}" width="${w0}" height="${h0}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2" rx="3" />
+          <text x="115" y="${y0 + h0 + 20}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">4 m × 3 m (A = 12 m²)</text>
+
+          <rect x="${x1}" y="${y1}" width="${w1}" height="${h1}" fill="#d1fae5" stroke="#059669" stroke-width="2.4" rx="3" />
+        `;
+
+        if (showTess && !locked) {
+          const steps = Math.floor(k);
+          for (let i = 1; i < k; i++) {
+            out += `<line x1="${x1 + i * w0}" y1="${y1}" x2="${x1 + i * w0}" y2="${y1 + h1}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3" />`;
+            out += `<line x1="${x1}" y1="${y1 + i * h0}" x2="${x1 + w1}" y2="${y1 + i * h0}" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3" />`;
+          }
+        }
+        out += `<text x="455" y="${Math.min(325, y1 + h1 + 20)}" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">${locked ? "Área = ?" : `${fmtNum(4 * k, 1)} m × ${fmtNum(3 * k, 1)} m (A = ${fmtNum(12 * k * k, 1)} m²)`}</text>`;
+      } else if (shape === "tri") {
+        const w0 = 4 * unit, h0 = 3 * unit;
+        const x0 = 115 - w0 / 2, y0 = 175 + h0 / 2;
+        const w1 = w0 * k, h1 = h0 * k;
+        const x1 = 455 - w1 / 2, y1 = 175 + h1 / 2;
+
+        out += `
+          <polygon points="${x0},${y0} ${x0 + w0},${y0} ${x0},${y0 - h0}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2" />
+          <text x="115" y="${y0 + 20}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">Base 4 m, Alt 3 m (A = 6 m²)</text>
+
+          <polygon points="${x1},${y1} ${x1 + w1},${y1} ${x1},${y1 - h1}" fill="#d1fae5" stroke="#059669" stroke-width="2.4" />
+        `;
+
+        if (showTess && !locked && (k === 2 || k === 3)) {
+          const n = k;
+          for (let i = 1; i < n; i++) {
+            const frac = i / n;
+            // Horizontales, verticales e inclinadas paralelas a la hipotenusa
+            out += `<line x1="${x1}" y1="${y1 - frac * h1}" x2="${x1 + (1 - frac) * w1}" y2="${y1 - frac * h1}" stroke="#059669" stroke-width="1.4" stroke-dasharray="4 3" />`;
+            out += `<line x1="${x1 + frac * w1}" y1="${y1}" x2="${x1 + frac * w1}" y2="${y1 - (1 - frac) * h1}" stroke="#059669" stroke-width="1.4" stroke-dasharray="4 3" />`;
+            out += `<line x1="${x1}" y1="${y1 - frac * h1}" x2="${x1 + frac * w1}" y2="${y1}" stroke="#059669" stroke-width="1.4" stroke-dasharray="4 3" />`;
+          }
+        }
+        out += `<text x="455" y="${Math.min(325, y1 + 20)}" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">${locked ? "Área = ?" : `A = ${fmtNum(6 * k * k, 1)} m² (${fmtNum(k * k, 2)} copias)`}</text>`;
+      } else {
+        const r0 = 32;
+        const r1 = Math.min(115, r0 * k);
+        out += `
+          <circle cx="115" cy="175" r="${r0}" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2" />
+          <line x1="115" y1="175" x2="${115 + r0}" y2="175" stroke="#1e3a8a" stroke-width="1.8" />
+          <text x="115" y="232" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">r = 2 m (A = 4π m²)</text>
+
+          <circle cx="455" cy="175" r="${r1}" fill="#d1fae5" stroke="#059669" stroke-width="2.4" />
+          <line x1="455" y1="175" x2="${455 + r1}" y2="175" stroke="#065f46" stroke-width="1.8" />
+        `;
+        if (showTess && !locked) {
+          for (let i = 1; i < k; i++) {
+            out += `<circle cx="455" cy="175" r="${Math.min(115, r0 * i)}" fill="none" stroke="#059669" stroke-width="1.4" stroke-dasharray="4 3" />`;
+          }
+          out += `<text x="455" y="168" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">Equivale a ${fmtNum(k * k, 2)} discos</text>`;
+        }
+        out += `<text x="455" y="316" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">${locked ? "Área = ?" : `r = ${fmtNum(2 * k, 1)} m (A = ${fmtNum(4 * k * k, 1)}π m²)`}</text>`;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER 11 ARTICULADO (BLOQUEO + COMPETENCIAS ICFES)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Salir del Reto";
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+
+      const compStyle = COMP_STYLES[q.competency];
+      const compBadge = document.getElementById("saberCompetencyBadge");
+      compBadge.textContent = `Competencia ICFES: ${q.competency}`;
+      compBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg border ${compStyle.cls}`;
+
+      document.getElementById("saberLockBadge").textContent = "🔒 Incógnita oculta hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").innerHTML = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) {
+            state.saberScore += 1;
+            state.compScores[compStyle.code] += 1;
+          }
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore} / ${state.saberTotal}`;
+          document.getElementById("headerCompMini").textContent = `IR: ${state.compScores.IR} · FE: ${state.compScores.FE} · AR: ${state.compScores.AR}`;
+
+          state.resultLocked = false;
+          state.hideH = false;
+          document.getElementById("chkHideH").checked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Demostración desbloqueada en el simulador";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2 bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2 bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `
+            <div><strong>${isCorrect ? "¡Excelente!" : "Analicemos tu elección:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}</div>
+            <div class="bg-white/80 rounded-lg p-2.5 border border-slate-200 text-slate-800">
+              <strong class="text-blue-900">🎯 Estrategia Saber 11:</strong> ${escapeHtml(q.strategy)}
+            </div>
+          `;
+
+          addLogEntry(q.id, q.competency, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto", `${state.saberScore}/${state.saberTotal}`);
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function exitSaberMode() {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Nuevo Reto Tipo Saber";
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(retoId, competency, userAns, correctAns, status, scoreStr) {
+      const dateStr = new Date().toLocaleString("es-CO", { hour12: false });
+      state.logEntries.push({ dateStr, retoId, competency, userAns, correctAns, status, scoreStr });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 text-center text-slate-400">
+              Resuelve un <strong>Reto Tipo Saber</strong> para registrar tu desempeño por competencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.retoId)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.competency)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.userAns)} (Clave: ${escapeHtml(r.correctAns)})</td>
+          <td class="py-2 px-4 font-bold ${r.status === 'Correcto' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.status)}</td>
+          <td class="py-2 px-4 font-mono font-bold text-slate-800">${escapeHtml(r.scoreStr)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = ["Fecha,Reto,Competencia_ICFES,Respuesta_Estudiante,Respuesta_Correcta,Estado,Puntaje_Acumulado"];
+      state.logEntries.forEach(r => {
+        const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+        lines.push([esc(r.dateStr), esc(r.retoId), esc(r.competency), esc(r.userAns), esc(r.correctAns), esc(r.status), esc(r.scoreStr)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_geometria_modulo1.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_geometria_modulo1.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderSunAngle").value = state.sunAngle;
+      document.getElementById("sliderTowerH").value = state.towerH;
+      document.getElementById("sliderPostH").value = state.postH;
+      document.getElementById("chkOverlayTri").checked = state.overlayTri;
+      document.getElementById("chkHideH").checked = state.hideH;
+
+      document.getElementById("sliderPythA").value = state.pythA;
+      document.getElementById("sliderPythB").value = state.pythB;
+      document.getElementById("sliderPythGamma").value = state.pythGamma;
+      document.getElementById("sliderPythFill").value = state.pythFill;
+
+      document.getElementById("sliderScaleK").value = state.scaleK;
+      document.getElementById("chkShowTessellation").checked = state.showTess;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "thales") renderThalesTab();
+      if (state.activeTab === "pythagoras") renderPythagorasTab();
+      if (state.activeTab === "scales") renderScalesTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners (con auto-verificación de misiones y pulsos)
+    document.getElementById("sliderSunAngle").addEventListener("input", (e) => {
+      state.sunAngle = Number(e.target.value);
+      triggerPulse("thalesVarBox", "pulse-var");
+      completeMission("thales", 0);
+      renderThalesTab();
+    });
+    document.getElementById("sliderTowerH").addEventListener("input", (e) => {
+      state.towerH = Number(e.target.value);
+      triggerPulse("thalesInvBox", "pulse-inv");
+      completeMission("thales", 2);
+      renderThalesTab();
+    });
+    document.getElementById("sliderPostH").addEventListener("input", (e) => {
+      state.postH = Number(e.target.value);
+      triggerPulse("thalesInvBox", "pulse-inv");
+      renderThalesTab();
+    });
+    document.getElementById("chkOverlayTri").addEventListener("change", (e) => {
+      state.overlayTri = e.target.checked;
+      if (state.overlayTri) completeMission("thales", 1);
+      renderThalesTab();
+    });
+    document.getElementById("chkHideH").addEventListener("change", (e) => {
+      state.hideH = e.target.checked;
+      renderThalesTab();
+    });
+    document.getElementById("btnResetThales").addEventListener("click", () => {
+      state.sunAngle = 45; state.towerH = 12; state.postH = 2.0; state.overlayTri = false; state.hideH = false;
+      syncAllSliders(); renderThalesTab();
+    });
+
+    // Tab 2 Listeners
+    document.getElementById("sliderPythA").addEventListener("input", (e) => { state.pythA = Number(e.target.value); renderPythagorasTab(); });
+    document.getElementById("sliderPythB").addEventListener("input", (e) => { state.pythB = Number(e.target.value); renderPythagorasTab(); });
+    document.getElementById("sliderPythGamma").addEventListener("input", (e) => {
+      state.pythGamma = Number(e.target.value);
+      if (state.pythGamma !== 90) completeMission("pythagoras", 0);
+      renderPythagorasTab();
+    });
+    document.getElementById("btnFix90").addEventListener("click", () => {
+      state.pythGamma = 90;
+      document.getElementById("sliderPythGamma").value = 90;
+      renderPythagorasTab();
+    });
+    document.getElementById("sliderPythFill").addEventListener("input", (e) => {
+      state.pythFill = Number(e.target.value);
+      if (state.pythGamma === 90 && state.pythFill === 100) completeMission("pythagoras", 1);
+      renderPythagorasTab();
+    });
+    document.querySelectorAll(".terna-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [a, b] = btn.getAttribute("data-terna").split(",").map(Number);
+        state.pythA = a; state.pythB = b; state.pythGamma = 90;
+        syncAllSliders();
+        completeMission("pythagoras", 2);
+        renderPythagorasTab();
+      });
+    });
+
+    // Tab 3 Listeners
+    document.querySelectorAll(".shape-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.scaleShape = btn.getAttribute("data-shape");
+        if (state.scaleShape !== "rect" && state.scaleK === 3.0) completeMission("scales", 2);
+        renderScalesTab();
+      });
+    });
+    document.getElementById("sliderScaleK").addEventListener("input", (e) => {
+      state.scaleK = Number(e.target.value);
+      triggerPulse("scaleAreaBox", "pulse-inv");
+      if (state.scaleK === 2.0) completeMission("scales", 0);
+      if (state.scaleShape !== "rect" && state.scaleK === 3.0) completeMission("scales", 2);
+      renderScalesTab();
+    });
+    document.querySelectorAll(".quick-k-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.scaleK = Number(btn.getAttribute("data-quickk"));
+        document.getElementById("sliderScaleK").value = state.scaleK;
+        if (state.scaleK === 2.0) completeMission("scales", 0);
+        if (state.scaleShape !== "rect" && state.scaleK === 3.0) completeMission("scales", 2);
+        renderScalesTab();
+      });
+    });
+    document.getElementById("chkShowTessellation").addEventListener("change", (e) => {
+      state.showTess = e.target.checked;
+      if (state.showTess) completeMission("scales", 1);
+      renderScalesTab();
+    });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnToggleSaber").addEventListener("click", () => {
+      if (state.saberActive) exitSaberMode();
+      else loadSaberChallenge(state.saberIdx);
+    });
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnExitSaber").addEventListener("click", exitSaberMode);
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      renderMissionPanel("thales");
+      renderMissionPanel("pythagoras");
+      renderMissionPanel("scales");
+      initPythDragging();
+      syncAllSliders();
+      switchTab("thales");
+    });
+  </script>
+</body>
+</html>

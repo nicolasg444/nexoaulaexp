@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Estadística - Módulo 1: Constructor Dinámico de Gráficos y Tablas de Frecuencia</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- KaTeX para renderizado matemático -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              900: '#1e3a8a',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Tooltip flotante global para gráficos -->
+  <div id="chartTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-lg px-3 py-2 shadow-xl border border-slate-700 backdrop-blur-sm transition-opacity duration-75 max-w-xs">
+  </div>
+
+  <!-- Notificación toast sin alert() -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- Encabezado Institucional -->
+  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-700 text-white shadow-md border-b border-blue-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="bg-white/15 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <svg class="w-7 h-7 text-blue-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M9 17V9m4 8V5m4 12v-4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Bachillerato · Grados 7° y 8°
+              </span>
+              <span class="text-xs text-blue-200">Módulo 1</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Estadística: Constructor Dinámico de Gráficos y Tablas de Frecuencia
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Frecuencias Absolutas, Relativas, Acumuladas y Representación Visual
+            </p>
+          </div>
+        </div>
+
+        <!-- Selector rápido de escenarios -->
+        <div class="bg-blue-950/50 p-2.5 rounded-xl border border-blue-400/20 flex flex-col sm:flex-row sm:items-center gap-2">
+          <label for="scenarioSelect" class="text-xs font-semibold text-blue-100 whitespace-nowrap">
+            Escenario de práctica:
+          </label>
+          <select id="scenarioSelect" class="bg-white text-slate-800 text-xs sm:text-sm font-medium rounded-lg px-3 py-2 border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer">
+            <option value="transporte_tiempo">1. Tiempos de ruta escolar (min) [Agrupado]</option>
+            <option value="goles_partido">2. Goles por jornada (25 partidos) [No Agrupado]</option>
+            <option value="medio_transporte">3. Transporte utilizado (32 est.) [Cualitativo]</option>
+            <option value="generador_personalizado">4. Generador Aleatorio Personalizado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Zona Superior: Panel Izquierdo (Controles) + Panel Central (Visualización) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- PANEL IZQUIERDO: Entrada de datos y configuración (4 columnas en escritorio) -->
+      <section class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            1. Datos y Parámetros
+          </h2>
+          <button id="btnClearData" type="button" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition">
+            Limpiar todo
+          </button>
+        </div>
+
+        <!-- Tipo de variable -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+            Tipo de variable estadística
+          </label>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+            <button id="btnTypeQuant" type="button" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow-sm">
+              Cuantitativa (Numérica)
+            </button>
+            <button id="btnTypeQual" type="button" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+              Cualitativa (Categorías)
+            </button>
+          </div>
+        </div>
+
+        <!-- SELECTOR EXPLÍCITO: DATOS NO AGRUPADOS VS AGRUPADOS -->
+        <div id="groupingModeContainer" class="space-y-2">
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Organización de la tabla y gráficos
+          </label>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-blue-50/80 border border-blue-200/80 rounded-xl">
+            <button id="btnModeUngrouped" type="button" class="py-2 px-2.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 leading-tight">
+              Datos No Agrupados<br><span class="text-[10px] font-normal opacity-80">(Valores Puntuales)</span>
+            </button>
+            <button id="btnModeGrouped" type="button" class="py-2 px-2.5 rounded-lg text-xs font-semibold transition bg-blue-700 text-white shadow-sm leading-tight">
+              Datos Agrupados<br><span class="text-[10px] font-normal opacity-90">(Intervalos de Clase)</span>
+            </button>
+          </div>
+
+          <!-- Sugerencia pedagógica si hay demasiados valores únicos en modo No Agrupado -->
+          <div id="tooManyUniqueAlert" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-2">
+            <div class="flex items-start gap-2">
+              <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p>
+                Tienes <strong id="uniqueValuesCountText">0</strong> valores distintos. Con tantos valores puntuales, la tabla se vuelve muy extensa.
+              </p>
+            </div>
+            <button id="btnSwitchToGroupedQuick" type="button" class="w-full py-1.5 px-3 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg text-xs transition shadow-sm">
+              Agrupar en intervalos de clase ahora
+            </button>
+          </div>
+        </div>
+
+        <!-- GENERADOR PERSONALIZABLE DE MUESTRAS -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-900 uppercase tracking-wide flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              Generador de Muestra ($N$)
+            </span>
+            <span class="text-[11px] text-slate-500 font-medium">10 a 500 datos</span>
+          </div>
+
+          <!-- Cantidad N: Slider + Input numérico -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="genNInput" class="text-xs font-semibold text-slate-700">Cantidad de datos ($N$):</label>
+              <input id="genNInput" type="number" min="10" max="500" value="40" class="w-20 text-right text-xs font-bold text-blue-900 bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <input id="genNSlider" type="range" min="10" max="500" step="5" value="40" class="w-full accent-blue-600 cursor-pointer" />
+            <!-- Botones rápidos de tamaño N -->
+            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+              <button type="button" data-n="20" class="quick-n-btn py-1 text-[11px] font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">N=20</button>
+              <button type="button" data-n="40" class="quick-n-btn py-1 text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-300 rounded-lg transition">N=40</button>
+              <button type="button" data-n="100" class="quick-n-btn py-1 text-[11px] font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">N=100</button>
+              <button type="button" data-n="250" class="quick-n-btn py-1 text-[11px] font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition">N=250</button>
+            </div>
+          </div>
+
+          <!-- Opciones de distribución cuantitativa -->
+          <div id="genQuantOptions" class="space-y-2.5 pt-1">
+            <div>
+              <label for="genDistSelect" class="block text-xs font-semibold text-slate-700 mb-1">Forma de la distribución:</label>
+              <select id="genDistSelect" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="normal">Simétrica (Forma de campana / Normal)</option>
+                <option value="skew_right">Sesgada a la derecha (Ej. tiempos de espera)</option>
+                <option value="skew_left">Sesgada a la izquierda (Ej. notas altas)</option>
+                <option value="uniform">Uniforme (Todos los valores igual probables)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="genMinInput" class="block text-[11px] font-medium text-slate-600 mb-0.5">Mínimo</label>
+                <input id="genMinInput" type="number" value="10" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label for="genMaxInput" class="block text-[11px] font-medium text-slate-600 mb-0.5">Máximo</label>
+                <input id="genMaxInput" type="number" value="60" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label for="genDecimalsSelect" class="block text-[11px] font-medium text-slate-600 mb-0.5">Tipo dato</label>
+                <select id="genDecimalsSelect" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="0">Enteros</option>
+                  <option value="1">1 Decimal</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Opciones de generación cualitativa -->
+          <div id="genQualOptions" class="hidden space-y-2 pt-1">
+            <label for="genQualCategories" class="block text-xs font-semibold text-slate-700">Categorías a sortear (separadas por coma):</label>
+            <input id="genQualCategories" type="text" value="Ruta escolar, Transporte público, Caminando, Bicicleta, Particular" class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <button id="btnGenerateSample" type="button" class="w-full bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold py-2 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Generar Nueva Muestra Aleatoria
+          </button>
+        </div>
+
+        <!-- Ingreso rápido individual -->
+        <div>
+          <label for="quickInput" class="block text-xs font-semibold text-slate-600 mb-1.5">
+            Agregar un dato individual
+          </label>
+          <div class="flex gap-2">
+            <input id="quickInput" type="text" placeholder="Ej. 24 o Bicicleta" class="w-full text-sm rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+            <button id="btnAddQuick" type="button" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-3.5 py-2 rounded-xl transition shrink-0 shadow-sm">
+              + Agregar
+            </button>
+          </div>
+        </div>
+
+        <!-- Área de texto editable de datos -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="rawDataInput" class="text-xs font-semibold text-slate-600">
+              Datos brutos (edita o pega desde Excel)
+            </label>
+            <span id="validCountBadge" class="text-xs font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md border border-blue-200">
+              N = 0
+            </span>
+          </div>
+          <textarea id="rawDataInput" rows="3" class="w-full text-xs font-mono bg-slate-50 rounded-xl border border-slate-300 p-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" placeholder="Escribe o pega tus datos aquí..."></textarea>
+          <p id="inputHelperText" class="text-[11px] text-slate-500 mt-1">
+            Acepta datos separados por comas, espacios, tabulaciones o saltos de línea.
+          </p>
+        </div>
+
+        <!-- Controles específicos para MODO DATOS AGRUPADOS -->
+        <div id="groupedIntervalControls" class="space-y-3 pt-3 border-t border-slate-100">
+          <div class="bg-blue-50/60 p-3.5 rounded-xl border border-blue-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="sliderIntervals" class="text-xs font-bold text-slate-800">
+                Número de intervalos ($k$): <span id="kValueLabel" class="text-blue-700 text-sm">6</span>
+              </label>
+              <button id="btnSturges" type="button" class="text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg transition shadow-sm" title="Aplica k = 1 + 3.322 · log10(N)">
+                Regla de Sturges
+              </button>
+            </div>
+            <input id="sliderIntervals" type="range" min="3" max="15" value="6" class="w-full accent-blue-600 cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-500 font-medium">
+              <span>3 clases</span>
+              <span>9 clases</span>
+              <span>15 clases</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Fórmula: $k \approx 1 + 3.322 \log_{10}(N)$
+            </p>
+          </div>
+        </div>
+
+        <!-- Control Pedagógico de Escala Vertical (Eje Y) -->
+        <div class="space-y-2 pt-3 border-t border-slate-100">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Escala del eje vertical ($Y$):</span>
+              <span id="yScaleBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Inicia en 0</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/70 rounded-lg">
+              <button id="btnYZero" type="button" class="py-1.5 px-2 rounded-md text-xs font-semibold bg-white text-blue-800 shadow-sm transition">
+                Iniciar en 0 (Real)
+              </button>
+              <button id="btnYTrunc" type="button" class="py-1.5 px-2 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                Truncar al mínimo
+              </button>
+            </div>
+
+            <!-- Alerta pedagógica dinámica -->
+            <div id="truncationAlert" class="hidden mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-2">
+              <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.5A1 1 0 002.76 20h18.48a1 1 0 00.87-1.5l-8.4-14.5a1 1 0 00-1.74 0z" />
+              </svg>
+              <div>
+                <span class="font-bold">¡Distorsión visual activa!</span> Al truncar el eje $Y$ al mínimo de frecuencia, las diferencias pequeñas entre barras parecen mucho más grandes de lo que realmente son.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL CENTRAL: Visualización Gráfica Interactiva (8 columnas en escritorio) -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- Tarjetas de Resumen Estadístico Rápido -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Total de datos ($N$)</p>
+            <p id="cardTotalN" class="text-2xl font-bold text-blue-900 mt-1">0</p>
+            <p id="cardTotalSub" class="text-[11px] text-slate-400 mt-0.5">Tamaño muestral</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p id="cardModalTitle" class="text-xs font-medium text-slate-500">Intervalo Modal</p>
+            <p id="cardModalValue" class="text-lg sm:text-xl font-bold text-blue-700 mt-1 truncate" title="-">-</p>
+            <p id="cardModalSub" class="text-[11px] text-slate-400 mt-0.5">Mayor frecuencia</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">Rango ($R = X_{\max} - X_{\min}$)</p>
+            <p id="cardRangeValue" class="text-2xl font-bold text-slate-800 mt-1">-</p>
+            <p id="cardRangeSub" class="text-[11px] text-slate-400 mt-0.5">Dispersión total</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p id="cardFourthTitle" class="text-xs font-medium text-slate-500">Amplitud ($A = R / k$)</p>
+            <p id="cardAmpValue" class="text-2xl font-bold text-slate-800 mt-1">-</p>
+            <p id="cardAmpSub" class="text-[11px] text-slate-400 mt-0.5">Ancho de cada clase</p>
+          </div>
+        </div>
+
+        <!-- Contenedor Principal de Gráficos -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Barra superior de pestañas de gráficos -->
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5" role="tablist">
+              <button id="tabBar" type="button" class="chart-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm transition">
+                Histograma / Barras
+              </button>
+              <button id="tabPie" type="button" class="chart-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+                Diagrama Circular
+              </button>
+              <button id="tabOgive" type="button" class="chart-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+                Ojiva (Acumulada)
+              </button>
+            </div>
+
+            <!-- Opciones contextuales del gráfico -->
+            <div id="chartExtraControls" class="flex items-center gap-3">
+              <label id="polygonToggleWrapper" class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+                <input id="chkShowPolygon" type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500 accent-blue-600" />
+                <span>Polígono de frecuencias</span>
+              </label>
+
+              <select id="yMetricSelect" class="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="abs">Eje Y: Frecuencia Absoluta (fᵢ)</option>
+                <option value="pct">Eje Y: Porcentaje (%)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Lienzo SVG del Gráfico -->
+          <div class="p-4 sm:p-6">
+            <div class="flex items-center justify-between mb-2">
+              <h3 id="chartTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                Histograma y Polígono de Frecuencias
+              </h3>
+              <span class="text-[11px] text-slate-400 hidden sm:inline">
+                Pasa el cursor sobre los elementos para ver detalles
+              </span>
+            </div>
+
+            <div id="svgChartWrapper" class="w-full relative bg-slate-50/60 rounded-xl border border-slate-100 p-2">
+              <!-- SVG generado dinámicamente -->
+              <svg id="mainSvgChart" viewBox="0 0 760 390" class="w-full h-auto max-h-[410px] select-none overflow-visible" role="img" aria-label="Gráfico estadístico interactivo"></svg>
+            </div>
+
+            <!-- Leyenda interactiva -->
+            <div id="chartLegend" class="mt-4 flex flex-wrap gap-2 justify-center"></div>
+          </div>
+        </div>
+
+        <!-- Reto de Indagación Dinámico para Estudiantes -->
+        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 sm:p-5">
+          <button id="toggleChallengeBtn" type="button" class="w-full flex items-center justify-between text-left">
+            <div class="flex items-center gap-2.5">
+              <span class="bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Guía de Aula</span>
+              <h3 id="challengeHeaderTitle" class="text-sm sm:text-base font-bold text-blue-950">
+                Retos de Indagación: Análisis de Datos Agrupados
+              </h3>
+            </div>
+            <svg id="challengeChevron" class="w-5 h-5 text-blue-700 transform rotate-180 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="challengeBody" class="mt-3 pt-3 border-t border-blue-200/70 space-y-2.5 text-xs sm:text-sm text-slate-700">
+            <!-- Preguntas generadas dinámicamente según modo agrupado o no agrupado -->
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- PANEL INFERIOR: Tabla de Frecuencias Dinámica y Exportación -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/70">
+        <div>
+          <h2 id="tableSectionTitle" class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            2. Tabla de Distribución de Frecuencias (Datos Agrupados)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Cálculo sincronizado en tiempo real · Incluye exportación de tabla y datos brutos
+          </p>
+        </div>
+
+        <button id="btnExportCsv" type="button" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          Exportar tabla y datos (.CSV)
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr id="tableHeaderRow" class="bg-blue-900 text-white text-xs uppercase tracking-wider">
+              <!-- Encabezados dinámicos -->
+            </tr>
+          </thead>
+          <tbody id="frequencyTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm text-slate-700">
+            <!-- Filas generadas dinámicamente -->
+          </tbody>
+          <tfoot id="frequencyTableFoot" class="bg-slate-100 font-bold text-slate-900 text-xs sm:text-sm border-t-2 border-slate-300">
+            <!-- Totales generados dinámicamente -->
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Módulo 1: Frecuencias y Representación Gráfica
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y ESCENARIOS PRECARGADOS
+    // =========================================================================
+    const SCENARIOS = {
+      transporte_tiempo: {
+        name: "Tiempos de ruta escolar (min)",
+        type: "quant",
+        groupingMode: "grouped",
+        k: 6,
+        data: [
+          15, 22, 18, 35, 42, 28, 12, 25, 30, 45,
+          19, 24, 33, 50, 27, 21, 16, 38, 29, 31,
+          40, 23, 14, 26, 36, 48, 20, 32, 25, 34
+        ]
+      },
+      goles_partido: {
+        name: "Goles por jornada (25 partidos)",
+        type: "quant",
+        groupingMode: "ungrouped",
+        k: 5,
+        data: [
+          2, 1, 3, 0, 2, 4, 1, 2, 3, 5,
+          1, 2, 0, 3, 2, 1, 4, 2, 3, 1,
+          2, 6, 1, 2, 3
+        ]
+      },
+      medio_transporte: {
+        name: "Transporte utilizado (32 estudiantes)",
+        type: "qual",
+        groupingMode: "ungrouped",
+        k: 5,
+        data: [
+          "Ruta escolar", "Transporte público", "Caminando", "Bicicleta",
+          "Transporte público", "Ruta escolar", "Particular", "Caminando",
+          "Transporte público", "Bicicleta", "Ruta escolar", "Transporte público",
+          "Caminando", "Ruta escolar", "Particular", "Transporte público",
+          "Bicicleta", "Caminando", "Ruta escolar", "Transporte público",
+          "Ruta escolar", "Caminando", "Transporte público", "Particular",
+          "Bicicleta", "Ruta escolar", "Transporte público", "Caminando",
+          "Ruta escolar", "Transporte público", "Bicicleta", "Ruta escolar"
+        ]
+      },
+      generador_personalizado: {
+        name: "Generador Aleatorio Personalizado",
+        type: "quant",
+        groupingMode: "grouped",
+        k: 7,
+        generateOnLoad: true
+      }
+    };
+
+    // Paleta armónica institucional azul-celeste-pizarra-esmeralda
+    const CHART_PALETTE = [
+      "#1d4ed8", "#0284c7", "#0d9488", "#2563eb", "#4f46e5",
+      "#0891b2", "#3b82f6", "#475569", "#059669", "#6366f1",
+      "#0369a1", "#1e40af", "#334155", "#0f766e", "#1d4ed8"
+    ];
+
+    // Estado global de la aplicación
+    const state = {
+      variableType: "quant",     // 'quant' | 'qual'
+      groupingMode: "grouped",   // 'grouped' | 'ungrouped'
+      activeTab: "bar",          // 'bar' | 'pie' | 'ogive'
+      k: 6,
+      truncateYToMin: false,     // false = iniciar en 0, true = truncar al mínimo
+      showPolygon: true,
+      yMetric: "abs",            // 'abs' | 'pct'
+      rawItems: [],
+      tableRows: [],
+      stats: {
+        N: 0,
+        uniqueCount: 0,
+        min: 0,
+        max: 0,
+        range: 0,
+        amplitude: 0,
+        modalLabel: "-"
+      }
+    };
+
+    // Referencias DOM
+    const dom = {
+      scenarioSelect: document.getElementById("scenarioSelect"),
+      btnTypeQuant: document.getElementById("btnTypeQuant"),
+      btnTypeQual: document.getElementById("btnTypeQual"),
+      groupingModeContainer: document.getElementById("groupingModeContainer"),
+      btnModeUngrouped: document.getElementById("btnModeUngrouped"),
+      btnModeGrouped: document.getElementById("btnModeGrouped"),
+      tooManyUniqueAlert: document.getElementById("tooManyUniqueAlert"),
+      uniqueValuesCountText: document.getElementById("uniqueValuesCountText"),
+      btnSwitchToGroupedQuick: document.getElementById("btnSwitchToGroupedQuick"),
+
+      // Generador
+      genNInput: document.getElementById("genNInput"),
+      genNSlider: document.getElementById("genNSlider"),
+      quickNBtns: document.querySelectorAll(".quick-n-btn"),
+      genQuantOptions: document.getElementById("genQuantOptions"),
+      genQualOptions: document.getElementById("genQualOptions"),
+      genDistSelect: document.getElementById("genDistSelect"),
+      genMinInput: document.getElementById("genMinInput"),
+      genMaxInput: document.getElementById("genMaxInput"),
+      genDecimalsSelect: document.getElementById("genDecimalsSelect"),
+      genQualCategories: document.getElementById("genQualCategories"),
+      btnGenerateSample: document.getElementById("btnGenerateSample"),
+
+      // Entrada manual
+      quickInput: document.getElementById("quickInput"),
+      btnAddQuick: document.getElementById("btnAddQuick"),
+      btnClearData: document.getElementById("btnClearData"),
+      rawDataInput: document.getElementById("rawDataInput"),
+      validCountBadge: document.getElementById("validCountBadge"),
+      inputHelperText: document.getElementById("inputHelperText"),
+
+      // Intervalos y Eje Y
+      groupedIntervalControls: document.getElementById("groupedIntervalControls"),
+      sliderIntervals: document.getElementById("sliderIntervals"),
+      kValueLabel: document.getElementById("kValueLabel"),
+      btnSturges: document.getElementById("btnSturges"),
+      btnYZero: document.getElementById("btnYZero"),
+      btnYTrunc: document.getElementById("btnYTrunc"),
+      yScaleBadge: document.getElementById("yScaleBadge"),
+      truncationAlert: document.getElementById("truncationAlert"),
+
+      // Tarjetas
+      cardTotalN: document.getElementById("cardTotalN"),
+      cardTotalSub: document.getElementById("cardTotalSub"),
+      cardModalTitle: document.getElementById("cardModalTitle"),
+      cardModalValue: document.getElementById("cardModalValue"),
+      cardModalSub: document.getElementById("cardModalSub"),
+      cardRangeValue: document.getElementById("cardRangeValue"),
+      cardRangeSub: document.getElementById("cardRangeSub"),
+      cardFourthTitle: document.getElementById("cardFourthTitle"),
+      cardAmpValue: document.getElementById("cardAmpValue"),
+      cardAmpSub: document.getElementById("cardAmpSub"),
+
+      // Gráficos
+      tabBar: document.getElementById("tabBar"),
+      tabPie: document.getElementById("tabPie"),
+      tabOgive: document.getElementById("tabOgive"),
+      polygonToggleWrapper: document.getElementById("polygonToggleWrapper"),
+      chkShowPolygon: document.getElementById("chkShowPolygon"),
+      yMetricSelect: document.getElementById("yMetricSelect"),
+      chartTitle: document.getElementById("chartTitle"),
+      mainSvgChart: document.getElementById("mainSvgChart"),
+      chartLegend: document.getElementById("chartLegend"),
+
+      // Tabla y Retos
+      tableSectionTitle: document.getElementById("tableSectionTitle"),
+      tableHeaderRow: document.getElementById("tableHeaderRow"),
+      frequencyTableBody: document.getElementById("frequencyTableBody"),
+      frequencyTableFoot: document.getElementById("frequencyTableFoot"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      chartTooltip: document.getElementById("chartTooltip"),
+      toastMessage: document.getElementById("toastMessage"),
+      toastText: document.getElementById("toastText"),
+      toggleChallengeBtn: document.getElementById("toggleChallengeBtn"),
+      challengeHeaderTitle: document.getElementById("challengeHeaderTitle"),
+      challengeBody: document.getElementById("challengeBody"),
+      challengeChevron: document.getElementById("challengeChevron")
+    };
+
+    // =========================================================================
+    // UTILIDADES Y NOTIFICACIONES
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toastText.textContent = msg;
+      dom.toastMessage.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        dom.toastMessage.classList.add("hidden");
+      }, 2800);
+    }
+
+    function formatNum(num, decimals = 2) {
+      if (num === null || num === undefined || Number.isNaN(num)) return "-";
+      if (Number.isInteger(num)) return num.toString();
+      return Number(num.toFixed(decimals)).toString();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // GENERADOR PERSONALIZABLE DE MUESTRAS ALEATORIAS
+    // =========================================================================
+    function randomNormalBoxMuller() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function generateRandomSample() {
+      let N = parseInt(dom.genNInput.value, 10);
+      if (Number.isNaN(N) || N < 10) N = 10;
+      if (N > 500) N = 500;
+      dom.genNInput.value = N;
+      dom.genNSlider.value = N;
+      highlightQuickNButton(N);
+
+      if (state.variableType === "qual") {
+        const rawCats = dom.genQualCategories.value
+          .split(/[,;\n]+/)
+          .map(c => c.trim())
+          .filter(c => c.length > 0);
+        const categories = rawCats.length > 0
+          ? rawCats
+          : ["Ruta escolar", "Transporte público", "Caminando", "Bicicleta"];
+
+        // Generar pesos ligeramente desiguales para que el gráfico sea interesante
+        const weights = categories.map((_, i) => 1 + ((i * 7 + 3) % 5) * 0.45);
+        const totalWeight = weights.reduce((acc, w) => acc + w, 0);
+
+        const generated = [];
+        for (let i = 0; i < N; i++) {
+          let r = Math.random() * totalWeight;
+          let chosen = categories[0];
+          for (let j = 0; j < categories.length; j++) {
+            r -= weights[j];
+            if (r <= 0) {
+              chosen = categories[j];
+              break;
+            }
+          }
+          generated.push(chosen);
+        }
+
+        dom.rawDataInput.value = generated.join(", ");
+        updateAll();
+        showToast(`Muestra cualitativa generada con N = ${N} datos.`);
+        return;
+      }
+
+      // Variable cuantitativa
+      let minVal = parseFloat(dom.genMinInput.value);
+      let maxVal = parseFloat(dom.genMaxInput.value);
+      if (Number.isNaN(minVal)) minVal = 0;
+      if (Number.isNaN(maxVal)) maxVal = 100;
+      if (maxVal <= minVal) {
+        maxVal = minVal + 10;
+        dom.genMaxInput.value = maxVal;
+      }
+
+      const dist = dom.genDistSelect.value;
+      const decimals = parseInt(dom.genDecimalsSelect.value, 10) || 0;
+      const span = maxVal - minVal;
+      const generated = [];
+
+      for (let i = 0; i < N; i++) {
+        let u = 0.5; // Proporción en [0, 1]
+        if (dist === "uniform") {
+          u = Math.random();
+        } else if (dist === "normal") {
+          // Aproximación normal acotada a [0, 1]
+          const z = randomNormalBoxMuller();
+          u = 0.5 + z * 0.17;
+        } else if (dist === "skew_right") {
+          // Sesgada a la derecha (cola hacia valores altos)
+          const expVal = -Math.log(1 - Math.random() * 0.96) / 3.4;
+          u = Math.min(1, expVal);
+        } else if (dist === "skew_left") {
+          // Sesgada a la izquierda (cola hacia valores bajos)
+          const expVal = -Math.log(1 - Math.random() * 0.96) / 3.4;
+          u = Math.max(0, 1 - expVal);
+        }
+
+        u = Math.max(0, Math.min(1, u));
+        let val = minVal + u * span;
+        val = decimals === 0 ? Math.round(val) : Number(val.toFixed(1));
+        generated.push(val);
+      }
+
+      dom.rawDataInput.value = generated.join(", ");
+
+      // Sugerencia automática de k si está en modo agrupado
+      if (state.groupingMode === "grouped") {
+        const suggestedK = Math.max(3, Math.min(15, Math.round(1 + 3.322 * Math.log10(N))));
+        state.k = suggestedK;
+        dom.sliderIntervals.value = suggestedK;
+        dom.kValueLabel.textContent = suggestedK;
+      }
+
+      updateAll();
+      showToast(`Muestra generada: N = ${N} datos (${dist === "normal" ? "Simétrica" : dist === "skew_right" ? "Sesgada der." : dist === "skew_left" ? "Sesgada izq." : "Uniforme"}).`);
+    }
+
+    function highlightQuickNButton(nVal) {
+      dom.quickNBtns.forEach(btn => {
+        const btnN = Number(btn.getAttribute("data-n"));
+        if (btnN === nVal) {
+          btn.className = "quick-n-btn py-1 text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-300 rounded-lg transition";
+        } else {
+          btn.className = "quick-n-btn py-1 text-[11px] font-semibold bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 rounded-lg transition";
+        }
+      });
+    }
+
+    // =========================================================================
+    // PARSEO Y CÁLCULO DE FRECUENCIAS (AGRUPADAS Y NO AGRUPADAS)
+    // =========================================================================
+    function parseRawData() {
+      const text = dom.rawDataInput.value.trim();
+      if (!text) return [];
+
+      if (state.variableType === "quant") {
+        // Permite comas, espacios, tabulaciones (Excel) o saltos de línea
+        const tokens = text
+          .split(/[\s,;]+/)
+          .map(t => t.trim())
+          .filter(t => t.length > 0);
+
+        const nums = [];
+        for (const tok of tokens) {
+          const parsed = Number(tok);
+          if (!Number.isNaN(parsed) && Number.isFinite(parsed)) {
+            nums.push(parsed);
+          }
+        }
+        return nums;
+      } else {
+        // En cualitativa separar por comas, punto y coma, tabulación o salto de línea (respeta espacios internos como "Ruta escolar")
+        const tokens = text
+          .split(/[\n,;\t]+/)
+          .map(t => t.trim())
+          .filter(t => t.length > 0);
+
+        return tokens.map(t => t.charAt(0).toUpperCase() + t.slice(1));
+      }
+    }
+
+    function computeFrequencyDistribution() {
+      const items = parseRawData();
+      state.rawItems = items;
+      const N = items.length;
+      dom.validCountBadge.textContent = `N = ${N}`;
+
+      if (N === 0) {
+        state.tableRows = [];
+        state.stats = { N: 0, uniqueCount: 0, min: 0, max: 0, range: 0, amplitude: 0, modalLabel: "-" };
+        dom.tooManyUniqueAlert.classList.add("hidden");
+        return;
+      }
+
+      // 1. VARIABLE CUALITATIVA (Siempre por categorías únicas)
+      if (state.variableType === "qual") {
+        dom.tooManyUniqueAlert.classList.add("hidden");
+        const countsMap = new Map();
+        for (const val of items) {
+          countsMap.set(val, (countsMap.get(val) || 0) + 1);
+        }
+
+        const entries = Array.from(countsMap.entries()).sort((a, b) => b[1] - a[1]);
+        let cumAbs = 0;
+        let maxFreq = 0;
+        let modalCats = [];
+
+        const rows = entries.map(([cat, freq]) => {
+          cumAbs += freq;
+          const rel = freq / N;
+          const pct = rel * 100;
+          const cumPct = (cumAbs / N) * 100;
+
+          if (freq > maxFreq) {
+            maxFreq = freq;
+            modalCats = [cat];
+          } else if (freq === maxFreq) {
+            modalCats.push(cat);
+          }
+
+          return {
+            label: cat,
+            lower: null,
+            upper: null,
+            midpoint: null,
+            fi: freq,
+            Fi: cumAbs,
+            hi: rel,
+            pct: pct,
+            HiPct: cumPct
+          };
+        });
+
+        state.tableRows = rows;
+        state.stats = {
+          N,
+          uniqueCount: entries.length,
+          min: null,
+          max: null,
+          range: null,
+          amplitude: null,
+          modalLabel: modalCats.length > 2 ? `${modalCats[0]} (+${modalCats.length - 1})` : modalCats.join(", ")
+        };
+        return;
+      }
+
+      // 2. VARIABLE CUANTITATIVA
+      const minVal = Math.min(...items);
+      const maxVal = Math.max(...items);
+      const rawRange = maxVal - minVal;
+
+      // Contar valores únicos
+      const countsMap = new Map();
+      for (const val of items) {
+        countsMap.set(val, (countsMap.get(val) || 0) + 1);
+      }
+      const uniqueCount = countsMap.size;
+
+      // 2A. MODO DATOS NO AGRUPADOS (VALORES PUNTUALES)
+      if (state.groupingMode === "ungrouped") {
+        if (uniqueCount > 25) {
+          dom.uniqueValuesCountText.textContent = uniqueCount;
+          dom.tooManyUniqueAlert.classList.remove("hidden");
+        } else {
+          dom.tooManyUniqueAlert.classList.add("hidden");
+        }
+
+        const sortedEntries = Array.from(countsMap.entries()).sort((a, b) => a[0] - b[0]);
+        let cumAbs = 0;
+        let maxFreq = 0;
+        let modalVals = [];
+
+        const rows = sortedEntries.map(([numVal, freq]) => {
+          cumAbs += freq;
+          const rel = freq / N;
+          const pct = rel * 100;
+          const cumPct = (cumAbs / N) * 100;
+
+          if (freq > maxFreq) {
+            maxFreq = freq;
+            modalVals = [formatNum(numVal, 2)];
+          } else if (freq === maxFreq) {
+            modalVals.push(formatNum(numVal, 2));
+          }
+
+          return {
+            label: formatNum(numVal, 2),
+            numericVal: numVal,
+            lower: numVal,
+            upper: numVal,
+            midpoint: numVal,
+            fi: freq,
+            Fi: cumAbs,
+            hi: rel,
+            pct: pct,
+            HiPct: cumPct
+          };
+        });
+
+        state.tableRows = rows;
+        state.stats = {
+          N,
+          uniqueCount,
+          min: minVal,
+          max: maxVal,
+          range: rawRange,
+          amplitude: null,
+          modalLabel: modalVals.length > 3 ? `${modalVals.slice(0, 2).join(", ")} (+${modalVals.length - 2})` : modalVals.join(", ")
+        };
+        return;
+      }
+
+      // 2B. MODO DATOS AGRUPADOS (INTERVALOS DE CLASE)
+      dom.tooManyUniqueAlert.classList.add("hidden");
+      const k = state.k;
+      const effectiveRange = rawRange === 0 ? 1 : rawRange;
+      const amplitude = effectiveRange / k;
+
+      const intervals = [];
+      for (let i = 0; i < k; i++) {
+        const lower = minVal + i * amplitude;
+        const upper = minVal + (i + 1) * amplitude;
+        const midpoint = (lower + upper) / 2;
+        const isLast = i === k - 1;
+        const label = `[${formatNum(lower, 2)}, ${formatNum(upper, 2)}${isLast ? "]" : ")"}`;
+
+        intervals.push({
+          label,
+          lower,
+          upper,
+          midpoint,
+          fi: 0,
+          Fi: 0,
+          hi: 0,
+          pct: 0,
+          HiPct: 0
+        });
+      }
+
+      for (const val of items) {
+        let idx = Math.floor((val - minVal) / amplitude);
+        if (idx < 0) idx = 0;
+        if (idx >= k) idx = k - 1;
+        intervals[idx].fi += 1;
+      }
+
+      let cumAbs = 0;
+      let maxFreq = -1;
+      let modalIntervals = [];
+
+      for (const row of intervals) {
+        cumAbs += row.fi;
+        row.Fi = cumAbs;
+        row.hi = row.fi / N;
+        row.pct = row.hi * 100;
+        row.HiPct = (cumAbs / N) * 100;
+
+        if (row.fi > maxFreq && row.fi > 0) {
+          maxFreq = row.fi;
+          modalIntervals = [row.label];
+        } else if (row.fi === maxFreq && row.fi > 0) {
+          modalIntervals.push(row.label);
+        }
+      }
+
+      state.tableRows = intervals;
+      state.stats = {
+        N,
+        uniqueCount,
+        min: minVal,
+        max: maxVal,
+        range: rawRange,
+        amplitude: rawRange === 0 ? 0 : amplitude,
+        modalLabel: modalIntervals.length > 0 ? modalIntervals[0] : "-"
+      };
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN DE TARJETAS, RETOS DINÁMICOS Y TABLA DE FRECUENCIAS
+    // =========================================================================
+    function renderSummaryCards() {
+      const s = state.stats;
+      dom.cardTotalN.textContent = s.N;
+
+      if (s.N === 0) {
+        dom.cardTotalSub.textContent = "Tamaño muestral";
+        dom.cardModalValue.textContent = "-";
+        dom.cardRangeValue.textContent = "-";
+        dom.cardAmpValue.textContent = "-";
+        return;
+      }
+
+      if (state.variableType === "qual") {
+        dom.cardTotalSub.textContent = `${s.uniqueCount} categorías`;
+        dom.cardModalTitle.textContent = "Moda (Categoría)";
+        dom.cardModalValue.textContent = s.modalLabel;
+        dom.cardModalValue.title = s.modalLabel;
+        dom.cardRangeValue.textContent = "N/A";
+        dom.cardRangeSub.textContent = "Variable cualitativa";
+        dom.cardFourthTitle.textContent = "Categorías";
+        dom.cardAmpValue.textContent = `${s.uniqueCount}`;
+        dom.cardAmpSub.textContent = "Clases nominales";
+      } else if (state.groupingMode === "ungrouped") {
+        dom.cardTotalSub.textContent = `${s.uniqueCount} valores distintos`;
+        dom.cardModalTitle.textContent = "Moda (Valor puntual)";
+        dom.cardModalValue.textContent = s.modalLabel;
+        dom.cardModalValue.title = s.modalLabel;
+        dom.cardRangeValue.textContent = formatNum(s.range, 2);
+        dom.cardRangeSub.textContent = `Mín: ${formatNum(s.min, 2)} · Máx: ${formatNum(s.max, 2)}`;
+        dom.cardFourthTitle.textContent = "Valores únicos";
+        dom.cardAmpValue.textContent = `${s.uniqueCount}`;
+        dom.cardAmpSub.textContent = "Sin agrupar en intervalos";
+      } else {
+        dom.cardTotalSub.textContent = `${s.uniqueCount} valores distintos`;
+        dom.cardModalTitle.textContent = "Intervalo Modal";
+        dom.cardModalValue.textContent = s.modalLabel;
+        dom.cardModalValue.title = s.modalLabel;
+        dom.cardRangeValue.textContent = formatNum(s.range, 2);
+        dom.cardRangeSub.textContent = `Mín: ${formatNum(s.min, 2)} · Máx: ${formatNum(s.max, 2)}`;
+        dom.cardFourthTitle.textContent = "Amplitud ($A = R / k$)";
+        dom.cardAmpValue.textContent = formatNum(s.amplitude, 2);
+        dom.cardAmpSub.textContent = `En ${state.k} intervalos`;
+      }
+
+      if (window.renderMathInElement) {
+        renderMathInElement(dom.cardFourthTitle, {
+          delimiters: [{ left: "$", right: "$", display: false }]
+        });
+      }
+    }
+
+    function renderDynamicChallenges() {
+      const isQuant = state.variableType === "quant";
+      const isGrouped = isQuant && state.groupingMode === "grouped";
+
+      if (!isQuant) {
+        dom.challengeHeaderTitle.textContent = "Retos de Indagación: Variables Cualitativas";
+        dom.challengeBody.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold text-blue-700">1.</span>
+            <p><strong>Moda y frecuencia relativa:</strong> Identifica cuál es la categoría modal en la tabla. ¿Qué porcentaje del total representa y cuántos grados ($360^\circ \cdot h_i$) ocupa en el Diagrama Circular?</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold text-blue-700">2.</span>
+            <p><strong>Lectura crítica del eje vertical:</strong> Activa el botón <em>"Truncar al mínimo"</em> en la escala del eje $Y$. Observa cómo cambia la proporción visual entre la barra más corta y la más alta. ¿Por qué esto puede inducir a error al lector?</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold text-blue-700">3.</span>
+            <p><strong>Simulación de muestra:</strong> Usa el <em>Generador de Muestra</em> para crear $N = 200$ datos con tus propias categorías (ej. deportes o materias favoritas) y compara cómo se estabilizan los porcentajes.</p>
+          </div>
+        `;
+      } else if (!isGrouped) {
+        dom.challengeHeaderTitle.textContent = "Retos de Indagación: Datos No Agrupados (Valores Puntuales)";
+        dom.challengeBody.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold text-blue-700">1.</span>
+            <p><strong>Lectura de frecuencia puntual ($f_i$) y acumulada ($F_i$):</strong> En la tabla de valores puntuales, ubica un valor central $x_i$. ¿Cuántos datos son exactamente iguales a $x_i$ ($f_i$) y cuántos son menores o iguales a $x_i$ ($F_i$)?</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold text-blue-700">2.</span>
+            <p><strong>¿Cuándo conviene agrupar?</strong> Genera una muestra de $N = 150$ datos continuos (con 1 decimal) entre $10$ y $60$ manteniendo el modo <em>No Agrupado</em>. Observa por qué la tabla pierde claridad y luego cambia a <em>Datos Agrupados</em>.</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold text-blue-700">3.</span>
+            <p><strong>Ubicación de la mediana en la Ojiva:</strong> Abre la pestaña <em>Ojiva (Acumulada)</em> y busca el primer valor $x_i$ donde la curva alcance o supere el <strong>50 %</strong> ($H_i\% \ge 50\%$). Ese valor corresponde a la mediana del conjunto.</p>
+          </div>
+        `;
+      } else {
+        dom.challengeHeaderTitle.textContent = "Retos de Indagación: Datos Agrupados en Intervalos";
+        dom.challengeBody.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold text-blue-700">1.</span>
+            <p><strong>Efecto del número de intervalos ($k$):</strong> Mueve el deslizador de intervalos entre <strong>3</strong> y <strong>14</strong> y luego presiona <em>"Regla de Sturges"</em>. ¿Por qué un número intermedio de intervalos permite ver mejor la forma de la distribución?</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold text-blue-700">2.</span>
+            <p><strong>Comparación de formas con el Generador:</strong> Genera $N = 300$ datos con distribución <em>Simétrica</em>, luego <em>Sesgada a la derecha</em> y luego <em>Sesgada a la izquierda</em>. Describe hacia qué lado se alarga la cola del histograma en cada caso.</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="font-bold text-blue-700">3.</span>
+            <p><strong>Lectura crítica de gráficos:</strong> Cambia la escala del eje vertical a <em>"Truncar al mínimo"</em>. Aunque las frecuencias de la tabla no cambian, ¿qué impresión visual falsa produce en el histograma?</p>
+          </div>
+        `;
+      }
+
+      if (window.renderMathInElement) {
+        renderMathInElement(dom.challengeBody, {
+          delimiters: [{ left: "$", right: "$", display: false }]
+        });
+      }
+    }
+
+    function renderFrequencyTable() {
+      const isQuant = state.variableType === "quant";
+      const isGrouped = isQuant && state.groupingMode === "grouped";
+
+      // Título de la sección de tabla
+      if (!isQuant) {
+        dom.tableSectionTitle.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> 2. Tabla de Frecuencias (Variable Cualitativa)`;
+      } else if (isGrouped) {
+        dom.tableSectionTitle.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> 2. Tabla de Frecuencias (Datos Agrupados en ${state.k} Intervalos)`;
+      } else {
+        dom.tableSectionTitle.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> 2. Tabla de Frecuencias (Datos No Agrupados · Valores Puntuales)`;
+      }
+
+      // Encabezados dinámicos
+      if (isGrouped) {
+        dom.tableHeaderRow.innerHTML = `
+          <th class="py-3.5 px-4 font-semibold">Intervalo $[L_i, L_s)$</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Marca de clase ($x_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Frec. Absoluta ($f_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Frec. Acumulada ($F_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Frec. Relativa ($h_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Porcentaje ($\%$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Acumulada ($H_i\%$)</th>
+        `;
+      } else if (isQuant) {
+        dom.tableHeaderRow.innerHTML = `
+          <th class="py-3.5 px-4 font-semibold">Dato / Valor ($x_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Ángulo Circular</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Frec. Absoluta ($f_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Frec. Acumulada ($F_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Frec. Relativa ($h_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Porcentaje ($\%$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Acumulada ($H_i\%$)</th>
+        `;
+      } else {
+        dom.tableHeaderRow.innerHTML = `
+          <th class="py-3.5 px-4 font-semibold">Categoría</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Ángulo Circular</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Frec. Absoluta ($f_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Frec. Acumulada ($F_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Frec. Relativa ($h_i$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Porcentaje ($\%$)</th>
+          <th class="py-3.5 px-4 font-semibold text-right">Acumulada ($H_i\%$)</th>
+        `;
+      }
+
+      if (window.renderMathInElement) {
+        renderMathInElement(dom.tableHeaderRow, {
+          delimiters: [{ left: "$", right: "$", display: false }]
+        });
+      }
+
+      if (state.tableRows.length === 0) {
+        dom.frequencyTableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 px-4 text-center text-slate-400">
+              No hay datos registrados. Usa el generador de muestras o ingresa valores en el panel izquierdo.
+            </td>
+          </tr>
+        `;
+        dom.frequencyTableFoot.innerHTML = "";
+        return;
+      }
+
+      let bodyHtml = "";
+      state.tableRows.forEach((row, idx) => {
+        const col2 = isGrouped
+          ? formatNum(row.midpoint, 2)
+          : `${formatNum(row.hi * 360, 1)}°`;
+
+        const colorDot = `<span class="inline-block w-2.5 h-2.5 rounded-full mr-2 shrink-0" style="background-color:${CHART_PALETTE[idx % CHART_PALETTE.length]}"></span>`;
+
+        bodyHtml += `
+          <tr class="hover:bg-blue-50/60 transition-colors">
+            <td class="py-3 px-4 font-medium text-slate-800 flex items-center">
+              ${colorDot}
+              <span>${escapeHtml(row.label)}</span>
+            </td>
+            <td class="py-3 px-4 text-right font-mono text-slate-600">${col2}</td>
+            <td class="py-3 px-4 text-right font-semibold text-blue-900">${row.fi}</td>
+            <td class="py-3 px-4 text-right text-slate-600">${row.Fi}</td>
+            <td class="py-3 px-4 text-right font-mono text-slate-600">${row.hi.toFixed(3)}</td>
+            <td class="py-3 px-4 text-right font-medium text-slate-800">${row.pct.toFixed(1)} %</td>
+            <td class="py-3 px-4 text-right text-slate-600">${row.HiPct.toFixed(1)} %</td>
+          </tr>
+        `;
+      });
+
+      dom.frequencyTableBody.innerHTML = bodyHtml;
+
+      const totalCol2 = isGrouped ? "-" : "360.0°";
+      dom.frequencyTableFoot.innerHTML = `
+        <tr>
+          <td class="py-3 px-4">TOTAL</td>
+          <td class="py-3 px-4 text-right">${totalCol2}</td>
+          <td class="py-3 px-4 text-right text-blue-900">${state.stats.N}</td>
+          <td class="py-3 px-4 text-right">-</td>
+          <td class="py-3 px-4 text-right font-mono">1.000</td>
+          <td class="py-3 px-4 text-right">100.0 %</td>
+          <td class="py-3 px-4 text-right">-</td>
+        </tr>
+      `;
+    }
+
+    // =========================================================================
+    // MOTOR DE RENDERIZADO GRÁFICO SVG (HISTOGRAMA/BARRAS, CIRCULAR, OJIVA)
+    // =========================================================================
+    function renderChart() {
+      const svg = dom.mainSvgChart;
+      dom.chartLegend.innerHTML = "";
+
+      if (state.tableRows.length === 0) {
+        svg.innerHTML = `
+          <text x="380" y="195" text-anchor="middle" fill="#94a3b8" font-size="15" font-weight="500">
+            Genera una muestra o ingresa datos para visualizar el gráfico
+          </text>
+        `;
+        return;
+      }
+
+      if (state.activeTab === "bar") {
+        renderBarOrHistogram(svg);
+      } else if (state.activeTab === "pie") {
+        renderPieChart(svg);
+      } else if (state.activeTab === "ogive") {
+        renderOgiveChart(svg);
+      }
+    }
+
+    function renderBarOrHistogram(svg) {
+      const isQuant = state.variableType === "quant";
+      const isGrouped = isQuant && state.groupingMode === "grouped";
+      const rows = state.tableRows;
+      const metric = state.yMetric; // 'abs' | 'pct'
+
+      if (isGrouped) {
+        dom.chartTitle.textContent = state.showPolygon
+          ? "Histograma (Intervalos Contiguos) y Polígono de Frecuencias"
+          : "Histograma de Frecuencias (Datos Agrupados)";
+      } else if (isQuant) {
+        dom.chartTitle.textContent = state.showPolygon
+          ? "Diagrama de Barras Puntuales y Polígono de Frecuencias"
+          : "Diagrama de Barras (Datos No Agrupados)";
+      } else {
+        dom.chartTitle.textContent = "Diagrama de Barras por Categoría";
+      }
+
+      const values = rows.map(r => (metric === "abs" ? r.fi : r.pct));
+      const maxVal = Math.max(...values, 1);
+      const minVal = Math.min(...values);
+
+      // Cálculo de inicio del eje Y: 0 o truncado al mínimo
+      let yMin = 0;
+      if (state.truncateYToMin && minVal > 0 && minVal < maxVal) {
+        yMin = Math.max(0, minVal * 0.85);
+        yMin = metric === "abs" ? Math.floor(yMin) : Math.floor(yMin * 10) / 10;
+        if (yMin >= maxVal) yMin = 0;
+      }
+
+      const yMax = Math.ceil((maxVal * 1.12) * 10) / 10;
+      const ySpan = Math.max(yMax - yMin, 0.1);
+
+      const W = 760, H = 390;
+      const pad = { top: 28, right: 32, bottom: 72, left: 64 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      let out = "";
+
+      // Líneas guía horizontales (ticks Y)
+      const ticksCount = 5;
+      for (let i = 0; i <= ticksCount; i++) {
+        const val = yMin + (ySpan * i) / ticksCount;
+        const yPos = pad.top + plotH - ((val - yMin) / ySpan) * plotH;
+        const label = metric === "abs" ? formatNum(val, 1) : `${formatNum(val, 1)}%`;
+
+        out += `
+          <line x1="${pad.left}" y1="${yPos}" x2="${W - pad.right}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" stroke-width="1" />
+          <text x="${pad.left - 10}" y="${yPos + 4}" text-anchor="end" fill="#64748b" font-size="11" font-weight="500">${label}</text>
+        `;
+      }
+
+      // Indicador visual de ruptura del eje Y si está truncado
+      if (yMin > 0) {
+        out += `
+          <rect x="${pad.left - 6}" y="${pad.top + plotH - 6}" width="12" height="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" rx="2" />
+          <path d="M ${pad.left - 6} ${pad.top + plotH + 2} L ${pad.left + 6} ${pad.top + plotH - 2}" stroke="#d97706" stroke-width="1.5" />
+          <text x="${pad.left + 10}" y="${pad.top + plotH - 5}" fill="#b45309" font-size="10" font-weight="700">
+            Eje Y truncado (inicia en ${formatNum(yMin, 1)})
+          </text>
+        `;
+      }
+
+      // Ejes principales
+      out += `
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+        <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+      `;
+
+      // Etiqueta del eje Y
+      const yAxisTitle = metric === "abs" ? "Frecuencia Absoluta (fᵢ)" : "Porcentaje (%)";
+      out += `
+        <text x="18" y="${pad.top + plotH / 2}" transform="rotate(-90, 18, ${pad.top + plotH / 2})" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">
+          ${yAxisTitle}
+        </text>
+      `;
+
+      const nBars = rows.length;
+      const slotW = plotW / nBars;
+      // En modo Agrupado (histograma) las barras son contiguas (gap 1px); en No Agrupado van separadas
+      const barGap = isGrouped ? 1 : Math.min(24, slotW * 0.32);
+      const barW = Math.max(4, slotW - barGap);
+
+      const polygonPoints = [];
+      const showValueLabelsOnBars = nBars <= 22;
+      const labelStep = nBars > 18 ? Math.ceil(nBars / 15) : 1;
+
+      rows.forEach((row, idx) => {
+        const val = metric === "abs" ? row.fi : row.pct;
+        const clampedVal = Math.max(val, yMin);
+        const barH = ((clampedVal - yMin) / ySpan) * plotH;
+        const x = pad.left + idx * slotW + (slotW - barW) / 2;
+        const y = pad.top + plotH - barH;
+        const cx = x + barW / 2;
+
+        polygonPoints.push({ x: cx, y, row });
+
+        const fillColor = isGrouped
+          ? "#1d4ed8"
+          : (isQuant ? "#0284c7" : CHART_PALETTE[idx % CHART_PALETTE.length]);
+
+        out += `
+          <g class="bar-group cursor-pointer" data-idx="${idx}">
+            <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(0, barH)}" fill="${fillColor}" fill-opacity="0.88" stroke="#1e3a8a" stroke-width="${nBars > 30 ? 0.5 : 1}" rx="${isGrouped ? 1 : 4}" class="transition-opacity hover:opacity-100" />
+            ${showValueLabelsOnBars ? `
+              <text x="${cx}" y="${Math.max(pad.top + 12, y - 5)}" text-anchor="middle" fill="#1e293b" font-size="${nBars > 14 ? 9.5 : 11}" font-weight="700">
+                ${metric === "abs" ? row.fi : row.pct.toFixed(1) + "%"}
+              </text>
+            ` : ""}
+          </g>
+        `;
+
+        // Etiquetas eje X
+        if (idx % labelStep === 0) {
+          const shortLabel = row.label.length > 14 ? row.label.slice(0, 13) + "…" : row.label;
+          const rotateAttr = nBars > 6 ? `transform="rotate(-28, ${cx}, ${pad.top + plotH + 16})"` : "";
+          const anchorAttr = nBars > 6 ? "end" : "middle";
+
+          out += `
+            <text x="${cx}" y="${pad.top + plotH + 18}" text-anchor="${anchorAttr}" ${rotateAttr} fill="#334155" font-size="${nBars > 16 ? 9.5 : 11}" font-weight="500">
+              ${escapeHtml(shortLabel)}
+            </text>
+          `;
+        }
+      });
+
+      // Polígono de frecuencias superpuesto (solo cuantitativa si está activo)
+      if (isQuant && state.showPolygon && polygonPoints.length > 0) {
+        const pathD = polygonPoints.map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x} ${pt.y}`).join(" ");
+        out += `
+          <path d="${pathD}" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />
+        `;
+        if (nBars <= 35) {
+          polygonPoints.forEach(pt => {
+            out += `
+              <circle cx="${pt.x}" cy="${pt.y}" r="4" fill="#ffffff" stroke="#d97706" stroke-width="2.2" pointer-events="none" />
+            `;
+          });
+        }
+      }
+
+      svg.innerHTML = out;
+
+      // Eventos tooltip para barras
+      svg.querySelectorAll(".bar-group").forEach(el => {
+        const idx = Number(el.getAttribute("data-idx"));
+        const r = rows[idx];
+        const extraLine = isGrouped
+          ? `<div>Marca de clase ($x_i$): <b>${formatNum(r.midpoint, 2)}</b></div>`
+          : "";
+        el.addEventListener("mousemove", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-1">${isGrouped ? "Intervalo" : "Valor"}: ${escapeHtml(r.label)}</div>
+            ${extraLine}
+            <div>Frec. Absoluta ($f_i$): <b>${r.fi}</b></div>
+            <div>Frec. Relativa ($h_i$): <b>${r.hi.toFixed(3)}</b> (${r.pct.toFixed(1)}%)</div>
+            <div>Acumulada ($F_i$): <b>${r.Fi}</b> (${r.HiPct.toFixed(1)}%)</div>
+          `);
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderPieChart(svg) {
+      dom.chartTitle.textContent = "Diagrama Circular (Porcentajes y Ángulo Central α = hᵢ · 360°)";
+      const rows = state.tableRows.filter(r => r.fi > 0);
+      const total = state.stats.N;
+
+      if (rows.length === 0 || total === 0) {
+        svg.innerHTML = `<text x="380" y="195" text-anchor="middle" fill="#94a3b8">Sin datos positivos para graficar</text>`;
+        return;
+      }
+
+      const cx = 265, cy = 195, radius = 142;
+      let startAngle = -Math.PI / 2;
+      let out = "";
+
+      rows.forEach((row, idx) => {
+        const sliceAngle = (row.fi / total) * Math.PI * 2;
+        const endAngle = startAngle + sliceAngle;
+        const color = CHART_PALETTE[idx % CHART_PALETTE.length];
+
+        if (rows.length === 1) {
+          out += `
+            <circle cx="${cx}" cy="${cy}" r="${radius}" fill="${color}" stroke="#ffffff" stroke-width="2" class="pie-slice cursor-pointer" data-idx="${idx}" />
+          `;
+        } else {
+          const x1 = cx + radius * Math.cos(startAngle);
+          const y1 = cy + radius * Math.sin(startAngle);
+          const x2 = cx + radius * Math.cos(endAngle);
+          const y2 = cy + radius * Math.sin(endAngle);
+          const largeArcFlag = sliceAngle > Math.PI ? 1 : 0;
+
+          const d = `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
+          out += `
+            <path d="${d}" fill="${color}" stroke="#ffffff" stroke-width="${rows.length > 20 ? 0.8 : 2}" class="pie-slice cursor-pointer transition-opacity hover:opacity-90" data-idx="${idx}" />
+          `;
+        }
+
+        if (row.pct >= 5) {
+          const midAngle = startAngle + sliceAngle / 2;
+          const labelR = rows.length === 1 ? 0 : radius * 0.65;
+          const lx = cx + labelR * Math.cos(midAngle);
+          const ly = cy + labelR * Math.sin(midAngle);
+
+          out += `
+            <text x="${lx}" y="${ly + 4}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" pointer-events="none">
+              ${row.pct.toFixed(1)}%
+            </text>
+          `;
+        }
+
+        startAngle = endAngle;
+      });
+
+      // Panel lateral derecho con detalle de sectores
+      let legendY = 55;
+      out += `<text x="455" y="34" fill="#1e293b" font-size="13" font-weight="700">Sectores Principales (α = 360° · hᵢ)</text>`;
+
+      rows.slice(0, 10).forEach((row, idx) => {
+        const color = CHART_PALETTE[idx % CHART_PALETTE.length];
+        const deg = (row.hi * 360).toFixed(1);
+        const shortName = row.label.length > 20 ? row.label.slice(0, 19) + "…" : row.label;
+
+        out += `
+          <g transform="translate(455, ${legendY})">
+            <rect x="0" y="-10" width="12" height="12" rx="3" fill="${color}" />
+            <text x="18" y="0" fill="#334155" font-size="11.5" font-weight="600">${escapeHtml(shortName)}</text>
+            <text x="18" y="14" fill="#64748b" font-size="10.5">${row.pct.toFixed(1)}% · ${deg}° (${row.fi} datos)</text>
+          </g>
+        `;
+        legendY += 32;
+      });
+
+      if (rows.length > 10) {
+        out += `<text x="455" y="${legendY + 4}" fill="#64748b" font-size="10.5" font-style="italic">+ ${rows.length - 10} sectores adicionales en la tabla</text>`;
+      }
+
+      svg.innerHTML = out;
+
+      svg.querySelectorAll(".pie-slice").forEach(el => {
+        const idx = Number(el.getAttribute("data-idx"));
+        const r = rows[idx];
+        const deg = (r.hi * 360).toFixed(1);
+        el.addEventListener("mousemove", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-1">${escapeHtml(r.label)}</div>
+            <div>Frecuencia ($f_i$): <b>${r.fi}</b> de ${total}</div>
+            <div>Porcentaje: <b>${r.pct.toFixed(1)} %</b></div>
+            <div>Ángulo central ($\\alpha$): <b>${deg}°</b></div>
+          `);
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    function renderOgiveChart(svg) {
+      const isGrouped = state.variableType === "quant" && state.groupingMode === "grouped";
+      dom.chartTitle.textContent = "Ojiva: Polígono de Frecuencias Acumuladas (Estimación Gráfica de Mediana)";
+      const rows = state.tableRows;
+      const metric = state.yMetric; // 'abs' | 'pct'
+      const total = state.stats.N;
+
+      const W = 760, H = 390;
+      const pad = { top: 28, right: 36, bottom: 68, left: 64 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxVal = metric === "abs" ? total : 100;
+      let out = "";
+
+      const ticks = 5;
+      for (let i = 0; i <= ticks; i++) {
+        const val = (maxVal * i) / ticks;
+        const yPos = pad.top + plotH - (val / maxVal) * plotH;
+        const label = metric === "abs" ? formatNum(val, 0) : `${formatNum(val, 0)}%`;
+
+        out += `
+          <line x1="${pad.left}" y1="${yPos}" x2="${W - pad.right}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="4 4" />
+          <text x="${pad.left - 10}" y="${yPos + 4}" text-anchor="end" fill="#64748b" font-size="11">${label}</text>
+        `;
+      }
+
+      // Línea punteada del 50%
+      const y50 = pad.top + plotH * 0.5;
+      out += `
+        <line x1="${pad.left}" y1="${y50}" x2="${W - pad.right}" y2="${y50}" stroke="#10b981" stroke-width="1.6" stroke-dasharray="6 4" />
+        <text x="${W - pad.right - 4}" y="${y50 - 6}" text-anchor="end" fill="#059669" font-size="10.5" font-weight="700">
+          50 % de los datos (Mediana Me)
+        </text>
+      `;
+
+      // Ejes
+      out += `
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+        <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+      `;
+
+      const yAxisTitle = metric === "abs" ? "Frecuencia Acumulada (Fᵢ)" : "Porcentaje Acumulado (Hᵢ%)";
+      out += `
+        <text x="18" y="${pad.top + plotH / 2}" transform="rotate(-90, 18, ${pad.top + plotH / 2})" text-anchor="middle" fill="#334155" font-size="12" font-weight="600">
+          ${yAxisTitle}
+        </text>
+      `;
+
+      const pts = [];
+      const nCols = rows.length;
+      const stepX = plotW / nCols;
+
+      if (isGrouped) {
+        pts.push({
+          x: pad.left,
+          y: pad.top + plotH,
+          xLabel: formatNum(rows[0].lower, 1),
+          valText: metric === "abs" ? "0" : "0%",
+          row: null
+        });
+
+        rows.forEach((r, idx) => {
+          const val = metric === "abs" ? r.Fi : r.HiPct;
+          pts.push({
+            x: pad.left + (idx + 1) * stepX,
+            y: pad.top + plotH - (val / maxVal) * plotH,
+            xLabel: formatNum(r.upper, 1),
+            valText: metric === "abs" ? `${r.Fi}` : `${r.HiPct.toFixed(1)}%`,
+            row: r
+          });
+        });
+      } else {
+        rows.forEach((r, idx) => {
+          const val = metric === "abs" ? r.Fi : r.HiPct;
+          pts.push({
+            x: pad.left + (idx + 0.5) * stepX,
+            y: pad.top + plotH - (val / maxVal) * plotH,
+            xLabel: r.label.length > 12 ? r.label.slice(0, 11) + "…" : r.label,
+            valText: metric === "abs" ? `${r.Fi}` : `${r.HiPct.toFixed(1)}%`,
+            row: r
+          });
+        });
+      }
+
+      if (pts.length > 1) {
+        const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+        const areaD = `${lineD} L ${pts[pts.length - 1].x} ${pad.top + plotH} L ${pts[0].x} ${pad.top + plotH} Z`;
+        out += `<path d="${areaD}" fill="#3b82f6" fill-opacity="0.12" />`;
+        out += `<path d="${lineD}" fill="none" stroke="#1d4ed8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />`;
+      }
+
+      const labelStep = pts.length > 16 ? Math.ceil(pts.length / 14) : 1;
+
+      pts.forEach((p, idx) => {
+        if (idx % labelStep === 0 || idx === pts.length - 1) {
+          out += `
+            <text x="${p.x}" y="${pad.top + plotH + 18}" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="500">
+              ${escapeHtml(p.xLabel)}
+            </text>
+          `;
+          if (pts.length <= 22) {
+            out += `
+              <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">
+                ${p.valText}
+              </text>
+            `;
+          }
+        }
+        out += `
+          <circle cx="${p.x}" cy="${p.y}" r="${pts.length > 30 ? 3.5 : 5}" fill="#2563eb" stroke="#ffffff" stroke-width="1.8" class="ogive-point cursor-pointer" data-pt-idx="${idx}" />
+        `;
+      });
+
+      svg.innerHTML = out;
+
+      svg.querySelectorAll(".ogive-point").forEach(el => {
+        const ptIdx = Number(el.getAttribute("data-pt-idx"));
+        const pt = pts[ptIdx];
+        el.addEventListener("mousemove", (e) => {
+          if (!pt.row) {
+            showTooltip(e, `<div>Límite inferior inicial: <b>${pt.xLabel}</b></div><div>Acumulado: <b>0</b></div>`);
+          } else {
+            showTooltip(e, `
+              <div class="font-bold text-blue-300 mb-1">Hasta ${escapeHtml(pt.row.label)}</div>
+              <div>Frec. Acumulada ($F_i$): <b>${pt.row.Fi}</b> de ${total}</div>
+              <div>Porcentaje Acumulado ($H_i\%$): <b>${pt.row.HiPct.toFixed(1)} %</b></div>
+            `);
+          }
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    // =========================================================================
+    // TOOLTIPS FLOTANTES
+    // =========================================================================
+    function showTooltip(event, htmlContent) {
+      dom.chartTooltip.innerHTML = htmlContent;
+      dom.chartTooltip.classList.remove("hidden");
+
+      if (window.renderMathInElement) {
+        renderMathInElement(dom.chartTooltip, {
+          delimiters: [{ left: "$", right: "$", display: false }]
+        });
+      }
+
+      const offset = 14;
+      let left = event.clientX + offset;
+      let top = event.clientY + offset;
+
+      const rect = dom.chartTooltip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 10) {
+        left = event.clientX - rect.width - offset;
+      }
+      if (top + rect.height > window.innerHeight - 10) {
+        top = event.clientY - rect.height - offset;
+      }
+
+      dom.chartTooltip.style.left = `${left}px`;
+      dom.chartTooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      dom.chartTooltip.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // EXPORTACIÓN A CSV (TABLA + DATOS BRUTOS)
+    // =========================================================================
+    function exportTableToCsv() {
+      if (state.tableRows.length === 0) {
+        showToast("No hay datos en la tabla para exportar.");
+        return;
+      }
+
+      const isQuant = state.variableType === "quant";
+      const isGrouped = isQuant && state.groupingMode === "grouped";
+
+      const headers = isGrouped
+        ? ["Intervalo", "Marca_de_clase_xi", "Frecuencia_Absoluta_fi", "Frecuencia_Acumulada_Fi", "Frecuencia_Relativa_hi", "Porcentaje", "Acumulada_Hi_Pct"]
+        : isQuant
+          ? ["Valor_Puntual_xi", "Angulo_Grados", "Frecuencia_Absoluta_fi", "Frecuencia_Acumulada_Fi", "Frecuencia_Relativa_hi", "Porcentaje", "Acumulada_Hi_Pct"]
+          : ["Categoria", "Angulo_Grados", "Frecuencia_Absoluta_fi", "Frecuencia_Acumulada_Fi", "Frecuencia_Relativa_hi", "Porcentaje", "Acumulada_Hi_Pct"];
+
+      const lines = [
+        `# Laboratorio de Estadistica - Modulo 1 (${isGrouped ? "Datos Agrupados" : isQuant ? "Datos No Agrupados" : "Variable Cualitativa"})`,
+        headers.join(",")
+      ];
+
+      state.tableRows.forEach(r => {
+        const col2 = isGrouped ? formatNum(r.midpoint, 2) : formatNum(r.hi * 360, 1);
+        const safeLabel = `"${r.label.replace(/"/g, '""')}"`;
+        lines.push([
+          safeLabel,
+          col2,
+          r.fi,
+          r.Fi,
+          r.hi.toFixed(4),
+          r.pct.toFixed(2),
+          r.HiPct.toFixed(2)
+        ].join(","));
+      });
+
+      // Adjuntar datos brutos al final del archivo CSV
+      lines.push("");
+      lines.push("# Datos Brutos de la Muestra");
+      lines.push(state.rawItems.map(item => `"${String(item).replace(/"/g, '""')}"`).join(","));
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `tabla_frecuencias_${isGrouped ? "agrupados" : "no_agrupados"}_N${state.stats.N}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("Tabla y datos brutos exportados en formato CSV.");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE UI Y EVENTOS
+    // =========================================================================
+    function updateAll() {
+      computeFrequencyDistribution();
+      renderSummaryCards();
+      renderDynamicChallenges();
+      renderFrequencyTable();
+      renderChart();
+    }
+
+    function setGroupingMode(mode) {
+      state.groupingMode = mode;
+
+      if (mode === "grouped") {
+        dom.btnModeGrouped.className = "py-2 px-2.5 rounded-lg text-xs font-semibold transition bg-blue-700 text-white shadow-sm leading-tight";
+        dom.btnModeUngrouped.className = "py-2 px-2.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 leading-tight";
+        if (state.variableType === "quant") {
+          dom.groupedIntervalControls.classList.remove("hidden");
+        }
+      } else {
+        dom.btnModeUngrouped.className = "py-2 px-2.5 rounded-lg text-xs font-semibold transition bg-blue-700 text-white shadow-sm leading-tight";
+        dom.btnModeGrouped.className = "py-2 px-2.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 leading-tight";
+        dom.groupedIntervalControls.classList.add("hidden");
+      }
+
+      updateAll();
+    }
+
+    function setVariableType(type) {
+      state.variableType = type;
+
+      if (type === "quant") {
+        dom.btnTypeQuant.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow-sm";
+        dom.btnTypeQual.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        dom.groupingModeContainer.classList.remove("hidden");
+        dom.genQuantOptions.classList.remove("hidden");
+        dom.genQualOptions.classList.add("hidden");
+        if (state.activeTab === "bar") {
+          dom.polygonToggleWrapper.classList.remove("hidden");
+        }
+        dom.quickInput.placeholder = "Ej. 24.5";
+        dom.inputHelperText.textContent = "Acepta números separados por comas, espacios o pegados desde Excel.";
+        setGroupingMode(state.groupingMode);
+      } else {
+        dom.btnTypeQual.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow-sm";
+        dom.btnTypeQuant.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        dom.groupingModeContainer.classList.add("hidden");
+        dom.groupedIntervalControls.classList.add("hidden");
+        dom.genQuantOptions.classList.add("hidden");
+        dom.genQualOptions.classList.remove("hidden");
+        dom.polygonToggleWrapper.classList.add("hidden");
+        dom.quickInput.placeholder = "Ej. Bicicleta o Ruta escolar";
+        dom.inputHelperText.textContent = "Acepta categorías separadas por comas o saltos de línea.";
+        updateAll();
+      }
+    }
+
+    function setYScaleMode(truncate) {
+      state.truncateYToMin = truncate;
+      if (truncate) {
+        dom.btnYTrunc.className = "py-1.5 px-2 rounded-md text-xs font-semibold bg-amber-500 text-white shadow-sm transition";
+        dom.btnYZero.className = "py-1.5 px-2 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+        dom.yScaleBadge.textContent = "Eje Truncado";
+        dom.yScaleBadge.className = "text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800";
+        dom.truncationAlert.classList.remove("hidden");
+      } else {
+        dom.btnYZero.className = "py-1.5 px-2 rounded-md text-xs font-semibold bg-white text-blue-800 shadow-sm transition";
+        dom.btnYTrunc.className = "py-1.5 px-2 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+        dom.yScaleBadge.textContent = "Inicia en 0";
+        dom.yScaleBadge.className = "text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
+        dom.truncationAlert.classList.add("hidden");
+      }
+      renderChart();
+    }
+
+    function setActiveTab(tabName) {
+      state.activeTab = tabName;
+      [dom.tabBar, dom.tabPie, dom.tabOgive].forEach(btn => {
+        btn.className = "chart-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition";
+      });
+
+      const activeBtn = tabName === "bar" ? dom.tabBar : (tabName === "pie" ? dom.tabPie : dom.tabOgive);
+      activeBtn.className = "chart-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm transition";
+
+      if (tabName === "pie") {
+        dom.yMetricSelect.classList.add("hidden");
+        dom.polygonToggleWrapper.classList.add("hidden");
+      } else {
+        dom.yMetricSelect.classList.remove("hidden");
+        if (tabName === "bar" && state.variableType === "quant") {
+          dom.polygonToggleWrapper.classList.remove("hidden");
+        } else {
+          dom.polygonToggleWrapper.classList.add("hidden");
+        }
+      }
+
+      renderChart();
+    }
+
+    function loadScenario(key) {
+      const sc = SCENARIOS[key];
+      if (!sc) return;
+
+      state.k = sc.k;
+      state.groupingMode = sc.groupingMode || "grouped";
+      dom.sliderIntervals.value = sc.k;
+      dom.kValueLabel.textContent = sc.k;
+      setYScaleMode(false);
+
+      if (sc.generateOnLoad) {
+        setVariableType(sc.type);
+        generateRandomSample();
+        return;
+      }
+
+      dom.rawDataInput.value = sc.data.join(", ");
+      setVariableType(sc.type);
+    }
+
+    function addQuickItem() {
+      const val = dom.quickInput.value.trim();
+      if (!val) return;
+
+      if (state.variableType === "quant" && Number.isNaN(Number(val))) {
+        showToast("En variable cuantitativa debes ingresar un número válido.");
+        return;
+      }
+
+      const current = dom.rawDataInput.value.trim();
+      dom.rawDataInput.value = current ? `${current}, ${val}` : val;
+      dom.quickInput.value = "";
+      updateAll();
+    }
+
+    // Listeners de eventos
+    dom.scenarioSelect.addEventListener("change", (e) => loadScenario(e.target.value));
+    dom.btnTypeQuant.addEventListener("click", () => setVariableType("quant"));
+    dom.btnTypeQual.addEventListener("click", () => setVariableType("qual"));
+
+    dom.btnModeUngrouped.addEventListener("click", () => setGroupingMode("ungrouped"));
+    dom.btnModeGrouped.addEventListener("click", () => setGroupingMode("grouped"));
+    dom.btnSwitchToGroupedQuick.addEventListener("click", () => {
+      setGroupingMode("grouped");
+      showToast("Datos agrupados en intervalos de clase.");
+    });
+
+    // Sincronización del Generador N
+    dom.genNSlider.addEventListener("input", (e) => {
+      const n = Number(e.target.value);
+      dom.genNInput.value = n;
+      highlightQuickNButton(n);
+    });
+
+    dom.genNInput.addEventListener("input", (e) => {
+      let n = parseInt(e.target.value, 10);
+      if (!Number.isNaN(n)) {
+        const clamped = Math.max(10, Math.min(500, n));
+        dom.genNSlider.value = clamped;
+        highlightQuickNButton(clamped);
+      }
+    });
+
+    dom.quickNBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const n = Number(btn.getAttribute("data-n"));
+        dom.genNInput.value = n;
+        dom.genNSlider.value = n;
+        highlightQuickNButton(n);
+        generateRandomSample();
+      });
+    });
+
+    dom.btnGenerateSample.addEventListener("click", generateRandomSample);
+
+    dom.btnAddQuick.addEventListener("click", addQuickItem);
+    dom.quickInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addQuickItem();
+      }
+    });
+
+    dom.btnClearData.addEventListener("click", () => {
+      dom.rawDataInput.value = "";
+      updateAll();
+      showToast("Conjunto de datos limpiado.");
+    });
+
+    dom.rawDataInput.addEventListener("input", () => {
+      updateAll();
+    });
+
+    dom.sliderIntervals.addEventListener("input", (e) => {
+      state.k = Number(e.target.value);
+      dom.kValueLabel.textContent = state.k;
+      updateAll();
+    });
+
+    dom.btnSturges.addEventListener("click", () => {
+      const N = state.rawItems.length;
+      if (N < 2) {
+        showToast("Ingresa al menos 2 datos para aplicar la Regla de Sturges.");
+        return;
+      }
+      const sturgesK = Math.round(1 + 3.322 * Math.log10(N));
+      const clampedK = Math.max(3, Math.min(15, sturgesK));
+      state.k = clampedK;
+      dom.sliderIntervals.value = clampedK;
+      dom.kValueLabel.textContent = clampedK;
+      updateAll();
+      showToast(`Regla de Sturges aplicada: k = ${clampedK} intervalos.`);
+    });
+
+    dom.btnYZero.addEventListener("click", () => setYScaleMode(false));
+    dom.btnYTrunc.addEventListener("click", () => setYScaleMode(true));
+
+    dom.tabBar.addEventListener("click", () => setActiveTab("bar"));
+    dom.tabPie.addEventListener("click", () => setActiveTab("pie"));
+    dom.tabOgive.addEventListener("click", () => setActiveTab("ogive"));
+
+    dom.chkShowPolygon.addEventListener("change", (e) => {
+      state.showPolygon = e.target.checked;
+      renderChart();
+    });
+
+    dom.yMetricSelect.addEventListener("change", (e) => {
+      state.yMetric = e.target.value;
+      renderChart();
+    });
+
+    dom.btnExportCsv.addEventListener("click", exportTableToCsv);
+
+    dom.toggleChallengeBtn.addEventListener("click", () => {
+      dom.challengeBody.classList.toggle("hidden");
+      dom.challengeChevron.classList.toggle("rotate-180");
+    });
+
+    // Inicialización al cargar la página
+    window.addEventListener("DOMContentLoaded", () => {
+      loadScenario("transporte_tiempo");
+    });
+  </script>
+</body>
+</html>

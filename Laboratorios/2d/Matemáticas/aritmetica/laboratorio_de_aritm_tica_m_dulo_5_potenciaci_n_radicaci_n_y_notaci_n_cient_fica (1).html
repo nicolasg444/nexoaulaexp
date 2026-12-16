@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Aritmética — Módulo 5: Potenciación, Radicación y Notación Científica</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS y JS (renderizado directo sin delimitadores crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Cubo / Potencias y Raíces -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3" />
+              <line x1="12" y1="12" x2="20" y2="7.5" />
+              <line x1="12" y1="12" x2="12" y2="21" />
+              <line x1="12" y1="12" x2="4" y2="7.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Módulo 5 • Aritmética y Pensamiento Numérico • Grados 7°–9°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Laboratorio Digital de Matemáticas</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Potenciación, Radicación y Notación Científica
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Leyes de los Exponentes, Estimación Geométrica de Raíces y Escala de Órdenes de Magnitud
+            </p>
+          </div>
+        </div>
+
+        <!-- Marcador de Retos Saber + Acciones Rápidas -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">0 / 0 aciertos</span>
+            </div>
+            <button id="btnNewSaberChallenge" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnQuickReset" type="button" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl border border-white/20 transition cursor-pointer" title="Reiniciar parámetros de la pestaña actual">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reiniciar
+          </button>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="powers" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Potenciación y Leyes de Exponentes
+        </button>
+        <button type="button" data-tab="radicals" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Radicación Geométrica y Estimación
+        </button>
+        <button type="button" data-tab="scientific" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Notación Científica y Órdenes de Magnitud
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER (BLOQUEO PEDAGÓGICO) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Tipo Saber — <span id="saberTopicTag">Potenciación</span>
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado oculto hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnCloseSaberCard" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración Libre
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <p id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></p>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border"></div>
+    </section>
+
+    <!-- TARJETAS KPI SUPERIORES DINÁMICAS -->
+    <section id="topKpiGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: POTENCIACIÓN Y LEYES DE LOS EXPONENTES                     -->
+    <!-- ===================================================================== -->
+    <div id="panelPowers" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Controles de Potenciación
+          </h2>
+          <span id="powerExpressionBadge" class="text-xs font-bold bg-blue-50 text-blue-900 px-2.5 py-1 rounded-full border border-blue-200"></span>
+        </div>
+
+        <!-- Selector de las 6 Leyes de los Exponentes -->
+        <div>
+          <label for="powerLawSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
+            Ley de los Exponentes
+          </label>
+          <select id="powerLawSelect" class="w-full bg-slate-50 text-slate-900 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <option value="product">1. Producto de igual base (aᵐ · aⁿ = aᵐ⁺ⁿ)</option>
+            <option value="quotient">2. Cociente de igual base (aᵐ / aⁿ = aᵐ⁻ⁿ)</option>
+            <option value="powerOfPower">3. Potencia de potencia ((aᵐ)ⁿ = aᵐ·ⁿ)</option>
+            <option value="powerOfProduct">4. Potencia de un producto ((a · b)ⁿ = aⁿ · bⁿ)</option>
+            <option value="zero">5. Exponente cero (a⁰ = 1)</option>
+            <option value="negative">6. Exponente negativo (a⁻ⁿ = 1 / aⁿ)</option>
+          </select>
+        </div>
+
+        <!-- Base a (-5 a 5) -->
+        <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label for="sliderBaseA" class="text-xs font-bold text-blue-950">Base principal (a):</label>
+            <input id="inputBaseA" type="number" min="-5" max="5" step="1" value="2" class="w-20 text-right text-sm font-extrabold bg-white border border-blue-300 rounded-lg px-2 py-1 text-blue-900" />
+          </div>
+          <input id="sliderBaseA" type="range" min="-5" max="5" step="1" value="2" class="w-full accent-blue-700 cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-semibold text-slate-500">
+            <span>−5</span>
+            <span>0</span>
+            <span>+5</span>
+          </div>
+        </div>
+
+        <!-- Segunda Base b (-5 a 5, solo para Potencia de un Producto) -->
+        <div id="secondBaseWrapper" class="hidden bg-teal-50/70 rounded-xl border border-teal-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label for="sliderBaseB" class="text-xs font-bold text-teal-950">Segunda base (b):</label>
+            <input id="inputBaseB" type="number" min="-5" max="5" step="1" value="3" class="w-20 text-right text-sm font-extrabold bg-white border border-teal-300 rounded-lg px-2 py-1 text-teal-900" />
+          </div>
+          <input id="sliderBaseB" type="range" min="-5" max="5" step="1" value="3" class="w-full accent-teal-700 cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-semibold text-slate-500">
+            <span>−5</span>
+            <span>0</span>
+            <span>+5</span>
+          </div>
+        </div>
+
+        <!-- Exponente m -->
+        <div id="firstExpWrapper" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label id="labelExpM" for="sliderExpM" class="text-xs font-bold text-slate-700">Primer exponente (m):</label>
+            <input id="inputExpM" type="number" min="1" max="5" step="1" value="2" class="w-20 text-right text-sm font-extrabold bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-900" />
+          </div>
+          <input id="sliderExpM" type="range" min="1" max="5" step="1" value="2" class="w-full accent-blue-600 cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-semibold text-slate-500">
+            <span>1</span>
+            <span>3</span>
+            <span>5</span>
+          </div>
+        </div>
+
+        <!-- Segundo Exponente n -->
+        <div id="secondExpWrapper" class="bg-indigo-50/60 rounded-xl border border-indigo-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label id="labelExpN" for="sliderExpN" class="text-xs font-bold text-indigo-950">Segundo exponente (n):</label>
+            <input id="inputExpN" type="number" min="1" max="4" step="1" value="1" class="w-20 text-right text-sm font-extrabold bg-white border border-indigo-300 rounded-lg px-2 py-1 text-indigo-900" />
+          </div>
+          <input id="sliderExpN" type="range" min="1" max="4" step="1" value="1" class="w-full accent-indigo-600 cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-semibold text-slate-500">
+            <span>1</span>
+            <span>2</span>
+            <span>4</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Visualizaciones SVG + Inspector KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Visualización Geométrica y Estructura de Factores
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Sincronización entre dimensión espacial (1D, 2D, 3D, escalera) y expansión multiplicativa
+              </p>
+            </div>
+            <span id="powerDimPill" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-900 border border-blue-200 shrink-0">
+              Cubo 3D
+            </span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
+              <!-- Panel SVG Izquierdo: Interpretación Geométrica -->
+              <div class="md:col-span-6 bg-slate-50/80 rounded-xl border border-slate-200 p-2.5 flex flex-col">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span id="powerGeoLabel" class="text-xs font-extrabold text-blue-950">Interpretación Geométrica</span>
+                </div>
+                <div class="flex-1 flex items-center justify-center pt-1">
+                  <svg id="powerGeoSvg" viewBox="0 0 380 280" class="w-full h-auto max-h-[290px] select-none" role="img" aria-label="Interpretación geométrica de la potencia"></svg>
+                </div>
+              </div>
+
+              <!-- Panel SVG Derecho: Expansión y Cancelación de Factores -->
+              <div class="md:col-span-6 bg-slate-50/80 rounded-xl border border-slate-200 p-2.5 flex flex-col">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span id="powerFactorsLabel" class="text-xs font-extrabold text-slate-800">Expansión y Cancelación</span>
+                </div>
+                <div class="flex-1 flex items-center justify-center pt-1">
+                  <svg id="powerFactorsSvg" viewBox="0 0 380 280" class="w-full h-auto max-h-[290px] select-none" role="img" aria-label="Expansión y cancelación de factores"></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Matemático Paso a Paso (KaTeX) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="text-sm font-bold text-slate-800">Inspector Matemático Paso a Paso</h3>
+            <span id="powerLawGeneralPill" class="text-xs font-semibold text-blue-800 bg-blue-50 px-2.5 py-0.5 rounded-lg border border-blue-200"></span>
+          </div>
+          <div id="powerKatexDisplay" class="bg-slate-50 rounded-xl border border-slate-200 p-4 text-center overflow-x-auto text-blue-950"></div>
+          <p id="powerExplanationText" class="text-xs text-slate-600 leading-relaxed"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: RADICACIÓN GEOMÉTRICA Y ESTIMACIÓN DE RAÍCES               -->
+    <!-- ===================================================================== -->
+    <div id="panelRadicals" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            Controles de Radicación
+          </h2>
+          <span id="radicalExpressionBadge" class="text-xs font-bold bg-indigo-50 text-indigo-900 px-2.5 py-1 rounded-full border border-indigo-200"></span>
+        </div>
+
+        <!-- Selector de Índice n=2 o n=3 -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
+            Índice de la Raíz
+          </label>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button id="btnRadIndex2" type="button" class="py-2 px-2.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+              Raíz Cuadrada (n = 2)
+            </button>
+            <button id="btnRadIndex3" type="button" class="py-2 px-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">
+              Raíz Cúbica (n = 3)
+            </button>
+          </div>
+        </div>
+
+        <!-- Radicando N -->
+        <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label id="labelRadicandN" for="sliderRadicandN" class="text-xs font-bold text-blue-950">Radicando / Área (N):</label>
+            <input id="inputRadicandN" type="number" min="1" max="150" step="1" value="20" class="w-20 text-right text-sm font-extrabold bg-white border border-blue-300 rounded-lg px-2 py-1 text-blue-900" />
+          </div>
+          <input id="sliderRadicandN" type="range" min="1" max="150" step="1" value="20" class="w-full accent-blue-700 cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-semibold text-slate-500">
+            <span>N = 1</span>
+            <span id="radMidTick">N = 75</span>
+            <span id="radMaxTick">N = 150</span>
+          </div>
+        </div>
+
+        <!-- Botones Rápidos Pedagógicos -->
+        <div class="space-y-2">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Casos Rápidos</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-idx="2" data-n="20" class="rad-preset-btn py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-[11px] font-bold transition cursor-pointer">√20</button>
+            <button type="button" data-idx="2" data-n="36" class="rad-preset-btn py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-[11px] font-bold transition cursor-pointer">√36</button>
+            <button type="button" data-idx="2" data-n="72" class="rad-preset-btn py-1.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-xl text-[11px] font-bold transition cursor-pointer">√72</button>
+            <button type="button" data-idx="3" data-n="27" class="rad-preset-btn py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-xl text-[11px] font-bold transition cursor-pointer">∛27</button>
+            <button type="button" data-idx="3" data-n="50" class="rad-preset-btn py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-[11px] font-bold transition cursor-pointer">∛50</button>
+            <button type="button" data-idx="3" data-n="64" class="rad-preset-btn py-1.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 rounded-xl text-[11px] font-bold transition cursor-pointer">∛64</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Visualizaciones SVG + Inspector KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Encajonamiento Geométrico y Recta Numérica con Zoom
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Compara la figura de medida N entre las dos potencias perfectas consecutivas kⁿ y (k + 1)ⁿ
+              </p>
+            </div>
+            <span id="radicalExactPill" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
+              Inexacta (Irracional)
+            </span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
+              <!-- Panel SVG Izquierdo: Encajonamiento Geométrico -->
+              <div class="md:col-span-6 bg-slate-50/80 rounded-xl border border-slate-200 p-2.5 flex flex-col">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span id="radicalGeoTitle" class="text-xs font-extrabold text-blue-950">Encajonamiento de Áreas</span>
+                </div>
+                <div class="flex-1 flex items-center justify-center pt-1">
+                  <svg id="radicalGeoSvg" viewBox="0 0 380 270" class="w-full h-auto max-h-[280px] select-none" role="img" aria-label="Encajonamiento geométrico de la raíz"></svg>
+                </div>
+              </div>
+
+              <!-- Panel SVG Derecho: Recta Numérica con Zoom en [k, k+1] -->
+              <div class="md:col-span-6 bg-slate-50/80 rounded-xl border border-slate-200 p-2.5 flex flex-col">
+                <div class="flex items-center justify-between px-1 pb-1.5 border-b border-slate-200/70">
+                  <span class="text-xs font-extrabold text-slate-800">Zoom en Recta Real [k, k + 1] (Décimas)</span>
+                </div>
+                <div class="flex-1 flex items-center justify-center pt-1">
+                  <svg id="radicalNumberLineSvg" viewBox="0 0 380 270" class="w-full h-auto max-h-[280px] select-none" role="img" aria-label="Recta numérica ampliada para estimar la raíz"></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Matemático KaTeX: Desigualdad y Simplificación Radical -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-indigo-50/60 rounded-xl border border-indigo-200 p-3.5 text-center space-y-1.5">
+            <span class="block text-xs font-bold uppercase text-indigo-900">Acotación y Aproximación (4 decimales)</span>
+            <div id="radicalBoundsKatex" class="overflow-x-auto py-1 text-indigo-950"></div>
+          </div>
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 text-center space-y-1.5">
+            <span class="block text-xs font-bold uppercase text-blue-900">Simplificación por Factores Primos</span>
+            <div id="radicalSimplifyKatex" class="overflow-x-auto py-1 text-blue-950"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: NOTACIÓN CIENTÍFICA Y ÓRDENES DE MAGNITUD                  -->
+    <!-- ===================================================================== -->
+    <div id="panelScientific" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Mantisa y Orden (10ᵉ)
+          </h2>
+          <span id="sciPrefixBadge" class="text-[11px] font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+            Unidad (10⁰)
+          </span>
+        </div>
+
+        <!-- Mantisa c (1.0 a 9.9, paso 0.1) -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label for="sliderSciMantissa" class="text-xs font-bold text-slate-700">Mantisa c (1.0 ≤ c &lt; 10):</label>
+            <input id="inputSciMantissa" type="number" min="1.0" max="9.9" step="0.1" value="1.7" class="w-20 text-right text-sm font-extrabold bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-900" />
+          </div>
+          <input id="sliderSciMantissa" type="range" min="1.0" max="9.9" step="0.1" value="1.7" class="w-full accent-blue-600 cursor-pointer" />
+        </div>
+
+        <!-- Exponente e (-9 a 12) -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center gap-2">
+            <label for="sliderSciExp" class="text-xs font-bold text-blue-950">Exponente / Orden (e):</label>
+            <input id="inputSciExp" type="number" min="-9" max="12" step="1" value="0" class="w-20 text-right text-sm font-extrabold bg-white border border-blue-300 rounded-lg px-2 py-1 text-blue-900" />
+          </div>
+          <input id="sliderSciExp" type="range" min="-9" max="12" step="1" value="0" class="w-full accent-blue-700 cursor-pointer" />
+          <div class="flex justify-between text-[10px] font-semibold text-slate-500">
+            <span>10⁻⁹ (ADN)</span>
+            <span>10⁰ (Humano)</span>
+            <span>10¹² (Saturno)</span>
+          </div>
+        </div>
+
+        <!-- Conversor Inverso (Decimal Estándar -> Notación Científica) -->
+        <div class="bg-emerald-50/60 rounded-xl border border-emerald-200 p-3.5 space-y-2">
+          <label for="inputStandardDecimal" class="block text-xs font-bold text-emerald-950">
+            Conversor Inverso (Decimal → Notación Científica):
+          </label>
+          <input id="inputStandardDecimal" type="text" placeholder="Ej. 0.00045 o 384000000" class="w-full text-xs font-mono font-bold bg-white border border-emerald-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button id="btnConvertDecimal" type="button" class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer">
+            Convertir a Notación Científica
+          </button>
+        </div>
+
+        <!-- Calculadora de Operaciones (Multiplicación / División) -->
+        <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-3.5 space-y-2.5">
+          <span class="block text-xs font-bold text-indigo-950 uppercase tracking-wide">
+            Calculadora de Operaciones
+          </span>
+
+          <div class="grid grid-cols-11 gap-1.5 items-center text-xs">
+            <div class="col-span-5 bg-white p-2 rounded-lg border border-indigo-200 space-y-1">
+              <span class="block text-[10px] font-bold text-slate-400">Número 1</span>
+              <div class="flex items-center gap-1">
+                <input id="calcC1" type="number" min="1" max="9.9" step="0.1" value="4.0" class="w-12 font-bold text-indigo-950 border border-slate-200 rounded px-1 py-0.5" />
+                <span class="font-bold text-[10px]">×10^</span>
+                <input id="calcE1" type="number" min="-9" max="12" step="1" value="5" class="w-10 font-bold text-indigo-950 border border-slate-200 rounded px-1 py-0.5" />
+              </div>
+            </div>
+
+            <div class="col-span-1 text-center">
+              <select id="calcSciOp" class="bg-indigo-700 text-white font-extrabold rounded-lg py-1 px-0.5 text-xs cursor-pointer">
+                <option value="mul">×</option>
+                <option value="div">÷</option>
+              </select>
+            </div>
+
+            <div class="col-span-5 bg-white p-2 rounded-lg border border-indigo-200 space-y-1">
+              <span class="block text-[10px] font-bold text-slate-400">Número 2</span>
+              <div class="flex items-center gap-1">
+                <input id="calcC2" type="number" min="1" max="9.9" step="0.1" value="3.0" class="w-12 font-bold text-indigo-950 border border-slate-200 rounded px-1 py-0.5" />
+                <span class="font-bold text-[10px]">×10^</span>
+                <input id="calcE2" type="number" min="-9" max="12" step="1" value="4" class="w-10 font-bold text-indigo-950 border border-slate-200 rounded px-1 py-0.5" />
+              </div>
+            </div>
+          </div>
+
+          <div id="sciCalcKatex" class="bg-white rounded-xl border border-indigo-200 p-2.5 text-center text-xs overflow-x-auto text-indigo-950"></div>
+        </div>
+      </aside>
+
+      <!-- Visualizaciones SVG (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- 1. Animador de Desplazamiento de la Coma Decimal -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                1. Animador de Desplazamiento de la Coma Decimal
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Observa paso a paso cómo los saltos de la coma determinan el exponente de 10
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btnAnimateComma" type="button" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+                ▶ Animar
+              </button>
+              <button id="btnResetComma" type="button" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold rounded-xl transition cursor-pointer">
+                Reiniciar
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4 space-y-3">
+            <div class="flex items-center justify-center bg-blue-50/70 border border-blue-200 rounded-xl py-2.5 px-4">
+              <div id="sciMainFormulaKatex" class="text-blue-950 overflow-x-auto"></div>
+            </div>
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="decimalShiftSvg" viewBox="0 0 760 195" class="w-full h-auto max-h-[205px] select-none" role="img" aria-label="Animador de saltos de la coma decimal"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Regla Logarítmica SVG (10^-9 m a 10^12 m) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">
+                2. Regla Logarítmica de Órdenes de Magnitud (10⁻⁹ m a 10¹² m)
+              </h3>
+              <p class="text-[11px] text-slate-500">
+                Referentes científicos reales desde la escala nanométrica hasta la astronómica
+              </p>
+            </div>
+            <span id="sciScaleObjectBadge" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-blue-100 text-blue-900 border border-blue-300 shrink-0">
+              Ser humano (1.7 × 10⁰ m)
+            </span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="sciScaleSvg" viewBox="0 0 760 220" class="w-full h-auto max-h-[230px] select-none" role="img" aria-label="Regla logarítmica de referentes científicos"></svg>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE EXPERIMENTACIÓN Y RETOS SABER -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Laboratorio y Retos Tipo Saber Resueltos
+          </h2>
+          <p class="text-xs text-slate-500">Registro de evidencias listo para exportar en formato .CSV</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnRecordFinding" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+            + Guardar Hallazgo Actual
+          </button>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[240px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">#</th>
+              <th class="py-2.5 px-4 font-semibold">Módulo / Tema</th>
+              <th class="py-2.5 px-4 font-semibold">Parámetros / Expresión</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado / Conclusión</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="4" class="py-6 text-center text-slate-400">
+                Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Grados 7°–9° — Módulo 5: Potenciación, Radicación y Notación Científica
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES GENERALES Y RENDERIZADO KATEX SEGURO (CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function fmt(val, dec = 4) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "-";
+      if (Number.isInteger(val)) return val.toString();
+      return Number(val.toFixed(dec)).toString();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMath(el, latex, displayMode = false) {
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === "function") {
+        try {
+          window.katex.render(latex, el, { displayMode, throwOnError: false });
+        } catch (err) {
+          el.textContent = latex;
+        }
+      } else {
+        el.textContent = latex;
+      }
+    }
+
+    // Simplificación exacta de radicales de índice 2 o 3 por factores primos
+    function simplifyRadical(N, index) {
+      let outside = 1;
+      let inside = N;
+      for (let d = 2; Math.pow(d, index) <= inside; d++) {
+        const powVal = Math.pow(d, index);
+        while (inside % powVal === 0) {
+          outside *= d;
+          inside /= powVal;
+        }
+      }
+      return { outside, inside };
+    }
+
+    function formatScientificToDecimal(c, e) {
+      const val = c * Math.pow(10, e);
+      if (e >= 0) {
+        return Math.round(val).toLocaleString("es-CO");
+      }
+      const decimals = Math.min(12, Math.abs(e) + 2);
+      return val.toFixed(decimals).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    // =========================================================================
+    // REFERENTES CIENTÍFICOS REALES (REGLA LOGARÍTMICA 10^-9 A 10^12)
+    // =========================================================================
+    const LANDMARKS = [
+      { exp: -9, c: 2.0, label: "ADN", detail: "Molécula de ADN (2.0 × 10⁻⁹ m)" },
+      { exp: -6, c: 1.0, label: "Bacteria", detail: "Bacteria típica (1.0 × 10⁻⁶ m)" },
+      { exp: -3, c: 5.0, label: "Hormiga", detail: "Hormiga (5.0 × 10⁻³ m)" },
+      { exp: 0,  c: 1.7, label: "Humano", detail: "Ser humano (1.7 × 10⁰ m)" },
+      { exp: 3,  c: 8.8, label: "Everest", detail: "Monte Everest (8.8 × 10³ m)" },
+      { exp: 6,  c: 6.4, label: "R. Tierra", detail: "Radio de la Tierra (6.4 × 10⁶ m)" },
+      { exp: 8,  c: 3.8, label: "Tierra-Luna", detail: "Distancia Tierra–Luna (3.8 × 10⁸ m)" },
+      { exp: 11, c: 1.5, label: "Tierra-Sol", detail: "Distancia Tierra–Sol (1.5 × 10¹¹ m)" },
+      { exp: 12, c: 1.4, label: "Saturno", detail: "Órbita de Saturno (1.4 × 10¹² m)" }
+    ];
+
+    function getNearestLandmark(exp) {
+      let best = LANDMARKS[0];
+      let bestDist = Infinity;
+      for (const lm of LANDMARKS) {
+        const d = Math.abs(lm.exp - exp);
+        if (d < bestDist) {
+          bestDist = d;
+          best = lm;
+        }
+      }
+      return best;
+    }
+
+    // =========================================================================
+    // BANCO DE 8 PREGUNTAS TIPO ICFES SABER (ARTICULADAS CON BLOQUEO)
+    // =========================================================================
+    const SABER_CHALLENGES = [
+      {
+        tab: "powers",
+        topicTag: "Crecimiento Bacteriano (Producto de Potencias)",
+        statement: "En un laboratorio de biología, una colonia de bacterias se duplica cada hora. Al mediodía había 2² bacterias y durante las siguientes 3 horas la población se multiplicó por un factor de 2³. ¿Cuál expresión representa la cantidad total de bacterias al final del experimento?",
+        setup: () => {
+          state.powerLaw = "product";
+          state.baseA = 2;
+          state.expM = 2;
+          state.expN = 3;
+        },
+        options: [
+          "2⁶ = 64 bacterias (multiplicó exponentes)",
+          "2⁵ = 32 bacterias (sumó exponentes)",
+          "4⁵ = 1024 bacterias (multiplicó bases)",
+          "2¹ = 2 bacterias (restó exponentes)"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error frecuente: multiplicaste los exponentes (2 × 3 = 6), regla que solo aplica a potencia de una potencia.",
+          "¡Correcto! Al multiplicar potencias de igual base se suman los exponentes: 2² · 2³ = 2^(2+3) = 2⁵ = 32 bacterias.",
+          "Error clásico: multiplicaste las bases (2 × 2 = 4) además de sumar los exponentes.",
+          "Error de operación: restaste los exponentes como si se tratara de una división."
+        ]
+      },
+      {
+        tab: "radicals",
+        topicTag: "Áreas de Terrenos Cuadrados (Raíz Inexacta)",
+        statement: "Un agricultor desea cercar un terreno cuadrado cuya área exacta es de 50 m². Para comprar el alambre necesita estimar cuánto mide cada lado del terreno (√50 m). ¿Entre qué par de números enteros consecutivos se encuentra la medida del lado y cuál es su simplificación exacta?",
+        setup: () => {
+          state.radIndex = 2;
+          state.radN = 50;
+        },
+        options: [
+          "Entre 6 m y 7 m; simplifica a 2√5 m",
+          "Entre 7 m y 8 m; simplifica a 5√2 m",
+          "Exactamente 25 m (dividió 50 entre 2)",
+          "Entre 8 m y 9 m; simplifica a 5√2 m"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error de cota: 6² = 36 y 7² = 49, ambos son menores que 50.",
+          "¡Correcto! Como 7² = 49 < 50 < 64 = 8², el lado mide entre 7 m y 8 m (≈ 7.07 m). Además √50 = √(25 · 2) = 5√2 m.",
+          "Error muy común en pruebas Saber: confundiste calcular la raíz cuadrada con dividir entre 2.",
+          "Error de cota: 8² = 64 ya supera el área de 50 m²."
+        ]
+      },
+      {
+        tab: "scientific",
+        topicTag: "Distancias Astronómicas (Notación Científica)",
+        statement: "La distancia promedio entre la Tierra y la Luna es de aproximadamente 384.000.000 metros. ¿Cómo se expresa correctamente esta distancia en notación científica normalizada (con 1 ≤ c < 10)?",
+        setup: () => {
+          state.sciMantissa = 3.8;
+          state.sciExp = 8;
+        },
+        options: [
+          "38.4 × 10⁷ m",
+          "3.84 × 10⁸ m",
+          "3.84 × 10⁶ m",
+          "3.84 × 10⁻⁸ m"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "No está normalizada: la mantisa 38.4 es mayor o igual que 10.",
+          "¡Correcto! Al desplazar la coma 8 lugares hacia la izquierda desde el final hasta después del 3 se obtiene 3.84 × 10⁸ m.",
+          "Error de conteo: 10⁶ solo mueve la coma 6 posiciones (3.84 millones).",
+          "Error de signo: un exponente negativo (−8) representa un número microscópico menor que 1."
+        ]
+      },
+      {
+        tab: "powers",
+        topicTag: "Leyes de Exponentes (Exponente Negativo)",
+        statement: "En electrónica, una señal de voltaje se atenúa por un factor de 2⁻³ al pasar por un filtro. ¿A qué fracción y valor decimal equivale exactamente 2⁻³?",
+        setup: () => {
+          state.powerLaw = "negative";
+          state.baseA = 2;
+          state.expM = 3;
+        },
+        options: [
+          "−8 (multiplicó por −1)",
+          "−6 (multiplicó 2 × −3)",
+          "1 / 8 = 0.125 (inverso de 2³)",
+          "1 / 6 = 0.1667 (inverso de 2 × 3)"
+        ],
+        correctIndex: 2,
+        distractorNotes: [
+          "Error clásico: un exponente negativo NO vuelve negativo el resultado; indica el inverso multiplicativo.",
+          "Error doble: multiplicaste base por exponente (2 × −3 = −6).",
+          "¡Correcto! Por definición de exponente negativo: 2⁻³ = 1 / 2³ = 1 / 8 = 0.125.",
+          "Error de potencia: calculaste 2 × 3 = 6 en el denominador en lugar de 2³ = 8."
+        ]
+      },
+      {
+        tab: "scientific",
+        topicTag: "Tamaños Microscópicos (Notación Científica)",
+        statement: "Al observar una muestra de agua en el microscopio, un estudiante mide una partícula de 0.00045 metros de diámetro. ¿Cuál es su escritura correcta en notación científica?",
+        setup: () => {
+          state.sciMantissa = 4.5;
+          state.sciExp = -4;
+        },
+        options: [
+          "4.5 × 10⁴ m",
+          "4.5 × 10⁻⁴ m",
+          "4.5 × 10⁻⁵ m",
+          "45 × 10⁻⁵ m"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error de signo: 4.5 × 10⁴ equivale a 45.000 m, no a un número pequeño.",
+          "¡Correcto! La coma se desplaza 4 lugares hacia la derecha para ubicarla tras el 4, generando el exponente −4: 4.5 × 10⁻⁴ m.",
+          "Error de conteo: desplazaste la coma un lugar de más.",
+          "No está normalizada: 45 es mayor que 10."
+        ]
+      },
+      {
+        tab: "powers",
+        topicTag: "Leyes de Exponentes (Potencia de Potencia)",
+        statement: "Un cubo de almacenamiento digital organiza bloques de datos en (3²)³ unidades. Aplicando la ley de potencia de una potencia, ¿cuántas unidades contiene en total?",
+        setup: () => {
+          state.powerLaw = "powerOfPower";
+          state.baseA = 3;
+          state.expM = 2;
+          state.expN = 3;
+        },
+        options: [
+          "3⁵ = 243 unidades (sumó exponentes)",
+          "3⁶ = 729 unidades (multiplicó exponentes)",
+          "9³ = 27 unidades",
+          "3⁸ = 6561 unidades (calculó 2³)"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error común: sumaste los exponentes (2 + 3 = 5) en lugar de multiplicarlos.",
+          "¡Correcto! En potencia de una potencia se multiplican los exponentes: (3²)³ = 3^(2×3) = 3⁶ = 729.",
+          "Error de cálculo: 9³ es 9 × 9 × 9 = 729, no 27.",
+          "Error de jerarquía: elevaste 2 a la 3 (=8) como si no hubiera paréntesis."
+        ]
+      },
+      {
+        tab: "radicals",
+        topicTag: "Volumen de un Cubo (Raíz Cúbica)",
+        statement: "Un tanque cúbico de agua tiene un volumen exacto de 64 metros cúbicos. ¿Cuál es la longitud de cada arista del tanque (∛64)?",
+        setup: () => {
+          state.radIndex = 3;
+          state.radN = 64;
+        },
+        options: [
+          "8 metros (calculó raíz cuadrada)",
+          "4 metros (porque 4³ = 64)",
+          "21.3 metros (dividió 64 entre 3)",
+          "16 metros (dividió 64 entre 4)"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Confusión de índice: 8 es la raíz cuadrada de 64 (8² = 64), pero el tanque es un cubo (índice 3).",
+          "¡Correcto! Un cubo de arista 4 m tiene volumen 4 × 4 × 4 = 4³ = 64 m³, por lo tanto ∛64 = 4 m.",
+          "Error conceptual: confundiste la raíz cúbica con dividir el volumen entre 3.",
+          "Error aritmético: 16³ = 4096 m³, muy superior a 64 m³."
+        ]
+      },
+      {
+        tab: "powers",
+        topicTag: "Leyes de Exponentes (Cociente de Igual Base)",
+        statement: "Al simplificar la expresión fraccionaria 5⁴ / 5² mediante la ley del cociente de potencias de igual base, ¿qué resultado exacto se obtiene?",
+        setup: () => {
+          state.powerLaw = "quotient";
+          state.baseA = 5;
+          state.expM = 4;
+          state.expN = 2;
+        },
+        options: [
+          "5² = 25 (restó exponentes)",
+          "5⁶ = 15.625 (sumó exponentes)",
+          "1² = 1 (dividió las bases 5/5)",
+          "5⁸ = 390.625 (multiplicó exponentes)"
+        ],
+        correctIndex: 0,
+        distractorNotes: [
+          "¡Correcto! Al dividir potencias de igual base se conserva la base y se restan los exponentes: 5⁴ / 5² = 5^(4−2) = 5² = 25.",
+          "Error: sumaste los exponentes como si fuera una multiplicación.",
+          "Error conceptual: cancelaste las bases (5/5 = 1) en lugar de cancelar factores repetidos.",
+          "Error: multiplicaste los exponentes."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      activeTab: "powers", // 'powers' | 'radicals' | 'scientific'
+
+      // Pestaña 1: Potenciación
+      powerLaw: "product",
+      baseA: 2,
+      baseB: 3,
+      expM: 2,
+      expN: 1,
+
+      // Pestaña 2: Radicación
+      radIndex: 2,
+      radN: 20,
+
+      // Pestaña 3: Notación Científica
+      sciMantissa: 1.7,
+      sciExp: 0,
+      commaStep: 0,         // Paso actual en el animador de coma decimal
+      commaAnimTimer: null,
+      calcC1: 4.0,
+      calcE1: 5,
+      calcOp: "mul",
+      calcC2: 3.0,
+      calcE2: 4,
+
+      // Modo Reto Saber
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN DE PESTAÑAS Y KPIS SUPERIORES
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      stopCommaAnimation();
+
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelPowers").classList.toggle("hidden", tabName !== "powers");
+      document.getElementById("panelRadicals").classList.toggle("hidden", tabName !== "radicals");
+      document.getElementById("panelScientific").classList.toggle("hidden", tabName !== "scientific");
+
+      updateAll();
+    }
+
+    function computePowerState() {
+      const a = state.baseA;
+      const b = state.baseB;
+      const m = state.expM;
+      const n = state.expN;
+      const law = state.powerLaw;
+
+      let effBase = a;
+      let effExp = m;
+      let isUndefined = false;
+      let val = 0;
+
+      if (law === "product") {
+        effExp = m + n;
+        val = Math.pow(a, effExp);
+      } else if (law === "quotient") {
+        effExp = m - n;
+        if (a === 0) { isUndefined = true; }
+        else { val = Math.pow(a, effExp); }
+      } else if (law === "powerOfPower") {
+        effExp = m * n;
+        val = Math.pow(a, effExp);
+      } else if (law === "powerOfProduct") {
+        effBase = a * b;
+        effExp = m;
+        val = Math.pow(effBase, effExp);
+      } else if (law === "zero") {
+        effExp = 0;
+        if (a === 0) { isUndefined = true; }
+        else { val = 1; }
+      } else if (law === "negative") {
+        effExp = -Math.abs(m);
+        if (a === 0) { isUndefined = true; }
+        else { val = Math.pow(a, effExp); }
+      }
+
+      return { a, b, m, n, law, effBase, effExp, isUndefined, val };
+    }
+
+    function renderTopKpis() {
+      const grid = document.getElementById("topKpiGrid");
+      const locked = state.resultLocked;
+
+      if (state.activeTab === "powers") {
+        const ps = computePowerState();
+        grid.innerHTML = `
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Base Efectiva</span>
+            <p class="text-2xl font-extrabold text-blue-900 mt-1">${ps.law === "powerOfProduct" ? `${ps.a} · ${ps.b} = ${ps.effBase}` : ps.a}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${ps.effBase < 0 ? "Base negativa" : (ps.effBase === 0 ? "Base cero" : "Base positiva")}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Exponente Resultante</span>
+            <p class="text-2xl font-extrabold text-indigo-800 mt-1">${locked ? "?" : ps.effExp}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Al aplicar la ley</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Resultado Exacto</span>
+            <p class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1 truncate">${locked ? "?" : (ps.isUndefined ? "Indefinido" : fmt(ps.val, 4))}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "Responde el reto Saber" : (ps.isUndefined ? "Restricción a ≠ 0" : "Valor numérico")}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Signo del Resultado</span>
+            <p class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1">${locked ? "?" : (ps.isUndefined ? "N/A" : (ps.val > 0 ? "Positivo (+)" : (ps.val < 0 ? "Negativo (−)" : "Cero (0)")))}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Paridad del exponente</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.activeTab === "radicals") {
+        const idx = state.radIndex;
+        const N = state.radN;
+        const root = Math.pow(N, 1 / idx);
+        const k = Math.floor(root + 1e-9);
+        const isExact = Math.pow(k, idx) === N;
+        const simp = simplifyRadical(N, idx);
+
+        grid.innerHTML = `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">${idx === 2 ? "Área / Radicando (N)" : "Volumen / Radicando (N)"}</span>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">${N}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Índice n = ${idx}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Intervalo Entero</span>
+            <p class="text-2xl font-extrabold text-blue-800 mt-1">${locked ? "?" : (isExact ? `Exacta: ${k}` : `[${k}, ${k + 1}]`)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "Responde el reto" : `${Math.pow(k, idx)} ≤ ${N} ≤ ${Math.pow(k + 1, idx)}`}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Aproximación Decimal</span>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${locked ? "?" : root.toFixed(4)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${isExact ? "Número entero" : "4 cifras decimales"}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Factor Exterior</span>
+            <p class="text-xl font-extrabold text-indigo-800 mt-1">${locked ? "?" : (simp.inside === 1 ? `${simp.outside} (Exacta)` : `${simp.outside} · raíz(${simp.inside})`)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Forma radical reducida</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Pestaña 3: Notación Científica
+      const c = state.sciMantissa;
+      const e = state.sciExp;
+      const nearest = getNearestLandmark(e);
+
+      grid.innerHTML = `
+        <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Mantisa (c)</span>
+          <p class="text-2xl font-extrabold text-blue-900 mt-1">${locked ? "?" : fmt(c, 2)}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Normalizada: 1 ≤ c &lt; 10</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Orden de Magnitud</span>
+          <p class="text-2xl font-extrabold text-indigo-800 mt-1">${locked ? "10^?" : `10^${e}`}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${e > 0 ? `${e} saltos derecha` : (e < 0 ? `${Math.abs(e)} saltos izquierda` : "Sin desplazamiento")}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Decimal Estándar</span>
+          <p class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1 truncate" title="${formatScientificToDecimal(c, e)}">${locked ? "?" : formatScientificToDecimal(c, e)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Equivalencia extendida</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Referente Cercano</span>
+          <p class="text-base font-extrabold text-slate-800 mt-1 truncate">${nearest.label}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate">${nearest.detail}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PESTAÑA 1: POTENCIACIÓN Y LEYES DE LOS EXPONENTES
+    // =========================================================================
+    function renderPowersTab() {
+      const ps = computePowerState();
+      const { a, b, m, n, law, effBase, effExp, isUndefined, val } = ps;
+      const locked = state.resultLocked;
+
+      // Mostrar/ocultar controles según la ley
+      const isBinaryExp = law === "product" || law === "quotient" || law === "powerOfPower";
+      const isProdBase = law === "powerOfProduct";
+      const isZero = law === "zero";
+
+      document.getElementById("secondBaseWrapper").classList.toggle("hidden", !isProdBase);
+      document.getElementById("firstExpWrapper").classList.toggle("hidden", isZero);
+      document.getElementById("secondExpWrapper").classList.toggle("hidden", !isBinaryExp);
+
+      document.getElementById("labelExpM").textContent = isBinaryExp
+        ? "Primer exponente (m):"
+        : (law === "negative" ? "Exponente negativo (−n):" : "Exponente (n):");
+
+      const baseTex = a < 0 ? `(${a})` : `${a}`;
+      const baseBTex = b < 0 ? `(${b})` : `${b}`;
+
+      let badgeTex = "";
+      let generalLawTex = "";
+      let stepTex = "";
+      let explanation = "";
+
+      if (law === "product") {
+        badgeTex = `${baseTex}^{${m}} \\cdot ${baseTex}^{${n}}`;
+        generalLawTex = "a^m \\cdot a^n = a^{m+n}";
+        stepTex = locked
+          ? `${baseTex}^{${m}} \\cdot ${baseTex}^{${n}} = ${baseTex}^{?} = ?`
+          : `${baseTex}^{${m}} \\cdot ${baseTex}^{${n}} = ${baseTex}^{${m}+${n}} = ${baseTex}^{${effExp}} = ${fmt(val, 2)}`;
+        explanation = `Se conserva la misma base (${a}) y se suman los exponentes (${m} + ${n} = ${effExp}).`;
+      } else if (law === "quotient") {
+        badgeTex = `\\frac{${baseTex}^{${m}}}{${baseTex}^{${n}}}`;
+        generalLawTex = "\\frac{a^m}{a^n} = a^{m-n} \\; (a \\neq 0)";
+        if (isUndefined) {
+          stepTex = `\\frac{0^{${m}}}{0^{${n}}} = \\text{Indefinido (división entre cero)}`;
+          explanation = "La base no puede ser 0 en un cociente porque la división entre cero no está definida.";
+        } else if (locked) {
+          stepTex = `\\frac{${baseTex}^{${m}}}{${baseTex}^{${n}}} = ${baseTex}^{?} = ?`;
+          explanation = "Responde el Reto Tipo Saber para desbloquear el cociente.";
+        } else if (effExp < 0) {
+          const den = Math.pow(a, Math.abs(effExp));
+          stepTex = `\\frac{${baseTex}^{${m}}}{${baseTex}^{${n}}} = ${baseTex}^{${m}-${n}} = ${baseTex}^{${effExp}} = \\frac{1}{${den}} = ${fmt(val, 4)}`;
+          explanation = `Al restar ${m} − ${n} = ${effExp}, el exponente negativo pasa la potencia al denominador.`;
+        } else {
+          stepTex = `\\frac{${baseTex}^{${m}}}{${baseTex}^{${n}}} = ${baseTex}^{${m}-${n}} = ${baseTex}^{${effExp}} = ${fmt(val, 2)}`;
+          explanation = `Al cancelar factores comunes entre numerador y denominador, los exponentes se restan (${m} − ${n} = ${effExp}).`;
+        }
+      } else if (law === "powerOfPower") {
+        badgeTex = `(${baseTex}^{${m}})^{${n}}`;
+        generalLawTex = "(a^m)^n = a^{m \\cdot n}";
+        stepTex = locked
+          ? `(${baseTex}^{${m}})^{${n}} = ${baseTex}^{?} = ?`
+          : `(${baseTex}^{${m}})^{${n}} = ${baseTex}^{${m} \\cdot ${n}} = ${baseTex}^{${effExp}} = ${fmt(val, 2)}`;
+        explanation = `Repetir ${n} veces el bloque de ${m} factores equivale a multiplicar los exponentes: ${m} × ${n} = ${effExp}.`;
+      } else if (law === "powerOfProduct") {
+        badgeTex = `(${baseTex} \\cdot ${baseBTex})^{${m}}`;
+        generalLawTex = "(a \\cdot b)^n = a^n \\cdot b^n";
+        const pa = Math.pow(a, m);
+        const pb = Math.pow(b, m);
+        stepTex = locked
+          ? `(${baseTex} \\cdot ${baseBTex})^{${m}} = ?`
+          : `(${baseTex} \\cdot ${baseBTex})^{${m}} = ${baseTex}^{${m}} \\cdot ${baseBTex}^{${m}} = ${fmt(pa, 2)} \\cdot ${fmt(pb, 2)} = ${fmt(val, 2)}`;
+        explanation = `El exponente ${m} se distribuye a cada factor del producto (${a}^${m} y ${b}^${m}).`;
+      } else if (law === "zero") {
+        badgeTex = `${baseTex}^{0}`;
+        generalLawTex = "a^0 = 1 \\; (a \\neq 0)";
+        if (isUndefined) {
+          stepTex = `0^0 = \\text{Forma Indeterminada}`;
+          explanation = "La expresión 0⁰ es una forma indeterminada porque entra en conflicto entre 0ⁿ = 0 y a⁰ = 1.";
+        } else {
+          stepTex = locked ? `${baseTex}^{0} = ?` : `${baseTex}^{0} = \\frac{${baseTex}^2}{${baseTex}^2} = 1`;
+          explanation = `Cualquier número real distinto de cero elevado a la 0 equivale a 1, resultado de dividir una potencia entre sí misma.`;
+        }
+      } else if (law === "negative") {
+        const posN = Math.abs(m);
+        badgeTex = `${baseTex}^{-${posN}}`;
+        generalLawTex = "a^{-n} = \\frac{1}{a^n} \\; (a \\neq 0)";
+        if (isUndefined) {
+          stepTex = `0^{-${posN}} = \\frac{1}{0^{${posN}}} = \\text{Indefinido}`;
+          explanation = "No es posible calcular una potencia negativa de 0 porque implica dividir entre cero.";
+        } else {
+          const den = Math.pow(a, posN);
+          stepTex = locked
+            ? `${baseTex}^{-${posN}} = ?`
+            : `${baseTex}^{-${posN}} = \\frac{1}{${baseTex}^{${posN}}} = \\frac{1}{${fmt(den, 2)}} = ${fmt(val, 4)}`;
+          explanation = `Un exponente negativo indica el inverso multiplicativo (dividir por ${a} un total de ${posN} veces).`;
+        }
+      }
+
+      renderMath(document.getElementById("powerExpressionBadge"), badgeTex, false);
+      renderMath(document.getElementById("powerLawGeneralPill"), generalLawTex, false);
+      renderMath(document.getElementById("powerKatexDisplay"), stepTex, true);
+      document.getElementById("powerExplanationText").textContent = explanation;
+
+      renderPowerGeoSvg(ps, locked);
+      renderPowerFactorsSvg(ps, locked);
+    }
+
+    function renderPowerGeoSvg(ps, locked) {
+      const svg = document.getElementById("powerGeoSvg");
+      const label = document.getElementById("powerGeoLabel");
+      const pill = document.getElementById("powerDimPill");
+      const { a, effBase, effExp, law, isUndefined, val } = ps;
+
+      if (isUndefined) {
+        label.textContent = "Restricción Matemática";
+        pill.textContent = "Indefinido";
+        svg.innerHTML = `
+          <rect x="35" y="75" width="310" height="125" rx="14" fill="#fef2f2" stroke="#f87171" stroke-width="2" />
+          <text x="190" y="128" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="800">Operación no definida</text>
+          <text x="190" y="156" text-anchor="middle" fill="#b91c1c" font-size="11.5">Cambia la base a un valor distinto de 0.</text>
+        `;
+        return;
+      }
+
+      // Escalera de divisiones sucesivas para exponente cero o negativo
+      if (law === "zero" || law === "negative" || effExp <= 0) {
+        label.textContent = "Escalera de Divisiones Sucesivas (÷ a)";
+        pill.textContent = "Patrón Exponencial";
+        const minExp = Math.min(-1, effExp);
+        const rows = [];
+        for (let e = 3; e >= Math.max(-3, minExp); e--) {
+          rows.push(e);
+        }
+        let out = "";
+        const stepY = 235 / Math.max(rows.length, 1);
+        rows.forEach((e, i) => {
+          const y = 26 + i * stepY;
+          const isTarget = e === effExp;
+          const v = Math.pow(effBase, e);
+          const vStr = locked && isTarget
+            ? "?"
+            : (e < 0 ? `1 / ${Math.pow(effBase, -e)} = ${fmt(v, 3)}` : fmt(v, 2));
+          out += `
+            <rect x="36" y="${y}" width="248" height="${Math.min(34, stepY - 6)}" rx="8" fill="${isTarget ? '#dbeafe' : '#ffffff'}" stroke="${isTarget ? '#1d4ed8' : '#cbd5e1'}" stroke-width="${isTarget ? 2 : 1}" />
+            <text x="52" y="${y + 20}" fill="#1e3a8a" font-size="12" font-weight="800">${effBase}^(${e})</text>
+            <text x="270" y="${y + 20}" text-anchor="end" fill="${isTarget ? '#047857' : '#334155'}" font-size="11.5" font-weight="700">= ${vStr}</text>
+          `;
+          if (i < rows.length - 1) {
+            out += `<text x="315" y="${y + stepY * 0.72}" fill="#dc2626" font-size="11" font-weight="800">÷ ${effBase}</text>`;
+          }
+        });
+        svg.innerHTML = out;
+        return;
+      }
+
+      // Geometría 1D, 2D o 3D para base positiva
+      if (effBase > 0 && effExp === 1) {
+        label.textContent = "Segmento 1D (Longitud)";
+        pill.textContent = "Dimensión 1D";
+        const segW = Math.min(260, effBase * 40);
+        const x0 = 190 - segW / 2;
+        let ticks = "";
+        const units = Math.min(10, effBase);
+        for (let i = 0; i <= units; i++) {
+          const tx = x0 + (segW * i) / units;
+          ticks += `<line x1="${tx}" y1="132" x2="${tx}" y2="148" stroke="#1e3a8a" stroke-width="2" />`;
+        }
+        svg.innerHTML = `
+          <line x1="${x0}" y1="140" x2="${x0 + segW}" y2="140" stroke="#2563eb" stroke-width="6" stroke-linecap="round" />
+          ${ticks}
+          <text x="190" y="114" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="800">
+            ${locked ? "Longitud = ?" : `Longitud = ${effBase} unidades`}
+          </text>
+        `;
+        return;
+      }
+
+      if (effBase > 0 && effExp === 2) {
+        label.textContent = "Cuadrado Cuadriculado 2D (Área)";
+        pill.textContent = "Dimensión 2D";
+        const sidePx = 156;
+        const x0 = 190 - sidePx / 2;
+        const y0 = 136 - sidePx / 2;
+        const nCells = Math.min(10, effBase);
+        let gridLines = "";
+        for (let i = 1; i < nCells; i++) {
+          const d = (sidePx * i) / nCells;
+          gridLines += `
+            <line x1="${x0 + d}" y1="${y0}" x2="${x0 + d}" y2="${y0 + sidePx}" stroke="#1d4ed8" stroke-opacity="0.35" />
+            <line x1="${x0}" y1="${y0 + d}" x2="${x0 + sidePx}" y2="${y0 + d}" stroke="#1d4ed8" stroke-opacity="0.35" />
+          `;
+        }
+        svg.innerHTML = `
+          <rect x="${x0}" y="${y0}" width="${sidePx}" height="${sidePx}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2" rx="4" />
+          ${gridLines}
+          <text x="190" y="${y0 - 10}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">Lado = ${effBase}</text>
+          <text x="190" y="${y0 + sidePx + 24}" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="800">
+            ${locked ? "Área = ? u²" : `Área = ${effBase}² = ${val} u²`}
+          </text>
+        `;
+        return;
+      }
+
+      if (effBase > 0 && effExp === 3) {
+        label.textContent = "Cubo Isométrico 3D (Volumen)";
+        pill.textContent = "Dimensión 3D";
+        const s = 112, dx = 42, dy = -34;
+        const x0 = 118, y0 = 104;
+        svg.innerHTML = `
+          <!-- Cara superior -->
+          <polygon points="${x0},${y0} ${x0 + dx},${y0 + dy} ${x0 + s + dx},${y0 + dy} ${x0 + s},${y0}" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2" />
+          <!-- Cara derecha -->
+          <polygon points="${x0 + s},${y0} ${x0 + s + dx},${y0 + dy} ${x0 + s + dx},${y0 + s + dy} ${x0 + s},${y0 + s}" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2" />
+          <!-- Cara frontal -->
+          <rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2" />
+          <text x="${x0 + s / 2}" y="${y0 + s + 22}" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="800">Arista = ${effBase}</text>
+          <text x="190" y="258" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="800">
+            ${locked ? "Volumen = ? u³" : `Volumen = ${effBase}³ = ${val} u³`}
+          </text>
+        `;
+        return;
+      }
+
+      // Barras de crecimiento exponencial o alternancia de signos (effExp >= 4 o base negativa)
+      label.textContent = effBase < 0 ? "Alternancia de Signos (Base Negativa)" : "Crecimiento Exponencial";
+      pill.textContent = effBase < 0 ? "Signos ±" : `Orden ${effExp}D`;
+
+      const maxBarExp = Math.min(6, Math.max(4, effExp));
+      const vals = [];
+      for (let e = 1; e <= maxBarExp; e++) {
+        vals.push({ e, v: Math.pow(effBase, e) });
+      }
+      const maxAbs = Math.max(...vals.map(o => Math.abs(o.v)), 1);
+      const zeroY = effBase < 0 ? 150 : 228;
+      const maxH = effBase < 0 ? 92 : 175;
+      const barSlot = 310 / vals.length;
+      const barW = Math.min(36, barSlot * 0.6);
+
+      let out = `<line x1="34" y1="${zeroY}" x2="352" y2="${zeroY}" stroke="#334155" stroke-width="1.5" />`;
+      vals.forEach((o, i) => {
+        const cx = 46 + (i + 0.5) * barSlot;
+        const h = (Math.abs(o.v) / maxAbs) * maxH;
+        const isPos = o.v >= 0;
+        const y = isPos ? zeroY - h : zeroY;
+        const isTarget = o.e === effExp;
+        const fill = isTarget ? (isPos ? "#059669" : "#e11d48") : (isPos ? "#3b82f6" : "#fb7185");
+        out += `
+          <rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${Math.max(3, h)}" rx="4" fill="${fill}" />
+          <text x="${cx}" y="${isPos ? y - 6 : y + h + 13}" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="700">
+            ${locked && isTarget ? "?" : fmt(o.v, 0)}
+          </text>
+          <text x="${cx}" y="256" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">n=${o.e}</text>
+        `;
+      });
+      svg.innerHTML = out;
+    }
+
+    function renderPowerFactorsSvg(ps, locked) {
+      const svg = document.getElementById("powerFactorsSvg");
+      const label = document.getElementById("powerFactorsLabel");
+      const { a, b, m, n, law, effExp, isUndefined, val } = ps;
+
+      if (isUndefined) {
+        svg.innerHTML = `<text x="190" y="145" text-anchor="middle" fill="#94a3b8" font-size="12">Sin expansión válida para base 0</text>`;
+        return;
+      }
+
+      if (law === "quotient") {
+        label.textContent = "Cancelación en Numerador y Denominador";
+        const cancelCount = Math.min(m, n);
+        const drawRow = (count, yPos, isNum) => {
+          const stepX = Math.min(46, 300 / Math.max(count, 1));
+          const startX = 190 - ((count - 1) * stepX) / 2;
+          let s = "";
+          for (let i = 0; i < count; i++) {
+            const cx = startX + i * stepX;
+            const isCanceled = !locked && i < cancelCount;
+            s += `
+              <circle cx="${cx}" cy="${yPos}" r="16" fill="${isCanceled ? '#fee2e2' : '#dbeafe'}" stroke="${isCanceled ? '#dc2626' : '#1d4ed8'}" stroke-width="1.8" />
+              <text x="${cx}" y="${yPos + 4}" text-anchor="middle" fill="${isCanceled ? '#991b1b' : '#1e3a8a'}" font-size="11.5" font-weight="800">${a}</text>
+              ${isCanceled ? `<line x1="${cx - 12}" y1="${yPos + 12}" x2="${cx + 12}" y2="${yPos - 12}" stroke="#dc2626" stroke-width="2.5" />` : ""}
+            `;
+          }
+          return s;
+        };
+
+        svg.innerHTML = `
+          <text x="190" y="34" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Numerador: ${m} factores de (${a})</text>
+          ${drawRow(m, 76, true)}
+          <line x1="36" y1="120" x2="344" y2="120" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
+          ${drawRow(n, 162, false)}
+          <text x="190" y="204" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Denominador: ${n} factores de (${a})</text>
+          <rect x="50" y="224" width="280" height="36" rx="10" fill="${locked ? '#fef3c7' : '#ecfdf5'}" stroke="${locked ? '#f59e0b' : '#10b981'}" />
+          <text x="190" y="246" text-anchor="middle" fill="${locked ? '#92400e' : '#065f46'}" font-size="12" font-weight="800">
+            ${locked ? "Resultado simplificado = ?" : `Quedan ${Math.abs(effExp)} factores ${effExp >= 0 ? "arriba" : "abajo"} → ${fmt(val, 4)}`}
+          </text>
+        `;
+        return;
+      }
+
+      if (law === "powerOfProduct") {
+        label.textContent = "Reagrupación Distributiva (a · b)ⁿ";
+        const count = Math.min(5, m);
+        const stepX = Math.min(68, 320 / count);
+        const startX = 190 - ((count - 1) * stepX) / 2;
+        let out = `<text x="190" y="34" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">Se repite el bloque (${a} · ${b}) un total de ${count} veces</text>`;
+        for (let i = 0; i < count; i++) {
+          const cx = startX + i * stepX;
+          out += `
+            <rect x="${cx - 28}" y="62" width="56" height="64" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" />
+            <text x="${cx}" y="86" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">${a}</text>
+            <text x="${cx}" y="112" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="800">· ${b}</text>
+          `;
+        }
+        out += `
+          <rect x="40" y="160" width="300" height="72" rx="12" fill="${locked ? '#fef3c7' : '#ecfdf5'}" stroke="${locked ? '#f59e0b' : '#10b981'}" stroke-width="1.5" />
+          <text x="190" y="188" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="700">Reagrupando: (${a})^${count} · (${b})^${count}</text>
+          <text x="190" y="214" text-anchor="middle" fill="${locked ? '#92400e' : '#065f46'}" font-size="13" font-weight="800">
+            ${locked ? "Resultado = ?" : `= ${Math.pow(a, count)} · ${Math.pow(b, count)} = ${fmt(val, 2)}`}
+          </text>
+        `;
+        svg.innerHTML = out;
+        return;
+      }
+
+      // Expansión de fichas para producto, potencia de potencia, cero o negativo
+      label.textContent = "Expansión Visual de Factores";
+      const totalFactors = Math.abs(effExp);
+      const shown = Math.min(8, totalFactors);
+      let out = `<text x="190" y="36" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="700">
+        ${effExp === 0 ? "0 factores → Elemento neutro multiplicativo = 1" : (effExp < 0 ? `${totalFactors} factores en el denominador (1 / aⁿ)` : `${totalFactors} factores multiplicándose entre sí`)}
+      </text>`;
+
+      if (shown > 0) {
+        const stepX = Math.min(42, 320 / shown);
+        const startX = 190 - ((shown - 1) * stepX) / 2;
+        for (let i = 0; i < shown; i++) {
+          const cx = startX + i * stepX;
+          const isSecondGroup = law === "product" && i >= m;
+          out += `
+            <circle cx="${cx}" cy="116" r="15" fill="${isSecondGroup ? '#ccfbf1' : '#dbeafe'}" stroke="${isSecondGroup ? '#0f766e' : '#1d4ed8'}" stroke-width="1.8" />
+            <text x="${cx}" y="120" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">${a}</text>
+          `;
+        }
+        if (totalFactors > shown) {
+          out += `<text x="190" y="156" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">(... y ${totalFactors - shown} factores adicionales)</text>`;
+        }
+      }
+
+      out += `
+        <rect x="48" y="190" width="284" height="52" rx="12" fill="${locked ? '#fef3c7' : '#ecfdf5'}" stroke="${locked ? '#f59e0b' : '#10b981'}" stroke-width="1.6" />
+        <text x="190" y="221" text-anchor="middle" fill="${locked ? '#92400e' : '#065f46'}" font-size="14" font-weight="800">
+          ${locked ? "Resultado = ?" : `Resultado = ${fmt(val, 4)}`}
+        </text>
+      `;
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // PESTAÑA 2: RADICACIÓN GEOMÉTRICA Y ESTIMACIÓN DE RAÍCES
+    // =========================================================================
+    function renderRadicalsTab() {
+      const idx = state.radIndex;
+      const maxDomain = idx === 2 ? 150 : 125;
+      if (state.radN > maxDomain) state.radN = maxDomain;
+      const N = state.radN;
+      const locked = state.resultLocked;
+
+      // Actualizar botones de índice y límites
+      document.getElementById("btnRadIndex2").className = idx === 2
+        ? "py-2 px-2.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+        : "py-2 px-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      document.getElementById("btnRadIndex3").className = idx === 3
+        ? "py-2 px-2.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+        : "py-2 px-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+
+      const slider = document.getElementById("sliderRadicandN");
+      const input = document.getElementById("inputRadicandN");
+      slider.max = maxDomain;
+      input.max = maxDomain;
+      slider.value = N;
+      input.value = N;
+      document.getElementById("labelRadicandN").textContent = idx === 2 ? "Área del Cuadrado / Radicando (N):" : "Volumen del Cubo / Radicando (N):";
+      document.getElementById("radMidTick").textContent = `N = ${Math.round(maxDomain / 2)}`;
+      document.getElementById("radMaxTick").textContent = `N = ${maxDomain}`;
+
+      const rootVal = Math.pow(N, 1 / idx);
+      const k = Math.floor(rootVal + 1e-9);
+      const isExact = Math.pow(k, idx) === N;
+      const kNext = isExact ? k : k + 1;
+      const simp = simplifyRadical(N, idx);
+
+      const radSymbol = idx === 2 ? `\\sqrt{${N}}` : `\\sqrt[3]{${N}}`;
+      renderMath(document.getElementById("radicalExpressionBadge"), radSymbol, false);
+
+      const exactPill = document.getElementById("radicalExactPill");
+      if (locked) {
+        exactPill.textContent = "🔒 Reto Saber activo";
+        exactPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0";
+      } else if (isExact) {
+        exactPill.textContent = `✓ Raíz Exacta (${k}^${idx} = ${N})`;
+        exactPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0";
+      } else {
+        exactPill.textContent = `Irracional (Entre ${k} y ${k + 1})`;
+        exactPill.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0";
+      }
+
+      // KaTeX: Desigualdad y Simplificación Radical
+      const boundsTex = locked
+        ? `? < ${radSymbol} < ?`
+        : (isExact
+          ? `${radSymbol} = ${k} \\quad (${k}^{${idx}} = ${N})`
+          : `${k} < ${radSymbol} < ${k + 1} \\quad (${radSymbol} \\approx ${rootVal.toFixed(4)})`);
+      renderMath(document.getElementById("radicalBoundsKatex"), boundsTex, true);
+
+      let simpTex = "";
+      if (locked) {
+        simpTex = `${radSymbol} = ?`;
+      } else if (simp.inside === 1) {
+        simpTex = `${radSymbol} = ${simp.outside}`;
+      } else if (simp.outside === 1) {
+        simpTex = `${radSymbol} \\; (\\text{Irreducible})`;
+      } else {
+        const innerRad = idx === 2 ? `\\sqrt{${simp.inside}}` : `\\sqrt[3]{${simp.inside}}`;
+        simpTex = `${radSymbol} = ${simp.outside}${innerRad}`;
+      }
+      renderMath(document.getElementById("radicalSimplifyKatex"), simpTex, true);
+
+      // SVG Izquierdo: Encajonamiento Geométrico (3 figuras lado a lado)
+      const geoSvg = document.getElementById("radicalGeoSvg");
+      document.getElementById("radicalGeoTitle").textContent = idx === 2
+        ? `Encajonamiento de Cuadrados (Área N = ${N})`
+        : `Encajonamiento de Cubos (Volumen N = ${N})`;
+
+      const drawFigure = (cx, sideUnits, maxUnits, labelTop, labelBot, fillCol, strokeCol) => {
+        const s = Math.max(26, (sideUnits / Math.max(maxUnits, 1)) * 78);
+        const x = cx - s / 2;
+        const y = 148 - s / 2;
+        if (idx === 2) {
+          return `
+            <text x="${cx}" y="42" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">${labelTop}</text>
+            <rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="2" rx="3" />
+            <text x="${cx}" y="226" text-anchor="middle" fill="${strokeCol}" font-size="10.5" font-weight="800">${labelBot}</text>
+          `;
+        } else {
+          const dx = s * 0.28, dy = -s * 0.22;
+          return `
+            <text x="${cx}" y="42" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">${labelTop}</text>
+            <polygon points="${x},${y} ${x + dx},${y + dy} ${x + s + dx},${y + dy} ${x + s},${y}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.6" />
+            <polygon points="${x + s},${y} ${x + s + dx},${y + dy} ${x + s + dx},${y + s + dy} ${x + s},${y + s}" fill="${strokeCol}" fill-opacity="0.25" stroke="${strokeCol}" stroke-width="1.6" />
+            <rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.8" />
+            <text x="${cx}" y="226" text-anchor="middle" fill="${strokeCol}" font-size="10.5" font-weight="800">${labelBot}</text>
+          `;
+        }
+      };
+
+      const maxSide = kNext;
+      geoSvg.innerHTML = `
+        ${drawFigure(72, k, maxSide, `Inferior (${Math.pow(k, idx)})`, `Lado = ${k}`, "#e2e8f0", "#475569")}
+        ${drawFigure(190, rootVal, maxSide, `Objetivo (${N})`, locked ? "Lado = ?" : `Lado ≈ ${rootVal.toFixed(2)}`, "#dbeafe", "#1d4ed8")}
+        ${drawFigure(308, kNext, maxSide, `Superior (${Math.pow(kNext, idx)})`, `Lado = ${kNext}`, "#d1fae5", "#047857")}
+      `;
+
+      // SVG Derecho: Recta Numérica con Zoom en [k, k + 1]
+      const nlSvg = document.getElementById("radicalNumberLineSvg");
+      const x0 = 42, x1 = 338, axisY = 148;
+      const startInt = isExact ? Math.max(0, k - 1) : k;
+      const endInt = startInt + 1;
+      const mapZoomX = (v) => x0 + ((v - startInt) / (endInt - startInt)) * (x1 - x0);
+
+      let nlOut = `<line x1="${x0 - 10}" y1="${axisY}" x2="${x1 + 10}" y2="${axisY}" stroke="#1e293b" stroke-width="2.4" />`;
+      for (let i = 0; i <= 10; i++) {
+        const v = startInt + i * 0.1;
+        const px = mapZoomX(v);
+        const isEnd = i === 0 || i === 10;
+        const isHalf = i === 5;
+        nlOut += `<line x1="${px}" y1="${axisY - (isEnd ? 12 : (isHalf ? 9 : 5))}" x2="${px}" y2="${axisY + (isEnd ? 12 : (isHalf ? 9 : 5))}" stroke="${isEnd ? '#0f172a' : '#64748b'}" stroke-width="${isEnd ? 2.2 : 1.2}" />`;
+        if (isEnd || isHalf) {
+          nlOut += `<text x="${px}" y="${axisY + 28}" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">${v.toFixed(1)}</text>`;
+        }
+      }
+
+      if (!locked) {
+        const rx = mapZoomX(rootVal);
+        nlOut += `
+          <line x1="${rx}" y1="74" x2="${rx}" y2="${axisY}" stroke="#059669" stroke-width="2.2" stroke-dasharray="4 3" />
+          <circle cx="${rx}" cy="${axisY}" r="7" fill="#059669" stroke="#ffffff" stroke-width="2" />
+          <rect x="${Math.min(285, Math.max(40, rx - 46))}" y="52" width="92" height="24" rx="7" fill="#059669" />
+          <text x="${Math.min(331, Math.max(86, rx))}" y="68" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">≈ ${rootVal.toFixed(3)}</text>
+        `;
+      } else {
+        nlOut += `
+          <rect x="115" y="64" width="150" height="28" rx="8" fill="#fef3c7" stroke="#f59e0b" />
+          <text x="190" y="82" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800">🔒 Ubicación oculta</text>
+        `;
+      }
+      nlSvg.innerHTML = nlOut;
+    }
+
+    // =========================================================================
+    // PESTAÑA 3: NOTACIÓN CIENTÍFICA, ANIMADOR DE COMA Y REGLA LOGARÍTMICA
+    // =========================================================================
+    function stopCommaAnimation() {
+      if (state.commaAnimTimer) {
+        clearInterval(state.commaAnimTimer);
+        state.commaAnimTimer = null;
+      }
+    }
+
+    function renderScientificTab() {
+      const c = state.sciMantissa;
+      const e = state.sciExp;
+      const locked = state.resultLocked;
+      const nearest = getNearestLandmark(e);
+
+      document.getElementById("sciPrefixBadge").textContent = `10^${e}`;
+      document.getElementById("sciScaleObjectBadge").textContent = locked
+        ? "🔒 Escala activa"
+        : `${nearest.label} (≈ ${fmt(c, 1)} × 10^${e} m)`;
+
+      const mainTex = locked
+        ? `${fmt(c, 1)} \\times 10^{?} = ?`
+        : `${fmt(c, 2)} \\times 10^{${e}} = ${formatScientificToDecimal(c, e)}`;
+      renderMath(document.getElementById("sciMainFormulaKatex"), mainTex, false);
+
+      // Calculadora de Operaciones en Notación Científica
+      const c1 = state.calcC1, e1 = state.calcE1, c2 = state.calcC2, e2 = state.calcE2;
+      const isMul = state.calcOp === "mul";
+      const rawC = isMul ? c1 * c2 : c1 / c2;
+      const rawE = isMul ? e1 + e2 : e1 - e2;
+
+      let normC = rawC;
+      let normE = rawE;
+      while (normC >= 10) { normC /= 10; normE += 1; }
+      while (normC < 1 && normC > 0) { normC *= 10; normE -= 1; }
+
+      const opSym = isMul ? "\\times" : "\\div";
+      const calcTex = `(${fmt(c1, 1)} \\times 10^{${e1}}) ${opSym} (${fmt(c2, 1)} \\times 10^{${e2}}) = ${fmt(rawC, 2)} \\times 10^{${rawE}} = ${fmt(normC, 2)} \\times 10^{${normE}}`;
+      renderMath(document.getElementById("sciCalcKatex"), calcTex, false);
+
+      renderDecimalShiftSvg(c, e, locked);
+      renderSciScaleSvg(e, locked);
+    }
+
+    function renderDecimalShiftSvg(c, e, locked) {
+      const svg = document.getElementById("decimalShiftSvg");
+      if (locked) {
+        svg.innerHTML = `
+          <rect x="210" y="68" width="340" height="58" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6" />
+          <text x="380" y="102" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">🔒 Responde el Reto Tipo Saber para ver los saltos</text>
+        `;
+        return;
+      }
+
+      const maxSteps = Math.abs(e);
+      const curSteps = Math.min(state.commaStep, maxSteps);
+      const mantStr = c.toFixed(1).replace(".", ""); // 2 dígitos (ej. "17")
+      const d0 = mantStr[0];
+      const d1 = mantStr[1];
+
+      // Construir secuencia de dígitos visualizable (hasta 14 celdas)
+      let digits = [];
+      let startCommaIdx = 1; // después de d0
+      if (e >= 0) {
+        const visualE = Math.min(e, 12);
+        digits = [d0, d1];
+        for (let i = 1; i < visualE; i++) digits.push("0");
+        startCommaIdx = 1;
+      } else {
+        const visualE = Math.min(Math.abs(e), 9);
+        for (let i = 0; i < visualE; i++) digits.push("0");
+        digits.push(d0, d1);
+        startCommaIdx = visualE + 1;
+      }
+
+      const nDigits = digits.length;
+      const cellW = Math.min(48, 660 / Math.max(nDigits, 1));
+      const startX = 380 - (nDigits * cellW) / 2;
+      const digitY = 110;
+
+      let out = `
+        <text x="380" y="28" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">
+          ${e === 0 ? "Exponente 0: la coma decimal no se desplaza" : `Desplazamiento: ${curSteps} de ${maxSteps} saltos hacia la ${e > 0 ? "derecha (×10)" : "izquierda (÷10)"}`}
+        </text>
+      `;
+
+      digits.forEach((dig, idx) => {
+        const cx = startX + (idx + 0.5) * cellW;
+        out += `
+          <rect x="${cx - cellW * 0.4}" y="${digitY - 24}" width="${cellW * 0.8}" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="${cx}" y="${digitY + 6}" text-anchor="middle" fill="#0f172a" font-size="20" font-weight="800" font-family="monospace">${dig}</text>
+        `;
+      });
+
+      // Dibujar arcos de salto de la coma decimal
+      const visualCur = Math.min(curSteps, e >= 0 ? Math.min(e, 12) : Math.min(Math.abs(e), 9));
+      for (let s = 0; s < visualCur; s++) {
+        const fromIdx = e >= 0 ? startCommaIdx + s : startCommaIdx - s;
+        const toIdx = e >= 0 ? fromIdx + 1 : fromIdx - 1;
+        const xA = startX + fromIdx * cellW;
+        const xB = startX + toIdx * cellW;
+        const midX = (xA + xB) / 2;
+        out += `
+          <path d="M ${xA} ${digitY + 26} Q ${midX} ${digitY + 56} ${xB} ${digitY + 26}" fill="none" stroke="#2563eb" stroke-width="2.2" />
+          <text x="${midX}" y="${digitY + 58}" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="800">${s + 1}</text>
+        `;
+      }
+
+      // Posición actual de la coma decimal
+      const curCommaIdx = e >= 0 ? startCommaIdx + visualCur : startCommaIdx - visualCur;
+      const commaX = startX + curCommaIdx * cellW;
+      out += `
+        <circle cx="${commaX}" cy="${digitY + 20}" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1.5" />
+      `;
+
+      svg.innerHTML = out;
+    }
+
+    function renderSciScaleSvg(currentExp, locked) {
+      const svg = document.getElementById("sciScaleSvg");
+      const x0 = 44, x1 = 716, axisY = 122;
+      const minE = -9, maxE = 12;
+      const mapE = (expVal) => x0 + ((expVal - minE) / (maxE - minE)) * (x1 - x0);
+
+      let out = `
+        <defs>
+          <linearGradient id="scaleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4f46e5" />
+            <stop offset="45%" stop-color="#2563eb" />
+            <stop offset="100%" stop-color="#059669" />
+          </linearGradient>
+        </defs>
+        <line x1="${x0}" y1="${axisY}" x2="${x1}" y2="${axisY}" stroke="url(#scaleGrad)" stroke-width="6" stroke-linecap="round" />
+      `;
+
+      // Ticks cada 3 órdenes de magnitud
+      for (let e = minE; e <= maxE; e += 3) {
+        const px = mapE(e);
+        out += `
+          <line x1="${px}" y1="${axisY - 8}" x2="${px}" y2="${axisY + 8}" stroke="#334155" stroke-width="1.8" />
+          <text x="${px}" y="${axisY + 24}" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="800">10^${e}</text>
+        `;
+      }
+
+      // Referentes científicos reales alternados arriba/abajo para cero solapamientos
+      LANDMARKS.forEach((lm, idx) => {
+        const px = mapE(lm.exp);
+        const isUp = idx % 2 === 0;
+        const yText = isUp ? axisY - 34 : axisY + 52;
+        const yLineEnd = isUp ? axisY - 22 : axisY + 38;
+        out += `
+          <line x1="${px}" y1="${axisY}" x2="${px}" y2="${yLineEnd}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="2 2" />
+          <circle cx="${px}" cy="${axisY}" r="4.2" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8" />
+          <text x="${px}" y="${yText}" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="700">${lm.label}</text>
+        `;
+      });
+
+      // Indicador dinámico del exponente actual
+      if (!locked) {
+        const curX = mapE(currentExp);
+        out += `
+          <polygon points="${curX},${axisY - 9} ${curX - 8},${axisY - 23} ${curX + 8},${axisY - 23}" fill="#e11d48" />
+          <rect x="${Math.min(660, Math.max(40, curX - 30))}" y="22" width="60" height="20" rx="6" fill="#e11d48" />
+          <text x="${Math.min(690, Math.max(70, curX))}" y="36" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">10^${currentExp}</text>
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (BLOQUEO PEDAGÓGICO Y DESBLOQUEO)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllInputsFromState();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultado oculto hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").textContent = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) state.saberScore += 1;
+          document.getElementById("headerScoreDisplay").textContent = `${state.saberScore} / ${state.saberTotal} aciertos`;
+
+          state.resultLocked = false;
+          state.commaStep = Math.abs(state.sciExp);
+          document.getElementById("saberLockBadge").textContent = "🔓 Resultado desbloqueado en el gráfico";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `<strong>${isCorrect ? "¡Excelente!" : "Analicemos el error:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}`;
+
+          addLogEntry(q.topicTag, q.options[q.correctIndex], isCorrect ? "Reto Saber: Correcto" : "Reto Saber: Revisado");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV
+    // =========================================================================
+    function addLogEntry(topic, params, conclusion) {
+      state.logEntries.push({
+        num: state.logEntries.length + 1,
+        topic,
+        params,
+        conclusion
+      });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-6 text-center text-slate-400">
+              Explora los simuladores o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2.5 px-4 font-bold text-slate-400">${r.num}</td>
+          <td class="py-2.5 px-4 font-bold text-blue-900">${escapeHtml(r.topic)}</td>
+          <td class="py-2.5 px-4 font-mono text-slate-700">${escapeHtml(r.params)}</td>
+          <td class="py-2.5 px-4 font-semibold text-emerald-800">${escapeHtml(r.conclusion)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = [
+        "# Laboratorio de Aritmetica - Modulo 5: Potenciacion, Radicacion y Notacion Cientifica",
+        `Retos_Saber_Aciertos,${state.saberScore}/${state.saberTotal}`,
+        "Numero,Modulo_Tema,Parametros_Expresion,Resultado_Conclusion"
+      ];
+      state.logEntries.forEach(r => {
+        lines.push(`${r.num},"${r.topic.replace(/"/g, '""')}","${r.params.replace(/"/g, '""')}","${r.conclusion.replace(/"/g, '""')}"`);
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_potenciacion_radicacion_modulo5.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada en formato CSV.");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllInputsFromState() {
+      document.getElementById("powerLawSelect").value = state.powerLaw;
+      document.getElementById("sliderBaseA").value = state.baseA;
+      document.getElementById("inputBaseA").value = state.baseA;
+      document.getElementById("sliderBaseB").value = state.baseB;
+      document.getElementById("inputBaseB").value = state.baseB;
+      document.getElementById("sliderExpM").value = state.expM;
+      document.getElementById("inputExpM").value = state.expM;
+      document.getElementById("sliderExpN").value = state.expN;
+      document.getElementById("inputExpN").value = state.expN;
+
+      document.getElementById("sliderRadicandN").value = state.radN;
+      document.getElementById("inputRadicandN").value = state.radN;
+
+      document.getElementById("sliderSciMantissa").value = state.sciMantissa;
+      document.getElementById("inputSciMantissa").value = state.sciMantissa;
+      document.getElementById("sliderSciExp").value = state.sciExp;
+      document.getElementById("inputSciExp").value = state.sciExp;
+    }
+
+    function updateAll() {
+      renderTopKpis();
+      if (state.activeTab === "powers") renderPowersTab();
+      if (state.activeTab === "radicals") renderRadicalsTab();
+      if (state.activeTab === "scientific") renderScientificTab();
+    }
+
+    // Pestañas principales
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Listeners Pestaña 1 (Potenciación)
+    document.getElementById("powerLawSelect").addEventListener("change", (e) => {
+      state.powerLaw = e.target.value;
+      updateAll();
+    });
+
+    document.getElementById("sliderBaseA").addEventListener("input", (e) => {
+      state.baseA = Number(e.target.value);
+      document.getElementById("inputBaseA").value = state.baseA;
+      updateAll();
+    });
+    document.getElementById("inputBaseA").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v)) {
+        state.baseA = Math.max(-5, Math.min(5, v));
+        document.getElementById("sliderBaseA").value = state.baseA;
+        updateAll();
+      }
+    });
+
+    document.getElementById("sliderBaseB").addEventListener("input", (e) => {
+      state.baseB = Number(e.target.value);
+      document.getElementById("inputBaseB").value = state.baseB;
+      updateAll();
+    });
+    document.getElementById("inputBaseB").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v)) {
+        state.baseB = Math.max(-5, Math.min(5, v));
+        document.getElementById("sliderBaseB").value = state.baseB;
+        updateAll();
+      }
+    });
+
+    document.getElementById("sliderExpM").addEventListener("input", (e) => {
+      state.expM = Number(e.target.value);
+      document.getElementById("inputExpM").value = state.expM;
+      updateAll();
+    });
+    document.getElementById("inputExpM").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v)) {
+        state.expM = Math.max(1, Math.min(5, v));
+        document.getElementById("sliderExpM").value = state.expM;
+        updateAll();
+      }
+    });
+
+    document.getElementById("sliderExpN").addEventListener("input", (e) => {
+      state.expN = Number(e.target.value);
+      document.getElementById("inputExpN").value = state.expN;
+      updateAll();
+    });
+    document.getElementById("inputExpN").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v)) {
+        state.expN = Math.max(1, Math.min(4, v));
+        document.getElementById("sliderExpN").value = state.expN;
+        updateAll();
+      }
+    });
+
+    // Listeners Pestaña 2 (Radicación)
+    document.getElementById("btnRadIndex2").addEventListener("click", () => {
+      state.radIndex = 2;
+      updateAll();
+    });
+    document.getElementById("btnRadIndex3").addEventListener("click", () => {
+      state.radIndex = 3;
+      updateAll();
+    });
+
+    document.getElementById("sliderRadicandN").addEventListener("input", (e) => {
+      state.radN = Number(e.target.value);
+      document.getElementById("inputRadicandN").value = state.radN;
+      updateAll();
+    });
+    document.getElementById("inputRadicandN").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      const maxD = state.radIndex === 2 ? 150 : 125;
+      if (!Number.isNaN(v) && v >= 1) {
+        state.radN = Math.min(maxD, v);
+        document.getElementById("sliderRadicandN").value = state.radN;
+        updateAll();
+      }
+    });
+
+    document.querySelectorAll(".rad-preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.radIndex = Number(btn.getAttribute("data-idx"));
+        state.radN = Number(btn.getAttribute("data-n"));
+        syncAllInputsFromState();
+        updateAll();
+      });
+    });
+
+    // Listeners Pestaña 3 (Notación Científica)
+    document.getElementById("sliderSciMantissa").addEventListener("input", (e) => {
+      state.sciMantissa = Number(e.target.value);
+      document.getElementById("inputSciMantissa").value = state.sciMantissa;
+      updateAll();
+    });
+    document.getElementById("inputSciMantissa").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isNaN(v) && v >= 1 && v < 10) {
+        state.sciMantissa = v;
+        document.getElementById("sliderSciMantissa").value = Math.min(9.9, v);
+        updateAll();
+      }
+    });
+
+    document.getElementById("sliderSciExp").addEventListener("input", (e) => {
+      stopCommaAnimation();
+      state.sciExp = Number(e.target.value);
+      state.commaStep = Math.abs(state.sciExp);
+      document.getElementById("inputSciExp").value = state.sciExp;
+      updateAll();
+    });
+    document.getElementById("inputSciExp").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v)) {
+        stopCommaAnimation();
+        state.sciExp = Math.max(-9, Math.min(12, v));
+        state.commaStep = Math.abs(state.sciExp);
+        document.getElementById("sliderSciExp").value = state.sciExp;
+        updateAll();
+      }
+    });
+
+    function convertStandardDecimal() {
+      const raw = document.getElementById("inputStandardDecimal").value.trim().replace(/,/g, ".");
+      const num = parseFloat(raw);
+      if (Number.isNaN(num) || num <= 0) {
+        showToast("Ingresa un número decimal positivo válido (ej. 0.00045 o 384000000).");
+        return;
+      }
+      const exp = Math.max(-9, Math.min(12, Math.floor(Math.log10(num))));
+      const mant = Number((num / Math.pow(10, exp)).toFixed(1));
+      state.sciExp = exp;
+      state.sciMantissa = Math.max(1.0, Math.min(9.9, mant));
+      state.commaStep = Math.abs(exp);
+      syncAllInputsFromState();
+      updateAll();
+      showToast(`Convertido a ${state.sciMantissa} × 10^${state.sciExp}`);
+    }
+
+    document.getElementById("btnConvertDecimal").addEventListener("click", convertStandardDecimal);
+    document.getElementById("inputStandardDecimal").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); convertStandardDecimal(); }
+    });
+
+    document.getElementById("btnAnimateComma").addEventListener("click", () => {
+      stopCommaAnimation();
+      const target = Math.abs(state.sciExp);
+      if (target === 0) {
+        showToast("Con exponente 0 la coma no necesita desplazarse.");
+        return;
+      }
+      state.commaStep = 0;
+      renderDecimalShiftSvg(state.sciMantissa, state.sciExp, state.resultLocked);
+      state.commaAnimTimer = setInterval(() => {
+        if (state.commaStep < target) {
+          state.commaStep += 1;
+          renderDecimalShiftSvg(state.sciMantissa, state.sciExp, state.resultLocked);
+        } else {
+          stopCommaAnimation();
+        }
+      }, 360);
+    });
+
+    document.getElementById("btnResetComma").addEventListener("click", () => {
+      stopCommaAnimation();
+      state.commaStep = 0;
+      renderDecimalShiftSvg(state.sciMantissa, state.sciExp, state.resultLocked);
+    });
+
+    ["calcC1", "calcE1", "calcSciOp", "calcC2", "calcE2"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const val = e.target.value;
+        if (id === "calcC1") state.calcC1 = Math.max(0.1, Math.min(9.9, parseFloat(val) || 1));
+        if (id === "calcE1") state.calcE1 = Math.max(-9, Math.min(12, parseInt(val, 10) || 0));
+        if (id === "calcSciOp") state.calcOp = val;
+        if (id === "calcC2") state.calcC2 = Math.max(0.1, Math.min(9.9, parseFloat(val) || 1));
+        if (id === "calcE2") state.calcE2 = Math.max(-9, Math.min(12, parseInt(val, 10) || 0));
+        renderScientificTab();
+      });
+    });
+
+    // Listeners Retos Saber, Reinicio y Bitácora
+    document.getElementById("btnNewSaberChallenge").addEventListener("click", () => {
+      loadSaberChallenge(state.saberIdx + 1);
+    });
+    document.getElementById("btnNextSaber").addEventListener("click", () => {
+      loadSaberChallenge(state.saberIdx + 1);
+    });
+    document.getElementById("btnCloseSaberCard").addEventListener("click", () => {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    });
+
+    document.getElementById("btnQuickReset").addEventListener("click", () => {
+      state.resultLocked = false;
+      if (state.activeTab === "powers") {
+        state.powerLaw = "product"; state.baseA = 2; state.baseB = 3; state.expM = 2; state.expN = 1;
+      } else if (state.activeTab === "radicals") {
+        state.radIndex = 2; state.radN = 20;
+      } else {
+        state.sciMantissa = 1.7; state.sciExp = 0; state.commaStep = 0;
+      }
+      syncAllInputsFromState();
+      updateAll();
+      showToast("Parámetros reiniciados.");
+    });
+
+    document.getElementById("btnRecordFinding").addEventListener("click", () => {
+      if (state.resultLocked) {
+        showToast("Responde primero el reto activo antes de guardar.");
+        return;
+      }
+      if (state.activeTab === "powers") {
+        const ps = computePowerState();
+        addLogEntry("Potenciación", `Ley: ${ps.law}, Base=${ps.effBase}, Exp=${ps.effExp}`, ps.isUndefined ? "Indefinido" : `Resultado = ${fmt(ps.val, 4)}`);
+      } else if (state.activeTab === "radicals") {
+        const root = Math.pow(state.radN, 1 / state.radIndex);
+        addLogEntry(state.radIndex === 2 ? "Raíz Cuadrada" : "Raíz Cúbica", `N = ${state.radN}`, `Raíz ≈ ${root.toFixed(4)}`);
+      } else {
+        addLogEntry("Notación Científica", `${fmt(state.sciMantissa, 1)} × 10^${state.sciExp}`, `${formatScientificToDecimal(state.sciMantissa, state.sciExp)} m`);
+      }
+      showToast("Hallazgo guardado en la bitácora.");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => {
+      state.logEntries = [];
+      renderLogTable();
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX y el DOM completo
+    window.addEventListener("load", () => {
+      syncAllInputsFromState();
+      switchTab("powers");
+    });
+  </script>
+</body>
+</html>

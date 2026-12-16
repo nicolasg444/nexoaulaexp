@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Estadística — Módulo 5: Probabilidad Condicional y Teorema de Bayes</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX para fórmulas matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Tooltip flotante dinámico -->
+  <div id="chartTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-xl px-3 py-2.5 shadow-xl border border-slate-700 backdrop-blur-sm max-w-xs"></div>
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md border-b border-blue-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono de Árbol Bayesiano / Partición -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="5" cy="12" r="2.2" />
+              <circle cx="13" cy="6" r="2.2" />
+              <circle cx="13" cy="18" r="2.2" />
+              <circle cx="20" cy="4" r="1.8" />
+              <circle cx="20" cy="9" r="1.8" />
+              <circle cx="20" cy="15" r="1.8" />
+              <circle cx="20" cy="20" r="1.8" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 11l4-4M7 13l4 4M15 5.5l3.2-1M15 6.8l3.2 1.7M15 17.2l3.2-1.7M15 18.5l3.2 1" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                MÓDULO 5 · INFERENCIA Y PROBABILIDAD
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Bachillerato · Grados 10° y 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Estadística — Probabilidad Condicional y Teorema de Bayes
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Actualización de Creencias $P(A|B)$, Probabilidad Total $P(B)$, Cuadrícula Unitaria y Frecuencias Naturales
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones de acción rápida en cabecera -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btnResetScenario" type="button" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border border-white/20 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Restaurar Escenario
+          </button>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Análisis (.CSV)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- BARRA DE ESCENARIOS CONTEXTUALIZADOS -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Escenarios de Aplicación Real</span>
+          <p class="text-xs text-slate-500">Selecciona un problema clásico de probabilidad condicional o define tus propias variables</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-scenario="medical" class="scenario-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+            1. Prueba Diagnóstica Médica
+          </button>
+          <button type="button" data-scenario="quality" class="scenario-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            2. Control de Calidad Industrial
+          </button>
+          <button type="button" data-scenario="spam" class="scenario-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            3. Filtro Anti-Spam de Correo
+          </button>
+          <button type="button" data-scenario="custom" class="scenario-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            4. Escenario Personalizado
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA PRINCIPAL: CONTROLES IZQUIERDA (4 COL) + VISUALIZACIONES CENTRO (8 COL) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- =================================================================== -->
+      <!-- PANEL IZQUIERDO: PARÁMETROS PROBABILÍSTICOS Y ETIQUETAS (4 COL)     -->
+      <!-- =================================================================== -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            1. Parámetros del Modelo
+          </h2>
+          <span id="scenarioTagBadge" class="text-[11px] font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+            Diagnóstico
+          </span>
+        </div>
+
+        <!-- Nombres Editables de Eventos A, A', B, B' -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-600">
+            Definición de Eventos (Editables)
+          </span>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="inputLabelA" class="block text-[11px] font-bold text-blue-800 mb-0.5">Evento $A$ (Condición):</label>
+              <input id="inputLabelA" type="text" value="Enfermo" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="inputLabelNotA" class="block text-[11px] font-bold text-slate-600 mb-0.5">Complemento $A'$:</label>
+              <input id="inputLabelNotA" type="text" value="Sano" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="inputLabelB" class="block text-[11px] font-bold text-amber-800 mb-0.5">Evento $B$ (Evidencia):</label>
+              <input id="inputLabelB" type="text" value="Test Positivo (+)" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="inputLabelNotB" class="block text-[11px] font-bold text-slate-600 mb-0.5">Complemento $B'$:</label>
+              <input id="inputLabelNotB" type="text" value="Test Negativo (−)" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Deslizador 1: Probabilidad Previa P(A) -->
+        <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputPriorA" class="text-xs font-bold text-blue-950">
+              Probabilidad Previa $P(A)$:
+            </label>
+            <div class="flex items-center gap-1">
+              <input id="inputPriorA" type="number" min="0.5" max="99" step="0.5" value="2" class="w-16 text-right text-xs font-bold text-blue-900 bg-white border border-blue-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span class="text-xs font-bold text-blue-900">%</span>
+            </div>
+          </div>
+          <input id="sliderPriorA" type="range" min="1" max="99" step="0.5" value="2" class="w-full accent-blue-700 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-500">
+            <span>1% (Raro)</span>
+            <span id="complementPriorText">P(A') = 98.0%</span>
+            <span>99% (Común)</span>
+          </div>
+        </div>
+
+        <!-- Deslizador 2: Sensibilidad / Verdaderos Positivos P(B|A) -->
+        <div class="bg-blue-50/40 rounded-xl border border-blue-200/80 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputSensBA" class="text-xs font-bold text-blue-950">
+              Sensibilidad $P(B|A)$:
+            </label>
+            <div class="flex items-center gap-1">
+              <input id="inputSensBA" type="number" min="1" max="99" step="0.5" value="95" class="w-16 text-right text-xs font-bold text-blue-900 bg-white border border-blue-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <span class="text-xs font-bold text-blue-900">%</span>
+            </div>
+          </div>
+          <input id="sliderSensBA" type="range" min="1" max="99" step="0.5" value="95" class="w-full accent-blue-600 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-500">
+            <span>Verdaderos Positivos</span>
+            <span id="fnrText">Falsos Neg. P(B'|A) = 5.0%</span>
+          </div>
+        </div>
+
+        <!-- Deslizador 3: Tasa de Falsos Positivos P(B|A') -->
+        <div class="bg-amber-50/60 rounded-xl border border-amber-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputFprBNotA" class="text-xs font-bold text-amber-950">
+              Falsos Positivos $P(B|A')$:
+            </label>
+            <div class="flex items-center gap-1">
+              <input id="inputFprBNotA" type="number" min="0.5" max="99" step="0.5" value="5" class="w-16 text-right text-xs font-bold text-amber-900 bg-white border border-amber-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <span class="text-xs font-bold text-amber-900">%</span>
+            </div>
+          </div>
+          <input id="sliderFprBNotA" type="range" min="1" max="99" step="0.5" value="5" class="w-full accent-amber-600 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-slate-500">
+            <span>Falsa alarma</span>
+            <span id="specText">Especificidad P(B'|A') = 95.0%</span>
+          </div>
+        </div>
+
+        <!-- Selector de Escala Poblacional (Frecuencias Naturales) -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Población Frecuencias Naturales ($N$):</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-200/70 rounded-lg">
+            <button id="btnPop1000" type="button" class="py-1.5 px-2 rounded-md text-xs font-bold bg-white text-blue-900 shadow-2xs transition cursor-pointer">
+              N = 1.000 casos
+            </button>
+            <button id="btnPop10000" type="button" class="py-1.5 px-2 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              N = 10.000 casos
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- PANEL CENTRAL: KPIS + ALERTA FALACIA BASE + VISUALIZACIONES SVG (8C)-->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- Tarjetas KPI de Resultados Bayesianos -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Previa $P(A)$</span>
+            <p id="kpiPrior" class="text-2xl font-extrabold text-slate-800 mt-1">2.0 %</p>
+            <p id="kpiPriorSub" class="text-[11px] text-slate-400 mt-0.5 truncate">Antes de evidencia $B$</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-amber-500 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Evidencia Total $P(B)$</span>
+            <p id="kpiTotalB" class="text-2xl font-extrabold text-amber-600 mt-1">6.8 %</p>
+            <p id="kpiTotalBSub" class="text-[11px] text-slate-500 mt-0.5 truncate">68 de 1.000 casos</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Posterior $P(A|B)$</span>
+            <p id="kpiPosteriorAB" class="text-2xl font-extrabold text-blue-800 mt-1">27.9 %</p>
+            <p id="kpiPosteriorABSub" class="text-[11px] text-blue-700 font-medium mt-0.5 truncate">Teorema de Bayes</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Descarte $P(A'|B')$</span>
+            <p id="kpiNegPred" class="text-2xl font-extrabold text-emerald-700 mt-1">99.9 %</p>
+            <p id="kpiNegPredSub" class="text-[11px] text-slate-500 mt-0.5 truncate">Valor predictivo neg.</p>
+          </div>
+        </div>
+
+        <!-- Alerta Pedagógica Dinámica: Falacia de la Tasa Base -->
+        <div id="baseRateAlertBox" class="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex items-start gap-3 shadow-2xs">
+          <div class="bg-amber-100 text-amber-800 p-2 rounded-xl shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.5A1 1 0 002.76 20h18.48a1 1 0 00.87-1.5l-8.4-14.5a1 1 0 00-1.74 0z" />
+            </svg>
+          </div>
+          <div class="text-xs sm:text-sm text-amber-950 leading-relaxed" id="baseRateAlertText">
+            <!-- Dinámico -->
+          </div>
+        </div>
+
+        <!-- CONTENEDOR DE VISUALIZACIONES INTERACTIVAS -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Barra superior de pestañas y filtro de universo -->
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <button id="tabMosaic" type="button" class="viz-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+                1. Cuadrícula de Área Proporcional
+              </button>
+              <button id="tabTree" type="button" class="viz-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+                2. Diagrama de Árbol Dinámico
+              </button>
+              <button id="tabTable" type="button" class="viz-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+                3. Tabla 2×2 y Frecuencias Naturales
+              </button>
+            </div>
+
+            <!-- Interruptor clave de filtrado del espacio muestral -->
+            <div id="filterToggleWrapper" class="flex items-center">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-blue-950 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl border border-blue-300 cursor-pointer select-none transition">
+                <input id="chkFilterEvidenceB" type="checkbox" class="accent-blue-700 rounded w-3.5 h-3.5" />
+                <span>Resaltar Evidencia $B$ (Filtrar Universo)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Lienzo Visualización A y B (SVG) -->
+          <div id="svgCanvasContainer" class="p-3 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+              <h3 id="vizHeading" class="text-sm font-bold text-slate-800">
+                Cuadrícula Unitaria de Área Proporcional (100% × 100%)
+              </h3>
+              <span id="vizSubheading" class="text-[11px] text-slate-500">
+                El área de cada rectángulo es exactamente igual a su probabilidad conjunta
+              </span>
+            </div>
+
+            <div class="w-full bg-slate-50/70 rounded-xl border border-slate-200/80 p-2 relative">
+              <svg id="bayesSvg" viewBox="0 0 800 430" class="w-full h-auto max-h-[440px] select-none overflow-visible" role="img" aria-label="Visualización de Probabilidad Condicional y Teorema de Bayes"></svg>
+            </div>
+
+            <!-- Leyenda de las 4 regiones conjuntas -->
+            <div class="mt-3.5 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-xs bg-blue-700 inline-block"></span> $A \cap B$ (Verdaderos Positivos)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-xs bg-blue-300 inline-block"></span> $A \cap B'$ (Falsos Negativos)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-xs bg-amber-500 inline-block"></span> $A' \cap B$ (Falsos Positivos)
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-3 h-3 rounded-xs bg-slate-300 inline-block"></span> $A' \cap B'$ (Verdaderos Negativos)
+              </span>
+            </div>
+          </div>
+
+          <!-- Vista C: Tabla de Contingencia 2x2 y Frecuencias Naturales -->
+          <div id="contingencyViewContainer" class="hidden p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-800">
+                  Tabla de Contingencia $2 \times 2$ y Frecuencias Naturales ($N = <span id="tblPopNLabel">1.000</span>$)
+                </h3>
+                <p class="text-xs text-slate-500">
+                  Cada celda muestra la probabilidad conjunta $P(\cdot)$ y la cantidad esperada de individuos
+                </p>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm" id="contingencyTable">
+                <!-- Generada dinámicamente -->
+              </table>
+            </div>
+
+            <div id="naturalFreqSummary" class="bg-blue-50/80 border border-blue-200 rounded-xl p-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <!-- Explicación intuitiva con frecuencias naturales -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FILA INFERIOR: INSPECTOR PASO A PASO KATEX (6C) + GUÍA DE AULA (6C)   -->
+    <!-- ===================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- INSPECTOR MATEMÁTICO PASO A PASO -->
+      <section class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            2. Inspector Matemático: Probabilidad Total y Bayes
+          </h2>
+          <p class="text-xs text-slate-500">Sustitución simbólica y numérica paso a paso en tiempo real</p>
+        </div>
+
+        <div id="mathInspectorBody" class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <!-- Renderizado dinámico con KaTeX -->
+        </div>
+      </section>
+
+      <!-- PREGUNTAS DE INDAGACIÓN TIPO SABER 11 -->
+      <section class="lg:col-span-6 bg-blue-50/80 rounded-2xl border border-blue-200 p-5 space-y-3.5">
+        <div class="flex items-center gap-2.5 border-b border-blue-200/80 pb-3">
+          <span class="bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Retos Saber 11°</span>
+          <h2 id="promptsTitle" class="text-base font-bold text-blue-950">
+            Preguntas de Indagación para Estudiantes
+          </h2>
+        </div>
+
+        <div id="classroomPromptsBody" class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <!-- Preguntas dinámicas según escenario -->
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Módulo 5: Probabilidad Condicional y Teorema de Bayes
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ESCENARIOS REALISTAS PRECARGADOS
+    // =========================================================================
+    const SCENARIOS = {
+      medical: {
+        tag: "Diagnóstico",
+        title: "Prueba Diagnóstica Médica (Falacia de la Tasa Base)",
+        labelA: "Enfermo",
+        labelNotA: "Sano",
+        labelB: "Test Positivo (+)",
+        labelNotB: "Test Negativo (−)",
+        priorA: 2.0,       // P(A) = 2%
+        sensBA: 95.0,      // P(B|A) = 95%
+        fprBNotA: 5.0,     // P(B|A') = 5%
+        popN: 1000,
+        prompts: [
+          "<strong>1. Intuición vs. Evidencia:</strong> Un paciente recibe un resultado <strong>Positivo (+)</strong> en una prueba que tiene $95\\%$ de sensibilidad. Antes de mirar los cálculos, ¿qué probabilidad creerías que tiene de estar realmente enfermo? Compara tu intuición con el valor exacto $P(A|B) = 27.9\\%$.",
+          "<strong>2. Filtrado del Universo:</strong> Activa el interruptor <strong>\"Resaltar Evidencia B (Filtrar Universo)\"</strong> en la Cuadrícula de Área Proporcional. Compara el tamaño del rectángulo azul oscuro ($A \\cap B$, verdaderos positivos) frente al rectángulo naranja ($A' \\cap B$, falsos positivos). ¿Por qué los falsos positivos superan a los verdaderos positivos?",
+          "<strong>3. Segunda prueba confirmatoria:</strong> Si tras un primer resultado positivo la probabilidad previa de este grupo sube a $P(A) = 27.9\\%$ (ingresa <code>28</code> en $P(A)$) y se aplica una segunda prueba independiente con iguales características, ¿a cuánto sube la certeza $P(A|B)$?"
+        ]
+      },
+      quality: {
+        tag: "Industria",
+        title: "Control de Calidad Industrial (Dos Líneas de Producción)",
+        labelA: "Máquina 2",
+        labelNotA: "Máquina 1",
+        labelB: "Pieza Defectuosa",
+        labelNotB: "Pieza Conforme",
+        priorA: 40.0,      // Máquina 2 produce el 40% (Máquina 1 el 60%)
+        sensBA: 5.0,       // Tasa de defecto de Máquina 2 = 5%
+        fprBNotA: 2.0,     // Tasa de defecto de Máquina 1 = 2%
+        popN: 1000,
+        prompts: [
+          "<strong>1. Proporción total de defectos:</strong> La Máquina 1 fabrica el $60\\%$ de los artículos con un $2\\%$ de defectos, y la Máquina 2 fabrica el $40\\%$ con un $5\\%$ de defectos. Verifica en la Tabla $2\\times 2$ cuántas piezas defectuosas en total se esperan por cada $1.000$ producidas.",
+          "<strong>2. Diagnóstico inverso (Bayes):</strong> Al inspeccionar una pieza tomada al azar del almacén, resulta estar <strong>Defectuosa ($B$)</strong>. Usando el Diagrama de Árbol Dinámico, explica cómo se calcula la probabilidad $P(\\text{Máquina 2} \\mid \\text{Defectuosa})$.",
+          "<strong>3. Impacto de mantenimiento:</strong> Si se calibra la Máquina 2 para reducir su tasa de defectos $P(B|A)$ del $5\\%$ al $2\\%$, ¿qué ocurre con la probabilidad posterior $P(A|B)$?"
+        ]
+      },
+      spam: {
+        tag: "Ciberseguridad",
+        title: "Filtro Anti-Spam de Correo Electrónico",
+        labelA: "Correo Spam",
+        labelNotA: "Correo Legítimo",
+        labelB: "Contiene \"Gratis\"",
+        labelNotB: "Sin \"Gratis\"",
+        priorA: 30.0,      // 30% de los correos recibidos son Spam
+        sensBA: 80.0,      // 80% de los Spam contienen "Gratis"
+        fprBNotA: 4.0,     // 4% de los legítimos contienen "Gratis"
+        popN: 1000,
+        prompts: [
+          "<strong>1. Poder discriminante de una palabra clave:</strong> El $30\\%$ de los correos son Spam. La palabra <em>\"Gratis\"</em> aparece en el $80\\%$ del Spam y solo en el $4\\%$ de los correos legítimos. Si llega un correo con la palabra <em>\"Gratis\"</em>, ¿cuál es la probabilidad $P(\\text{Spam} \\mid \\text{\"Gratis\"})$?",
+          "<strong>2. Efecto de la bandeja de entrada:</strong> Supón que un usuario está suscrito a boletines comerciales y ahora el $25\\%$ de sus correos <strong>legítimos</strong> también usan la palabra <em>\"Gratis\"</em> ($P(B|A') = 25\\%$). Observa cuánto cae la precisión del filtro.",
+          "<strong>3. Falsos negativos:</strong> En la Tabla $2\\times 2$, identifica cuántos correos Spam de cada $1.000$ logran burlar el filtro porque <strong>no</strong> contienen la palabra <em>\"Gratis\"</em> ($A \\cap B'$)."
+        ]
+      },
+      custom: {
+        tag: "Personalizado",
+        title: "Escenario Personalizado de Probabilidad Condicional",
+        labelA: "Evento A",
+        labelNotA: "No A (A')",
+        labelB: "Evidencia B",
+        labelNotB: "No B (B')",
+        priorA: 25.0,
+        sensBA: 85.0,
+        fprBNotA: 10.0,
+        popN: 1000,
+        prompts: [
+          "<strong>1. Independencia de eventos:</strong> Ajusta los deslizadores para que $P(B|A) = 40\\%$ y $P(B|A') = 40\\%$. Observa qué ocurre con $P(A|B)$ respecto a $P(A)$. ¿Por qué cuando $P(B|A) = P(B|A')$ la evidencia $B$ no aporta información nueva sobre $A$?",
+          "<strong>2. Prueba infalible sin falsos positivos:</strong> Fija $P(B|A') = 0.5\\%$ (casi cero falsas alarmas) con $P(A) = 5\\%$. Verifica qué sucede en la cuadrícula unitaria con el rectángulo naranja ($A' \\cap B$).",
+          "<strong>3. Construcción de problema propio:</strong> Cambia las etiquetas de los eventos $A, A', B, B'$ en el panel izquierdo para modelar una situación de tu colegio o ciudad y exporta los resultados en CSV."
+        ]
+      }
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      scenarioKey: "medical",
+      activeVizTab: "mosaic",      // 'mosaic' | 'tree' | 'table'
+      filterEvidenceB: false,
+      labelA: "Enfermo",
+      labelNotA: "Sano",
+      labelB: "Test Positivo (+)",
+      labelNotB: "Test Negativo (−)",
+      priorA: 0.02,                // P(A) en [0, 1]
+      sensBA: 0.95,                // P(B|A) en [0, 1]
+      fprBNotA: 0.05,              // P(B|A') en [0, 1]
+      popN: 1000,
+      calc: null
+    };
+
+    // Referencias DOM
+    const dom = {
+      scenarioBtns: document.querySelectorAll(".scenario-btn"),
+      btnResetScenario: document.getElementById("btnResetScenario"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      scenarioTagBadge: document.getElementById("scenarioTagBadge"),
+
+      // Controles izquierdos
+      inputLabelA: document.getElementById("inputLabelA"),
+      inputLabelNotA: document.getElementById("inputLabelNotA"),
+      inputLabelB: document.getElementById("inputLabelB"),
+      inputLabelNotB: document.getElementById("inputLabelNotB"),
+
+      inputPriorA: document.getElementById("inputPriorA"),
+      sliderPriorA: document.getElementById("sliderPriorA"),
+      complementPriorText: document.getElementById("complementPriorText"),
+
+      inputSensBA: document.getElementById("inputSensBA"),
+      sliderSensBA: document.getElementById("sliderSensBA"),
+      fnrText: document.getElementById("fnrText"),
+
+      inputFprBNotA: document.getElementById("inputFprBNotA"),
+      sliderFprBNotA: document.getElementById("sliderFprBNotA"),
+      specText: document.getElementById("specText"),
+
+      btnPop1000: document.getElementById("btnPop1000"),
+      btnPop10000: document.getElementById("btnPop10000"),
+
+      // KPIs y Alerta
+      kpiPrior: document.getElementById("kpiPrior"),
+      kpiPriorSub: document.getElementById("kpiPriorSub"),
+      kpiTotalB: document.getElementById("kpiTotalB"),
+      kpiTotalBSub: document.getElementById("kpiTotalBSub"),
+      kpiPosteriorAB: document.getElementById("kpiPosteriorAB"),
+      kpiPosteriorABSub: document.getElementById("kpiPosteriorABSub"),
+      kpiNegPred: document.getElementById("kpiNegPred"),
+      kpiNegPredSub: document.getElementById("kpiNegPredSub"),
+      baseRateAlertBox: document.getElementById("baseRateAlertBox"),
+      baseRateAlertText: document.getElementById("baseRateAlertText"),
+
+      // Visualizaciones
+      tabMosaic: document.getElementById("tabMosaic"),
+      tabTree: document.getElementById("tabTree"),
+      tabTable: document.getElementById("tabTable"),
+      filterToggleWrapper: document.getElementById("filterToggleWrapper"),
+      chkFilterEvidenceB: document.getElementById("chkFilterEvidenceB"),
+      svgCanvasContainer: document.getElementById("svgCanvasContainer"),
+      vizHeading: document.getElementById("vizHeading"),
+      vizSubheading: document.getElementById("vizSubheading"),
+      bayesSvg: document.getElementById("bayesSvg"),
+
+      // Tabla 2x2
+      contingencyViewContainer: document.getElementById("contingencyViewContainer"),
+      tblPopNLabel: document.getElementById("tblPopNLabel"),
+      contingencyTable: document.getElementById("contingencyTable"),
+      naturalFreqSummary: document.getElementById("naturalFreqSummary"),
+
+      // Inspector y Guía de Aula
+      mathInspectorBody: document.getElementById("mathInspectorBody"),
+      promptsTitle: document.getElementById("promptsTitle"),
+      classroomPromptsBody: document.getElementById("classroomPromptsBody"),
+
+      // Tooltip y Toast
+      chartTooltip: document.getElementById("chartTooltip"),
+      toastMessage: document.getElementById("toastMessage"),
+      toastText: document.getElementById("toastText")
+    };
+
+    // =========================================================================
+    // UTILIDADES Y RENDERIZADO DE KATEX
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toastText.textContent = msg;
+      dom.toastMessage.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        dom.toastMessage.classList.add("hidden");
+      }, 2800);
+    }
+
+    function fmtPct(prob, dec = 1) {
+      if (!Number.isFinite(prob)) return "-";
+      return `${(prob * 100).toFixed(dec)} %`;
+    }
+
+    function fmtDec(prob, dec = 4) {
+      if (!Number.isFinite(prob)) return "-";
+      return Number(prob.toFixed(dec)).toString();
+    }
+
+    function fmtInt(num) {
+      return Math.round(num).toLocaleString("es-CO");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function triggerMathRender(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // CÁLCULOS DE PROBABILIDAD CONDICIONAL, TOTAL Y BAYES
+    // =========================================================================
+    function computeBayesModel() {
+      const pA = state.priorA;
+      const pNotA = 1 - pA;
+
+      const pB_given_A = state.sensBA;
+      const pNotB_given_A = 1 - pB_given_A;
+
+      const pB_given_NotA = state.fprBNotA;
+      const pNotB_given_NotA = 1 - pB_given_NotA;
+
+      // Probabilidades conjuntas (4 regiones)
+      const pAB = pA * pB_given_A;              // Verdaderos Positivos (A ∩ B)
+      const pANotB = pA * pNotB_given_A;        // Falsos Negativos (A ∩ B')
+      const pNotAB = pNotA * pB_given_NotA;     // Falsos Positivos (A' ∩ B)
+      const pNotANotB = pNotA * pNotB_given_NotA; // Verdaderos Negativos (A' ∩ B')
+
+      // Probabilidad Total de B y B'
+      const pB = pAB + pNotAB;
+      const pNotB = pANotB + pNotANotB;
+
+      // Teorema de Bayes: Probabilidades Posteriores
+      const pA_given_B = pB > 0 ? pAB / pB : 0;             // Valor Predictivo Positivo P(A|B)
+      const pNotA_given_B = pB > 0 ? pNotAB / pB : 0;       // Falsa Alarma Posterior P(A'|B)
+      const pNotA_given_NotB = pNotB > 0 ? pNotANotB / pNotB : 0; // Valor Predictivo Negativo P(A'|B')
+      const pA_given_NotB = pNotB > 0 ? pANotB / pNotB : 0; // Falso Negativo Posterior P(A|B')
+
+      // Frecuencias Naturales para población N
+      const N = state.popN;
+      const nA = pA * N;
+      const nNotA = pNotA * N;
+      const nAB = pAB * N;
+      const nANotB = pANotB * N;
+      const nNotAB = pNotAB * N;
+      const nNotANotB = pNotANotB * N;
+      const nB = pB * N;
+      const nNotB = pNotB * N;
+
+      state.calc = {
+        pA, pNotA,
+        pB_given_A, pNotB_given_A,
+        pB_given_NotA, pNotB_given_NotA,
+        pAB, pANotB, pNotAB, pNotANotB,
+        pB, pNotB,
+        pA_given_B, pNotA_given_B,
+        pNotA_given_NotB, pA_given_NotB,
+        N, nA, nNotA, nAB, nANotB, nNotAB, nNotANotB, nB, nNotB
+      };
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN GLOBAL DE UI
+    // =========================================================================
+    function updateAll() {
+      state.labelA = dom.inputLabelA.value.trim() || "Evento A";
+      state.labelNotA = dom.inputLabelNotA.value.trim() || "Evento A'";
+      state.labelB = dom.inputLabelB.value.trim() || "Evidencia B";
+      state.labelNotB = dom.inputLabelNotB.value.trim() || "Evidencia B'";
+
+      dom.complementPriorText.textContent = `P(A') = ${((1 - state.priorA) * 100).toFixed(1)}%`;
+      dom.fnrText.textContent = `Falsos Neg. P(B'|A) = ${((1 - state.sensBA) * 100).toFixed(1)}%`;
+      dom.specText.textContent = `Especificidad P(B'|A') = ${((1 - state.fprBNotA) * 100).toFixed(1)}%`;
+
+      computeBayesModel();
+      renderKpisAndAlert();
+      renderCurrentVisualization();
+      renderMathInspector();
+    }
+
+    function renderKpisAndAlert() {
+      const c = state.calc;
+
+      dom.kpiPrior.textContent = fmtPct(c.pA, 1);
+      dom.kpiPriorSub.textContent = `${fmtInt(c.nA)} de ${fmtInt(c.N)} (${escapeHtml(state.labelA)})`;
+
+      dom.kpiTotalB.textContent = fmtPct(c.pB, 1);
+      dom.kpiTotalBSub.textContent = `${fmtInt(c.nB)} de ${fmtInt(c.N)} (${escapeHtml(state.labelB)})`;
+
+      dom.kpiPosteriorAB.textContent = fmtPct(c.pA_given_B, 1);
+      dom.kpiPosteriorABSub.textContent = `${fmtInt(c.nAB)} de ${fmtInt(c.nB)} con ${escapeHtml(state.labelB)}`;
+
+      dom.kpiNegPred.textContent = fmtPct(c.pNotA_given_NotB, 1);
+      dom.kpiNegPredSub.textContent = `${fmtInt(c.nNotANotB)} de ${fmtInt(c.nNotB)} con ${escapeHtml(state.labelNotB)}`;
+
+      // Alerta Pedagógica Dinámica sobre la Falacia de la Tasa Base
+      if (c.pB_given_A >= 0.80 && c.pA_given_B < 0.50) {
+        dom.baseRateAlertBox.className = "bg-amber-50 border border-amber-300 rounded-2xl p-4 flex items-start gap-3 shadow-2xs";
+        dom.baseRateAlertText.innerHTML = `
+          <strong class="text-amber-900">¡Alerta de Falacia de la Tasa Base!</strong> Aunque la sensibilidad es muy alta ($P(B|A) = ${fmtPct(c.pB_given_A, 1)}$), la probabilidad real tras observar <strong>${escapeHtml(state.labelB)}</strong> es solo <strong>$P(A|B) = ${fmtPct(c.pA_given_B, 1)}$</strong>. Esto ocurre porque la prevalencia inicial $P(A) = ${fmtPct(c.pA, 1)}$ es baja y el grupo mayoritario ($A'$, con $${fmtPct(c.pNotA, 1)}$) genera <strong>${fmtInt(c.nNotAB)} falsos positivos</strong> frente a <strong>${fmtInt(c.nAB)} verdaderos positivos</strong>.
+        `;
+      } else if (Math.abs(c.pB_given_A - c.pB_given_NotA) < 0.005) {
+        dom.baseRateAlertBox.className = "bg-slate-100 border border-slate-300 rounded-2xl p-4 flex items-start gap-3 shadow-2xs";
+        dom.baseRateAlertText.innerHTML = `
+          <strong class="text-slate-900">Eventos Independientes ($P(A|B) = P(A)$):</strong> Como $P(B|A) = ${fmtPct(c.pB_given_A, 1)}$ es igual a $P(B|A') = ${fmtPct(c.pB_given_NotA, 1)}$, observar la evidencia <strong>${escapeHtml(state.labelB)}</strong> no modifica la probabilidad inicial de <strong>${escapeHtml(state.labelA)}</strong> ($${fmtPct(c.pA, 1)}$).
+        `;
+      } else {
+        dom.baseRateAlertBox.className = "bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-start gap-3 shadow-2xs";
+        const factor = c.pA > 0 ? (c.pA_given_B / c.pA) : 0;
+        dom.baseRateAlertText.innerHTML = `
+          <strong class="text-blue-950">Actualización Bayesiana:</strong> Observar la evidencia <strong>${escapeHtml(state.labelB)}</strong> actualiza la probabilidad de <strong>${escapeHtml(state.labelA)}</strong> desde un valor previo de <strong>$P(A) = ${fmtPct(c.pA, 1)}$</strong> hasta un valor posterior de <strong>$P(A|B) = ${fmtPct(c.pA_given_B, 1)}$</strong> (un cambio relativo de <strong>${factor.toFixed(2)}×</strong>).
+        `;
+      }
+      triggerMathRender(dom.baseRateAlertText);
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE VISUALIZACIONES (A: CUADRÍCULA, B: ÁRBOL, C: TABLA 2X2)
+    // =========================================================================
+    function renderCurrentVisualization() {
+      if (state.activeVizTab === "mosaic") {
+        dom.svgCanvasContainer.classList.remove("hidden");
+        dom.contingencyViewContainer.classList.add("hidden");
+        dom.filterToggleWrapper.classList.remove("hidden");
+        dom.vizHeading.textContent = "Cuadrícula Unitaria de Área Proporcional (100% × 100%)";
+        dom.vizSubheading.textContent = state.filterEvidenceB
+          ? "Universo filtrado a B: P(A|B) es la fracción azul oscuro dentro de la región iluminada"
+          : "El área de cada rectángulo representa su probabilidad conjunta P(X ∩ Y)";
+        renderUnitSquareMosaic(dom.bayesSvg);
+      } else if (state.activeVizTab === "tree") {
+        dom.svgCanvasContainer.classList.remove("hidden");
+        dom.contingencyViewContainer.classList.add("hidden");
+        dom.filterToggleWrapper.classList.remove("hidden");
+        dom.vizHeading.textContent = "Diagrama de Árbol de Probabilidad Condicional";
+        dom.vizSubheading.textContent = "Multiplica las ramas de izquierda a derecha para obtener las probabilidades conjuntas";
+        renderProbabilityTree(dom.bayesSvg);
+      } else {
+        dom.svgCanvasContainer.classList.add("hidden");
+        dom.contingencyViewContainer.classList.remove("hidden");
+        dom.filterToggleWrapper.classList.add("hidden");
+        renderContingencyTable();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // VISUALIZACIÓN A: CUADRÍCULA DE ÁREA PROPORCIONAL (MOSAIC PLOT UNITARIO)
+    // -------------------------------------------------------------------------
+    function renderUnitSquareMosaic(svg) {
+      const c = state.calc;
+      const W = 800, H = 430;
+      const sqX = 95, sqY = 58, sqW = 340, sqH = 310;
+
+      // Garantizar un ancho/alto mínimo visual de 6px para que regiones pequeñas como 1% sean visibles y cliqueables
+      const rawLeftW = c.pA * sqW;
+      const leftW = Math.max(8, Math.min(sqW - 8, rawLeftW));
+      const rightW = sqW - leftW;
+
+      const hAB = Math.max(6, Math.min(sqH - 6, c.pB_given_A * sqH));
+      const hANotB = sqH - hAB;
+
+      const hNotAB = Math.max(6, Math.min(sqH - 6, c.pB_given_NotA * sqH));
+      const hNotANotB = sqH - hNotAB;
+
+      const dimBPrime = state.filterEvidenceB;
+      const opB = 1.0;
+      const opNotB = dimBPrime ? 0.16 : 0.88;
+
+      let out = "";
+
+      // Etiquetas superiores de partición A vs A'
+      out += `
+        <text x="${sqX + leftW / 2}" y="${sqY - 24}" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="700">
+          ${escapeHtml(state.labelA)} (A)
+        </text>
+        <text x="${sqX + leftW / 2}" y="${sqY - 9}" text-anchor="middle" fill="#3b82f6" font-size="10.5" font-weight="600">
+          P(A) = ${fmtPct(c.pA, 1)}
+        </text>
+
+        <text x="${sqX + leftW + rightW / 2}" y="${sqY - 24}" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="700">
+          ${escapeHtml(state.labelNotA)} (A')
+        </text>
+        <text x="${sqX + leftW + rightW / 2}" y="${sqY - 9}" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="600">
+          P(A') = ${fmtPct(c.pNotA, 1)}
+        </text>
+      `;
+
+      // Etiquetas laterales izquierdas de condicionales en A
+      out += `
+        <text x="${sqX - 10}" y="${sqY + hAB / 2 + 4}" text-anchor="end" fill="#1d4ed8" font-size="10.5" font-weight="700">
+          P(B|A)=${fmtPct(c.pB_given_A, 0)}
+        </text>
+        <text x="${sqX - 10}" y="${sqY + hAB + hANotB / 2 + 4}" text-anchor="end" fill="#64748b" font-size="10" font-weight="600" opacity="${dimBPrime ? 0.35 : 1}">
+          P(B'|A)=${fmtPct(c.pNotB_given_A, 0)}
+        </text>
+      `;
+
+      // 4 Rectángulos de la Cuadrícula Unitaria
+      // 1. Superior Izquierdo: A ∩ B (Verdaderos Positivos)
+      out += `
+        <g class="mosaic-cell cursor-pointer" data-cell="AB">
+          <rect x="${sqX}" y="${sqY}" width="${leftW}" height="${hAB}" fill="#1d4ed8" fill-opacity="${opB}" stroke="#ffffff" stroke-width="2" />
+          ${leftW > 42 && hAB > 24 ? `
+            <text x="${sqX + leftW / 2}" y="${sqY + hAB / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" pointer-events="none">
+              ${fmtPct(c.pAB, 1)}
+            </text>
+          ` : ""}
+        </g>
+      `;
+
+      // 2. Inferior Izquierdo: A ∩ B' (Falsos Negativos)
+      out += `
+        <g class="mosaic-cell cursor-pointer" data-cell="ANotB">
+          <rect x="${sqX}" y="${sqY + hAB}" width="${leftW}" height="${hANotB}" fill="#93c5fd" fill-opacity="${opNotB}" stroke="#ffffff" stroke-width="2" />
+          ${leftW > 42 && hANotB > 24 ? `
+            <text x="${sqX + leftW / 2}" y="${sqY + hAB + hANotB / 2 + 4}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700" opacity="${opNotB}" pointer-events="none">
+              ${fmtPct(c.pANotB, 1)}
+            </text>
+          ` : ""}
+        </g>
+      `;
+
+      // 3. Superior Derecho: A' ∩ B (Falsos Positivos)
+      out += `
+        <g class="mosaic-cell cursor-pointer" data-cell="NotAB">
+          <rect x="${sqX + leftW}" y="${sqY}" width="${rightW}" height="${hNotAB}" fill="#f59e0b" fill-opacity="${opB}" stroke="#ffffff" stroke-width="2" />
+          ${rightW > 42 && hNotAB > 24 ? `
+            <text x="${sqX + leftW + rightW / 2}" y="${sqY + hNotAB / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" pointer-events="none">
+              ${fmtPct(c.pNotAB, 1)}
+            </text>
+          ` : ""}
+        </g>
+      `;
+
+      // 4. Inferior Derecho: A' ∩ B' (Verdaderos Negativos)
+      out += `
+        <g class="mosaic-cell cursor-pointer" data-cell="NotANotB">
+          <rect x="${sqX + leftW}" y="${sqY + hNotAB}" width="${rightW}" height="${hNotANotB}" fill="#cbd5e1" fill-opacity="${opNotB}" stroke="#ffffff" stroke-width="2" />
+          ${rightW > 42 && hNotANotB > 24 ? `
+            <text x="${sqX + leftW + rightW / 2}" y="${sqY + hNotAB + hNotANotB / 2 + 4}" text-anchor="middle" fill="#334155" font-size="11" font-weight="700" opacity="${opNotB}" pointer-events="none">
+              ${fmtPct(c.pNotANotB, 1)}
+            </text>
+          ` : ""}
+        </g>
+      `;
+
+      // Borde exterior de la cuadrícula unitaria
+      out += `<rect x="${sqX}" y="${sqY}" width="${sqW}" height="${sqH}" fill="none" stroke="#1e293b" stroke-width="2" rx="4" pointer-events="none" />`;
+
+      // PANEL LATERAL DERECHO: COMPARACIÓN VISUAL DEL UNIVERSO FILTRADO P(A|B)
+      const panelX = 472, panelY = 58, panelW = 304, panelH = 310;
+      const barY = panelY + 128;
+      const barH = 44;
+      const innerW = panelW - 36;
+      const blueShareW = c.pB > 0 ? c.pA_given_B * innerW : 0;
+      const amberShareW = innerW - blueShareW;
+
+      out += `
+        <rect x="${panelX}" y="${panelY}" width="${panelW}" height="${panelH}" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+        <text x="${panelX + 18}" y="${panelY + 26}" fill="#0f172a" font-size="12.5" font-weight="800">
+          Espacio Reducido al Observar B
+        </text>
+        <text x="${panelX + 18}" y="${panelY + 44}" fill="#475569" font-size="10.5">
+          Universo total P(B) = P(A∩B) + P(A'∩B) = ${fmtPct(c.pB, 1)}
+        </text>
+
+        <!-- Desglose en Frecuencias Naturales -->
+        <rect x="${panelX + 18}" y="${panelY + 58}" width="${innerW}" height="52" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+        <text x="${panelX + 28}" y="${panelY + 78}" fill="#1d4ed8" font-size="11" font-weight="700">
+          • Verdaderos Positivos (A∩B): ${fmtInt(c.nAB)} casos
+        </text>
+        <text x="${panelX + 28}" y="${panelY + 97}" fill="#b45309" font-size="11" font-weight="700">
+          • Falsos Positivos (A'∩B): ${fmtInt(c.nNotAB)} casos
+        </text>
+
+        <!-- Barra apilada proporcional de P(A|B) vs P(A'|B) -->
+        <text x="${panelX + 18}" y="${barY - 8}" fill="#334155" font-size="11" font-weight="700">
+          Proporción dentro de ${escapeHtml(state.labelB)}:
+        </text>
+        <rect x="${panelX + 18}" y="${barY}" width="${Math.max(0, blueShareW)}" height="${barH}" fill="#1d4ed8" rx="4" />
+        <rect x="${panelX + 18 + blueShareW}" y="${barY}" width="${Math.max(0, amberShareW)}" height="${barH}" fill="#f59e0b" rx="4" />
+
+        <!-- Resultado Bayes grande -->
+        <rect x="${panelX + 18}" y="${barY + 62}" width="${innerW}" height="96" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" />
+        <text x="${panelX + panelW / 2}" y="${barY + 86}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">
+          Probabilidad Posterior P(A | B)
+        </text>
+        <text x="${panelX + panelW / 2}" y="${barY + 118}" text-anchor="middle" fill="#1d4ed8" font-size="25" font-weight="800">
+          ${fmtPct(c.pA_given_B, 1)}
+        </text>
+        <text x="${panelX + panelW / 2}" y="${barY + 140}" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="600">
+          ${fmtInt(c.nAB)} / (${fmtInt(c.nAB)} + ${fmtInt(c.nNotAB)}) = ${fmtDec(c.pA_given_B, 4)}
+        </text>
+      `;
+
+      svg.innerHTML = out;
+
+      // Tooltips interactivos en las 4 regiones de la cuadrícula
+      const cellInfo = {
+        AB: {
+          title: `Verdaderos Positivos: ${state.labelA} ∩ ${state.labelB}`,
+          prob: c.pAB,
+          count: c.nAB,
+          formula: `P(A) · P(B|A) = ${fmtDec(c.pA, 3)} × ${fmtDec(c.pB_given_A, 3)}`
+        },
+        ANotB: {
+          title: `Falsos Negativos: ${state.labelA} ∩ ${state.labelNotB}`,
+          prob: c.pANotB,
+          count: c.nANotB,
+          formula: `P(A) · P(B'|A) = ${fmtDec(c.pA, 3)} × ${fmtDec(c.pNotB_given_A, 3)}`
+        },
+        NotAB: {
+          title: `Falsos Positivos: ${state.labelNotA} ∩ ${state.labelB}`,
+          prob: c.pNotAB,
+          count: c.nNotAB,
+          formula: `P(A') · P(B|A') = ${fmtDec(c.pNotA, 3)} × ${fmtDec(c.pB_given_NotA, 3)}`
+        },
+        NotANotB: {
+          title: `Verdaderos Negativos: ${state.labelNotA} ∩ ${state.labelNotB}`,
+          prob: c.pNotANotB,
+          count: c.nNotANotB,
+          formula: `P(A') · P(B'|A') = ${fmtDec(c.pNotA, 3)} × ${fmtDec(c.pNotB_given_NotA, 3)}`
+        }
+      };
+
+      svg.querySelectorAll(".mosaic-cell").forEach(el => {
+        const key = el.getAttribute("data-cell");
+        const info = cellInfo[key];
+        el.addEventListener("mousemove", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-1">${escapeHtml(info.title)}</div>
+            <div>Cálculo: <b>${info.formula}</b></div>
+            <div>Probabilidad Conjunta: <b>${fmtPct(info.prob, 2)}</b> (${fmtDec(info.prob, 4)})</div>
+            <div>Frecuencia Natural: <b>${fmtInt(info.count)}</b> de ${fmtInt(c.N)}</div>
+          `);
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // VISUALIZACIÓN B: DIAGRAMA DE ÁRBOL DINÁMICO
+    // -------------------------------------------------------------------------
+    function renderProbabilityTree(svg) {
+      const c = state.calc;
+      const dimBPrime = state.filterEvidenceB;
+      const opNotB = dimBPrime ? 0.22 : 1.0;
+
+      // Coordenadas clave del árbol de 3 niveles
+      const root = { x: 64, y: 215 };
+      const nodeA = { x: 270, y: 112 };
+      const nodeNotA = { x: 270, y: 318 };
+
+      const leafAB = { x: 525, y: 58 };
+      const leafANotB = { x: 525, y: 166 };
+      const leafNotAB = { x: 525, y: 264 };
+      const leafNotANotB = { x: 525, y: 372 };
+
+      let out = "";
+
+      // Títulos de columnas del árbol
+      out += `
+        <text x="${root.x}" y="24" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Población (N)</text>
+        <text x="${nodeA.x}" y="24" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="700">1. Prob. Previas P(A), P(A')</text>
+        <text x="${leafAB.x}" y="24" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">2. Condicionales P(B|·)</text>
+        <text x="688" y="24" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">3. Prob. Conjunta</text>
+      `;
+
+      // Ramas Nivel 1: Raíz -> A y Raíz -> A'
+      out += `
+        <line x1="${root.x}" y1="${root.y}" x2="${nodeA.x}" y2="${nodeA.y}" stroke="#1d4ed8" stroke-width="${Math.max(2, c.pA * 8)}" />
+        <rect x="122" y="132" width="94" height="22" rx="6" fill="#eff6ff" stroke="#93c5fd" />
+        <text x="169" y="147" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="700">P(A) = ${fmtPct(c.pA, 1)}</text>
+
+        <line x1="${root.x}" y1="${root.y}" x2="${nodeNotA.x}" y2="${nodeNotA.y}" stroke="#475569" stroke-width="${Math.max(2, c.pNotA * 8)}" />
+        <rect x="122" y="276" width="94" height="22" rx="6" fill="#f8fafc" stroke="#cbd5e1" />
+        <text x="169" y="291" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="700">P(A') = ${fmtPct(c.pNotA, 1)}</text>
+      `;
+
+      // Ramas Nivel 2 desde A: A -> B (resaltada) y A -> B'
+      out += `
+        <!-- A -> B -->
+        <line x1="${nodeA.x}" y1="${nodeA.y}" x2="${leafAB.x}" y2="${leafAB.y}" stroke="#1d4ed8" stroke-width="${Math.max(2.2, c.pB_given_A * 6)}" />
+        <rect x="352" y="56" width="112" height="20" rx="5" fill="#dbeafe" stroke="#3b82f6" />
+        <text x="408" y="70" text-anchor="middle" fill="#1e3a8a" font-size="10" font-weight="700">P(B|A) = ${fmtPct(c.pB_given_A, 1)}</text>
+
+        <!-- A -> B' -->
+        <g opacity="${opNotB}">
+          <line x1="${nodeA.x}" y1="${nodeA.y}" x2="${leafANotB.x}" y2="${leafANotB.y}" stroke="#93c5fd" stroke-width="2" stroke-dasharray="4 3" />
+          <rect x="352" y="146" width="112" height="20" rx="5" fill="#f8fafc" stroke="#cbd5e1" />
+          <text x="408" y="160" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">P(B'|A) = ${fmtPct(c.pNotB_given_A, 1)}</text>
+        </g>
+      `;
+
+      // Ramas Nivel 2 desde A': A' -> B (ámbar) y A' -> B'
+      out += `
+        <!-- A' -> B -->
+        <line x1="${nodeNotA.x}" y1="${nodeNotA.y}" x2="${leafNotAB.x}" y2="${leafNotAB.y}" stroke="#f59e0b" stroke-width="${Math.max(2.2, c.pB_given_NotA * 6)}" />
+        <rect x="352" y="262" width="116" height="20" rx="5" fill="#fef3c7" stroke="#f59e0b" />
+        <text x="410" y="276" text-anchor="middle" fill="#92400e" font-size="10" font-weight="700">P(B|A') = ${fmtPct(c.pB_given_NotA, 1)}</text>
+
+        <!-- A' -> B' -->
+        <g opacity="${opNotB}">
+          <line x1="${nodeNotA.x}" y1="${nodeNotA.y}" x2="${leafNotANotB.x}" y2="${leafNotANotB.y}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3" />
+          <rect x="352" y="352" width="116" height="20" rx="5" fill="#f8fafc" stroke="#cbd5e1" />
+          <text x="410" y="366" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">P(B'|A') = ${fmtPct(c.pNotB_given_NotA, 1)}</text>
+        </g>
+      `;
+
+      // Nodos intermedios y raíz
+      out += `
+        <circle cx="${root.x}" cy="${root.y}" r="24" fill="#0f172a" stroke="#ffffff" stroke-width="2.5" />
+        <text x="${root.x}" y="${root.y + 4}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">${fmtInt(c.N)}</text>
+
+        <rect x="${nodeA.x - 54}" y="${nodeA.y - 18}" width="108" height="36" rx="10" fill="#1e3a8a" stroke="#ffffff" stroke-width="2" />
+        <text x="${nodeA.x}" y="${nodeA.y + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${escapeHtml(state.labelA.slice(0, 14))}</text>
+
+        <rect x="${nodeNotA.x - 54}" y="${nodeNotA.y - 18}" width="108" height="36" rx="10" fill="#334155" stroke="#ffffff" stroke-width="2" />
+        <text x="${nodeNotA.x}" y="${nodeNotA.y + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${escapeHtml(state.labelNotA.slice(0, 14))}</text>
+      `;
+
+      // Hojas finales y tarjetas de probabilidad conjunta
+      const leaves = [
+        { pt: leafAB, label: state.labelB, jointLabel: "P(A ∩ B)", prob: c.pAB, count: c.nAB, bg: "#dbeafe", border: "#1d4ed8", text: "#1e3a8a", op: 1 },
+        { pt: leafANotB, label: state.labelNotB, jointLabel: "P(A ∩ B')", prob: c.pANotB, count: c.nANotB, bg: "#f8fafc", border: "#93c5fd", text: "#334155", op: opNotB },
+        { pt: leafNotAB, label: state.labelB, jointLabel: "P(A' ∩ B)", prob: c.pNotAB, count: c.nNotAB, bg: "#fef3c7", border: "#d97706", text: "#92400e", op: 1 },
+        { pt: leafNotANotB, label: state.labelNotB, jointLabel: "P(A' ∩ B')", prob: c.pNotANotB, count: c.nNotANotB, bg: "#f8fafc", border: "#cbd5e1", text: "#475569", op: opNotB }
+      ];
+
+      leaves.forEach(lf => {
+        out += `
+          <g opacity="${lf.op}">
+            <rect x="${lf.pt.x - 46}" y="${lf.pt.y - 15}" width="92" height="30" rx="8" fill="#ffffff" stroke="${lf.border}" stroke-width="1.8" />
+            <text x="${lf.pt.x}" y="${lf.pt.y + 4}" text-anchor="middle" fill="${lf.text}" font-size="10" font-weight="700">${escapeHtml(lf.label.slice(0, 13))}</text>
+
+            <line x1="${lf.pt.x + 46}" y1="${lf.pt.y}" x2="592" y2="${lf.pt.y}" stroke="${lf.border}" stroke-width="1.4" stroke-dasharray="2 2" />
+
+            <rect x="594" y="${lf.pt.y - 21}" width="186" height="42" rx="9" fill="${lf.bg}" stroke="${lf.border}" stroke-width="1.4" />
+            <text x="687" y="${lf.pt.y - 4}" text-anchor="middle" fill="${lf.text}" font-size="10.5" font-weight="800">
+              ${lf.jointLabel} = ${fmtPct(lf.prob, 2)}
+            </text>
+            <text x="687" y="${lf.pt.y + 12}" text-anchor="middle" fill="#475569" font-size="9.5" font-weight="600">
+              ${fmtDec(lf.prob, 4)} · (${fmtInt(lf.count)} casos)
+            </text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    // -------------------------------------------------------------------------
+    // VISUALIZACIÓN C: TABLA DE CONTINGENCIA 2X2 Y FRECUENCIAS NATURALES
+    // -------------------------------------------------------------------------
+    function renderContingencyTable() {
+      const c = state.calc;
+      dom.tblPopNLabel.textContent = fmtInt(c.N);
+
+      dom.contingencyTable.innerHTML = `
+        <thead>
+          <tr class="bg-blue-950 text-white text-xs uppercase tracking-wider">
+            <th class="py-3 px-4 font-semibold">Evidencia \\ Condición</th>
+            <th class="py-3 px-4 font-semibold text-right bg-blue-900">${escapeHtml(state.labelA)} ($A$)</th>
+            <th class="py-3 px-4 font-semibold text-right bg-slate-800">${escapeHtml(state.labelNotA)} ($A'$)</th>
+            <th class="py-3 px-4 font-semibold text-right bg-blue-950">Total Fila</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          <tr class="bg-amber-50/40">
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(state.labelB)} ($B$)</td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold text-blue-800">${fmtInt(c.nAB)} casos</div>
+              <div class="text-xs font-mono text-slate-500">${fmtPct(c.pAB, 2)} (${fmtDec(c.pAB, 4)})</div>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-bold text-amber-800">${fmtInt(c.nNotAB)} casos</div>
+              <div class="text-xs font-mono text-slate-500">${fmtPct(c.pNotAB, 2)} (${fmtDec(c.pNotAB, 4)})</div>
+            </td>
+            <td class="py-3 px-4 text-right bg-amber-100/60 font-bold text-amber-950">
+              <div>${fmtInt(c.nB)} casos</div>
+              <div class="text-xs font-mono">$P(B) = ${fmtPct(c.pB, 2)}$</div>
+            </td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4 font-bold text-slate-700">${escapeHtml(state.labelNotB)} ($B'$)</td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-semibold text-blue-700">${fmtInt(c.nANotB)} casos</div>
+              <div class="text-xs font-mono text-slate-500">${fmtPct(c.pANotB, 2)} (${fmtDec(c.pANotB, 4)})</div>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="font-semibold text-slate-700">${fmtInt(c.nNotANotB)} casos</div>
+              <div class="text-xs font-mono text-slate-500">${fmtPct(c.pNotANotB, 2)} (${fmtDec(c.pNotANotB, 4)})</div>
+            </td>
+            <td class="py-3 px-4 text-right bg-slate-100 font-semibold text-slate-800">
+              <div>${fmtInt(c.nNotB)} casos</div>
+              <div class="text-xs font-mono">$P(B') = ${fmtPct(c.pNotB, 2)}$</div>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+          <tr>
+            <td class="py-3 px-4">TOTAL COLUMNA</td>
+            <td class="py-3 px-4 text-right text-blue-900">
+              <div>${fmtInt(c.nA)} casos</div>
+              <div class="text-xs font-mono">$P(A) = ${fmtPct(c.pA, 1)}$</div>
+            </td>
+            <td class="py-3 px-4 text-right text-slate-700">
+              <div>${fmtInt(c.nNotA)} casos</div>
+              <div class="text-xs font-mono">$P(A') = ${fmtPct(c.pNotA, 1)}$</div>
+            </td>
+            <td class="py-3 px-4 text-right text-blue-950">
+              <div>${fmtInt(c.N)} casos</div>
+              <div class="text-xs font-mono">100.0 %</div>
+            </td>
+          </tr>
+        </tfoot>
+      `;
+
+      dom.naturalFreqSummary.innerHTML = `
+        <p class="font-bold text-blue-950 mb-1">Lectura intuitiva mediante Frecuencias Naturales:</p>
+        <p>
+          Imagina un grupo de <strong>${fmtInt(c.N)}</strong> individuos. De ellos, <strong>${fmtInt(c.nA)}</strong> pertenecen a <em>${escapeHtml(state.labelA)}</em> y <strong>${fmtInt(c.nNotA)}</strong> a <em>${escapeHtml(state.labelNotA)}</em>.
+          Al aplicar el criterio de evidencia, un total de <strong>${fmtInt(c.nB)}</strong> individuos presentan <em>${escapeHtml(state.labelB)}</em> (${fmtInt(c.nAB)} verdaderos positivos + ${fmtInt(c.nNotAB)} falsos positivos).
+          Por lo tanto, si seleccionamos al azar a alguien dentro de los que tienen <em>${escapeHtml(state.labelB)}</em>, la probabilidad de que realmente sea <em>${escapeHtml(state.labelA)}</em> es:
+          $$P(A|B) = \\frac{${fmtInt(c.nAB)}}{${fmtInt(c.nB)}} = ${fmtDec(c.pA_given_B, 4)} \\quad (${fmtPct(c.pA_given_B, 1)})$$
+        </p>
+      `;
+
+      triggerMathRender(dom.contingencyTable);
+      triggerMathRender(dom.naturalFreqSummary);
+    }
+
+    // =========================================================================
+    // INSPECTOR MATEMÁTICO PASO A PASO (KATEX)
+    // =========================================================================
+    function renderMathInspector() {
+      const c = state.calc;
+
+      dom.mathInspectorBody.innerHTML = `
+        <!-- Paso 1: Probabilidad Total P(B) -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-xs font-bold uppercase text-amber-900">Paso 1 — Teorema de la Probabilidad Total $P(B)$</p>
+          <div class="text-amber-950 text-xs sm:text-sm">
+            $$P(B) = P(A)\\cdot P(B|A) + P(A')\\cdot P(B|A')$$
+          </div>
+          <div class="text-xs text-slate-800 font-medium">
+            $$P(B) = (${fmtDec(c.pA, 3)})(${fmtDec(c.pB_given_A, 3)}) + (${fmtDec(c.pNotA, 3)})(${fmtDec(c.pB_given_NotA, 3)}) = ${fmtDec(c.pAB, 4)} + ${fmtDec(c.pNotAB, 4)} = \\mathbf{${fmtDec(c.pB, 4)}} \\; (${fmtPct(c.pB, 2)})$$
+          </div>
+        </div>
+
+        <!-- Paso 2: Teorema de Bayes P(A|B) -->
+        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-xs font-bold uppercase text-blue-900">Paso 2 — Teorema de Bayes $P(A|B)$</p>
+          <div class="text-blue-950 text-xs sm:text-sm">
+            $$P(A|B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{P(A)\\cdot P(B|A)}{P(B)}$$
+          </div>
+          <div class="text-xs text-blue-950 font-semibold">
+            $$P(A|B) = \\frac{${fmtDec(c.pAB, 4)}}{${fmtDec(c.pB, 4)}} = \\mathbf{${fmtDec(c.pA_given_B, 4)}} \\; (${fmtPct(c.pA_given_B, 2)})$$
+          </div>
+        </div>
+
+        <!-- Paso 3: Valor Predictivo Negativo P(A'|B') -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5">
+          <p class="text-xs font-bold uppercase text-emerald-900">Paso 3 — Probabilidad tras Evidencia Negativa $P(A'|B')$</p>
+          <div class="text-xs text-emerald-950">
+            $$P(A'|B') = \\frac{P(A' \\cap B')}{P(B')} = \\frac{${fmtDec(c.pNotANotB, 4)}}{${fmtDec(c.pNotB, 4)}} = \\mathbf{${fmtDec(c.pNotA_given_NotB, 4)}} \\; (${fmtPct(c.pNotA_given_NotB, 2)})$$
+          </div>
+        </div>
+      `;
+
+      triggerMathRender(dom.mathInspectorBody);
+    }
+
+    // =========================================================================
+    // CARGA DE ESCENARIOS Y EXPORTACIÓN A CSV
+    // =========================================================================
+    function loadScenario(key) {
+      const sc = SCENARIOS[key];
+      if (!sc) return;
+
+      state.scenarioKey = key;
+      state.labelA = sc.labelA;
+      state.labelNotA = sc.labelNotA;
+      state.labelB = sc.labelB;
+      state.labelNotB = sc.labelNotB;
+      state.priorA = sc.priorA / 100;
+      state.sensBA = sc.sensBA / 100;
+      state.fprBNotA = sc.fprBNotA / 100;
+      state.popN = sc.popN;
+
+      dom.scenarioTagBadge.textContent = sc.tag;
+      dom.inputLabelA.value = sc.labelA;
+      dom.inputLabelNotA.value = sc.labelNotA;
+      dom.inputLabelB.value = sc.labelB;
+      dom.inputLabelNotB.value = sc.labelNotB;
+
+      dom.inputPriorA.value = sc.priorA;
+      dom.sliderPriorA.value = sc.priorA;
+      dom.inputSensBA.value = sc.sensBA;
+      dom.sliderSensBA.value = sc.sensBA;
+      dom.inputFprBNotA.value = sc.fprBNotA;
+      dom.sliderFprBNotA.value = sc.fprBNotA;
+
+      dom.scenarioBtns.forEach(btn => {
+        const isCurrent = btn.getAttribute("data-scenario") === key;
+        btn.className = isCurrent
+          ? "scenario-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          : "scenario-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer";
+      });
+
+      dom.promptsTitle.textContent = `Guía de Indagación: ${sc.title}`;
+      dom.classroomPromptsBody.innerHTML = sc.prompts.map(p => `<p>${p}</p>`).join("");
+      triggerMathRender(dom.classroomPromptsBody);
+
+      updateAll();
+    }
+
+    function exportAnalysisCsv() {
+      const c = state.calc;
+      if (!c) return;
+
+      const lines = [
+        "# Laboratorio de Estadistica - Modulo 5: Probabilidad Condicional y Teorema de Bayes",
+        `Evento_A,"${state.labelA.replace(/"/g, '""')}"`,
+        `Complemento_NotA,"${state.labelNotA.replace(/"/g, '""')}"`,
+        `Evidencia_B,"${state.labelB.replace(/"/g, '""')}"`,
+        `Complemento_NotB,"${state.labelNotB.replace(/"/g, '""')}"`,
+        `Poblacion_Frecuencias_Naturales_N,${c.N}`,
+        "",
+        "# Parametros de Entrada",
+        `Probabilidad_Previa_PA,${c.pA.toFixed(6)}`,
+        `Sensibilidad_PB_dado_A,${c.pB_given_A.toFixed(6)}`,
+        `Falsos_Positivos_PB_dado_NotA,${c.pB_given_NotA.toFixed(6)}`,
+        "",
+        "# Resultados Bayesianos",
+        `Probabilidad_Total_PB,${c.pB.toFixed(6)}`,
+        `Posterior_PA_dado_B,${c.pA_given_B.toFixed(6)}`,
+        `Valor_Predictivo_Negativo_PNotA_dado_NotB,${c.pNotA_given_NotB.toFixed(6)}`,
+        "",
+        "# Tabla de Contingencia 2x2 (Frecuencias Naturales)",
+        `Evidencia,${state.labelA},${state.labelNotA},Total`,
+        `${state.labelB},${Math.round(c.nAB)},${Math.round(c.nNotAB)},${Math.round(c.nB)}`,
+        `${state.labelNotB},${Math.round(c.nANotB)},${Math.round(c.nNotANotB)},${Math.round(c.nNotB)}`,
+        `Total,${Math.round(c.nA)},${Math.round(c.nNotA)},${c.N}`
+      ];
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `teorema_bayes_modulo5_${state.scenarioKey}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("Análisis bayesiano y tabla 2×2 exportados en CSV.");
+    }
+
+    // =========================================================================
+    // TOOLTIPS FLOTANTES
+    // =========================================================================
+    function showTooltip(event, html) {
+      dom.chartTooltip.innerHTML = html;
+      dom.chartTooltip.classList.remove("hidden");
+      let left = event.clientX + 14;
+      let top = event.clientY + 14;
+      const rect = dom.chartTooltip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 10) left = event.clientX - rect.width - 14;
+      if (top + rect.height > window.innerHeight - 10) top = event.clientY - rect.height - 14;
+      dom.chartTooltip.style.left = `${left}px`;
+      dom.chartTooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      dom.chartTooltip.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    dom.scenarioBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        loadScenario(btn.getAttribute("data-scenario"));
+      });
+    });
+
+    dom.btnResetScenario.addEventListener("click", () => {
+      loadScenario(state.scenarioKey);
+      showToast("Escenario restaurado a sus valores iniciales.");
+    });
+
+    dom.btnExportCsv.addEventListener("click", exportAnalysisCsv);
+
+    // Etiquetas editables
+    [dom.inputLabelA, dom.inputLabelNotA, dom.inputLabelB, dom.inputLabelNotB].forEach(inp => {
+      inp.addEventListener("input", updateAll);
+    });
+
+    // Sincronización Sliders <-> Inputs numéricos
+    function bindSliderAndInput(sliderEl, inputEl, stateProp) {
+      sliderEl.addEventListener("input", (e) => {
+        const pct = Number(e.target.value);
+        inputEl.value = pct;
+        state[stateProp] = pct / 100;
+        updateAll();
+      });
+
+      inputEl.addEventListener("input", (e) => {
+        let pct = parseFloat(e.target.value);
+        if (Number.isNaN(pct)) return;
+        pct = Math.max(0.5, Math.min(99, pct));
+        sliderEl.value = pct;
+        state[stateProp] = pct / 100;
+        updateAll();
+      });
+    }
+
+    bindSliderAndInput(dom.sliderPriorA, dom.inputPriorA, "priorA");
+    bindSliderAndInput(dom.sliderSensBA, dom.inputSensBA, "sensBA");
+    bindSliderAndInput(dom.sliderFprBNotA, dom.inputFprBNotA, "fprBNotA");
+
+    // Selector de población N = 1.000 o 10.000
+    dom.btnPop1000.addEventListener("click", () => {
+      state.popN = 1000;
+      dom.btnPop1000.className = "py-1.5 px-2 rounded-md text-xs font-bold bg-white text-blue-900 shadow-2xs transition cursor-pointer";
+      dom.btnPop10000.className = "py-1.5 px-2 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      updateAll();
+    });
+
+    dom.btnPop10000.addEventListener("click", () => {
+      state.popN = 10000;
+      dom.btnPop10000.className = "py-1.5 px-2 rounded-md text-xs font-bold bg-white text-blue-900 shadow-2xs transition cursor-pointer";
+      dom.btnPop1000.className = "py-1.5 px-2 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      updateAll();
+    });
+
+    // Pestañas de Visualización
+    function setVizTab(tabKey) {
+      state.activeVizTab = tabKey;
+      [dom.tabMosaic, dom.tabTree, dom.tabTable].forEach(btn => {
+        btn.className = "viz-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer";
+      });
+      const activeEl = tabKey === "mosaic" ? dom.tabMosaic : (tabKey === "tree" ? dom.tabTree : dom.tabTable);
+      activeEl.className = "viz-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+      renderCurrentVisualization();
+    }
+
+    dom.tabMosaic.addEventListener("click", () => setVizTab("mosaic"));
+    dom.tabTree.addEventListener("click", () => setVizTab("tree"));
+    dom.tabTable.addEventListener("click", () => setVizTab("table"));
+
+    dom.chkFilterEvidenceB.addEventListener("change", (e) => {
+      state.filterEvidenceB = e.target.checked;
+      renderCurrentVisualization();
+    });
+
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      loadScenario("medical");
+    });
+  </script>
+</body>
+</html>

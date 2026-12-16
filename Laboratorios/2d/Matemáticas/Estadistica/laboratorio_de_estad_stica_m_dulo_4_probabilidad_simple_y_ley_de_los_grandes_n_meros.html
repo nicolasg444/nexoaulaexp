@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Estadística — Módulo 4: Probabilidad Simple y Ley de los Grandes Números</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX para fórmulas matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes popOutcome {
+      0% { transform: scale(0.84); opacity: 0.5; }
+      65% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-outcome {
+      animation: popOutcome 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Tooltip flotante dinámico -->
+  <div id="chartTooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 text-white text-xs rounded-xl px-3 py-2.5 shadow-xl border border-slate-700 backdrop-blur-sm max-w-xs"></div>
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 text-white shadow-md border-b border-blue-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono de Dado y Convergencia -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="4" y="4" width="16" height="16" rx="3" />
+              <circle cx="9" cy="9" r="1.2" fill="currentColor" />
+              <circle cx="15" cy="9" r="1.2" fill="currentColor" />
+              <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+              <circle cx="9" cy="15" r="1.2" fill="currentColor" />
+              <circle cx="15" cy="15" r="1.2" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                MÓDULO 4 · PROBABILIDAD Y AZAR
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Bachillerato · Grados 7° a 9°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Estadística — Probabilidad Simple y Ley de los Grandes Números
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Simulación Monte Carlo, Espacio Muestral ($S$), Probabilidad Teórica $P(A)$ vs. Frecuencial $h(A) = f(A)/n$
+            </p>
+          </div>
+        </div>
+
+        <!-- Botones de acción rápida en cabecera -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btnResetSim" type="button" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border border-white/20 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reiniciar Ensayos
+          </button>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Historial (.CSV)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- FILA SUPERIOR: CONTROLES DEL EXPERIMENTO (4 COL) + VISUALIZACIONES (8 COL) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- =================================================================== -->
+      <!-- PANEL IZQUIERDO: CONFIGURACIÓN DE EXPERIMENTOS Y MONTE CARLO        -->
+      <!-- =================================================================== -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            1. Experimento Aleatorio
+          </h2>
+          <span id="badgeTotalTrials" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+            n = 0
+          </span>
+        </div>
+
+        <!-- Selector de 3 Experimentos Estocásticos -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <button id="btnExpCoin" type="button" class="py-2 px-2 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow-xs cursor-pointer">
+            Moneda
+          </button>
+          <button id="btnExpDie" type="button" class="py-2 px-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+            Dado 6 Caras
+          </button>
+          <button id="btnExpUrn" type="button" class="py-2 px-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+            Urna Esferas
+          </button>
+        </div>
+
+        <!-- PARÁMETROS ESPECÍFICOS: EXPERIMENTO MONEDA -->
+        <div id="configCoinBox" class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-950">Moneda (Cara vs. Sello)</span>
+            <button id="btnFairCoin" type="button" class="text-[11px] font-semibold bg-white hover:bg-blue-100 text-blue-800 px-2 py-0.5 rounded border border-blue-300 transition cursor-pointer">
+              Moneda Justa (0.50)
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold text-slate-700">
+              <span>Probabilidad de Cara $P(\text{Cara})$:</span>
+              <span id="coinProbLabel" class="font-mono font-bold text-blue-800">0.50 (50%)</span>
+            </div>
+            <input id="coinProbSlider" type="range" min="0.05" max="0.95" step="0.05" value="0.50" class="w-full accent-blue-700 cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-500">
+              <span>Sesgada Sello (0.05)</span>
+              <span>Equilibrada (0.50)</span>
+              <span>Sesgada Cara (0.95)</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="coinEventSelect" class="block text-xs font-semibold text-slate-700 mb-1">Evento de interés ($A$):</label>
+            <select id="coinEventSelect" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="cara">A = {Obtener Cara}</option>
+              <option value="sello">A = {Obtener Sello}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PARÁMETROS ESPECÍFICOS: EXPERIMENTO DADO -->
+        <div id="configDieBox" class="hidden bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-950">Dado de 6 Caras $S=\{1,2,3,4,5,6\}$</span>
+          </div>
+
+          <div>
+            <label for="dieEventSelect" class="block text-xs font-semibold text-slate-700 mb-1">Evento de interés ($A$):</label>
+            <select id="dieEventSelect" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="six">A = {Obtener 6} (P = 1/6)</option>
+              <option value="even">A = {Número Par: 2, 4, 6} (P = 3/6)</option>
+              <option value="gt4">A = {Mayor que 4: 5, 6} (P = 2/6)</option>
+              <option value="prime">A = {Número Primo: 2, 3, 5} (P = 3/6)</option>
+            </select>
+          </div>
+
+          <div class="pt-1 border-t border-blue-200/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input id="chkLoadedDie" type="checkbox" class="accent-blue-700 rounded" />
+                <span>Activar dado cargado en cara 6</span>
+              </label>
+            </div>
+            <div id="loadedDieWeightBox" class="hidden space-y-1">
+              <div class="flex justify-between text-[11px] font-medium text-slate-600">
+                <span>Peso relativo de la cara 6:</span>
+                <span id="dieWeightLabel" class="font-bold text-blue-800">3x (P(6) = 3/8)</span>
+              </div>
+              <input id="dieWeightSlider" type="range" min="1" max="6" step="1" value="3" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PARÁMETROS ESPECÍFICOS: EXPERIMENTO URNA DE ESFERAS -->
+        <div id="configUrnBox" class="hidden bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-950">Composición de la Urna</span>
+            <span id="urnTotalBallsBadge" class="text-[11px] font-bold text-blue-800 bg-white px-2 py-0.5 rounded border border-blue-200">Total: 10</span>
+          </div>
+
+          <!-- Cantidad de esferas Azules, Rojas y Verdes -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-white p-2 rounded-lg border border-blue-200 text-center">
+              <label for="urnBlueInput" class="block text-[11px] font-bold text-blue-700 mb-1">Azules</label>
+              <input id="urnBlueInput" type="number" min="0" max="30" value="5" class="w-full text-center text-xs font-bold bg-blue-50/50 border border-blue-200 rounded py-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-rose-200 text-center">
+              <label for="urnRedInput" class="block text-[11px] font-bold text-rose-700 mb-1">Rojas</label>
+              <input id="urnRedInput" type="number" min="0" max="30" value="3" class="w-full text-center text-xs font-bold bg-rose-50/50 border border-rose-200 rounded py-1 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div class="bg-white p-2 rounded-lg border border-emerald-200 text-center">
+              <label for="urnGreenInput" class="block text-[11px] font-bold text-emerald-700 mb-1">Verdes</label>
+              <input id="urnGreenInput" type="number" min="0" max="30" value="2" class="w-full text-center text-xs font-bold bg-emerald-50/50 border border-emerald-200 rounded py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Modalidad: Con Reemplazo vs Sin Reemplazo -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-semibold text-slate-700">Modalidad de extracción:</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-white rounded-lg border border-blue-200">
+              <button id="btnUrnWithRep" type="button" class="py-1.5 px-2 rounded-md text-[11px] font-bold bg-blue-700 text-white transition cursor-pointer">
+                Con Reemplazo
+              </button>
+              <button id="btnUrnWithoutRep" type="button" class="py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                Sin Reemplazo
+              </button>
+            </div>
+          </div>
+
+          <!-- Configuración de secuencia de k extracciones si es Sin Reemplazo o evento -->
+          <div id="urnDrawKWrapper" class="hidden bg-white p-2.5 rounded-lg border border-amber-200 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="urnSeqKInput" class="text-xs font-semibold text-slate-700">Extracciones por ronda ($k$):</label>
+              <input id="urnSeqKInput" type="number" min="1" max="10" value="2" class="w-14 text-center text-xs font-bold border border-slate-300 rounded px-1.5 py-0.5" />
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">
+              En cada ensayo se extraen $k$ esferas <strong>sin devolverlas</strong>. Se registra el éxito si <strong>todas</strong> son del color del evento $A$ (probabilidad condicional encadenada).
+            </p>
+          </div>
+
+          <div>
+            <label for="urnEventSelect" class="block text-xs font-semibold text-slate-700 mb-1">Evento de interés ($A$):</label>
+            <select id="urnEventSelect" class="w-full text-xs font-medium bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Azul">A = {Extraer Esfera Azul}</option>
+              <option value="Roja">A = {Extraer Esfera Roja}</option>
+              <option value="Verde">A = {Extraer Esfera Verde}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- PANEL DE SIMULACIÓN MONTE CARLO -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              2. Simulador Monte Carlo
+            </span>
+            <span id="simStatusIndicator" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-600">
+              En pausa
+            </span>
+          </div>
+
+          <!-- Botones de lanzamiento por lotes -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-batch="1" class="batch-btn py-2 px-1 bg-white hover:bg-blue-50 text-blue-900 font-bold text-xs rounded-xl border border-slate-300 hover:border-blue-400 shadow-2xs transition cursor-pointer">
+              +1
+            </button>
+            <button type="button" data-batch="10" class="batch-btn py-2 px-1 bg-white hover:bg-blue-50 text-blue-900 font-bold text-xs rounded-xl border border-slate-300 hover:border-blue-400 shadow-2xs transition cursor-pointer">
+              +10
+            </button>
+            <button type="button" data-batch="100" class="batch-btn py-2 px-1 bg-white hover:bg-blue-50 text-blue-900 font-bold text-xs rounded-xl border border-slate-300 hover:border-blue-400 shadow-2xs transition cursor-pointer">
+              +100
+            </button>
+            <button type="button" data-batch="1000" class="batch-btn py-2 px-1 bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer">
+              +1.000
+            </button>
+          </div>
+
+          <!-- Ejecución continua Play / Pausa y Velocidad -->
+          <div class="pt-1 border-t border-slate-200 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <button id="btnPlayPause" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                </svg>
+                <span id="playPauseText">Simulación Continua</span>
+              </button>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-medium text-slate-600">
+                <span>Velocidad automática:</span>
+                <span id="speedLabel" class="font-bold text-slate-800">Normal (20 ens./s)</span>
+              </div>
+              <input id="speedSlider" type="range" min="1" max="5" step="1" value="3" class="w-full accent-blue-600 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- PANEL CENTRAL: KPIS + ANIMACIÓN + CONVERGENCIA + DISTRIBUCIÓN (8C)  -->
+      <!-- =================================================================== -->
+      <section class="lg:col-span-8 space-y-5">
+
+        <!-- Tarjetas KPI Comparativas: Teórica vs Empírica -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Ensayos Totales ($n$)</span>
+            <p id="kpiTrials" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            <p id="kpiSuccessCount" class="text-[11px] text-slate-500 mt-0.5">Éxitos $f(A) = 0$</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-amber-500 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Prob. Teórica $P(A)$</span>
+            <p id="kpiTheoProb" class="text-2xl font-extrabold text-amber-600 mt-1">0.500</p>
+            <p id="kpiTheoPct" class="text-[11px] text-slate-500 mt-0.5">50.0 % esperado</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Frec. Relativa $h(A)$</span>
+            <p id="kpiEmpProb" class="text-2xl font-extrabold text-blue-800 mt-1">-</p>
+            <p id="kpiEmpPct" class="text-[11px] text-slate-500 mt-0.5">Esperando ensayos</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Error $|h(A) - P(A)|$</span>
+            <p id="kpiAbsError" class="text-2xl font-extrabold text-emerald-700 mt-1">-</p>
+            <p id="kpiErrorStatus" class="text-[11px] text-slate-500 mt-0.5">Convergencia</p>
+          </div>
+        </div>
+
+        <!-- FILA INTERMEDIA: ANIMACIÓN DEL EXPERIMENTO (4 COL) + BARRAS COMPARATIVAS (8 COL) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <!-- (a) Animación Visual del Experimento Actual -->
+          <div class="md:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800">Estado Visual del Experimento</h3>
+              <span id="lastOutcomeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                Listo
+              </span>
+            </div>
+
+            <div class="flex-1 flex items-center justify-center bg-slate-50/80 rounded-xl border border-slate-100 p-3 min-h-[195px]">
+              <svg id="experimentStageSvg" viewBox="0 0 260 185" class="w-full h-auto max-h-[190px] select-none" role="img" aria-label="Representación visual del experimento"></svg>
+            </div>
+
+            <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-500">
+              <span id="stageCaption">Presiona +1 o +100 para lanzar</span>
+              <button id="btnQuickSingleRoll" type="button" class="font-bold text-blue-700 hover:underline cursor-pointer">
+                Lanzar 1 vez →
+              </button>
+            </div>
+          </div>
+
+          <!-- (c) Gráfico de Barras Comparativo: Frecuencia Relativa Empírica vs Probabilidad Teórica -->
+          <div class="md:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2 mb-2">
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold text-slate-800">Distribución del Espacio Muestral $S$</h3>
+                <p class="text-[11px] text-slate-500">Frecuencia relativa empírica vs. probabilidad teórica</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-medium">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-blue-600 inline-block"></span> Empírica $h_i$</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 border border-amber-700 inline-block"></span> Teórica $P_i$</span>
+              </div>
+            </div>
+
+            <div class="flex-1 flex items-center justify-center bg-slate-50/60 rounded-xl border border-slate-100 p-2">
+              <svg id="distributionBarSvg" viewBox="0 0 440 205" class="w-full h-auto max-h-[205px] select-none overflow-visible" role="img" aria-label="Comparación de frecuencias empíricas y probabilidades teóricas"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- (b) GRÁFICO PRINCIPAL DE CONVERGENCIA: LEY DE LOS GRANDES NÚMEROS -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Convergencia Empírica — Ley de los Grandes Números (LGN)
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Evolución de $h(A) = f(A)/n$ hacia $P(A)$ con banda de desviación esperada $\pm 1/\sqrt{n}$
+              </p>
+            </div>
+
+            <!-- Controles del gráfico de convergencia -->
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+                <input id="chkShowEnvelope" type="checkbox" checked class="accent-blue-600 rounded" />
+                <span>Banda $\pm 1/\sqrt{n}$</span>
+              </label>
+
+              <div class="grid grid-cols-2 gap-1 p-0.5 bg-slate-200/80 rounded-xl border border-slate-300/60">
+                <button id="btnScaleLinear" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-900 shadow-2xs transition cursor-pointer">
+                  Eje Lineal
+                </button>
+                <button id="btnScaleLog" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                  Eje Logarítmico
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-5">
+            <div class="w-full bg-slate-50/70 rounded-xl border border-slate-200/80 p-2 relative">
+              <svg id="convergenceSvg" viewBox="0 0 800 330" class="w-full h-auto max-h-[340px] select-none overflow-visible" role="img" aria-label="Gráfico de convergencia de la Ley de los Grandes Números"></svg>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-5 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-4 h-0.5 bg-blue-700 inline-block"></span> Frecuencia relativa acumulada $h(A) = f(A)/n$
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-4 h-0.5 border-t-2 border-dashed border-amber-500 inline-block"></span> Probabilidad teórica $P(A)$
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <span class="w-4 h-3 rounded-xs bg-blue-200/60 border border-blue-300 inline-block"></span> Envolvente teórica $P(A) \pm 1/\sqrt{n}$
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- FILA INFERIOR: PANEL ANALÍTICO Y FÓRMULAS (6C) + GUÍA DE AULA (6C)    -->
+    <!-- ===================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- PANEL ANALÍTICO: ESPACIO MUESTRAL, LAPLACE VS FRECUENCIAL -->
+      <section class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            3. Análisis Matemático: Regla de Laplace vs. Frecuencial
+          </h2>
+          <p class="text-xs text-slate-500">Definición formal del experimento y sustitución en tiempo real</p>
+        </div>
+
+        <div id="analyticalPanelBody" class="p-5 space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <!-- Contenido renderizado dinámicamente con KaTeX -->
+        </div>
+      </section>
+
+      <!-- PREGUNTAS GUÍA DE INDAGACIÓN EN EL AULA -->
+      <section class="lg:col-span-6 bg-blue-50/80 rounded-2xl border border-blue-200 p-5 space-y-3.5">
+        <div class="flex items-center gap-2.5 border-b border-blue-200/80 pb-3">
+          <span class="bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Guía de Aula</span>
+          <h2 id="promptsTitle" class="text-base font-bold text-blue-950">
+            Preguntas de Indagación para Estudiantes
+          </h2>
+        </div>
+
+        <div id="classroomPromptsBody" class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <!-- Preguntas dinámicas según experimento -->
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Módulo 4: Probabilidad Simple y Ley de los Grandes Números
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL DEL SIMULADOR
+    // =========================================================================
+    const state = {
+      experiment: "coin",          // 'coin' | 'die' | 'urn'
+      // Configuración Moneda
+      coinProbHeads: 0.50,
+      coinEvent: "cara",           // 'cara' | 'sello'
+      // Configuración Dado
+      dieEvent: "six",             // 'six' | 'even' | 'gt4' | 'prime'
+      dieLoaded: false,
+      dieSixWeight: 3,
+      // Configuración Urna
+      urnBlue: 5,
+      urnRed: 3,
+      urnGreen: 2,
+      urnWithReplacement: true,
+      urnSeqK: 2,
+      urnEvent: "Azul",            // 'Azul' | 'Roja' | 'Verde'
+
+      // Estado de simulación Monte Carlo
+      totalTrials: 0,
+      eventSuccesses: 0,
+      outcomeCounts: {},           // Conteo por cada elemento del espacio muestral
+      history: [],                 // Array de puntos { n, fA, hA, outcomeLabel, isSuccess }
+      lastTrialVisual: null,       // Detalle visual del último lanzamiento
+      isPlaying: false,
+      speedLevel: 3,               // 1 a 5
+      playTimerId: null,
+
+      // Opciones visuales
+      scaleMode: "linear",         // 'linear' | 'log'
+      showEnvelope: true
+    };
+
+    // Referencias DOM
+    const dom = {
+      badgeTotalTrials: document.getElementById("badgeTotalTrials"),
+      btnResetSim: document.getElementById("btnResetSim"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+
+      // Selectores experimento
+      btnExpCoin: document.getElementById("btnExpCoin"),
+      btnExpDie: document.getElementById("btnExpDie"),
+      btnExpUrn: document.getElementById("btnExpUrn"),
+
+      // Cajas de configuración
+      configCoinBox: document.getElementById("configCoinBox"),
+      btnFairCoin: document.getElementById("btnFairCoin"),
+      coinProbSlider: document.getElementById("coinProbSlider"),
+      coinProbLabel: document.getElementById("coinProbLabel"),
+      coinEventSelect: document.getElementById("coinEventSelect"),
+
+      configDieBox: document.getElementById("configDieBox"),
+      dieEventSelect: document.getElementById("dieEventSelect"),
+      chkLoadedDie: document.getElementById("chkLoadedDie"),
+      loadedDieWeightBox: document.getElementById("loadedDieWeightBox"),
+      dieWeightSlider: document.getElementById("dieWeightSlider"),
+      dieWeightLabel: document.getElementById("dieWeightLabel"),
+
+      configUrnBox: document.getElementById("configUrnBox"),
+      urnTotalBallsBadge: document.getElementById("urnTotalBallsBadge"),
+      urnBlueInput: document.getElementById("urnBlueInput"),
+      urnRedInput: document.getElementById("urnRedInput"),
+      urnGreenInput: document.getElementById("urnGreenInput"),
+      btnUrnWithRep: document.getElementById("btnUrnWithRep"),
+      btnUrnWithoutRep: document.getElementById("btnUrnWithoutRep"),
+      urnDrawKWrapper: document.getElementById("urnDrawKWrapper"),
+      urnSeqKInput: document.getElementById("urnSeqKInput"),
+      urnEventSelect: document.getElementById("urnEventSelect"),
+
+      // Monte Carlo
+      simStatusIndicator: document.getElementById("simStatusIndicator"),
+      batchBtns: document.querySelectorAll(".batch-btn"),
+      btnPlayPause: document.getElementById("btnPlayPause"),
+      playPauseText: document.getElementById("playPauseText"),
+      speedSlider: document.getElementById("speedSlider"),
+      speedLabel: document.getElementById("speedLabel"),
+
+      // KPIs
+      kpiTrials: document.getElementById("kpiTrials"),
+      kpiSuccessCount: document.getElementById("kpiSuccessCount"),
+      kpiTheoProb: document.getElementById("kpiTheoProb"),
+      kpiTheoPct: document.getElementById("kpiTheoPct"),
+      kpiEmpProb: document.getElementById("kpiEmpProb"),
+      kpiEmpPct: document.getElementById("kpiEmpPct"),
+      kpiAbsError: document.getElementById("kpiAbsError"),
+      kpiErrorStatus: document.getElementById("kpiErrorStatus"),
+
+      // Visualizaciones
+      lastOutcomeBadge: document.getElementById("lastOutcomeBadge"),
+      experimentStageSvg: document.getElementById("experimentStageSvg"),
+      stageCaption: document.getElementById("stageCaption"),
+      btnQuickSingleRoll: document.getElementById("btnQuickSingleRoll"),
+      distributionBarSvg: document.getElementById("distributionBarSvg"),
+      chkShowEnvelope: document.getElementById("chkShowEnvelope"),
+      btnScaleLinear: document.getElementById("btnScaleLinear"),
+      btnScaleLog: document.getElementById("btnScaleLog"),
+      convergenceSvg: document.getElementById("convergenceSvg"),
+
+      // Paneles inferiores
+      analyticalPanelBody: document.getElementById("analyticalPanelBody"),
+      promptsTitle: document.getElementById("promptsTitle"),
+      classroomPromptsBody: document.getElementById("classroomPromptsBody"),
+
+      // Tooltip & Toast
+      chartTooltip: document.getElementById("chartTooltip"),
+      toastMessage: document.getElementById("toastMessage"),
+      toastText: document.getElementById("toastText")
+    };
+
+    // =========================================================================
+    // UTILIDADES Y RENDERIZADO DE FÓRMULAS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      dom.toastText.textContent = msg;
+      dom.toastMessage.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        dom.toastMessage.classList.add("hidden");
+      }, 2800);
+    }
+
+    function fmt(val, dec = 3) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return "-";
+      return Number(val.toFixed(dec)).toString();
+    }
+
+    function triggerMathRender(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // DEFINICIÓN DEL MODELO PROBABILÍSTICO TEÓRICO SEGÚN EXPERIMENTO
+    // =========================================================================
+    function getExperimentModel() {
+      if (state.experiment === "coin") {
+        const pCara = state.coinProbHeads;
+        const pSello = Number((1 - pCara).toFixed(4));
+        const isCaraEvent = state.coinEvent === "cara";
+        const pA = isCaraEvent ? pCara : pSello;
+        const isEquiprobable = Math.abs(pCara - 0.5) < 0.001;
+
+        return {
+          title: isEquiprobable ? "Lanzamiento de Moneda Justa" : "Lanzamiento de Moneda Sesgada",
+          sampleSpaceText: "S = \\{\\text{Cara},\\; \\text{Sello}\\}",
+          eventAText: isCaraEvent ? "A = \\{\\text{Cara}\\}" : "A = \\{\\text{Sello}\\}",
+          pA,
+          isEquiprobable,
+          laplaceTex: isEquiprobable
+            ? `$$P(A) = \\frac{\\text{Casos favorables}}{\\text{Casos posibles}} = \\frac{1}{2} = 0.500$$`
+            : `$$P(A) = ${fmt(pA, 2)} \\quad (\\text{Moneda cargada: espacio no equiprobable})$$`,
+          outcomes: [
+            { id: "Cara", label: "Cara", prob: pCara, color: "#1d4ed8", isEventA: isCaraEvent },
+            { id: "Sello", label: "Sello", prob: pSello, color: "#0284c7", isEventA: !isCaraEvent }
+          ]
+        };
+      }
+
+      if (state.experiment === "die") {
+        const w6 = state.dieLoaded ? state.dieSixWeight : 1;
+        const totalWeight = 5 + w6;
+        const probs = [1, 2, 3, 4, 5, 6].map(face => (face === 6 ? w6 : 1) / totalWeight);
+
+        const eventDefs = {
+          six: { name: "A = \\{6\\}", faces: [6], favCount: 1 },
+          even: { name: "A = \\{2, 4, 6\\}", faces: [2, 4, 6], favCount: 3 },
+          gt4: { name: "A = \\{5, 6\\}", faces: [5, 6], favCount: 2 },
+          prime: { name: "A = \\{2, 3, 5\\}", faces: [2, 3, 5], favCount: 3 }
+        };
+        const ev = eventDefs[state.dieEvent];
+        const pA = ev.faces.reduce((acc, f) => acc + probs[f - 1], 0);
+        const isEquiprobable = !state.dieLoaded || w6 === 1;
+
+        const laplaceTex = isEquiprobable
+          ? `$$P(A) = \\frac{|A|}{|S|} = \\frac{${ev.favCount}}{6} = ${fmt(pA, 4)}$$`
+          : `$$P(A) = \\sum_{x \\in A} P(x) = \\frac{${ev.faces.reduce((s, f) => s + (f === 6 ? w6 : 1), 0)}}{${totalWeight}} = ${fmt(pA, 4)}$$`;
+
+        return {
+          title: isEquiprobable ? "Lanzamiento de Dado Equilibrado" : `Dado Cargado (Peso cara 6 = ${w6}x)`,
+          sampleSpaceText: "S = \\{1,\\; 2,\\; 3,\\; 4,\\; 5,\\; 6\\}",
+          eventAText: ev.name,
+          pA,
+          isEquiprobable,
+          laplaceTex,
+          outcomes: [1, 2, 3, 4, 5, 6].map(f => ({
+            id: String(f),
+            label: `Cara ${f}`,
+            prob: probs[f - 1],
+            color: ev.faces.includes(f) ? "#1d4ed8" : "#64748b",
+            isEventA: ev.faces.includes(f)
+          }))
+        };
+      }
+
+      // EXPERIMENTO URNA DE ESFERAS
+      const B = Math.max(0, state.urnBlue);
+      const R = Math.max(0, state.urnRed);
+      const G = Math.max(0, state.urnGreen);
+      const total = Math.max(1, B + R + G);
+
+      const countsByColor = { Azul: B, Roja: R, Verde: G };
+      const targetColor = state.urnEvent;
+      const fav = countsByColor[targetColor] || 0;
+
+      if (state.urnWithReplacement) {
+        const pA = fav / total;
+        return {
+          title: `Urna con Reemplazo (${B} Azules, ${R} Rojas, ${G} Verdes)`,
+          sampleSpaceText: `|S| = ${total}\\text{ esferas } (${B}\\text{A},\\; ${R}\\text{R},\\; ${G}\\text{V})`,
+          eventAText: `A = \\{\\text{Extraer esfera ${targetColor}}\\}` ,
+          pA,
+          isEquiprobable: false,
+          laplaceTex: `$$P(A) = \\frac{\\text{Esferas ${targetColor}s}}{\\text{Total en urna}} = \\frac{${fav}}{${total}} = ${fmt(pA, 4)}$$`,
+          outcomes: [
+            { id: "Azul", label: "Azul", prob: B / total, color: "#2563eb", isEventA: targetColor === "Azul" },
+            { id: "Roja", label: "Roja", prob: R / total, color: "#e11d48", isEventA: targetColor === "Roja" },
+            { id: "Verde", label: "Verde", prob: G / total, color: "#059669", isEventA: targetColor === "Verde" }
+          ]
+        };
+      } else {
+        // Sin reemplazo en k extracciones: éxito si todas las k esferas son del color objetivo
+        const k = Math.max(1, Math.min(state.urnSeqK, total));
+        let pSeq = 1;
+        const factorsTex = [];
+        for (let i = 0; i < k; i++) {
+          const num = Math.max(0, fav - i);
+          const den = total - i;
+          pSeq *= num / den;
+          factorsTex.push(`\\frac{${num}}{${den}}`);
+        }
+
+        return {
+          title: `Urna SIN Reemplazo (${k} extracciones seguidas)`,
+          sampleSpaceText: `\\text{Extracción sin devolución de } k=${k}\\text{ de } ${total}\\text{ esferas}`,
+          eventAText: `A = \\{\\text{Las } ${k} \\text{ esferas son ${targetColor}s}\\}`,
+          pA: pSeq,
+          isEquiprobable: false,
+          laplaceTex: `$$P(A) = ${factorsTex.join(" \\cdot ")} = ${fmt(pSeq, 4)}$$`,
+          outcomes: [
+            { id: "ExitoA", label: `Todas ${targetColor}s (A)`, prob: pSeq, color: "#1d4ed8", isEventA: true },
+            { id: "FalloA", label: `Otro resultado (Aᶜ)`, prob: Math.max(0, 1 - pSeq), color: "#64748b", isEventA: false }
+          ]
+        };
+      }
+    }
+
+    // =========================================================================
+    // MOTOR DE SIMULACIÓN DE ENSAYOS ESTOCÁSTICOS
+    // =========================================================================
+    function executeSingleTrial(model) {
+      if (state.experiment === "coin") {
+        const isHeads = Math.random() < state.coinProbHeads;
+        const outcomeId = isHeads ? "Cara" : "Sello";
+        const isSuccess = (state.coinEvent === "cara" && isHeads) || (state.coinEvent === "sello" && !isHeads);
+        return {
+          outcomeId,
+          label: outcomeId,
+          isSuccess,
+          visual: { type: "coin", side: outcomeId, isSuccess }
+        };
+      }
+
+      if (state.experiment === "die") {
+        const r = Math.random();
+        let cum = 0;
+        let chosenFace = 6;
+        for (let i = 0; i < model.outcomes.length; i++) {
+          cum += model.outcomes[i].prob;
+          if (r <= cum) {
+            chosenFace = i + 1;
+            break;
+          }
+        }
+        const outObj = model.outcomes[chosenFace - 1];
+        return {
+          outcomeId: String(chosenFace),
+          label: `Cara ${chosenFace}`,
+          isSuccess: outObj.isEventA,
+          visual: { type: "die", face: chosenFace, isSuccess: outObj.isEventA }
+        };
+      }
+
+      // Experimento Urna
+      const pool = [];
+      for (let i = 0; i < state.urnBlue; i++) pool.push("Azul");
+      for (let i = 0; i < state.urnRed; i++) pool.push("Roja");
+      for (let i = 0; i < state.urnGreen; i++) pool.push("Verde");
+
+      if (pool.length === 0) {
+        return { outcomeId: "Azul", label: "Vacía", isSuccess: false, visual: { type: "urn", drawn: [], isSuccess: false } };
+      }
+
+      if (state.urnWithReplacement) {
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        const isSuccess = picked === state.urnEvent;
+        return {
+          outcomeId: picked,
+          label: picked,
+          isSuccess,
+          visual: { type: "urn", drawn: [picked], isSuccess }
+        };
+      } else {
+        const k = Math.max(1, Math.min(state.urnSeqK, pool.length));
+        const tempPool = [...pool];
+        const drawn = [];
+        for (let i = 0; i < k; i++) {
+          const idx = Math.floor(Math.random() * tempPool.length);
+          drawn.push(tempPool[idx]);
+          tempPool.splice(idx, 1);
+        }
+        const isSuccess = drawn.every(c => c === state.urnEvent);
+        return {
+          outcomeId: isSuccess ? "ExitoA" : "FalloA",
+          label: drawn.join("-"),
+          isSuccess,
+          visual: { type: "urn", drawn, isSuccess }
+        };
+      }
+    }
+
+    function runSimulationBatch(batchSize, animateLast = true) {
+      const model = getExperimentModel();
+      if (state.experiment === "urn" && (state.urnBlue + state.urnRed + state.urnGreen) === 0) {
+        showToast("Agrega al menos 1 esfera en la urna para simular.");
+        stopContinuousPlay();
+        return;
+      }
+
+      let lastRes = null;
+      for (let i = 0; i < batchSize; i++) {
+        const res = executeSingleTrial(model);
+        state.totalTrials += 1;
+        if (res.isSuccess) state.eventSuccesses += 1;
+
+        state.outcomeCounts[res.outcomeId] = (state.outcomeCounts[res.outcomeId] || 0) + 1;
+
+        // Guardar puntos en el historial de convergencia (muestreo inteligente si n > 1500 para fluidez)
+        const n = state.totalTrials;
+        const hA = state.eventSuccesses / n;
+        const shouldRecord =
+          n <= 300 ||
+          (n <= 2000 && n % 5 === 0) ||
+          (n <= 10000 && n % 25 === 0) ||
+          (n % 100 === 0) ||
+          i === batchSize - 1;
+
+        if (shouldRecord) {
+          state.history.push({
+            n,
+            fA: state.eventSuccesses,
+            hA,
+            outcomeLabel: res.label,
+            isSuccess: res.isSuccess
+          });
+        }
+        lastRes = res;
+      }
+
+      state.lastTrialVisual = lastRes ? lastRes.visual : null;
+      renderAll(animateLast);
+    }
+
+    function resetSimulation(silent = false) {
+      stopContinuousPlay();
+      state.totalTrials = 0;
+      state.eventSuccesses = 0;
+      state.outcomeCounts = {};
+      state.history = [];
+      state.lastTrialVisual = null;
+      renderAll(false);
+      if (!silent) showToast("Historial de ensayos reiniciado a n = 0.");
+    }
+
+    // =========================================================================
+    // CONTROL DE EJECUCIÓN CONTINUA (PLAY / PAUSA)
+    // =========================================================================
+    const SPEED_CONFIG = {
+      1: { label: "Lento (2 ens./s)", intervalMs: 500, batch: 1 },
+      2: { label: "Moderado (8 ens./s)", intervalMs: 125, batch: 1 },
+      3: { label: "Normal (25 ens./s)", intervalMs: 40, batch: 1 },
+      4: { label: "Rápido (150 ens./s)", intervalMs: 40, batch: 6 },
+      5: { label: "Turbo (1.000 ens./s)", intervalMs: 40, batch: 40 }
+    };
+
+    function startContinuousPlay() {
+      if (state.isPlaying) return;
+      state.isPlaying = true;
+      dom.btnPlayPause.className = "flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer";
+      dom.playPauseText.textContent = "Pausar Simulación";
+      dom.simStatusIndicator.textContent = "Ejecutando...";
+      dom.simStatusIndicator.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 animate-pulse";
+
+      const cfg = SPEED_CONFIG[state.speedLevel];
+      state.playTimerId = setInterval(() => {
+        runSimulationBatch(cfg.batch, cfg.batch === 1);
+      }, cfg.intervalMs);
+    }
+
+    function stopContinuousPlay() {
+      if (!state.isPlaying) return;
+      state.isPlaying = false;
+      clearInterval(state.playTimerId);
+      state.playTimerId = null;
+      dom.btnPlayPause.className = "flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer";
+      dom.playPauseText.textContent = "Simulación Continua";
+      dom.simStatusIndicator.textContent = "En pausa";
+      dom.simStatusIndicator.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-600";
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE KPIS Y PANELES ANALÍTICOS
+    // =========================================================================
+    function renderAll(animateStage = false) {
+      const model = getExperimentModel();
+      renderKpis(model);
+      renderExperimentStage(model, animateStage);
+      renderDistributionBars(model);
+      renderConvergenceChart(model);
+      renderAnalyticalPanel(model);
+    }
+
+    function renderKpis(model) {
+      const n = state.totalTrials;
+      const fA = state.eventSuccesses;
+      const pA = model.pA;
+
+      dom.badgeTotalTrials.textContent = `n = ${n.toLocaleString("es-CO")}`;
+      dom.kpiTrials.textContent = n.toLocaleString("es-CO");
+      dom.kpiSuccessCount.textContent = `Éxitos f(A) = ${fA.toLocaleString("es-CO")}`;
+
+      dom.kpiTheoProb.textContent = pA.toFixed(3);
+      dom.kpiTheoPct.textContent = `${(pA * 100).toFixed(1)} % esperado`;
+
+      if (n === 0) {
+        dom.kpiEmpProb.textContent = "-";
+        dom.kpiEmpPct.textContent = "Esperando ensayos";
+        dom.kpiAbsError.textContent = "-";
+        dom.kpiErrorStatus.textContent = "Sin datos aún";
+      } else {
+        const hA = fA / n;
+        const absErr = Math.abs(hA - pA);
+        dom.kpiEmpProb.textContent = hA.toFixed(3);
+        dom.kpiEmpPct.textContent = `${(hA * 100).toFixed(1)} % observado`;
+        dom.kpiAbsError.textContent = absErr.toFixed(4);
+        dom.kpiErrorStatus.textContent = absErr < 0.015 ? "Alta convergencia" : (absErr < 0.05 ? "Convergiendo" : "Fluctuación inicial");
+      }
+    }
+
+    // =========================================================================
+    // (a) RENDERIZADO SVG: ANIMACIÓN VISUAL DEL EXPERIMENTO ACTUAL
+    // =========================================================================
+    function renderExperimentStage(model, animate) {
+      const svg = dom.experimentStageSvg;
+      const vis = state.lastTrialVisual;
+
+      if (animate) {
+        svg.classList.remove("animate-outcome");
+        void svg.offsetWidth;
+        svg.classList.add("animate-outcome");
+      }
+
+      if (state.experiment === "coin") {
+        const side = vis && vis.type === "coin" ? vis.side : "Cara";
+        const isSuccess = vis ? vis.isSuccess : false;
+        const fillCol = side === "Cara" ? "#1d4ed8" : "#0284c7";
+        const ringCol = isSuccess ? "#10b981" : "#93c5fd";
+
+        dom.lastOutcomeBadge.textContent = vis ? `Salió: ${side}` : "Listo";
+        dom.lastOutcomeBadge.className = vis
+          ? (isSuccess ? "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800" : "text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700")
+          : "text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600";
+
+        svg.innerHTML = `
+          <defs>
+            <radialGradient id="coinGrad" cx="35%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="#60a5fa" />
+              <stop offset="100%" stop-color="${fillCol}" />
+            </radialGradient>
+          </defs>
+          <circle cx="130" cy="90" r="64" fill="url(#coinGrad)" stroke="${ringCol}" stroke-width="5" />
+          <circle cx="130" cy="90" r="53" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7" />
+          <text x="130" y="86" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" letter-spacing="1">
+            ${side.toUpperCase()}
+          </text>
+          <text x="130" y="108" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="600">
+            ${side === "Cara" ? `P = ${fmt(state.coinProbHeads, 2)}` : `P = ${fmt(1 - state.coinProbHeads, 2)}`}
+          </text>
+          ${vis ? `
+            <text x="130" y="172" text-anchor="middle" fill="${isSuccess ? '#059669' : '#64748b'}" font-size="11" font-weight="700">
+              ${isSuccess ? "✓ Cumple evento A" : "✗ No cumple evento A"}
+            </text>
+          ` : ""}
+        `;
+        return;
+      }
+
+      if (state.experiment === "die") {
+        const face = vis && vis.type === "die" ? vis.face : 6;
+        const isSuccess = vis ? vis.isSuccess : false;
+
+        dom.lastOutcomeBadge.textContent = vis ? `Cara: ${face}` : "Listo";
+        dom.lastOutcomeBadge.className = vis
+          ? (isSuccess ? "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800" : "text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700")
+          : "text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600";
+
+        // Coordenadas de los puntos del dado en caja centrada en (130, 88) de 104x104
+        const pipCoords = {
+          1: [[130, 88]],
+          2: [[104, 62], [156, 114]],
+          3: [[104, 62], [130, 88], [156, 114]],
+          4: [[104, 62], [156, 62], [104, 114], [156, 114]],
+          5: [[104, 62], [156, 62], [130, 88], [104, 114], [156, 114]],
+          6: [[104, 58], [156, 58], [104, 88], [156, 88], [104, 118], [156, 118]]
+        };
+
+        const pipsSvg = pipCoords[face].map(([px, py]) =>
+          `<circle cx="${px}" cy="${py}" r="9.5" fill="${face === 6 && state.dieLoaded ? '#d97706' : '#1e3a8a'}" />`
+        ).join("");
+
+        svg.innerHTML = `
+          <rect x="76" y="34" width="108" height="108" rx="18" fill="#ffffff" stroke="${isSuccess && vis ? '#10b981' : '#1d4ed8'}" stroke-width="4" />
+          ${pipsSvg}
+          ${vis ? `
+            <text x="130" y="168" text-anchor="middle" fill="${isSuccess ? '#059669' : '#64748b'}" font-size="11" font-weight="700">
+              ${isSuccess ? "✓ Pertenece al evento A" : "✗ Fuera del evento A"}
+            </text>
+          ` : ""}
+        `;
+        return;
+      }
+
+      // EXPERIMENTO URNA DE ESFERAS
+      const B = state.urnBlue, R = state.urnRed, G = state.urnGreen;
+      const allBalls = [];
+      for (let i = 0; i < Math.min(B, 15); i++) allBalls.push("#2563eb");
+      for (let i = 0; i < Math.min(R, 15); i++) allBalls.push("#e11d48");
+      for (let i = 0; i < Math.min(G, 15); i++) allBalls.push("#059669");
+
+      const drawn = vis && vis.type === "urn" ? vis.drawn : [];
+      const isSuccess = vis ? vis.isSuccess : false;
+      const colorMap = { Azul: "#2563eb", Roja: "#e11d48", Verde: "#059669" };
+
+      dom.lastOutcomeBadge.textContent = drawn.length > 0 ? drawn.join(", ") : "Listo";
+      dom.lastOutcomeBadge.className = drawn.length > 0
+        ? (isSuccess ? "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800" : "text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700")
+        : "text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600";
+
+      // Dibujar recipiente de urna a la izquierda y esferas extraídas a la derecha
+      let ballsInsideSvg = "";
+      allBalls.slice(0, 24).forEach((col, idx) => {
+        const row = Math.floor(idx / 6);
+        const colIdx = idx % 6;
+        const bx = 42 + colIdx * 15;
+        const by = 132 - row * 15;
+        ballsInsideSvg += `<circle cx="${bx}" cy="${by}" r="6.2" fill="${col}" stroke="#ffffff" stroke-width="1" />`;
+      });
+
+      let drawnSvg = "";
+      drawn.slice(0, 5).forEach((cName, idx) => {
+        const dx = 185 + (idx % 2) * 34;
+        const dy = 56 + Math.floor(idx / 2) * 34;
+        drawnSvg += `
+          <circle cx="${dx}" cy="${dy}" r="13" fill="${colorMap[cName] || '#64748b'}" stroke="#ffffff" stroke-width="2" />
+          <text x="${dx}" y="${dy + 3.5}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">${cName[0]}</text>
+        `;
+      });
+
+      svg.innerHTML = `
+        <!-- Urna de cristal -->
+        <path d="M 30 46 L 30 138 Q 30 148 40 148 L 122 148 Q 132 148 132 138 L 132 46" fill="#eff6ff" stroke="#1e3a8a" stroke-width="3" />
+        <line x1="24" y1="46" x2="138" y2="46" stroke="#1e3a8a" stroke-width="3.5" stroke-linecap="round" />
+        ${ballsInsideSvg}
+        <text x="81" y="166" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">
+          ${B}A · ${R}R · ${G}V
+        </text>
+
+        <!-- Zona de extracción -->
+        <text x="198" y="32" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">Extracción:</text>
+        ${drawnSvg || `<text x="198" y="88" text-anchor="middle" fill="#94a3b8" font-size="10">Sin extraer</text>`}
+        ${drawn.length > 0 ? `
+          <text x="198" y="166" text-anchor="middle" fill="${isSuccess ? '#059669' : '#64748b'}" font-size="10.5" font-weight="700">
+            ${isSuccess ? "✓ Éxito A" : "✗ No A"}
+          </text>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // (c) RENDERIZADO SVG: BARRAS EMPÍRICA VS TEÓRICA EN ESPACIO MUESTRAL S
+    // =========================================================================
+    function renderDistributionBars(model) {
+      const svg = dom.distributionBarSvg;
+      const W = 440, H = 205;
+      const pad = { top: 22, right: 18, bottom: 38, left: 44 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const outcomes = model.outcomes;
+      const n = state.totalTrials;
+
+      const empProbs = outcomes.map(o => (n > 0 ? (state.outcomeCounts[o.id] || 0) / n : 0));
+      const maxVal = Math.max(...outcomes.map(o => o.prob), ...empProbs, 0.25);
+      const yMax = Math.min(1, Math.ceil(maxVal * 11.5) / 10);
+
+      let out = "";
+
+      // Grid horizontal Y
+      for (let i = 0; i <= 4; i++) {
+        const val = (yMax * i) / 4;
+        const yPos = pad.top + plotH - (val / yMax) * plotH;
+        out += `
+          <line x1="${pad.left}" y1="${yPos}" x2="${W - pad.right}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? 'none' : '3 3'}" />
+          <text x="${pad.left - 7}" y="${yPos + 3.5}" text-anchor="end" fill="#64748b" font-size="10">${val.toFixed(2)}</text>
+        `;
+      }
+
+      // Ejes
+      out += `
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#475569" stroke-width="1.3" />
+        <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#475569" stroke-width="1.3" />
+      `;
+
+      const slotW = plotW / outcomes.length;
+      const singleBarW = Math.min(28, slotW * 0.34);
+
+      outcomes.forEach((o, idx) => {
+        const empP = empProbs[idx];
+        const theoP = o.prob;
+        const count = state.outcomeCounts[o.id] || 0;
+
+        const cx = pad.left + (idx + 0.5) * slotW;
+        const hEmp = (empP / yMax) * plotH;
+        const hTheo = (theoP / yMax) * plotH;
+
+        const xEmp = cx - singleBarW - 1.5;
+        const xTheo = cx + 1.5;
+
+        out += `
+          <g class="dist-pair cursor-pointer" data-idx="${idx}">
+            <!-- Barra Empírica -->
+            <rect x="${xEmp}" y="${pad.top + plotH - hEmp}" width="${singleBarW}" height="${Math.max(0, hEmp)}" fill="#2563eb" rx="2.5" />
+            <!-- Barra Teórica -->
+            <rect x="${xTheo}" y="${pad.top + plotH - hTheo}" width="${singleBarW}" height="${Math.max(0, hTheo)}" fill="#fbbf24" stroke="#b45309" stroke-width="1" rx="2.5" />
+
+            <text x="${cx}" y="${pad.top + plotH + 15}" text-anchor="middle" fill="${o.isEventA ? '#1e3a8a' : '#475569'}" font-size="10.5" font-weight="${o.isEventA ? '800' : '600'}">
+              ${o.label}
+            </text>
+            <text x="${cx}" y="${pad.top + plotH + 27}" text-anchor="middle" fill="#64748b" font-size="9">
+              f=${count} (${(empP * 100).toFixed(0)}%)
+            </text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = out;
+
+      svg.querySelectorAll(".dist-pair").forEach(el => {
+        const idx = Number(el.getAttribute("data-idx"));
+        const o = outcomes[idx];
+        const count = state.outcomeCounts[o.id] || 0;
+        const empP = n > 0 ? count / n : 0;
+        el.addEventListener("mousemove", (e) => {
+          showTooltip(e, `
+            <div class="font-bold text-blue-300 mb-1">${o.label} ${o.isEventA ? "(Evento A)" : ""}</div>
+            <div>Frecuencia absoluta: <b>${count}</b> de ${n}</div>
+            <div>Frecuencia relativa $h$: <b>${empP.toFixed(3)}</b> (${(empP * 100).toFixed(1)}%)</div>
+            <div>Probabilidad teórica $P$: <b>${o.prob.toFixed(3)}</b> (${(o.prob * 100).toFixed(1)}%)</div>
+          `);
+        });
+        el.addEventListener("mouseleave", hideTooltip);
+      });
+    }
+
+    // =========================================================================
+    // (b) RENDERIZADO SVG: GRÁFICO PRINCIPAL DE CONVERGENCIA (LGN)
+    // =========================================================================
+    function renderConvergenceChart(model) {
+      const svg = dom.convergenceSvg;
+      const W = 800, H = 330;
+      const pad = { top: 24, right: 34, bottom: 48, left: 60 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const pA = model.pA;
+      const hist = state.history;
+      const maxN = Math.max(state.totalTrials, 10);
+
+      // Función de mapeo X (Lineal o Logarítmico)
+      function mapNToX(nVal) {
+        if (state.scaleMode === "log") {
+          const logMax = Math.log10(Math.max(maxN, 10));
+          const logN = Math.log10(Math.max(nVal, 1));
+          return pad.left + (logN / logMax) * plotW;
+        }
+        return pad.left + ((nVal - 1) / Math.max(maxN - 1, 1)) * plotW;
+      }
+
+      const mapPToY = (prob) => pad.top + plotH - Math.max(0, Math.min(1, prob)) * plotH;
+
+      let out = "";
+
+      // Grid Horizontal Y (0.00 a 1.00)
+      for (let i = 0; i <= 5; i++) {
+        const val = i * 0.2;
+        const yPos = mapPToY(val);
+        out += `
+          <line x1="${pad.left}" y1="${yPos}" x2="${W - pad.right}" y2="${yPos}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? 'none' : '4 4'}" />
+          <text x="${pad.left - 10}" y="${yPos + 4}" text-anchor="end" fill="#64748b" font-size="11" font-weight="500">${val.toFixed(1)}</text>
+        `;
+      }
+
+      // Grid Vertical X según escala lineal o logarítmica
+      if (state.scaleMode === "log") {
+        const powers = [1, 10, 100, 1000, 10000, 100000].filter(p => p <= Math.max(maxN, 10));
+        powers.forEach(pVal => {
+          const xPos = mapNToX(pVal);
+          out += `
+            <line x1="${xPos}" y1="${pad.top}" x2="${xPos}" y2="${pad.top + plotH}" stroke="#e2e8f0" stroke-dasharray="3 3" />
+            <text x="${xPos}" y="${pad.top + plotH + 18}" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="600">
+              ${pVal.toLocaleString("es-CO")}
+            </text>
+          `;
+        });
+      } else {
+        const ticks = 5;
+        for (let i = 0; i <= ticks; i++) {
+          const nTick = Math.round(1 + ((maxN - 1) * i) / ticks);
+          const xPos = mapNToX(nTick);
+          out += `
+            <line x1="${xPos}" y1="${pad.top}" x2="${xPos}" y2="${pad.top + plotH}" stroke="#f1f5f9" />
+            <text x="${xPos}" y="${pad.top + plotH + 18}" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="600">
+              ${nTick.toLocaleString("es-CO")}
+            </text>
+          `;
+        }
+      }
+
+      // Ejes principales y títulos
+      out += `
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+        <line x1="${pad.left}" y1="${pad.top + plotH}" x2="${W - pad.right}" y2="${pad.top + plotH}" stroke="#334155" stroke-width="1.5" />
+        <text x="16" y="${pad.top + plotH / 2}" transform="rotate(-90, 16, ${pad.top + plotH / 2})" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">
+          Frecuencia Relativa h(A)
+        </text>
+        <text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">
+          Número de Ensayos (n) — Escala ${state.scaleMode === "log" ? "Logarítmica (log₁₀)" : "Lineal"}
+        </text>
+      `;
+
+      // Envolvente teórica P(A) +/- 1/sqrt(n)
+      if (state.showEnvelope) {
+        const envSteps = 60;
+        const upperPts = [];
+        const lowerPts = [];
+        for (let i = 0; i <= envSteps; i++) {
+          const nSample = state.scaleMode === "log"
+            ? Math.pow(10, (Math.log10(Math.max(maxN, 10)) * i) / envSteps)
+            : 1 + ((maxN - 1) * i) / envSteps;
+          const x = mapNToX(nSample);
+          const margin = 1 / Math.sqrt(Math.max(nSample, 1));
+          upperPts.push(`${x.toFixed(1)},${mapPToY(pA + margin).toFixed(1)}`);
+          lowerPts.unshift(`${x.toFixed(1)},${mapPToY(pA - margin).toFixed(1)}`);
+        }
+        const polyStr = [...upperPts, ...lowerPts].join(" ");
+        out += `<polygon points="${polyStr}" fill="#3b82f6" fill-opacity="0.11" />`;
+      }
+
+      // Línea horizontal punteada de Probabilidad Teórica P(A)
+      const yTheo = mapPToY(pA);
+      out += `
+        <line x1="${pad.left}" y1="${yTheo}" x2="${W - pad.right}" y2="${yTheo}" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="6 4" />
+        <rect x="${W - pad.right - 84}" y="${Math.max(pad.top + 2, yTheo - 20)}" width="82" height="17" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+        <text x="${W - pad.right - 43}" y="${Math.max(pad.top + 13, yTheo - 8)}" text-anchor="middle" fill="#b45309" font-size="10" font-weight="700">
+          P(A) = ${pA.toFixed(3)}
+        </text>
+      `;
+
+      // Curva de frecuencia relativa acumulada h(A) = f(A)/n
+      if (hist.length > 0) {
+        const pathCoords = hist.map((pt, i) => {
+          const x = mapNToX(pt.n);
+          const y = mapPToY(pt.hA);
+          return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+        }).join(" ");
+
+        out += `<path d="${pathCoords}" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />`;
+
+        // Punto final actual
+        const lastPt = hist[hist.length - 1];
+        const lx = mapNToX(lastPt.n);
+        const ly = mapPToY(lastPt.hA);
+        out += `
+          <circle cx="${lx}" cy="${ly}" r="5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2" />
+        `;
+      } else {
+        out += `
+          <text x="${pad.left + plotW / 2}" y="${pad.top + plotH / 2 - 12}" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="500">
+            Inicia la simulación (+1, +10, +100 o +1.000) para trazar la curva de convergencia
+          </text>
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // PANEL ANALÍTICO Y PREGUNTAS GUÍA DE INDAGACIÓN EN EL AULA
+    // =========================================================================
+    function renderAnalyticalPanel(model) {
+      const n = state.totalTrials;
+      const fA = state.eventSuccesses;
+      const hA = n > 0 ? fA / n : null;
+      const absErr = hA !== null ? Math.abs(hA - model.pA) : null;
+
+      const freqSubstitution = n > 0
+        ? `$$h(A) = \\frac{f(A)}{n} = \\frac{${fA}}{${n}} = ${hA.toFixed(4)} \\quad (${(hA * 100).toFixed(2)}\\%)$$`
+        : `$$h(A) = \\frac{f(A)}{n} \\quad (\\text{Aún sin ensayos ejecutados})$$`;
+
+      dom.analyticalPanelBody.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Espacio Muestral ($S$)</span>
+            <div class="mt-1 text-slate-900 font-semibold">$${model.sampleSpaceText}$</div>
+          </div>
+          <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200">
+            <span class="text-[11px] font-bold uppercase text-blue-800">Evento Analizado ($A$)</span>
+            <div class="mt-1 text-blue-950 font-semibold">$${model.eventAText}$</div>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5">
+          <p class="text-xs font-bold uppercase text-amber-800 mb-1">1. Probabilidad Teórica (A priori)</p>
+          <div class="text-amber-950">${model.laplaceTex}</div>
+        </div>
+
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5">
+          <p class="text-xs font-bold uppercase text-blue-800 mb-1">2. Probabilidad Frecuencial (Empírica tras $n$ ensayos)</p>
+          <div class="text-blue-950">${freqSubstitution}</div>
+          ${absErr !== null ? `
+            <p class="text-xs text-slate-600 mt-1.5">
+              <strong>Error absoluto actual:</strong> $|h(A) - P(A)| = |${hA.toFixed(4)} - ${model.pA.toFixed(4)}| = \\mathbf{${absErr.toFixed(4)}}$
+            </p>
+          ` : ""}
+        </div>
+      `;
+
+      triggerMathRender(dom.analyticalPanelBody);
+      renderClassroomPrompts();
+    }
+
+    function renderClassroomPrompts() {
+      if (state.experiment === "coin") {
+        dom.promptsTitle.textContent = "Guía de Indagación: Moneda y Estabilización del Azar";
+        dom.classroomPromptsBody.innerHTML = `
+          <p><strong>1. Variabilidad en muestras pequeñas:</strong> Con la moneda justa ($P(\\text{Cara}) = 0.50$), presiona <strong>+1</strong> diez veces ($n = 10$). ¿Obtuviste exactamente 5 caras y 5 sellos? Observa cómo oscila la curva azul al inicio.</p>
+          <p><strong>2. Efecto de los grandes números:</strong> Presiona <strong>+1.000</strong> varias veces hasta superar $n = 5.000$ ensayos y activa la vista <em>Eje Logarítmico</em>. ¿Cómo se comporta el error $|h(A) - P(A)|$ dentro de la banda sombreada $\\pm 1/\\sqrt{n}$?</p>
+          <p><strong>3. Inferencia de sesgo:</strong> Pide a un compañero que ajuste ocultamente la probabilidad de Cara entre $0.20$ y $0.80$. Ejecuta $2.000$ lanzamientos y estima el valor oculto de $P(\\text{Cara})$ observando hacia dónde converge la línea azul.</p>
+        `;
+      } else if (state.experiment === "die") {
+        dom.promptsTitle.textContent = "Guía de Indagación: Regla de Laplace y Dado Cargado";
+        dom.classroomPromptsBody.innerHTML = `
+          <p><strong>1. Comparación de eventos compuestos:</strong> Selecciona el evento <em>"Mayor que 4: {5, 6}"</em> ($P = 2/6 \\approx 0.333$) y simula $3.000$ lanzamientos. Verifica en el gráfico de barras del espacio muestral $S$ si las 6 caras tienden a la misma altura ($1/6 \\approx 16.7\\%$).</p>
+          <p><strong>2. Ruptura de la equiprobabilidad:</strong> Activa la casilla <strong>"Dado cargado en cara 6"</strong> con peso $3\\text{x}$. ¿Por qué deja de cumplirse la fórmula simple $\\text{casos favorables}/6$ y qué ocurre con la probabilidad de obtener 6 ($3/8 = 0.375$)?</p>
+          <p><strong>3. Falacia del apostador:</strong> Si en 10 lanzamientos seguidos de un dado justo no ha salido ningún 6, ¿aumenta la probabilidad de que salga 6 en el lanzamiento 11, o sigue siendo $1/6$?</p>
+        `;
+      } else {
+        dom.promptsTitle.textContent = "Guía de Indagación: Urna con Reemplazo vs. Sin Reemplazo";
+        dom.classroomPromptsBody.innerHTML = `
+          <p><strong>1. Proporciones en la urna:</strong> Configura la urna con <strong>5 Azules, 3 Rojas y 2 Verdes</strong> (total 10 esferas) en modo <em>Con Reemplazo</em>. Simula $2.000$ extracciones y verifica que las frecuencias relativas convergen a $0.50$, $0.30$ y $0.20$.</p>
+          <p><strong>2. Dependencia de eventos (Sin Reemplazo):</strong> Cambia a <strong>Sin Reemplazo</strong> con $k = 2$ extracciones seguidas para el evento <em>"Todas Azules"</em>. Explica por qué la probabilidad teórica baja de $\\frac{5}{10} \\cdot \\frac{5}{10} = 0.250$ a $\\frac{5}{10} \\cdot \\frac{4}{9} \\approx 0.222$.</p>
+          <p><strong>3. Eventos imposibles ($P(A) = 0$):</strong> Mantén $k = 3$ extracciones sin reemplazo y coloca solo <strong>2 esferas Verdes</strong> en la urna. ¿Qué ocurre al simular $1.000$ rondas para el evento <em>"Todas Verdes"</em>?</p>
+        `;
+      }
+      triggerMathRender(dom.classroomPromptsBody);
+    }
+
+    // =========================================================================
+    // EXPORTACIÓN DE HISTORIAL A CSV
+    // =========================================================================
+    function exportHistoryCsv() {
+      if (state.history.length === 0) {
+        showToast("Ejecuta al menos un ensayo antes de exportar el historial.");
+        return;
+      }
+
+      const model = getExperimentModel();
+      const lines = [
+        "# Laboratorio de Estadistica - Modulo 4: Probabilidad Simple y Ley de los Grandes Numeros",
+        `Experimento,"${model.title}"`,
+        `Probabilidad_Teorica_PA,${model.pA.toFixed(6)}`,
+        `Ensayos_Totales_n,${state.totalTrials}`,
+        `Exitos_fA,${state.eventSuccesses}`,
+        "",
+        "Ensayo_n,Exitos_Acumulados_fA,Frecuencia_Relativa_hA,Probabilidad_Teorica_PA,Error_Absoluto,Ultimo_Resultado"
+      ];
+
+      state.history.forEach(pt => {
+        const err = Math.abs(pt.hA - model.pA);
+        lines.push([
+          pt.n,
+          pt.fA,
+          pt.hA.toFixed(6),
+          model.pA.toFixed(6),
+          err.toFixed(6),
+          `"${pt.outcomeLabel}"`
+        ].join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `ley_grandes_numeros_${state.experiment}_n${state.totalTrials}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("Historial de ensayos exportado en formato CSV.");
+    }
+
+    // =========================================================================
+    // TOOLTIPS FLOTANTES
+    // =========================================================================
+    function showTooltip(event, html) {
+      dom.chartTooltip.innerHTML = html;
+      dom.chartTooltip.classList.remove("hidden");
+      triggerMathRender(dom.chartTooltip);
+
+      let left = event.clientX + 14;
+      let top = event.clientY + 14;
+      const rect = dom.chartTooltip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 10) left = event.clientX - rect.width - 14;
+      if (top + rect.height > window.innerHeight - 10) top = event.clientY - rect.height - 14;
+      dom.chartTooltip.style.left = `${left}px`;
+      dom.chartTooltip.style.top = `${top}px`;
+    }
+
+    function hideTooltip() {
+      dom.chartTooltip.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS Y CAMBIO DE EXPERIMENTO
+    // =========================================================================
+    function selectExperiment(expName) {
+      state.experiment = expName;
+
+      [dom.btnExpCoin, dom.btnExpDie, dom.btnExpUrn].forEach(btn => {
+        btn.className = "py-2 px-2 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 cursor-pointer";
+      });
+      const activeBtn = expName === "coin" ? dom.btnExpCoin : (expName === "die" ? dom.btnExpDie : dom.btnExpUrn);
+      activeBtn.className = "py-2 px-2 rounded-lg text-xs font-bold transition bg-blue-700 text-white shadow-xs cursor-pointer";
+
+      dom.configCoinBox.classList.toggle("hidden", expName !== "coin");
+      dom.configDieBox.classList.toggle("hidden", expName !== "die");
+      dom.configUrnBox.classList.toggle("hidden", expName !== "urn");
+
+      resetSimulation(true);
+    }
+
+    dom.btnExpCoin.addEventListener("click", () => selectExperiment("coin"));
+    dom.btnExpDie.addEventListener("click", () => selectExperiment("die"));
+    dom.btnExpUrn.addEventListener("click", () => selectExperiment("urn"));
+
+    // Eventos Moneda
+    dom.coinProbSlider.addEventListener("input", (e) => {
+      state.coinProbHeads = Number(e.target.value);
+      dom.coinProbLabel.textContent = `${state.coinProbHeads.toFixed(2)} (${Math.round(state.coinProbHeads * 100)}%)`;
+      resetSimulation(true);
+    });
+
+    dom.btnFairCoin.addEventListener("click", () => {
+      state.coinProbHeads = 0.50;
+      dom.coinProbSlider.value = 0.50;
+      dom.coinProbLabel.textContent = "0.50 (50%)";
+      resetSimulation(true);
+    });
+
+    dom.coinEventSelect.addEventListener("change", (e) => {
+      state.coinEvent = e.target.value;
+      resetSimulation(true);
+    });
+
+    // Eventos Dado
+    dom.dieEventSelect.addEventListener("change", (e) => {
+      state.dieEvent = e.target.value;
+      resetSimulation(true);
+    });
+
+    dom.chkLoadedDie.addEventListener("change", (e) => {
+      state.dieLoaded = e.target.checked;
+      dom.loadedDieWeightBox.classList.toggle("hidden", !state.dieLoaded);
+      resetSimulation(true);
+    });
+
+    dom.dieWeightSlider.addEventListener("input", (e) => {
+      state.dieSixWeight = Number(e.target.value);
+      const totalW = 5 + state.dieSixWeight;
+      dom.dieWeightLabel.textContent = `${state.dieSixWeight}x (P(6) = ${state.dieSixWeight}/${totalW})`;
+      resetSimulation(true);
+    });
+
+    // Eventos Urna
+    function updateUrnCounts() {
+      state.urnBlue = Math.max(0, Math.min(30, parseInt(dom.urnBlueInput.value, 10) || 0));
+      state.urnRed = Math.max(0, Math.min(30, parseInt(dom.urnRedInput.value, 10) || 0));
+      state.urnGreen = Math.max(0, Math.min(30, parseInt(dom.urnGreenInput.value, 10) || 0));
+      const total = state.urnBlue + state.urnRed + state.urnGreen;
+      dom.urnTotalBallsBadge.textContent = `Total: ${total}`;
+      resetSimulation(true);
+    }
+
+    dom.urnBlueInput.addEventListener("input", updateUrnCounts);
+    dom.urnRedInput.addEventListener("input", updateUrnCounts);
+    dom.urnGreenInput.addEventListener("input", updateUrnCounts);
+
+    dom.btnUrnWithRep.addEventListener("click", () => {
+      state.urnWithReplacement = true;
+      dom.btnUrnWithRep.className = "py-1.5 px-2 rounded-md text-[11px] font-bold bg-blue-700 text-white transition cursor-pointer";
+      dom.btnUrnWithoutRep.className = "py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      dom.urnDrawKWrapper.classList.add("hidden");
+      resetSimulation(true);
+    });
+
+    dom.btnUrnWithoutRep.addEventListener("click", () => {
+      state.urnWithReplacement = false;
+      dom.btnUrnWithoutRep.className = "py-1.5 px-2 rounded-md text-[11px] font-bold bg-blue-700 text-white transition cursor-pointer";
+      dom.btnUrnWithRep.className = "py-1.5 px-2 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      dom.urnDrawKWrapper.classList.remove("hidden");
+      resetSimulation(true);
+    });
+
+    dom.urnSeqKInput.addEventListener("input", (e) => {
+      state.urnSeqK = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
+      resetSimulation(true);
+    });
+
+    dom.urnEventSelect.addEventListener("change", (e) => {
+      state.urnEvent = e.target.value;
+      resetSimulation(true);
+    });
+
+    // Controles Monte Carlo
+    dom.batchBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const batch = Number(btn.getAttribute("data-batch"));
+        runSimulationBatch(batch, batch <= 10);
+      });
+    });
+
+    dom.btnQuickSingleRoll.addEventListener("click", () => {
+      runSimulationBatch(1, true);
+    });
+
+    dom.btnPlayPause.addEventListener("click", () => {
+      if (state.isPlaying) {
+        stopContinuousPlay();
+      } else {
+        startContinuousPlay();
+      }
+    });
+
+    dom.speedSlider.addEventListener("input", (e) => {
+      state.speedLevel = Number(e.target.value);
+      dom.speedLabel.textContent = SPEED_CONFIG[state.speedLevel].label;
+      if (state.isPlaying) {
+        stopContinuousPlay();
+        startContinuousPlay();
+      }
+    });
+
+    dom.btnResetSim.addEventListener("click", () => resetSimulation(false));
+    dom.btnExportCsv.addEventListener("click", exportHistoryCsv);
+
+    // Opciones visuales gráfico convergencia
+    dom.chkShowEnvelope.addEventListener("change", (e) => {
+      state.showEnvelope = e.target.checked;
+      renderAll(false);
+    });
+
+    dom.btnScaleLinear.addEventListener("click", () => {
+      state.scaleMode = "linear";
+      dom.btnScaleLinear.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-900 shadow-2xs transition cursor-pointer";
+      dom.btnScaleLog.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      renderAll(false);
+    });
+
+    dom.btnScaleLog.addEventListener("click", () => {
+      state.scaleMode = "log";
+      dom.btnScaleLog.className = "px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-900 shadow-2xs transition cursor-pointer";
+      dom.btnScaleLinear.className = "px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      renderAll(false);
+    });
+
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      selectExperiment("coin");
+    });
+  </script>
+</body>
+</html>

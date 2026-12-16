@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Álgebra — Módulo 1: Polinomios, Productos Notables y Factorización</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS y JS (renderizado directo sin signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Baldosas Algebraicas (Modelo de Área) -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="11" height="11" rx="1.5" />
+              <rect x="16" y="3" width="5" height="11" rx="1" />
+              <rect x="3" y="16" width="11" height="5" rx="1" />
+              <rect x="16" y="16" width="5" height="5" rx="1" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Módulo 1 • Álgebra y Pensamiento Variacional • Grados 8° y 9°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Laboratorio Digital de Matemáticas</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Polinomios, Productos Notables y Factorización Geométrica
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Baldosas Algebraicas (Algebra Tiles), Identidades Geométricas y Construcción de Rectángulos
+            </p>
+          </div>
+        </div>
+
+        <!-- Marcador de Retos Saber + Acciones Rápidas -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">0 / 0 aciertos</span>
+            </div>
+            <button id="btnNewSaberChallenge" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnQuickReset" type="button" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3 py-2.5 rounded-xl border border-white/20 transition cursor-pointer" title="Reiniciar parámetros actuales">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reiniciar
+          </button>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="expansion" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          A. Baldosas Algebraicas y Expansión
+        </button>
+        <button type="button" data-tab="notables" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          B. Productos Notables Geométricos
+        </button>
+        <button type="button" data-tab="factoring" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          C. Laboratorio de Factorización
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER (BLOQUEO PEDAGÓGICO) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Tipo Saber — <span id="saberTopicTag">Baldosas Algebraicas</span>
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado oculto hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnCloseSaberCard" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración Libre
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <p id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></p>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA A: BALDOSAS ALGEBRAICAS Y EXPANSIÓN (MODELO DE ÁREA)          -->
+    <!-- ===================================================================== -->
+    <div id="panelExpansion" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Dimensiones del Rectángulo
+          </h2>
+          <span id="expHeaderBadge" class="text-xs font-bold bg-blue-50 text-blue-900 px-2.5 py-1 rounded-full border border-blue-200"></span>
+        </div>
+
+        <!-- Botones Rápidos de Ejemplos -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Ejemplos Rápidos</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-a="1" data-b="2" data-c="1" data-d="3" class="exp-preset-btn py-1.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 rounded-xl text-xs font-bold transition cursor-pointer">(x + 2)(x + 3)</button>
+            <button type="button" data-a="2" data-b="1" data-c="1" data-d="3" class="exp-preset-btn py-1.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 rounded-xl text-xs font-bold transition cursor-pointer">(2x + 1)(x + 3)</button>
+            <button type="button" data-a="1" data-b="3" data-c="1" data-d="-2" class="exp-preset-btn py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold transition cursor-pointer">(x + 3)(x − 2)</button>
+            <button type="button" data-a="1" data-b="-2" data-c="1" data-d="-3" class="exp-preset-btn py-1.5 px-2 bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 rounded-xl text-xs font-bold transition cursor-pointer">(x − 2)(x − 3)</button>
+          </div>
+        </div>
+
+        <!-- Base Superior: (ax + b) -->
+        <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-extrabold text-blue-950 uppercase">Base Superior (ax + b)</span>
+            <span id="expBaseLabel" class="text-xs font-bold text-blue-800"></span>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold text-slate-700">
+              <label for="sliderExpA">Coeficiente a (1 a 3):</label>
+              <span id="valExpA" class="font-extrabold text-blue-900">1</span>
+            </div>
+            <input id="sliderExpA" type="range" min="1" max="3" step="1" value="1" class="w-full accent-blue-700 cursor-pointer" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold text-slate-700">
+              <label for="sliderExpB">Constante b (−4 a 4):</label>
+              <span id="valExpB" class="font-extrabold text-blue-900">+2</span>
+            </div>
+            <input id="sliderExpB" type="range" min="-4" max="4" step="1" value="2" class="w-full accent-blue-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Altura Izquierda: (cx + d) -->
+        <div class="bg-indigo-50/60 rounded-xl border border-indigo-200 p-3.5 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-extrabold text-indigo-950 uppercase">Altura Izquierda (cx + d)</span>
+            <span id="expHeightLabel" class="text-xs font-bold text-indigo-800"></span>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold text-slate-700">
+              <label for="sliderExpC">Coeficiente c (1 a 3):</label>
+              <span id="valExpC" class="font-extrabold text-indigo-900">1</span>
+            </div>
+            <input id="sliderExpC" type="range" min="1" max="3" step="1" value="1" class="w-full accent-indigo-700 cursor-pointer" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold text-slate-700">
+              <label for="sliderExpD">Constante d (−4 a 4):</label>
+              <span id="valExpD" class="font-extrabold text-indigo-900">+3</span>
+            </div>
+            <input id="sliderExpD" type="range" min="-4" max="4" step="1" value="3" class="w-full accent-indigo-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Verificador Numérico x en [1, 10] -->
+        <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center">
+            <label for="sliderVerifyX" class="text-xs font-bold text-emerald-950">Verificador Numérico (valor de x):</label>
+            <span id="valVerifyX" class="text-sm font-extrabold bg-white text-emerald-800 px-2.5 py-0.5 rounded-lg border border-emerald-300">x = 4</span>
+          </div>
+          <input id="sliderVerifyX" type="range" min="1" max="10" step="1" value="4" class="w-full accent-emerald-600 cursor-pointer" />
+          <div id="verifyNumericResult" class="bg-white rounded-lg border border-emerald-200 p-2.5 text-xs text-slate-700 space-y-1 font-medium"></div>
+        </div>
+      </aside>
+
+      <!-- Visualización SVG de Baldosas + Panel KaTeX Paso a Paso (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Modelo de Área con Baldosas Algebraicas (Algebra Tiles)
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Cada región del rectángulo corresponde a un término de la propiedad distributiva
+              </p>
+            </div>
+            <span id="zeroPairsBadge" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 shrink-0"></span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="expansionSvg" viewBox="0 0 740 370" class="w-full h-auto max-h-[385px] select-none" role="img" aria-label="Baldosas algebraicas para expansión de binomios"></svg>
+            </div>
+
+            <!-- Leyenda de Baldosas -->
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-3 text-[11px] font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-xs bg-blue-600 inline-block"></span> +x²</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-2.5 rounded-xs bg-sky-500 inline-block"></span> +x</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-4 h-2.5 rounded-xs bg-rose-500 inline-block"></span> −x</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> +1</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-red-600 inline-block"></span> −1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel KaTeX Paso a Paso (3 etapas) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+            Desarrollo Algebraico Paso a Paso
+          </h3>
+          <div class="grid grid-cols-1 gap-2.5">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500 uppercase shrink-0">1. Forma Factorizada:</span>
+              <div id="expStep1Katex" class="text-blue-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500 uppercase shrink-0">2. Propiedad Distributiva:</span>
+              <div id="expStep2Katex" class="text-indigo-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-blue-900 uppercase shrink-0">3. Polinomio Simplificado:</span>
+              <div id="expStep3Katex" class="text-blue-950 overflow-x-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA B: PRODUCTOS NOTABLES GEOMÉTRICOS                             -->
+    <!-- ===================================================================== -->
+    <div id="panelNotables" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            Identidades Notables
+          </h2>
+          <span id="notableHeaderBadge" class="text-xs font-bold bg-indigo-50 text-indigo-900 px-2.5 py-1 rounded-full border border-indigo-200"></span>
+        </div>
+
+        <!-- Selector de las 3 Identidades -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold uppercase tracking-wide text-slate-500">Selecciona la Identidad</label>
+          <div class="space-y-1.5">
+            <button type="button" data-notable="sumSq" class="notable-type-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+              a) Cuadrado de una Suma: (a + b)²
+            </button>
+            <button type="button" data-notable="diffSq" class="notable-type-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+              b) Cuadrado de una Diferencia: (a − b)²
+            </button>
+            <button type="button" data-notable="sqDiff" class="notable-type-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+              c) Diferencia de Cuadrados: a² − b²
+            </button>
+          </div>
+        </div>
+
+        <!-- Longitudes a y b (con a > b > 0) -->
+        <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-blue-950">
+              <label for="sliderNotA">Longitud a (4 a 10):</label>
+              <span id="valNotA" class="font-extrabold">7 u</span>
+            </div>
+            <input id="sliderNotA" type="range" min="4" max="10" step="1" value="7" class="w-full accent-blue-700 cursor-pointer" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-teal-950">
+              <label for="sliderNotB">Longitud b (1 a a−1):</label>
+              <span id="valNotB" class="font-extrabold">3 u</span>
+            </div>
+            <input id="sliderNotB" type="range" min="1" max="6" step="1" value="3" class="w-full accent-teal-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Control Especial 1: Toggle Error Clásico (solo en Cuadrado de una Suma) -->
+        <div id="classicErrorWrapper" class="bg-rose-50/80 rounded-xl border border-rose-200 p-3.5 space-y-2">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="chkClassicError" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
+            <span class="text-xs font-extrabold text-rose-900">Mostrar error clásico: a² + b²</span>
+          </label>
+          <p class="text-[11px] text-rose-800 leading-snug">
+            Resalta en rojo los dos rectángulos de área 2ab que se pierden al olvidar el doble producto.
+          </p>
+        </div>
+
+        <!-- Control Especial 2: Animación Corte y Reacomodo (solo en Diferencia de Cuadrados) -->
+        <div id="rearrangeWrapper" class="hidden bg-amber-50/80 rounded-xl border border-amber-200 p-3.5 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <label for="sliderRearrange" class="text-xs font-bold text-amber-950">Progreso de Reacomodo:</label>
+            <span id="valRearrange" class="text-xs font-extrabold text-amber-900">0%</span>
+          </div>
+          <input id="sliderRearrange" type="range" min="0" max="100" step="2" value="0" class="w-full accent-amber-600 cursor-pointer" />
+          <button id="btnAnimRearrange" type="button" class="w-full py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+            ▶ Animar Corte y Reacomodo
+          </button>
+        </div>
+      </aside>
+
+      <!-- Visualización SVG + Verificación KaTeX (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 id="notableVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                Demostración Geométrica: Cuadrado de una Suma
+              </h2>
+              <p id="notableVizSub" class="text-[11px] text-slate-500">
+                Descomposición del cuadrado de lado (a + b) en cuatro regiones exactas
+              </p>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="notableSvg" viewBox="0 0 740 350" class="w-full h-auto max-h-[365px] select-none" role="img" aria-label="Demostración geométrica de producto notable"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desarrollo Simbólico y Verificación Numérica en KaTeX -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-4 text-center overflow-x-auto text-blue-950">
+            <div id="notableFormulaKatex"></div>
+          </div>
+          <div class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3.5 text-center overflow-x-auto text-emerald-950">
+            <div id="notableNumericKatex"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA C: LABORATORIO DE FACTORIZACIÓN (CONSTRUCTOR DE RECTÁNGULOS)  -->
+    <!-- ===================================================================== -->
+    <div id="panelFactoring" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Polinomio Ax² + Bx + C
+          </h2>
+          <span id="factHeaderBadge" class="text-xs font-bold bg-emerald-50 text-emerald-900 px-2.5 py-1 rounded-full border border-emerald-200"></span>
+        </div>
+
+        <!-- Botones Rápidos de Factorización -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Casos de Estudio</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-a="1" data-b="5" data-c="6" class="fact-preset-btn py-1.5 px-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 rounded-xl text-xs font-bold transition cursor-pointer">x² + 5x + 6</button>
+            <button type="button" data-a="1" data-b="-1" data-c="-6" class="fact-preset-btn py-1.5 px-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 rounded-xl text-xs font-bold transition cursor-pointer">x² − x − 6</button>
+            <button type="button" data-a="2" data-b="7" data-c="3" class="fact-preset-btn py-1.5 px-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-xl text-xs font-bold transition cursor-pointer">2x² + 7x + 3</button>
+            <button type="button" data-a="1" data-b="0" data-c="-9" class="fact-preset-btn py-1.5 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold transition cursor-pointer">x² − 9</button>
+            <button type="button" data-a="1" data-b="0" data-c="4" class="fact-preset-btn py-1.5 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 rounded-xl text-xs font-bold transition cursor-pointer">x² + 4 (Irreducible)</button>
+          </div>
+        </div>
+
+        <!-- Deslizadores A, B, C -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-blue-950">
+              <label for="sliderFactA">Coeficiente A (1 a 3):</label>
+              <span id="valFactA" class="font-extrabold">1</span>
+            </div>
+            <input id="sliderFactA" type="range" min="1" max="3" step="1" value="1" class="w-full accent-blue-700 cursor-pointer" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-slate-700">
+              <label for="sliderFactB">Coeficiente B (−8 a 8):</label>
+              <span id="valFactB" class="font-extrabold">+5</span>
+            </div>
+            <input id="sliderFactB" type="range" min="-8" max="8" step="1" value="5" class="w-full accent-blue-600 cursor-pointer" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold text-slate-700">
+              <label for="sliderFactC">Término independiente C (−9 a 9):</label>
+              <span id="valFactC" class="font-extrabold">+6</span>
+            </div>
+            <input id="sliderFactC" type="range" min="-9" max="9" step="1" value="6" class="w-full accent-emerald-600 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Botón de Acción: Factorizar y Armar Rectángulo -->
+        <button id="btnAssembleRect" type="button" class="w-full py-2.5 px-4 bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition cursor-pointer">
+          Factorizar y Armar Rectángulo
+        </button>
+
+        <!-- Inventario de Baldosas Sueltas -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <span class="block text-xs font-bold uppercase text-slate-600">Inventario de Baldosas Sueltas</span>
+          <div id="looseTilesInventory" class="flex flex-wrap gap-2 items-center min-h-[42px]"></div>
+        </div>
+      </aside>
+
+      <!-- Visualización SVG de Factorización + Discriminante / Método AC (8 Col) -->
+      <section class="lg:col-span-8 space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                Constructor de Rectángulos y Diagnóstico de Factorización
+              </h2>
+              <p class="text-[11px] text-slate-500">
+                Un polinomio es factorizable en los enteros si sus baldosas forman un rectángulo exacto
+              </p>
+            </div>
+            <span id="factStatusBadge" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">
+              ✓ Factorizable en ℤ
+            </span>
+          </div>
+
+          <div class="p-3 sm:p-4">
+            <div class="w-full bg-slate-50/80 rounded-xl border border-slate-200 p-2">
+              <svg id="factoringSvg" viewBox="0 0 740 350" class="w-full h-auto max-h-[365px] select-none" role="img" aria-label="Constructor geométrico de factorización"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector KaTeX: Método AC / Discriminante -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 text-center space-y-1">
+              <span class="block text-xs font-bold uppercase text-blue-900">Factorización / Resultado</span>
+              <div id="factResultKatex" class="py-1 text-blue-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-indigo-50/70 rounded-xl border border-indigo-200 p-3.5 text-center space-y-1">
+              <span class="block text-xs font-bold uppercase text-indigo-900">Discriminante y Criterio</span>
+              <div id="factDiscKatex" class="py-1 text-indigo-950 overflow-x-auto"></div>
+            </div>
+          </div>
+          <p id="factMethodNote" class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE EXPERIMENTACIÓN Y RETOS SABER -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Laboratorio y Retos Tipo Saber Resueltos
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático de tus expresiones y retos para exportar en .CSV</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnRecordFinding" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+            + Guardar Hallazgo Actual
+          </button>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[240px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">#</th>
+              <th class="py-2.5 px-4 font-semibold">Pestaña / Tema</th>
+              <th class="py-2.5 px-4 font-semibold">Expresión / Parámetros</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado / Conclusión</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="4" class="py-6 text-center text-slate-400">
+                Explora las baldosas o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 8° y 9° — Módulo 1 de Álgebra: Polinomios, Productos Notables y Factorización
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES GENERALES Y RENDERIZADO PURO KATEX (CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMath(el, latex, displayMode = false) {
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === "function") {
+        try {
+          window.katex.render(latex, el, { displayMode, throwOnError: false });
+        } catch (err) {
+          el.textContent = latex;
+        }
+      } else {
+        el.textContent = latex;
+      }
+    }
+
+    // Formateadores limpios de binomios y polinomios para LaTeX y texto plano
+    function formatLinearTex(coef, constVal) {
+      const xPart = coef === 1 ? "x" : (coef === -1 ? "-x" : `${coef}x`);
+      if (constVal === 0) return xPart;
+      return constVal > 0 ? `${xPart} + ${constVal}` : `${xPart} - ${Math.abs(constVal)}`;
+    }
+
+    function formatLinearPlain(coef, constVal) {
+      const xPart = coef === 1 ? "x" : `${coef}x`;
+      if (constVal === 0) return xPart;
+      return constVal > 0 ? `${xPart} + ${constVal}` : `${xPart} − ${Math.abs(constVal)}`;
+    }
+
+    function formatQuadTex(A, B, C) {
+      let s = A === 1 ? "x^2" : `${A}x^2`;
+      if (B !== 0) {
+        const absB = Math.abs(B);
+        const bTerm = absB === 1 ? "x" : `${absB}x`;
+        s += B > 0 ? ` + ${bTerm}` : ` - ${bTerm}`;
+      }
+      if (C !== 0) {
+        s += C > 0 ? ` + ${C}` : ` - ${Math.abs(C)}`;
+      }
+      return s;
+    }
+
+    function formatQuadPlain(A, B, C) {
+      let s = A === 1 ? "x²" : `${A}x²`;
+      if (B !== 0) {
+        const absB = Math.abs(B);
+        const bTerm = absB === 1 ? "x" : `${absB}x`;
+        s += B > 0 ? ` + ${bTerm}` : ` − ${bTerm}`;
+      }
+      if (C !== 0) {
+        s += C > 0 ? ` + ${C}` : ` − ${Math.abs(C)}`;
+      }
+      return s;
+    }
+
+    // Factorizador exacto en los enteros para Ax^2 + Bx + C (A >= 1)
+    function factorQuadraticOverZ(A, B, C) {
+      const disc = B * B - 4 * A * C;
+      if (disc < 0) return { factorizable: false, disc };
+      const sqrtD = Math.round(Math.sqrt(disc));
+      if (sqrtD * sqrtD !== disc) return { factorizable: false, disc };
+
+      // Buscar p, r positivos tales que p * r = A y p*s + q*r = B, q*s = C
+      for (let p = 1; p <= A; p++) {
+        if (A % p !== 0) continue;
+        const r = A / p;
+        if (C === 0) {
+          return { factorizable: true, disc, p, q: 0, r, s: B / p };
+        }
+        const absC = Math.abs(C);
+        for (let d = 1; d <= absC; d++) {
+          if (absC % d !== 0) continue;
+          const candidates = [d, -d];
+          for (const q of candidates) {
+            const s = C / q;
+            if (p * s + q * r === B) {
+              return { factorizable: true, disc, p, q, r, s };
+            }
+          }
+        }
+      }
+      return { factorizable: false, disc };
+    }
+
+    // =========================================================================
+    // BANCO DE 8 RETOS TIPO ICFES SABER (ARTICULADOS CON BLOQUEO)
+    // =========================================================================
+    const SABER_CHALLENGES = [
+      {
+        tab: "expansion",
+        topicTag: "Área de un Jardín Rectangular",
+        statement: "En un colegio se diseñó un jardín rectangular cuyas dimensiones están dadas por una base de (x + 2) metros y una altura de (x + 3) metros. ¿Qué polinomio simplificado representa el área total del jardín?",
+        setup: () => {
+          state.expA = 1; state.expB = 2; state.expC = 1; state.expD = 3;
+        },
+        options: [
+          "x² + 6 m²",
+          "x² + 5x + 6 m²",
+          "2x + 5 m²",
+          "x² + 6x + 5 m²"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error frecuente: multiplicaste solo x·x y 2·3 olvidando las dos áreas rectangulares 2x y 3x.",
+          "¡Correcto! Al aplicar la propiedad distributiva: (x + 2)(x + 3) = x² + 3x + 2x + 6 = x² + 5x + 6 m².",
+          "Error conceptual: sumaste las dimensiones (x + 2) + (x + 3) = 2x + 5 (semiperímetro) en lugar de multiplicarlas.",
+          "Error de coeficiente: invertiste la suma (5) con el producto (6) de los términos constantes."
+        ]
+      },
+      {
+        tab: "notables",
+        topicTag: "Detección del Error Clásico (a + b)²",
+        statement: "Al ampliar un salón cuadrado de lado a = 6 m agregando una franja de b = 2 m tanto al largo como al ancho, un estudiante afirmó que el área total sería a² + b² = 36 + 4 = 40 m². Observando el modelo geométrico, ¿qué área olvidó incluir el estudiante?",
+        setup: () => {
+          state.notableType = "sumSq";
+          state.notA = 6; state.notB = 2;
+          state.showClassicError = true;
+        },
+        options: [
+          "Olvidó sumar ab = 12 m²",
+          "Olvidó sumar 2ab = 24 m² (el área real es 64 m²)",
+          "No cometió ningún error, (a + b)² = a² + b²",
+          "Olvidó sumar 2b² = 8 m²"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error parcial: olvidaste que hay DOS rectángulos de área a·b (uno lateral y otro superior).",
+          "¡Correcto! (a + b)² = a² + 2ab + b². El estudiante omitió el doble producto 2(6)(2) = 24 m²; el área real es 64 m².",
+          "Error clásico del álgebra: (a + b)² nunca es igual a a² + b² cuando a y b son positivos.",
+          "Error geométrico: las franjas faltantes miden a × b cada una, no b × b."
+        ]
+      },
+      {
+        tab: "notables",
+        topicTag: "Patio con Piscina Cuadrada (a² − b²)",
+        statement: "Un patio cuadrado de lado a = 8 m tiene en una esquina una piscina cuadrada de lado b = 3 m. Si se corta y reacomoda la región en forma de L que rodea la piscina (área a² − b²), ¿cuáles son las dimensiones exactas del rectángulo equivalente?",
+        setup: () => {
+          state.notableType = "sqDiff";
+          state.notA = 8; state.notB = 3;
+          state.rearrangePct = 0;
+        },
+        options: [
+          "(a − b) × (a − b) = 5 m × 5 m",
+          "(a + b) × (a − b) = 11 m × 5 m",
+          "(a + b) × (a + b) = 11 m × 11 m",
+          "a × (a − b) = 8 m × 5 m"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Confusión con (a − b)²: 5 × 5 = 25 m², pero el área real es 8² − 3² = 64 − 9 = 55 m².",
+          "¡Correcto! Por diferencia de cuadrados: a² − b² = (a + b)(a − b) = (8 + 3)(8 − 3) = 11 m × 5 m = 55 m².",
+          "Error de signo: (a + b)² = 121 m² suma la piscina en lugar de restarla.",
+          "Error geométrico: falta sumar el ancho b = 3 m de la franja trasladada."
+        ]
+      },
+      {
+        tab: "factoring",
+        topicTag: "Perímetro a partir de Área Factorizable",
+        statement: "Un panel solar rectangular tiene un área expresada por el trinomio x² + 5x + 6. Si sus lados corresponden a los factores binómicos de este polinomio, ¿cuál expresión representa el PERÍMETRO total del panel?",
+        setup: () => {
+          state.factA = 1; state.factB = 5; state.factC = 6;
+          state.factAssembled = false;
+        },
+        options: [
+          "2x + 5",
+          "4x + 10",
+          "x² + 5x + 6",
+          "4x + 12"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Casi: 2x + 5 es la suma de una base y una altura (semiperímetro); recuerda multiplicar por 2.",
+          "¡Correcto! Los lados son (x + 2) y (x + 3). El perímetro es 2(x + 2) + 2(x + 3) = 4x + 10.",
+          "Confundiste perímetro con área.",
+          "Error aritmético: 2(2 + 3) = 10, no 12."
+        ]
+      },
+      {
+        tab: "expansion",
+        topicTag: "Pares Cero en Expansión con Signos Opuestos",
+        statement: "Al expandir (x + 3)(x − 2) usando baldosas algebraicas, se generan 3 baldosas positivas (+x) y 2 baldosas negativas (−x). Al cancelar los pares cero, ¿cuál es el trinomio simplificado?",
+        setup: () => {
+          state.expA = 1; state.expB = 3; state.expC = 1; state.expD = -2;
+        },
+        options: [
+          "x² + 5x − 6",
+          "x² + x − 6",
+          "x² − x − 6",
+          "x² + x + 6"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error de signo: sumaste 3 + 2 = 5 sin cancelar los 2 pares cero (+x con −x).",
+          "¡Correcto! (+3x) + (−2x) = +1x y (+3)(−2) = −6, obteniendo x² + x − 6.",
+          "Error de signo: al tener más fichas +x (3) que −x (2), el término lineal es positivo (+x).",
+          "Error en ley de signos: (+3) × (−2) = −6, no +6."
+        ]
+      },
+      {
+        tab: "factoring",
+        topicTag: "Factorización con Pares Cero (x² − 9)",
+        statement: "Para factorizar el binomio x² − 9 en el tablero de baldosas algebraicas (donde B = 0), se deben agregar 3 pares cero (+3x y −3x) para cerrar el rectángulo. ¿Cuáles son sus factores?",
+        setup: () => {
+          state.factA = 1; state.factB = 0; state.factC = -9;
+          state.factAssembled = false;
+        },
+        options: [
+          "(x − 3)(x − 3)",
+          "(x + 3)(x − 3)",
+          "(x + 9)(x − 1)",
+          "Es irreducible en los enteros"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error: (x − 3)² = x² − 6x + 9 tiene término medio −6x y constante +9.",
+          "¡Correcto! Es una diferencia de cuadrados: x² − 9 = (x + 3)(x − 3), donde +3x y −3x se anulan.",
+          "Error: (x + 9)(x − 1) = x² + 8x − 9.",
+          "Incorrecto: su discriminante es Δ = 0² − 4(1)(−9) = 36 = 6², por lo que sí es factorizable."
+        ]
+      },
+      {
+        tab: "factoring",
+        topicTag: "Polinomio Irreducible y Discriminante",
+        statement: "Un estudiante intenta armar un rectángulo exacto con 1 baldosa de x² y 4 baldosas unitarias positivas (+1) para factorizar x² + 4 en los enteros. ¿Por qué resulta imposible cerrar el rectángulo?",
+        setup: () => {
+          state.factA = 1; state.factB = 0; state.factC = 4;
+          state.factAssembled = false;
+        },
+        options: [
+          "Sí se puede: equivale a (x + 2)(x + 2)",
+          "Sí se puede: equivale a (x + 2)(x − 2)",
+          "Es irreducible en ℤ porque su discriminante Δ = 0² − 4(1)(4) = −16 < 0",
+          "Porque falta agregar 1 baldosa de x²"
+        ],
+        correctIndex: 2,
+        distractorNotes: [
+          "Error: (x + 2)² = x² + 4x + 4 requiere 4 baldosas de +x que no existen en x² + 4.",
+          "Error: (x + 2)(x − 2) = x² − 4 tiene constante negativa (−4), no +4.",
+          "¡Correcto! Como Δ = −16 < 0, x² + 4 es una suma de cuadrados irreducible en los reales y enteros.",
+          "Incorrecto: agregar x² cambiaría el polinomio original."
+        ]
+      },
+      {
+        tab: "expansion",
+        topicTag: "Remodelación de Salón (Coeficiente A > 1)",
+        statement: "Un salón de artes tiene dimensiones de (2x + 1) metros de largo por (x + 3) metros de ancho. ¿Cuál es la expresión polinómica de su área total?",
+        setup: () => {
+          state.expA = 2; state.expB = 1; state.expC = 1; state.expD = 3;
+        },
+        options: [
+          "2x² + 4x + 3",
+          "2x² + 7x + 3",
+          "3x² + 7x + 3",
+          "2x² + 3"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error: sumaste 1 + 3 = 4 sin multiplicar 2x por 3 (= 6x).",
+          "¡Correcto! (2x + 1)(x + 3) = 2x² + 6x + x + 3 = 2x² + 7x + 3 m².",
+          "Error: sumaste 2 + 1 = 3 en el coeficiente de x² en lugar de multiplicar 2 × 1 = 2.",
+          "Error distributivo: omitiste los dos productos cruzados (6x y 1x)."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      activeTab: "expansion", // 'expansion' | 'notables' | 'factoring'
+
+      // Pestaña A: Expansión (ax + b)(cx + d)
+      expA: 1,
+      expB: 2,
+      expC: 1,
+      expD: 3,
+      verifyX: 4,
+
+      // Pestaña B: Productos Notables
+      notableType: "sumSq", // 'sumSq' | 'diffSq' | 'sqDiff'
+      notA: 7,
+      notB: 3,
+      showClassicError: false,
+      rearrangePct: 0,
+      rearrangeTimer: null,
+
+      // Pestaña C: Factorización Ax^2 + Bx + C
+      factA: 1,
+      factB: 5,
+      factC: 6,
+      factAssembled: true,
+
+      // Modo Reto Saber
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      stopRearrangeAnim();
+
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelExpansion").classList.toggle("hidden", tabName !== "expansion");
+      document.getElementById("panelNotables").classList.toggle("hidden", tabName !== "notables");
+      document.getElementById("panelFactoring").classList.toggle("hidden", tabName !== "factoring");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // PESTAÑA A: BALDOSAS ALGEBRAICAS Y EXPANSIÓN (MODELO DE ÁREA)
+    // =========================================================================
+    function renderExpansionTab() {
+      const { expA: a, expB: b, expC: c, expD: d, verifyX: xv } = state;
+      const locked = state.resultLocked;
+
+      document.getElementById("valExpA").textContent = a;
+      document.getElementById("valExpB").textContent = b >= 0 ? `+${b}` : `−${Math.abs(b)}`;
+      document.getElementById("valExpC").textContent = c;
+      document.getElementById("valExpD").textContent = d >= 0 ? `+${d}` : `−${Math.abs(d)}`;
+      document.getElementById("valVerifyX").textContent = `x = ${xv}`;
+
+      const f1Tex = formatLinearTex(a, b);
+      const f2Tex = formatLinearTex(c, d);
+      renderMath(document.getElementById("expHeaderBadge"), `(${f1Tex})(${f2Tex})`, false);
+      renderMath(document.getElementById("expBaseLabel"), f1Tex, false);
+      renderMath(document.getElementById("expHeightLabel"), f2Tex, false);
+
+      // Cálculo de los 4 términos distributivos
+      const A = a * c;
+      const t1 = a * d; // ax * d
+      const t2 = b * c; // b * cx
+      const B = t1 + t2;
+      const C = b * d;
+
+      // Indicador de pares cero en el término lineal
+      const zeroBadge = document.getElementById("zeroPairsBadge");
+      if (!locked && ((t1 > 0 && t2 < 0) || (t1 < 0 && t2 > 0))) {
+        const pairs = Math.min(Math.abs(t1), Math.abs(t2));
+        zeroBadge.textContent = `⚡ ${pairs} ${pairs === 1 ? "par cero" : "pares cero"} (+x con −x) cancelados`;
+        zeroBadge.classList.remove("hidden");
+      } else {
+        zeroBadge.classList.add("hidden");
+      }
+
+      // Panel KaTeX 3 pasos
+      renderMath(document.getElementById("expStep1Katex"), `(${f1Tex})(${f2Tex})`, false);
+
+      if (locked) {
+        renderMath(document.getElementById("expStep2Katex"), "?", false);
+        renderMath(document.getElementById("expStep3Katex"), "?", false);
+      } else {
+        const sA = A === 1 ? "x^2" : `${A}x^2`;
+        const sT1 = t1 === 0 ? "" : (t1 > 0 ? ` + ${t1 === 1 ? "" : t1}x` : ` - ${Math.abs(t1) === 1 ? "" : Math.abs(t1)}x`);
+        const sT2 = t2 === 0 ? "" : (t2 > 0 ? ` + ${t2 === 1 ? "" : t2}x` : ` - ${Math.abs(t2) === 1 ? "" : Math.abs(t2)}x`);
+        const sC = C === 0 ? "" : (C > 0 ? ` + ${C}` : ` - ${Math.abs(C)}`);
+        renderMath(document.getElementById("expStep2Katex"), `${sA}${sT1}${sT2}${sC}`, false);
+        renderMath(document.getElementById("expStep3Katex"), formatQuadTex(A, B, C), false);
+      }
+
+      // Verificador numérico
+      const baseVal = a * xv + b;
+      const heightVal = c * xv + d;
+      const prodVal = baseVal * heightVal;
+      const polyVal = A * xv * xv + B * xv + C;
+
+      document.getElementById("verifyNumericResult").innerHTML = locked
+        ? `<span class="text-amber-800">🔒 Responde el Reto Tipo Saber para verificar numéricamente.</span>`
+        : `
+          <div>Base × Altura = (${baseVal}) × (${heightVal}) = <strong class="text-blue-900">${prodVal}</strong></div>
+          <div>Polinomio evaluado = <strong class="text-emerald-700">${polyVal}</strong> ✓ Coincide exactamente</div>
+        `;
+
+      // Dibujar Baldosas Algebraicas en SVG
+      drawAlgebraTilesRect(document.getElementById("expansionSvg"), a, b, c, d, locked);
+    }
+
+    // Dibuja un rectángulo de baldosas algebraicas (ax + b)(cx + d) en cualquier SVG (740x370)
+    function drawAlgebraTilesRect(svg, a, b, c, d, locked) {
+      const W = 740, H = 370;
+      const absB = Math.abs(b);
+      const absD = Math.abs(d);
+
+      // Tamaño proporcional de x y de la unidad 1 para que siempre quepa con holgura
+      const xSize = Math.min(72, Math.floor(250 / Math.max(a, c)));
+      const uSize = Math.min(26, Math.floor(xSize * 0.36));
+      const gap = 3;
+
+      const totalW = a * xSize + absB * uSize + (a + absB - 1) * gap;
+      const totalH = c * xSize + absD * uSize + (c + absD - 1) * gap;
+
+      const startX = Math.max(105, Math.round((W - totalW) / 2) + 25);
+      const startY = Math.max(66, Math.round((H - totalH) / 2) + 12);
+
+      // Posiciones X de las columnas
+      const colWidths = [];
+      const colIsX = [];
+      for (let i = 0; i < a; i++) { colWidths.push(xSize); colIsX.push(true); }
+      for (let i = 0; i < absB; i++) { colWidths.push(uSize); colIsX.push(false); }
+
+      // Posiciones Y de las filas
+      const rowHeights = [];
+      const rowIsX = [];
+      for (let j = 0; j < c; j++) { rowHeights.push(xSize); rowIsX.push(true); }
+      for (let j = 0; j < absD; j++) { rowHeights.push(uSize); rowIsX.push(false); }
+
+      let out = `
+        <!-- Cotas dimensionales superior e izquierda -->
+        <line x1="${startX}" y1="${startY - 16}" x2="${startX + totalW}" y2="${startY - 16}" stroke="#1e3a8a" stroke-width="1.8" />
+        <text x="${startX + totalW / 2}" y="${startY - 24}" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="800">
+          Base: ${formatLinearPlain(a, b)}
+        </text>
+
+        <line x1="${startX - 16}" y1="${startY}" x2="${startX - 16}" y2="${startY + totalH}" stroke="#4338ca" stroke-width="1.8" />
+        <text x="${startX - 28}" y="${startY + totalH / 2}" transform="rotate(-90, ${startX - 28}, ${startY + totalH / 2})" text-anchor="middle" fill="#4338ca" font-size="13" font-weight="800">
+          Altura: ${formatLinearPlain(c, d)}
+        </text>
+      `;
+
+      let curY = startY;
+      for (let r = 0; r < rowHeights.length; r++) {
+        let curX = startX;
+        const rh = rowHeights[r];
+        const rIsX = rowIsX[r];
+        const rSign = rIsX ? 1 : (d >= 0 ? 1 : -1);
+
+        for (let col = 0; col < colWidths.length; col++) {
+          const cw = colWidths[col];
+          const cIsX = colIsX[col];
+          const cSign = cIsX ? 1 : (b >= 0 ? 1 : -1);
+          const tileSign = rSign * cSign;
+
+          let fill = "#2563eb", stroke = "#1e3a8a", lbl = "+x²";
+          if (rIsX && cIsX) {
+            fill = "#2563eb"; stroke = "#1e3a8a"; lbl = "+x²";
+          } else if (rIsX !== cIsX) {
+            fill = tileSign > 0 ? "#0ea5e9" : "#f43f5e";
+            stroke = tileSign > 0 ? "#0369a1" : "#9f1239";
+            lbl = tileSign > 0 ? "+x" : "−x";
+          } else {
+            fill = tileSign > 0 ? "#10b981" : "#dc2626";
+            stroke = tileSign > 0 ? "#065f46" : "#7f1d1d";
+            lbl = tileSign > 0 ? "+1" : "−1";
+          }
+
+          out += `
+            <rect x="${curX}" y="${curY}" width="${cw}" height="${rh}" rx="4" fill="${fill}" fill-opacity="0.88" stroke="${stroke}" stroke-width="1.4" />
+          `;
+          if (cw >= 22 && rh >= 20) {
+            out += `
+              <text x="${curX + cw / 2}" y="${curY + rh / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="${rIsX && cIsX ? 13 : 10}" font-weight="800">
+                ${lbl}
+              </text>
+            `;
+          }
+          curX += cw + gap;
+        }
+        curY += rh + gap;
+      }
+
+      if (locked) {
+        out += `
+          <rect x="${W - 196}" y="14" width="182" height="28" rx="8" fill="#fef3c7" stroke="#f59e0b" />
+          <text x="${W - 105}" y="32" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800">🔒 Polinomio oculto</text>
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // PESTAÑA B: PRODUCTOS NOTABLES GEOMÉTRICOS
+    // =========================================================================
+    function stopRearrangeAnim() {
+      if (state.rearrangeTimer) {
+        clearInterval(state.rearrangeTimer);
+        state.rearrangeTimer = null;
+      }
+    }
+
+    function renderNotablesTab() {
+      const type = state.notableType;
+      const a = state.notA;
+      if (state.notB >= a) state.notB = a - 1;
+      const b = state.notB;
+      const locked = state.resultLocked;
+
+      // Sincronizar sliders y límites (a > b > 0)
+      document.getElementById("valNotA").textContent = `${a} u`;
+      document.getElementById("valNotB").textContent = `${b} u`;
+      const sliderB = document.getElementById("sliderNotB");
+      sliderB.max = a - 1;
+      sliderB.value = b;
+
+      document.querySelectorAll(".notable-type-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-notable") === type;
+        btn.className = isCurr
+          ? "notable-type-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer"
+          : "notable-type-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer";
+      });
+
+      document.getElementById("classicErrorWrapper").classList.toggle("hidden", type !== "sumSq");
+      document.getElementById("rearrangeWrapper").classList.toggle("hidden", type !== "sqDiff");
+
+      const svg = document.getElementById("notableSvg");
+      const formulaEl = document.getElementById("notableFormulaKatex");
+      const numEl = document.getElementById("notableNumericKatex");
+
+      // -----------------------------------------------------------------------
+      // a) CUADRADO DE UNA SUMA: (a + b)^2 = a^2 + 2ab + b^2
+      // -----------------------------------------------------------------------
+      if (type === "sumSq") {
+        renderMath(document.getElementById("notableHeaderBadge"), "(a + b)^2", false);
+        document.getElementById("notableVizTitle").textContent = "Cuadrado de una Suma: (a + b)² = a² + 2ab + b²";
+        document.getElementById("notableVizSub").textContent = "Un cuadrado de lado (a + b) se divide en a², dos rectángulos ab y b²";
+
+        renderMath(formulaEl, locked ? "(a + b)^2 = ?" : "(a + b)^2 = a^2 + 2ab + b^2", true);
+        renderMath(numEl, locked
+          ? `(${a} + ${b})^2 = ?`
+          : `(${a} + ${b})^2 = ${a}^2 + 2(${a})(${b}) + ${b}^2 = ${a * a} + ${2 * a * b} + ${b * b} = ${(a + b) * (a + b)}`, true);
+
+        const scale = 230 / (a + b);
+        const pxA = a * scale;
+        const pxB = b * scale;
+        const x0 = 240, y0 = 56;
+        const errMode = state.showClassicError;
+
+        svg.innerHTML = `
+          <!-- Cuadrado a^2 -->
+          <rect x="${x0}" y="${y0}" width="${pxA}" height="${pxA}" fill="#2563eb" fill-opacity="0.82" stroke="#1e3a8a" stroke-width="2" />
+          <text x="${x0 + pxA / 2}" y="${y0 + pxA / 2 + 5}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">a² = ${a * a}</text>
+
+          <!-- Rectángulo ab superior derecho -->
+          <rect x="${x0 + pxA}" y="${y0}" width="${pxB}" height="${pxA}" fill="${errMode ? '#e11d48' : '#0ea5e9'}" fill-opacity="${errMode ? 0.85 : 0.78}" stroke="${errMode ? '#881337' : '#0369a1'}" stroke-width="2" ${errMode ? 'stroke-dasharray="5 3"' : ''} />
+          <text x="${x0 + pxA + pxB / 2}" y="${y0 + pxA / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">${errMode ? '¡FALTA! ab' : `ab = ${a * b}`}</text>
+
+          <!-- Rectángulo ab inferior izquierdo -->
+          <rect x="${x0}" y="${y0 + pxA}" width="${pxA}" height="${pxB}" fill="${errMode ? '#e11d48' : '#0ea5e9'}" fill-opacity="${errMode ? 0.85 : 0.78}" stroke="${errMode ? '#881337' : '#0369a1'}" stroke-width="2" ${errMode ? 'stroke-dasharray="5 3"' : ''} />
+          <text x="${x0 + pxA / 2}" y="${y0 + pxA + pxB / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">${errMode ? '¡FALTA! ab' : `ab = ${a * b}`}</text>
+
+          <!-- Cuadrado b^2 -->
+          <rect x="${x0 + pxA}" y="${y0 + pxA}" width="${pxB}" height="${pxB}" fill="#10b981" fill-opacity="0.85" stroke="#065f46" stroke-width="2" />
+          <text x="${x0 + pxA + pxB / 2}" y="${y0 + pxA + pxB / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">b²=${b * b}</text>
+
+          <!-- Cotas -->
+          <text x="${x0 + pxA / 2}" y="${y0 - 12}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">a = ${a}</text>
+          <text x="${x0 + pxA + pxB / 2}" y="${y0 - 12}" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">b = ${b}</text>
+          <text x="${x0 - 16}" y="${y0 + pxA / 2}" text-anchor="end" fill="#1e3a8a" font-size="12" font-weight="800">a = ${a}</text>
+          <text x="${x0 - 16}" y="${y0 + pxA + pxB / 2 + 4}" text-anchor="end" fill="#065f46" font-size="12" font-weight="800">b = ${b}</text>
+
+          ${errMode ? `
+            <rect x="495" y="100" width="225" height="92" rx="12" fill="#fef2f2" stroke="#e11d48" stroke-width="1.8" />
+            <text x="607" y="128" text-anchor="middle" fill="#9f1239" font-size="12" font-weight="800">¡Error clásico: a² + b²!</text>
+            <text x="607" y="150" text-anchor="middle" fill="#be123c" font-size="11">Se pierden las 2 regiones rojas:</text>
+            <text x="607" y="172" text-anchor="middle" fill="#9f1239" font-size="12.5" font-weight="800">2ab = 2(${a})(${b}) = ${2 * a * b} u²</text>
+          ` : ""}
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // b) CUADRADO DE UNA DIFERENCIA: (a - b)^2 = a^2 - 2ab + b^2
+      // -----------------------------------------------------------------------
+      if (type === "diffSq") {
+        renderMath(document.getElementById("notableHeaderBadge"), "(a - b)^2", false);
+        document.getElementById("notableVizTitle").textContent = "Cuadrado de una Diferencia: (a − b)² = a² − 2ab + b²";
+        document.getElementById("notableVizSub").textContent = "Al restar dos franjas ab del cuadrado grande a², la esquina b² se resta dos veces y debe devolverse (+b²)";
+
+        renderMath(formulaEl, locked ? "(a - b)^2 = ?" : "(a - b)^2 = a^2 - 2ab + b^2", true);
+        renderMath(numEl, locked
+          ? `(${a} - ${b})^2 = ?`
+          : `(${a} - ${b})^2 = ${a}^2 - 2(${a})(${b}) + ${b}^2 = ${a * a} - ${2 * a * b} + ${b * b} = ${(a - b) * (a - b)}`, true);
+
+        const scale = 230 / a;
+        const pxA = a * scale;
+        const pxB = b * scale;
+        const pxDiff = (a - b) * scale;
+        const x0 = 180, y0 = 56;
+
+        svg.innerHTML = `
+          <!-- Cuadrado objetivo (a - b)^2 -->
+          <rect x="${x0}" y="${y0}" width="${pxDiff}" height="${pxDiff}" fill="#2563eb" fill-opacity="0.85" stroke="#1e3a8a" stroke-width="2" />
+          <text x="${x0 + pxDiff / 2}" y="${y0 + pxDiff / 2 + 5}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">(a−b)² = ${(a - b) * (a - b)}</text>
+
+          <!-- Franja derecha restada -->
+          <rect x="${x0 + pxDiff}" y="${y0}" width="${pxB}" height="${pxDiff}" fill="#f43f5e" fill-opacity="0.45" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 3" />
+          <text x="${x0 + pxDiff + pxB / 2}" y="${y0 + pxDiff / 2 + 4}" text-anchor="middle" fill="#881337" font-size="10.5" font-weight="800">−ab</text>
+
+          <!-- Franja inferior restada -->
+          <rect x="${x0}" y="${y0 + pxDiff}" width="${pxDiff}" height="${pxB}" fill="#f43f5e" fill-opacity="0.45" stroke="#be123c" stroke-width="1.6" stroke-dasharray="4 3" />
+          <text x="${x0 + pxDiff / 2}" y="${y0 + pxDiff + pxB / 2 + 4}" text-anchor="middle" fill="#881337" font-size="10.5" font-weight="800">−ab</text>
+
+          <!-- Esquina b^2 restada DOS veces (se suma +b^2) -->
+          <rect x="${x0 + pxDiff}" y="${y0 + pxDiff}" width="${pxB}" height="${pxB}" fill="#10b981" fill-opacity="0.85" stroke="#065f46" stroke-width="2.2" />
+          <text x="${x0 + pxDiff + pxB / 2}" y="${y0 + pxDiff + pxB / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">+b²</text>
+
+          <!-- Cotas -->
+          <text x="${x0 + pxA / 2}" y="${y0 - 14}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">Lado total a = ${a}</text>
+          <text x="${x0 + pxDiff / 2}" y="${y0 + pxA + 22}" text-anchor="middle" fill="#2563eb" font-size="11.5" font-weight="800">a − b = ${a - b}</text>
+          <text x="${x0 + pxDiff + pxB / 2}" y="${y0 + pxA + 22}" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">b = ${b}</text>
+
+          <!-- Nota pedagógica lateral -->
+          <rect x="445" y="88" width="265" height="122" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6" />
+          <text x="577" y="114" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">¿Por qué se suma +b²?</text>
+          <text x="577" y="138" text-anchor="middle" fill="#047857" font-size="11">Al restar dos franjas completas ab,</text>
+          <text x="577" y="156" text-anchor="middle" fill="#047857" font-size="11">la esquina b² = ${b * b} se quitó 2 veces.</text>
+          <text x="577" y="182" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">Por eso se devuelve una vez (+${b * b}).</text>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // c) DIFERENCIA DE CUADRADOS: a^2 - b^2 = (a + b)(a - b) con reacomodo
+      // -----------------------------------------------------------------------
+      renderMath(document.getElementById("notableHeaderBadge"), "a^2 - b^2", false);
+      document.getElementById("notableVizTitle").textContent = "Diferencia de Cuadrados: a² − b² = (a + b)(a − b)";
+      document.getElementById("notableVizSub").textContent = "Corta la franja inferior de la región en L y trasládala/rótala para formar el rectángulo (a + b) × (a − b)";
+
+      renderMath(formulaEl, locked ? "a^2 - b^2 = ?" : "a^2 - b^2 = (a + b)(a - b)", true);
+      renderMath(numEl, locked
+        ? `${a}^2 - ${b}^2 = ?`
+        : `${a}^2 - ${b}^2 = ${a * a} - ${b * b} = ${a * a - b * b} \\quad \\text{y} \\quad (${a} + ${b})(${a} - ${b}) = ${a + b} \\times ${a - b} = ${(a + b) * (a - b)}`, true);
+
+      const t = state.rearrangePct / 100; // 0 a 1
+      document.getElementById("valRearrange").textContent = `${state.rearrangePct}%`;
+
+      const scale = Math.min(28, 360 / (a + b));
+      const pxA = a * scale;
+      const pxB = b * scale;
+      const pxDiff = (a - b) * scale;
+      const x0 = 130, y0 = 64;
+
+      // Pieza móvil: inicialmente está abajo a la izquierda: (x0, y0 + pxDiff), ancho = pxDiff, alto = pxB
+      // Al final (t=1): rotada -90° y colocada a la derecha del rectángulo superior: (x0 + pxA, y0), ancho = pxB, alto = pxDiff
+      const cxStart = x0 + pxDiff / 2;
+      const cyStart = y0 + pxDiff + pxB / 2;
+      const cxEnd = x0 + pxA + pxB / 2;
+      const cyEnd = y0 + pxDiff / 2;
+
+      const curCx = cxStart + (cxEnd - cxStart) * t;
+      const curCy = cyStart + (cyEnd - cyStart) * t;
+      const curAngle = -90 * t;
+
+      svg.innerHTML = `
+        <!-- Rectángulo superior fijo: ancho a, alto (a - b) -->
+        <rect x="${x0}" y="${y0}" width="${pxA}" height="${pxDiff}" fill="#2563eb" fill-opacity="0.85" stroke="#1e3a8a" stroke-width="2" />
+        <text x="${x0 + pxA / 2}" y="${y0 + pxDiff / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">a · (a − b)</text>
+
+        <!-- Hueco b^2 removido (visible en t < 0.8) -->
+        <rect x="${x0 + pxDiff}" y="${y0 + pxDiff}" width="${pxB}" height="${pxB}" fill="#fef2f2" fill-opacity="${1 - t * 0.7}" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 3" />
+        ${t < 0.5 ? `<text x="${x0 + pxDiff + pxB / 2}" y="${y0 + pxDiff + pxB / 2 + 4}" text-anchor="middle" fill="#be123c" font-size="10.5" font-weight="800">−b²</text>` : ""}
+
+        <!-- Franja móvil que rota y se acopla para formar (a + b) × (a - b) -->
+        <g transform="translate(${curCx.toFixed(1)}, ${curCy.toFixed(1)}) rotate(${curAngle.toFixed(1)})">
+          <rect x="${-pxDiff / 2}" y="${-pxB / 2}" width="${pxDiff}" height="${pxB}" fill="#10b981" fill-opacity="0.88" stroke="#065f46" stroke-width="2" />
+          <text x="0" y="4" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">b·(a−b)</text>
+        </g>
+
+        <!-- Cotas dinámicas -->
+        <text x="${x0 - 14}" y="${y0 + pxDiff / 2 + 4}" text-anchor="end" fill="#1e3a8a" font-size="12" font-weight="800">a − b = ${a - b}</text>
+        <text x="${x0 + pxA / 2}" y="${y0 - 12}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">a = ${a}</text>
+        ${t > 0.85 ? `
+          <text x="${x0 + pxA + pxB / 2}" y="${y0 - 12}" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">b = ${b}</text>
+          <text x="${x0 + (pxA + pxB) / 2}" y="${y0 + pxDiff + 26}" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">
+            ${locked ? "Base total = ?" : `Rectángulo resultante: (${a} + ${b}) × (${a} − ${b}) = ${a + b} × ${a - b}`}
+          </text>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // PESTAÑA C: LABORATORIO DE FACTORIZACIÓN (CONSTRUCTOR DE RECTÁNGULOS)
+    // =========================================================================
+    function renderFactoringTab() {
+      const { factA: A, factB: B, factC: C } = state;
+      const locked = state.resultLocked;
+
+      document.getElementById("valFactA").textContent = A;
+      document.getElementById("valFactB").textContent = B >= 0 ? `+${B}` : `−${Math.abs(B)}`;
+      document.getElementById("valFactC").textContent = C >= 0 ? `+${C}` : `−${Math.abs(C)}`;
+
+      const polyTex = formatQuadTex(A, B, C);
+      renderMath(document.getElementById("factHeaderBadge"), polyTex, false);
+
+      // Inventario de baldosas sueltas
+      const invEl = document.getElementById("looseTilesInventory");
+      let invHtml = "";
+      for (let i = 0; i < A; i++) {
+        invHtml += `<span class="px-2 py-1 rounded-md bg-blue-600 text-white font-extrabold text-[11px]">+x²</span>`;
+      }
+      for (let i = 0; i < Math.abs(B); i++) {
+        invHtml += `<span class="px-2 py-1 rounded-md ${B > 0 ? 'bg-sky-500' : 'bg-rose-500'} text-white font-extrabold text-[11px]">${B > 0 ? '+x' : '−x'}</span>`;
+      }
+      for (let i = 0; i < Math.abs(C); i++) {
+        invHtml += `<span class="px-2 py-1 rounded-md ${C > 0 ? 'bg-emerald-500' : 'bg-red-600'} text-white font-extrabold text-[11px]">${C > 0 ? '+1' : '−1'}</span>`;
+      }
+      invEl.innerHTML = invHtml;
+
+      const res = factorQuadraticOverZ(A, B, C);
+      const statusBadge = document.getElementById("factStatusBadge");
+      const svg = document.getElementById("factoringSvg");
+      const resKatex = document.getElementById("factResultKatex");
+      const discKatex = document.getElementById("factDiscKatex");
+      const noteEl = document.getElementById("factMethodNote");
+
+      if (locked) {
+        statusBadge.textContent = "🔒 Reto Saber activo";
+        statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0";
+        renderMath(resKatex, `${polyTex} = ?`, false);
+        renderMath(discKatex, "\\Delta = B^2 - 4AC = ?", false);
+        noteEl.textContent = "Analiza el polinomio y selecciona una opción (A, B, C o D) en el Reto Tipo Saber para armar el rectángulo y revelar la factorización.";
+        svg.innerHTML = `
+          <rect x="190" y="130" width="360" height="80" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="370" y="165" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">🔒 Rectángulo bloqueado por Reto Saber</text>
+          <text x="370" y="188" text-anchor="middle" fill="#b45309" font-size="11.5">Responde arriba para ver si las baldosas cierran el rectángulo.</text>
+        `;
+        return;
+      }
+
+      renderMath(discKatex, `\\Delta = (${B})^2 - 4(${A})(${C}) = ${res.disc}`, false);
+
+      if (res.factorizable) {
+        statusBadge.textContent = "✓ Factorizable en los Enteros (ℤ)";
+        statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0";
+
+        const f1 = formatLinearTex(res.p, res.q);
+        const f2 = formatLinearTex(res.r, res.s);
+        renderMath(resKatex, `${polyTex} = (${f1})(${f2})`, false);
+
+        const t1 = res.p * res.s;
+        const t2 = res.q * res.r;
+        const usedZeroPairs = (t1 > 0 && t2 < 0) || (t1 < 0 && t2 > 0);
+        const pairsCount = usedZeroPairs ? Math.min(Math.abs(t1), Math.abs(t2)) : 0;
+
+        noteEl.innerHTML = usedZeroPairs
+          ? `<strong>Método AC con Pares Cero:</strong> Buscamos dos números que multiplicados den A·C = ${A * C} y sumados den B = ${B} (${t1} y ${t2}). Geométricamente se requirieron <strong>${pairsCount} pares cero</strong> (+x y −x) para completar el rectángulo.`
+          : `<strong>Método AC / Suma-Producto:</strong> Como Δ = ${res.disc} es un cuadrado perfecto, los factores enteros (${formatLinearPlain(res.p, res.q)}) y (${formatLinearPlain(res.r, res.s)}) cierran exactamente un rectángulo sin sobrantes.`;
+
+        if (state.factAssembled) {
+          drawAlgebraTilesRect(svg, res.p, res.q, res.r, res.s, false);
+        } else {
+          svg.innerHTML = `
+            <rect x="180" y="125" width="380" height="90" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8" />
+            <text x="370" y="162" text-anchor="middle" fill="#1e3a8a" font-size="13.5" font-weight="800">Polinomio listo para factorizar</text>
+            <text x="370" y="186" text-anchor="middle" fill="#1d4ed8" font-size="11.5">Presiona "Factorizar y Armar Rectángulo" en el panel izquierdo.</text>
+          `;
+        }
+      } else {
+        statusBadge.textContent = "✕ Irreducible en los Enteros (ℤ)";
+        statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-rose-100 text-rose-900 border border-rose-300 shrink-0";
+        renderMath(resKatex, `${polyTex} \\; (\\text{Irreducible en } \\mathbb{Z})`, false);
+        noteEl.innerHTML = res.disc < 0
+          ? `<strong>Irreducible en ℝ y ℤ:</strong> El discriminante es negativo (Δ = ${res.disc} < 0). Geométricamente es imposible acomodar las baldosas en un rectángulo cerrado con lados enteros.`
+          : `<strong>Irreducible en ℤ:</strong> Aunque Δ = ${res.disc} > 0, no es un cuadrado perfecto exacto, por lo que no existen dimensiones enteras para formar un rectángulo con estas baldosas.`;
+
+        svg.innerHTML = `
+          <rect x="130" y="85" width="480" height="175" rx="16" fill="#fef2f2" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="370" y="142" text-anchor="middle" fill="#9f1239" font-size="15" font-weight="800">No se puede cerrar un rectángulo exacto</text>
+          <text x="370" y="172" text-anchor="middle" fill="#be123c" font-size="12">Discriminante Δ = ${res.disc} ${res.disc < 0 ? "(negativo)" : "(no es cuadrado perfecto)"}</text>
+          <text x="370" y="204" text-anchor="middle" fill="#881337" font-size="11.5">Prueba ajustar B o C para que Δ sea 0, 1, 4, 9, 16, 25, 36...</text>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (BLOQUEO Y RETROALIMENTACIÓN)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllInputsFromState();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultado oculto hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").textContent = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) state.saberScore += 1;
+          document.getElementById("headerScoreDisplay").textContent = `${state.saberScore} / ${state.saberTotal} aciertos`;
+
+          state.resultLocked = false;
+          state.factAssembled = true;
+          if (q.tab === "notables" && state.notableType === "sqDiff") {
+            state.rearrangePct = 100;
+            document.getElementById("sliderRearrange").value = 100;
+          }
+
+          document.getElementById("saberLockBadge").textContent = "🔓 Resultado desbloqueado en el lienzo";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `<strong>${isCorrect ? "¡Excelente!" : "Analicemos el error:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}`;
+
+          addLogEntry(q.topicTag, q.options[q.correctIndex], isCorrect ? "Reto Saber: Correcto" : "Reto Saber: Revisado");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV
+    // =========================================================================
+    function addLogEntry(topic, expr, conclusion) {
+      state.logEntries.push({
+        num: state.logEntries.length + 1,
+        topic,
+        expr,
+        conclusion
+      });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-6 text-center text-slate-400">
+              Explora las baldosas o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2.5 px-4 font-bold text-slate-400">${r.num}</td>
+          <td class="py-2.5 px-4 font-bold text-blue-900">${escapeHtml(r.topic)}</td>
+          <td class="py-2.5 px-4 font-mono text-slate-700">${escapeHtml(r.expr)}</td>
+          <td class="py-2.5 px-4 font-semibold text-emerald-800">${escapeHtml(r.conclusion)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = [
+        "# Laboratorio de Algebra - Modulo 1: Polinomios, Productos Notables y Factorizacion",
+        `Retos_Saber_Aciertos,${state.saberScore}/${state.saberTotal}`,
+        "Numero,Tema,Expresion_Parametros,Resultado_Conclusion"
+      ];
+      state.logEntries.forEach(r => {
+        lines.push(`${r.num},"${r.topic.replace(/"/g, '""')}","${r.expr.replace(/"/g, '""')}","${r.conclusion.replace(/"/g, '""')}"`);
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_algebra_modulo1.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada en formato CSV.");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE INPUTS Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllInputsFromState() {
+      document.getElementById("sliderExpA").value = state.expA;
+      document.getElementById("sliderExpB").value = state.expB;
+      document.getElementById("sliderExpC").value = state.expC;
+      document.getElementById("sliderExpD").value = state.expD;
+      document.getElementById("sliderVerifyX").value = state.verifyX;
+
+      document.getElementById("sliderNotA").value = state.notA;
+      document.getElementById("sliderNotB").value = state.notB;
+      document.getElementById("chkClassicError").checked = state.showClassicError;
+      document.getElementById("sliderRearrange").value = state.rearrangePct;
+
+      document.getElementById("sliderFactA").value = state.factA;
+      document.getElementById("sliderFactB").value = state.factB;
+      document.getElementById("sliderFactC").value = state.factC;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "expansion") renderExpansionTab();
+      if (state.activeTab === "notables") renderNotablesTab();
+      if (state.activeTab === "factoring") renderFactoringTab();
+    }
+
+    // Pestañas principales
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Listeners Pestaña A (Expansión)
+    ["sliderExpA", "sliderExpB", "sliderExpC", "sliderExpD", "sliderVerifyX"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderExpA") state.expA = v;
+        if (id === "sliderExpB") state.expB = v;
+        if (id === "sliderExpC") state.expC = v;
+        if (id === "sliderExpD") state.expD = v;
+        if (id === "sliderVerifyX") state.verifyX = v;
+        renderExpansionTab();
+      });
+    });
+
+    document.querySelectorAll(".exp-preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.expA = Number(btn.getAttribute("data-a"));
+        state.expB = Number(btn.getAttribute("data-b"));
+        state.expC = Number(btn.getAttribute("data-c"));
+        state.expD = Number(btn.getAttribute("data-d"));
+        syncAllInputsFromState();
+        renderExpansionTab();
+      });
+    });
+
+    // Listeners Pestaña B (Productos Notables)
+    document.querySelectorAll(".notable-type-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopRearrangeAnim();
+        state.notableType = btn.getAttribute("data-notable");
+        renderNotablesTab();
+      });
+    });
+
+    document.getElementById("sliderNotA").addEventListener("input", (e) => {
+      state.notA = Number(e.target.value);
+      if (state.notB >= state.notA) state.notB = state.notA - 1;
+      syncAllInputsFromState();
+      renderNotablesTab();
+    });
+
+    document.getElementById("sliderNotB").addEventListener("input", (e) => {
+      state.notB = Number(e.target.value);
+      renderNotablesTab();
+    });
+
+    document.getElementById("chkClassicError").addEventListener("change", (e) => {
+      state.showClassicError = e.target.checked;
+      renderNotablesTab();
+    });
+
+    document.getElementById("sliderRearrange").addEventListener("input", (e) => {
+      stopRearrangeAnim();
+      state.rearrangePct = Number(e.target.value);
+      renderNotablesTab();
+    });
+
+    document.getElementById("btnAnimRearrange").addEventListener("click", () => {
+      stopRearrangeAnim();
+      state.rearrangePct = state.rearrangePct >= 100 ? 0 : state.rearrangePct;
+      state.rearrangeTimer = setInterval(() => {
+        if (state.rearrangePct < 100) {
+          state.rearrangePct = Math.min(100, state.rearrangePct + 4);
+          document.getElementById("sliderRearrange").value = state.rearrangePct;
+          renderNotablesTab();
+        } else {
+          stopRearrangeAnim();
+        }
+      }, 35);
+    });
+
+    // Listeners Pestaña C (Factorización)
+    ["sliderFactA", "sliderFactB", "sliderFactC"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderFactA") state.factA = v;
+        if (id === "sliderFactB") state.factB = v;
+        if (id === "sliderFactC") state.factC = v;
+        state.factAssembled = true;
+        renderFactoringTab();
+      });
+    });
+
+    document.querySelectorAll(".fact-preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.factA = Number(btn.getAttribute("data-a"));
+        state.factB = Number(btn.getAttribute("data-b"));
+        state.factC = Number(btn.getAttribute("data-c"));
+        state.factAssembled = true;
+        syncAllInputsFromState();
+        renderFactoringTab();
+      });
+    });
+
+    document.getElementById("btnAssembleRect").addEventListener("click", () => {
+      if (state.resultLocked) {
+        showToast("Responde primero el Reto Tipo Saber para armar el rectángulo.");
+        return;
+      }
+      state.factAssembled = true;
+      renderFactoringTab();
+    });
+
+    // Listeners Retos Saber, Reinicio y Bitácora
+    document.getElementById("btnNewSaberChallenge").addEventListener("click", () => {
+      loadSaberChallenge(state.saberIdx + 1);
+    });
+    document.getElementById("btnNextSaber").addEventListener("click", () => {
+      loadSaberChallenge(state.saberIdx + 1);
+    });
+    document.getElementById("btnCloseSaberCard").addEventListener("click", () => {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    });
+
+    document.getElementById("btnQuickReset").addEventListener("click", () => {
+      state.resultLocked = false;
+      stopRearrangeAnim();
+      if (state.activeTab === "expansion") {
+        state.expA = 1; state.expB = 2; state.expC = 1; state.expD = 3; state.verifyX = 4;
+      } else if (state.activeTab === "notables") {
+        state.notableType = "sumSq"; state.notA = 7; state.notB = 3; state.showClassicError = false; state.rearrangePct = 0;
+      } else {
+        state.factA = 1; state.factB = 5; state.factC = 6; state.factAssembled = true;
+      }
+      syncAllInputsFromState();
+      updateAll();
+      showToast("Parámetros reiniciados.");
+    });
+
+    document.getElementById("btnRecordFinding").addEventListener("click", () => {
+      if (state.resultLocked) {
+        showToast("Responde primero el reto activo antes de guardar.");
+        return;
+      }
+      if (state.activeTab === "expansion") {
+        const A = state.expA * state.expC;
+        const B = state.expA * state.expD + state.expB * state.expC;
+        const C = state.expB * state.expD;
+        addLogEntry("Expansión (Baldosas)", `(${formatLinearPlain(state.expA, state.expB)})(${formatLinearPlain(state.expC, state.expD)})`, formatQuadPlain(A, B, C));
+      } else if (state.activeTab === "notables") {
+        const a = state.notA, b = state.notB;
+        const desc = state.notableType === "sumSq"
+          ? `(${a}+${b})² = ${(a + b) ** 2}`
+          : (state.notableType === "diffSq" ? `(${a}−${b})² = ${(a - b) ** 2}` : `${a}²−${b}² = ${(a + b) * (a - b)}`);
+        addLogEntry("Producto Notable", `a=${a}, b=${b}`, desc);
+      } else {
+        const res = factorQuadraticOverZ(state.factA, state.factB, state.factC);
+        const concl = res.factorizable
+          ? `(${formatLinearPlain(res.p, res.q)})(${formatLinearPlain(res.r, res.s)})`
+          : `Irreducible (Δ = ${res.disc})`;
+        addLogEntry("Factorización", formatQuadPlain(state.factA, state.factB, state.factC), concl);
+      }
+      showToast("Hallazgo guardado en la bitácora.");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => {
+      state.logEntries = [];
+      renderLogTable();
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      syncAllInputsFromState();
+      switchTab("expansion");
+    });
+  </script>
+</body>
+</html>

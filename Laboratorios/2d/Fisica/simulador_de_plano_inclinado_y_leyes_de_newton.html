@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Virtual de Física — Módulo 4: Plano Inclinado y Leyes de Newton</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta académica azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #334155;
+      --text-strong: #0f172a;
+      --muted: #64748b;
+
+      /* Colores de vectores y energías */
+      --vec-p: #dc2626;
+      --vec-comp: #ea580c;
+      --vec-n: #16a34a;
+      --vec-f: #7c3aed;
+      --vec-ext: #0891b2;
+      --vec-net: #1e3a8a;
+
+      --success-bg: #f0fdf4;
+      --warning-bg: #fff7ed;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.44rem 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* =========================================================
+       CONTENEDOR PRINCIPAL Y TARJETAS
+       ========================================================= */
+    main {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       RINCÓN HISTÓRICO: PADRES DE LA FÍSICA
+       ========================================================= */
+    .history-panel {
+      display: none;
+      overflow: hidden;
+      border-color: #bfdbfe;
+    }
+
+    .history-panel.visible {
+      display: block;
+    }
+
+    .history-panel-header {
+      background: linear-gradient(90deg, #eff6ff, #f8fafc);
+      padding: 0.8rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .history-panel-header h2 {
+      font-size: 0.98rem;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .scientist-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.85rem 1.15rem 0;
+    }
+
+    .scientist-tab {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .scientist-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .scientist-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .scientist-body {
+      padding: 1rem 1.15rem 1.15rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .scientist-meta {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.2rem;
+    }
+
+    .scientist-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 0.35rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.89rem;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+    }
+
+    .scientist-quote {
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--navy);
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      padding: 0.48rem 0.75rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* =========================================================
+       PANEL DE MODO RETO
+       ========================================================= */
+    .challenge-panel {
+      display: none;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem 1.15rem;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .challenge-panel.visible {
+      display: flex;
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .challenge-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .stat-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid #dbeafe;
+    }
+
+    .challenge-prompt {
+      font-size: 0.92rem;
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .challenge-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .challenge-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.46rem 0.7rem;
+      font-size: 0.88rem;
+      width: 155px;
+      color: var(--text-strong);
+      outline: none;
+    }
+
+    .challenge-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .challenge-feedback {
+      font-size: 0.87rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .challenge-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .challenge-feedback.miss {
+      background: var(--warning-bg);
+      color: #9a3412;
+      border-color: #fed7aa;
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL: CONTROLES + ÁREA DE VISUALIZACIÓN
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    /* =========================================================
+       PANEL LATERAL DE CONTROLES
+       ========================================================= */
+    .controls-card {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-mini-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      gap: 0.4rem;
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 0.12rem 0.48rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.38rem;
+    }
+
+    .preset-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.38rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.4rem 0.45rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .preset-btn.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .preset-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .custom-friction-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .inline-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--navy);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .inline-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .toggles-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem 0.6rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.79rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .actions-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.62rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.72rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* =========================================================
+       ÁREA DERECHA: CANVAS, TELEMETRÍA, GRÁFICAS E HISTORIAL
+       ========================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text-strong);
+    }
+
+    .status-badge.rest { background: #f3e8ff; color: #6b21a8; }
+    .status-badge.down { background: #dbeafe; color: #1e40af; }
+    .status-badge.up { background: #cffafe; color: #155e75; }
+    .status-badge.end { background: #dcfce7; color: #166534; }
+
+    .crit-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      background: #ffffff;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Telemetría en vivo */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .telemetry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.62rem 0.75rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .telemetry-value {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-unit {
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .telemetry-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Gráfica en tiempo real */
+    .chart-wrapper {
+      width: 100%;
+      height: 235px;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .chart-toggle {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .chart-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.28rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .chart-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Tabla de Historial */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.56rem 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.25rem;
+    }
+
+    /* Panel desplegable de Ecuaciones */
+    details.equations-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.equations-card summary {
+      padding: 0.9rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.equations-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.equations-card summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    details.equations-card[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .equations-content {
+      padding: 1rem 1.15rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.79rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.42rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.01rem;
+      color: var(--navy);
+      margin: 0.22rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .scientist-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      main {
+        padding: 0.8rem;
+      }
+
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .canvas-wrapper {
+        height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19h18L3 7v12z" />
+            <rect x="9.5" y="7.5" width="5" height="3.5" transform="rotate(33 9.5 7.5)" fill="#93c5fd" stroke="#ffffff" />
+          </svg>
+        </div>
+        <div>
+          <h1>Laboratorio Virtual de Física — Módulo 4: Plano Inclinado y Leyes de Newton</h1>
+          <p>Descomposición vectorial, fricción seca de Coulomb y dinámica en rampas</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist" aria-label="Selector de modos">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto</button>
+          <button id="tab-history" class="mode-tab" role="tab" aria-selected="false">Padres de la Física</button>
+        </div>
+        <button id="btn-jump-equations" class="header-btn">Ecuaciones</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- RINCÓN HISTÓRICO: PADRES DE LA FÍSICA -->
+    <section id="history-panel" class="card history-panel" aria-label="Padres de la Física">
+      <div class="history-panel-header">
+        <h2>Rincón Histórico · Padres de la Física del Plano Inclinado y la Fricción</h2>
+        <button id="btn-close-history" class="btn btn-outline">Volver a Exploración</button>
+      </div>
+      <div class="scientist-tabs" role="tablist">
+        <button class="scientist-tab active" data-scientist="galileo">Galileo Galilei (1564–1642)</button>
+        <button class="scientist-tab" data-scientist="newton">Isaac Newton (1643–1727)</button>
+        <button class="scientist-tab" data-scientist="coulomb">Amontons y Coulomb (1663–1806)</button>
+      </div>
+      <div id="scientist-body" class="scientist-body"></div>
+    </section>
+
+    <!-- PANEL DE MODO RETO -->
+    <section id="challenge-panel" class="card challenge-panel" aria-live="polite">
+      <div class="challenge-top">
+        <div class="challenge-stats">
+          <span class="stat-pill">Desafío: <strong id="challenge-type-label">--</strong></span>
+          <span class="stat-pill">Aciertos: <strong id="hits-count">0</strong></span>
+          <span class="stat-pill">Intentos: <strong id="attempts-count">0</strong></span>
+        </div>
+        <button id="btn-new-challenge" class="btn btn-outline">Nuevo Reto</button>
+      </div>
+      <p id="challenge-prompt" class="challenge-prompt"></p>
+      <div id="challenge-controls" class="challenge-controls"></div>
+      <div id="challenge-feedback" class="challenge-feedback">
+        Analiza las fuerzas sobre el bloque y utiliza los controles para resolver el reto.
+      </div>
+    </section>
+
+    <!-- ÁREA PRINCIPAL -->
+    <section class="workspace">
+      <!-- PANEL DE CONTROLES -->
+      <aside class="card controls-card" aria-label="Controles de parámetros">
+        <h2>Parámetros del Experimento</h2>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-angle">Ángulo de inclinación (θ)</label>
+            <span id="val-angle" class="control-value">25.0°</span>
+          </div>
+          <input id="slider-angle" type="range" min="0" max="60" step="0.5" value="25" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-mass">Masa del bloque (m)</label>
+            <span id="val-mass" class="control-value">10.0 kg</span>
+          </div>
+          <input id="slider-mass" type="range" min="1" max="50" step="0.5" value="10" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-length">Longitud de la rampa (L)</label>
+            <span id="val-length" class="control-value">10 m</span>
+          </div>
+          <input id="slider-length" type="range" min="5" max="20" step="1" value="10" />
+        </div>
+
+        <!-- Superficies (Presets) -->
+        <div>
+          <div class="section-mini-title">Superficie y Fricción</div>
+          <div class="preset-grid">
+            <button class="preset-btn" data-surf="ice">Hielo (0.00 / 0.00)</button>
+            <button class="preset-btn active" data-surf="wood">Madera (0.40 / 0.25)</button>
+            <button class="preset-btn" data-surf="steel">Acero (0.74 / 0.57)</button>
+            <button class="preset-btn" data-surf="rubber">Caucho (0.80 / 0.60)</button>
+            <button class="preset-btn span-2" data-surf="custom">Personalizado</button>
+          </div>
+        </div>
+
+        <!-- Sliders de fricción -->
+        <div class="custom-friction-box">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="slider-mus">Coef. estático (μₛ)</label>
+              <span id="val-mus" class="control-value">0.40</span>
+            </div>
+            <input id="slider-mus" type="range" min="0" max="1.2" step="0.01" value="0.40" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="slider-muk">Coef. cinético (μₖ ≤ μₛ)</label>
+              <span id="val-muk" class="control-value">0.25</span>
+            </div>
+            <input id="slider-muk" type="range" min="0" max="1.0" step="0.01" value="0.25" />
+          </div>
+        </div>
+
+        <!-- Fuerza externa -->
+        <div class="control-group">
+          <div class="control-label-row">
+            <label for="slider-fext">Fuerza externa (F_ext)</label>
+            <div style="display:flex;align-items:center;gap:0.35rem;">
+              <button id="btn-fext-zero" class="inline-btn" title="Establecer fuerza externa en 0 N">0 N</button>
+              <span id="val-fext" class="control-value">0 N</span>
+            </div>
+          </div>
+          <input id="slider-fext" type="range" min="-200" max="200" step="1" value="0" />
+          <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);">
+            <span>← Empuja abajo (-200 N)</span>
+            <span>Empuja arriba (+200 N) →</span>
+          </div>
+        </div>
+
+        <!-- Gravedad -->
+        <div>
+          <div class="section-mini-title">Gravedad (g)</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-g="9.81">Tierra (9.81)</button>
+            <button class="preset-btn" data-g="1.62">Luna (1.62)</button>
+            <button class="preset-btn" data-g="3.71">Marte (3.71)</button>
+            <button class="preset-btn" data-g="24.79">Júpiter (24.79)</button>
+          </div>
+        </div>
+
+        <!-- Posición inicial y velocidad -->
+        <div>
+          <div class="section-mini-title">Posición inicial en la rampa</div>
+          <div class="preset-grid-3">
+            <button class="preset-btn active" data-pos="top">Superior</button>
+            <button class="preset-btn" data-pos="mid">Mitad</button>
+            <button class="preset-btn" data-pos="base">Base</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-mini-title">Velocidad de reproducción</div>
+          <div class="preset-grid">
+            <button class="preset-btn active" data-speed="1">Normal (1x)</button>
+            <button class="preset-btn" data-speed="0.25">Cámara lenta (0.25x)</button>
+          </div>
+        </div>
+
+        <!-- Casillas del Diagrama de Cuerpo Libre -->
+        <div>
+          <div class="section-mini-title">Vectores del DCL</div>
+          <div class="toggles-group">
+            <label class="toggle-item">
+              <input id="chk-p" type="checkbox" checked />
+              <span class="dot" style="background:var(--vec-p);"></span>
+              <span>Peso (P)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-comp" type="checkbox" checked />
+              <span class="dot" style="background:var(--vec-comp);"></span>
+              <span>Comp. (Pₓ, Pᵧ)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-n" type="checkbox" checked />
+              <span class="dot" style="background:var(--vec-n);"></span>
+              <span>Normal (N)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-f" type="checkbox" checked />
+              <span class="dot" style="background:var(--vec-f);"></span>
+              <span>Fricción (f)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-ext" type="checkbox" checked />
+              <span class="dot" style="background:var(--vec-ext);"></span>
+              <span>F. Externa</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-net" type="checkbox" />
+              <span class="dot" style="background:var(--vec-net);"></span>
+              <span>Fuerza Neta</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="actions-group">
+          <button id="btn-play" class="btn btn-primary">Iniciar</button>
+          <button id="btn-step" class="btn btn-secondary">Paso a paso</button>
+          <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+          <button id="btn-record" class="btn btn-outline" style="grid-column: 1 / -1;">Registrar ensayo en historial</button>
+        </div>
+      </aside>
+
+      <!-- COLUMNA DERECHA: LIENZO, TELEMETRÍA, GRÁFICAS E HISTORIAL -->
+      <div class="stage-column">
+        <!-- Lienzo principal HiDPI -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span>Plano Inclinado Interactivo</span>
+              <span id="status-badge" class="status-badge rest">EN REPOSO (Fricción Estática)</span>
+            </div>
+            <span id="crit-angle-badge" class="crit-badge">Ángulo crítico θc = 21.8°</span>
+          </div>
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Simulación de plano inclinado y diagrama de cuerpo libre"></canvas>
+          </div>
+        </div>
+
+        <!-- Telemetría en vivo -->
+        <div class="telemetry-grid" aria-label="Telemetría en vivo">
+          <div class="telemetry-card">
+            <span class="telemetry-label">Posición (x)</span>
+            <span class="telemetry-value"><span id="tel-x">0.00</span><span class="telemetry-unit">m</span></span>
+            <span class="telemetry-sub">Desde el tope superior</span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Velocidad (v)</span>
+            <span class="telemetry-value"><span id="tel-v">0.00</span><span class="telemetry-unit">m/s</span></span>
+            <span class="telemetry-sub">(+) rampa abajo</span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Aceleración (a)</span>
+            <span class="telemetry-value" style="color:var(--primary);"><span id="tel-a">0.00</span><span class="telemetry-unit">m/s²</span></span>
+            <span class="telemetry-sub">a = F_neta / m</span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Tiempo (t)</span>
+            <span class="telemetry-value"><span id="tel-t">0.00</span><span class="telemetry-unit">s</span></span>
+            <span class="telemetry-sub">Cronómetro de recorrido</span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Normal (N)</span>
+            <span class="telemetry-value" style="color:var(--vec-n);"><span id="tel-n">88.91</span><span class="telemetry-unit">N</span></span>
+            <span class="telemetry-sub">N = m·g·cos(θ)</span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Peso paralelo (Pₓ)</span>
+            <span class="telemetry-value" style="color:var(--vec-comp);"><span id="tel-px">41.46</span><span class="telemetry-unit">N</span></span>
+            <span class="telemetry-sub">Pₓ = m·g·sen(θ)</span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Fricción actual (f)</span>
+            <span class="telemetry-value" style="color:var(--vec-f);"><span id="tel-f">0.00</span><span class="telemetry-unit">N</span></span>
+            <span class="telemetry-sub">Máx. estática: <strong id="tel-fsmax">35.56 N</strong></span>
+          </div>
+          <div class="telemetry-card">
+            <span class="telemetry-label">Fuerza Neta (F_neta)</span>
+            <span class="telemetry-value" style="color:var(--vec-net);"><span id="tel-fnet">0.00</span><span class="telemetry-unit">N</span></span>
+            <span class="telemetry-sub">∑F en el eje x'</span>
+          </div>
+        </div>
+
+        <!-- Panel de Gráfica en Tiempo Real -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">Gráfica en Tiempo Real</div>
+            <div class="chart-toggle" role="tablist">
+              <button class="chart-btn active" data-chart="kinematics">1. Cinemática: v(t) y x(t)</button>
+              <button class="chart-btn" data-chart="dynamics">2. Dinámica: Fuerzas (N)</button>
+              <button class="chart-btn" data-chart="energy">3. Energías (Ec, Ep, Q)</button>
+            </div>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráfica en tiempo real de cinemática, dinámica o energías"></canvas>
+          </div>
+        </div>
+
+        <!-- Historial Comparativo de Ensayos -->
+        <div class="card">
+          <div class="section-header">
+            <h3>Historial Comparativo de Ensayos</h3>
+            <button id="btn-clear-history" class="btn btn-outline">Limpiar historial</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Superficie</th>
+                  <th>θ (°)</th>
+                  <th>m (kg)</th>
+                  <th>μₛ / μₖ</th>
+                  <th>F_ext (N)</th>
+                  <th>a (m/s²)</th>
+                  <th>v_final (m/s)</th>
+                  <th>t (s)</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr class="empty-row">
+                  <td colspan="10">Aún no se han registrado ensayos. Completa un recorrido o pulsa "Registrar ensayo".</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DESPLEGABLE DE ECUACIONES -->
+    <details id="equations-details" class="equations-card">
+      <summary>Ecuaciones del Plano Inclinado, Fricción Seca de Coulomb y Leyes de Newton</summary>
+      <div class="equations-content">
+        <div class="eq-box">
+          <h4>Descomposición del Peso (Ejes x'–y')</h4>
+          <p class="eq-formula">P = m · g</p>
+          <p class="eq-formula">Pₓ = m · g · sen(θ) (paralela al plano)</p>
+          <p class="eq-formula">Pᵧ = m · g · cos(θ) (perpendicular)</p>
+          <p class="eq-formula">N = Pᵧ = m · g · cos(θ)</p>
+          <p class="eq-note">Al rotar los ejes para alinearlos con la rampa, la aceleración perpendicular es nula (∑Fᵧ' = 0).</p>
+        </div>
+        <div class="eq-box">
+          <h4>Fricción Seca de Coulomb</h4>
+          <p class="eq-formula">fₛ,ₘₐₓ = μₛ · N</p>
+          <p class="eq-formula">fₖ = μₖ · N (siempre con μₖ ≤ μₛ)</p>
+          <p class="eq-formula">θc = arctan(μₛ) (cuando F_ext = 0)</p>
+          <p class="eq-note">El bloque rompe el reposo solo cuando la fuerza impulsora |Pₓ − F_ext| supera el umbral fₛ,ₘₐₓ.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Segunda Ley de Newton y Cinemática</h4>
+          <p class="eq-formula">F_neta = Pₓ − F_ext − signo(v)·fₖ</p>
+          <p class="eq-formula">a = F_neta / m</p>
+          <p class="eq-formula">x(t) = x₀ + v₀·t + ½·a·t²</p>
+          <p class="eq-formula">v(t) = v₀ + a·t</p>
+          <p class="eq-note">Sin fricción y sin F_ext, la aceleración es a = g·sen(θ), independiente de la masa m.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         CATÁLOGOS DE SUPERFICIES Y PADRES DE LA FÍSICA
+         ========================================================= */
+      const SURFACES = {
+        ice: { id: "ice", name: "Hielo (sin fricción)", mus: 0.0, muk: 0.0, fill: "#dbeafe", stroke: "#60a5fa" },
+        wood: { id: "wood", name: "Madera", mus: 0.40, muk: 0.25, fill: "#fde68a", stroke: "#d97706" },
+        steel: { id: "steel", name: "Acero", mus: 0.74, muk: 0.57, fill: "#cbd5e1", stroke: "#475569" },
+        rubber: { id: "rubber", name: "Caucho / Concreto", mus: 0.80, muk: 0.60, fill: "#94a3b8", stroke: "#334155" },
+        custom: { id: "custom", name: "Personalizado", mus: 0.40, muk: 0.25, fill: "#e2e8f0", stroke: "#64748b" },
+        mystery: { id: "mystery", name: "Superficie Incógnita", mus: 0.55, muk: 0.40, fill: "#e9d5ff", stroke: "#7c3aed" }
+      };
+
+      const SCIENTISTS = {
+        galileo: {
+          era: "1564 – 1642 · Renacimiento Italiano",
+          title: "Galileo Galilei: «Diluir» la gravedad con el plano inclinado",
+          desc: "Como la caída libre vertical era demasiado rápida para medirla con relojes de agua del siglo XVII, Galileo usó planos inclinados pulidos para «diluir» la aceleración de la gravedad (a = g·sen θ). Así demostró que la distancia recorrida desde el reposo es proporcional al cuadrado del tiempo (x ∝ t²) y sigue la ley de los números impares (1, 3, 5, 7…).",
+          quote: "«Un cuerpo que desciende por un plano inclinado adquiere la misma velocidad final que si cayera verticalmente desde la misma altura.»",
+          actionLabel: "Cargar experimento de Galileo (sin fricción, 15°)",
+          actionFn: () => {
+            exitMysteryIfNeeded();
+            setMode("free");
+            applySurface("ice");
+            state.angleDeg = 15;
+            state.mass = 10;
+            state.rampLength = 10;
+            state.fExt = 0;
+            state.g = 9.81;
+            state.startPos = "top";
+            syncControlsUI();
+            resetSimulation();
+            startSimulation();
+          }
+        },
+        newton: {
+          era: "1643 – 1727 · Revolución Científica",
+          title: "Isaac Newton: Las tres leyes del movimiento y descomposición vectorial",
+          desc: "En sus Principia (1687), Newton estableció que la aceleración de un cuerpo es directamente proporcional a la fuerza neta (∑F = m·a). En un plano inclinado, descomponer el peso en Pₓ y Pᵧ permite equilibrar exactamente la componente paralela con una fuerza externa F_ext = m·g·sen(θ) para lograr equilibrio perfecto (a = 0).",
+          quote: "«Todo cuerpo persevera en su estado de reposo o movimiento uniforme y rectilíneo a no ser que sea obligado a cambiar por fuerzas impresas sobre él.»",
+          actionLabel: "Cargar equilibrio de Newton",
+          actionFn: () => {
+            exitMysteryIfNeeded();
+            setMode("free");
+            applySurface("ice");
+            state.angleDeg = 30;
+            state.mass = 10;
+            state.rampLength = 10;
+            state.g = 9.81;
+            state.fExt = Math.round(state.mass * state.g * Math.sin((30 * Math.PI) / 180)); // ~49 N
+            state.startPos = "mid";
+            syncControlsUI();
+            resetSimulation();
+          }
+        },
+        coulomb: {
+          era: "1663 – 1806 · Física Clásica Francesa",
+          title: "Guillaume Amontons y Charles-Augustin de Coulomb: Fricción seca",
+          desc: "Amontons descubrió que la fricción es proporcional a la fuerza normal N e independiente del área aparente de contacto. Un siglo después, Coulomb distinguió rigurosamente entre la fricción estática (que impide iniciar el movimiento hasta superar fₛ,ₘₐₓ = μₛN) y la fricción cinética (fₖ = μₖN, generalmente menor).",
+          quote: "«La fuerza necesaria para vencer el rozamiento en el reposo es mayor que la necesaria para mantener el movimiento.» — C. A. de Coulomb",
+          actionLabel: "Cargar umbral de fricción estática",
+          actionFn: () => {
+            exitMysteryIfNeeded();
+            setMode("free");
+            applySurface("wood"); // mus = 0.40 -> theta_c = 21.8°
+            state.angleDeg = 21.5;
+            state.mass = 10;
+            state.rampLength = 10;
+            state.g = 9.81;
+            state.fExt = 0;
+            state.startPos = "top";
+            syncControlsUI();
+            resetSimulation();
+          }
+        }
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      const state = {
+        mode: "free", // "free" | "challenge" | "history"
+        angleDeg: 25.0,
+        mass: 10.0,
+        rampLength: 10,
+        surfId: "wood",
+        mus: 0.40,
+        muk: 0.25,
+        fExt: 0, // + rampa arriba, - rampa abajo
+        g: 9.81,
+        startPos: "top", // "top" | "mid" | "base"
+        timeScale: 1.0,
+
+        // Visibilidad DCL
+        showP: true,
+        showComp: true,
+        showN: true,
+        showF: true,
+        showExt: true,
+        showNet: false,
+
+        // Gráfica
+        chartMode: "kinematics", // "kinematics" | "dynamics" | "energy"
+
+        // Estado cinemático y energético (x = 0 en tope superior, x = L en la base)
+        x: 0,
+        v: 0,
+        a: 0,
+        t: 0,
+        heatQ: 0,
+        status: "rest", // "rest" | "down" | "up" | "end"
+        reachedEnd: false,
+        autoRecordedThisRun: false,
+
+        // Animación
+        isRunning: false,
+        lastTs: null,
+        rafId: null,
+
+        samples: [],
+        history: [],
+
+        // Modo Reto
+        challenge: null,
+        hideFriction: false,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const tabHistory = document.getElementById("tab-history");
+      const btnJumpEquations = document.getElementById("btn-jump-equations");
+      const equationsDetails = document.getElementById("equations-details");
+
+      const historyPanel = document.getElementById("history-panel");
+      const btnCloseHistory = document.getElementById("btn-close-history");
+      const scientistTabs = document.querySelectorAll(".scientist-tab");
+      const scientistBody = document.getElementById("scientist-body");
+
+      const challengePanel = document.getElementById("challenge-panel");
+      const challengeTypeLabel = document.getElementById("challenge-type-label");
+      const hitsCountEl = document.getElementById("hits-count");
+      const attemptsCountEl = document.getElementById("attempts-count");
+      const challengePromptEl = document.getElementById("challenge-prompt");
+      const challengeControlsEl = document.getElementById("challenge-controls");
+      const challengeFeedbackEl = document.getElementById("challenge-feedback");
+      const btnNewChallenge = document.getElementById("btn-new-challenge");
+
+      const sliderAngle = document.getElementById("slider-angle");
+      const sliderMass = document.getElementById("slider-mass");
+      const sliderLength = document.getElementById("slider-length");
+      const sliderMus = document.getElementById("slider-mus");
+      const sliderMuk = document.getElementById("slider-muk");
+      const sliderFext = document.getElementById("slider-fext");
+
+      const valAngle = document.getElementById("val-angle");
+      const valMass = document.getElementById("val-mass");
+      const valLength = document.getElementById("val-length");
+      const valMus = document.getElementById("val-mus");
+      const valMuk = document.getElementById("val-muk");
+      const valFext = document.getElementById("val-fext");
+      const btnFextZero = document.getElementById("btn-fext-zero");
+
+      const surfBtns = document.querySelectorAll(".preset-btn[data-surf]");
+      const gBtns = document.querySelectorAll(".preset-btn[data-g]");
+      const posBtns = document.querySelectorAll(".preset-btn[data-pos]");
+      const speedBtns = document.querySelectorAll(".preset-btn[data-speed]");
+
+      const chkP = document.getElementById("chk-p");
+      const chkComp = document.getElementById("chk-comp");
+      const chkN = document.getElementById("chk-n");
+      const chkF = document.getElementById("chk-f");
+      const chkExt = document.getElementById("chk-ext");
+      const chkNet = document.getElementById("chk-net");
+
+      const btnPlay = document.getElementById("btn-play");
+      const btnStep = document.getElementById("btn-step");
+      const btnReset = document.getElementById("btn-reset");
+      const btnRecord = document.getElementById("btn-record");
+
+      const statusBadge = document.getElementById("status-badge");
+      const critAngleBadge = document.getElementById("crit-angle-badge");
+
+      const telX = document.getElementById("tel-x");
+      const telV = document.getElementById("tel-v");
+      const telA = document.getElementById("tel-a");
+      const telT = document.getElementById("tel-t");
+      const telN = document.getElementById("tel-n");
+      const telPx = document.getElementById("tel-px");
+      const telF = document.getElementById("tel-f");
+      const telFsMax = document.getElementById("tel-fsmax");
+      const telFnet = document.getElementById("tel-fnet");
+
+      const chartBtns = document.querySelectorAll(".chart-btn");
+      const historyTbody = document.getElementById("history-tbody");
+      const btnClearHistory = document.getElementById("btn-clear-history");
+
+      /* =========================================================
+         MOTOR FÍSICO (FRICCIÓN SECA DE COULOMB + LEYES DE NEWTON)
+         ========================================================= */
+      function computeForces(vCurrent) {
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const P = state.mass * state.g;
+        const Px = P * Math.sin(rad); // positiva rampa abajo
+        const Py = P * Math.cos(rad);
+        const N = Py;
+        const fImp = Px - state.fExt; // fuerza impulsora neta sin fricción (+ rampa abajo)
+        const fsMax = state.mus * N;
+        const fkMag = state.muk * N;
+
+        let fFriction = 0; // con signo (+ rampa abajo, - rampa arriba)
+        let fNet = 0;
+        let isStatic = false;
+
+        if (Math.abs(vCurrent) < 1e-4) {
+          if (Math.abs(fImp) <= fsMax + 1e-9) {
+            isStatic = true;
+            fFriction = -fImp;
+            fNet = 0;
+          } else {
+            // Rompe el reposo en la dirección de fImp
+            const dir = Math.sign(fImp);
+            fFriction = -dir * fkMag;
+            fNet = fImp + fFriction;
+          }
+        } else {
+          const dir = Math.sign(vCurrent);
+          fFriction = -dir * fkMag;
+          fNet = fImp + fFriction;
+        }
+
+        const a = fNet / state.mass;
+        return { rad, P, Px, Py, N, fImp, fsMax, fkMag, fFriction, fNet, a, isStatic };
+      }
+
+      function computeEnergies() {
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const height = Math.max(0, (state.rampLength - state.x) * Math.sin(rad));
+        const ec = 0.5 * state.mass * state.v * state.v;
+        const ep = state.mass * state.g * height;
+        const em = ec + ep;
+        return { ec, ep, em, q: state.heatQ };
+      }
+
+      function stepPhysics(dt) {
+        if (state.reachedEnd) return;
+
+        const subSteps = 10;
+        const h = dt / subSteps;
+
+        for (let i = 0; i < subSteps; i++) {
+          const f = computeForces(state.v);
+
+          if (f.isStatic) {
+            state.v = 0;
+            state.a = 0;
+            state.t += h;
+            continue;
+          }
+
+          const vPrev = state.v;
+          const vNext = vPrev + f.a * h;
+
+          // Detectar cruce por cero de velocidad para frenar limpiamente sin oscilar
+          if (vPrev !== 0 && Math.sign(vNext) !== Math.sign(vPrev)) {
+            const fZero = computeForces(0);
+            if (fZero.isStatic) {
+              const tStop = Math.abs(vPrev / Math.max(1e-9, Math.abs(f.a)));
+              const dtUsed = Math.min(h, tStop);
+              const dx = 0.5 * vPrev * dtUsed;
+              state.x += dx;
+              state.heatQ += Math.abs(f.fFriction * dx);
+              state.v = 0;
+              state.a = 0;
+              state.t += h;
+              continue;
+            }
+          }
+
+          const dx = vPrev * h + 0.5 * f.a * h * h;
+          state.x += dx;
+          state.v = vNext;
+          state.a = f.a;
+          state.t += h;
+          state.heatQ += Math.abs(f.fFriction * dx);
+
+          // Verificar topes de la rampa (0 y rampLength)
+          if (state.x >= state.rampLength) {
+            state.x = state.rampLength;
+            state.reachedEnd = true;
+            state.a = 0;
+            break;
+          } else if (state.x <= 0 && state.v < 0) {
+            state.x = 0;
+            state.reachedEnd = true;
+            state.a = 0;
+            break;
+          }
+        }
+
+        updateStatus();
+        recordSample();
+
+        if (state.reachedEnd) {
+          pauseSimulation();
+          if (!state.autoRecordedThisRun) {
+            state.autoRecordedThisRun = true;
+            recordHistoryRow();
+          }
+          if (state.mode === "challenge" && state.challenge && state.challenge.type === 3 && !state.challenge.resolved) {
+            evaluateGalileoChallenge();
+          }
+        }
+      }
+
+      function updateStatus() {
+        const f = computeForces(state.v);
+        if (state.reachedEnd) {
+          state.status = "end";
+        } else if (Math.abs(state.v) < 1e-4 && f.isStatic) {
+          state.status = "rest";
+        } else if (state.v > 0 || (state.v === 0 && f.a > 0)) {
+          state.status = "down";
+        } else {
+          state.status = "up";
+        }
+      }
+
+      function recordSample() {
+        const en = computeEnergies();
+        state.samples.push({
+          t: state.t,
+          x: state.x,
+          v: state.v,
+          ec: en.ec,
+          ep: en.ep,
+          q: en.q,
+          em: en.em
+        });
+        if (state.samples.length > 600) state.samples.shift();
+      }
+
+      /* =========================================================
+         DIBUJO DEL LIENZO PRINCIPAL HiDPI
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+        chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        drawSim();
+        drawChart();
+      }
+
+      function drawSim() {
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        // Fondo limpio
+        const bgGrad = simCtx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, "#f8fafc");
+        bgGrad.addColorStop(1, "#ffffff");
+        simCtx.fillStyle = bgGrad;
+        simCtx.fillRect(0, 0, w, h);
+
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const groundY = h - 46;
+        const marginLeft = 58;
+        const marginRight = 72;
+        const maxRampW = Math.max(140, w - marginLeft - marginRight);
+        const maxRampH = Math.max(120, groundY - 72);
+
+        // Longitud visual de la rampa en píxeles
+        const rampPx = Math.min(
+          maxRampW / Math.max(0.2, Math.cos(rad)),
+          state.angleDeg > 5 ? maxRampH / Math.sin(rad) : maxRampW
+        );
+
+        const baseRightX = Math.min(w - marginRight, marginLeft + rampPx * Math.cos(rad));
+        const topX = baseRightX - rampPx * Math.cos(rad);
+        const topY = groundY - rampPx * Math.sin(rad);
+
+        // Suelo
+        simCtx.fillStyle = "#f1f5f9";
+        simCtx.fillRect(0, groundY, w, h - groundY);
+        simCtx.strokeStyle = "#94a3b8";
+        simCtx.lineWidth = 2;
+        simCtx.beginPath();
+        simCtx.moveTo(0, groundY);
+        simCtx.lineTo(w, groundY);
+        simCtx.stroke();
+
+        // Cuerpo triangular del plano inclinado
+        const surf = SURFACES[state.surfId] || SURFACES.custom;
+        simCtx.save();
+        simCtx.beginPath();
+        simCtx.moveTo(topX, topY);
+        simCtx.lineTo(baseRightX, groundY);
+        simCtx.lineTo(topX, groundY);
+        simCtx.closePath();
+        simCtx.fillStyle = surf.fill;
+        simCtx.fill();
+        simCtx.strokeStyle = surf.stroke;
+        simCtx.lineWidth = 2.5;
+        simCtx.stroke();
+
+        // Superficie superior destacada (textura de material)
+        simCtx.strokeStyle = surf.stroke;
+        simCtx.lineWidth = 5;
+        simCtx.beginPath();
+        simCtx.moveTo(topX, topY);
+        simCtx.lineTo(baseRightX, groundY);
+        simCtx.stroke();
+        simCtx.restore();
+
+        // Arco transportador en el vértice derecho (ángulo θ)
+        if (state.angleDeg > 0) {
+          const arcR = Math.min(54, rampPx * 0.25);
+          simCtx.save();
+          simCtx.beginPath();
+          simCtx.arc(baseRightX, groundY, arcR, Math.PI, Math.PI + rad, false);
+          simCtx.strokeStyle = "#2563eb";
+          simCtx.lineWidth = 2;
+          simCtx.stroke();
+
+          simCtx.fillStyle = "#1e3a8a";
+          simCtx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "right";
+          simCtx.fillText(`θ = ${state.angleDeg.toFixed(1)}°`, baseRightX - arcR - 8, groundY - 8);
+          simCtx.restore();
+        }
+
+        // Regla métrica graduada a lo largo de la rampa
+        drawRampRuler(simCtx, topX, topY, rampPx, rad);
+
+        // Topes superior e inferior
+        drawStop(simCtx, topX, topY, rad, -1);
+        drawStop(simCtx, baseRightX, groundY, rad, 1);
+
+        // Posición del bloque sobre la rampa
+        const blockW = 46 + Math.sqrt(state.mass) * 3.2;
+        const blockH = 30 + Math.sqrt(state.mass) * 2.2;
+        const usablePx = Math.max(10, rampPx - blockW);
+        const frac = state.x / Math.max(0.1, state.rampLength);
+        const distAlong = blockW / 2 + frac * usablePx;
+
+        // Centro del bloque (desplazado hacia la normal para apoyarse sobre la superficie)
+        const surfX = topX + distAlong * Math.cos(rad);
+        const surfY = topY + distAlong * Math.sin(rad);
+        const nx = Math.sin(rad);
+        const ny = -Math.cos(rad);
+        const bx = surfX + nx * (blockH / 2 + 2.5);
+        const by = surfY + ny * (blockH / 2 + 2.5);
+
+        // Dibujar bloque
+        simCtx.save();
+        simCtx.translate(bx, by);
+        simCtx.rotate(rad);
+        simCtx.fillStyle = "#1e3a8a";
+        simCtx.strokeStyle = "#ffffff";
+        simCtx.lineWidth = 2;
+        simCtx.beginPath();
+        simCtx.roundRect(-blockW / 2, -blockH / 2, blockW, blockH, 5);
+        simCtx.fill();
+        simCtx.stroke();
+
+        simCtx.fillStyle = "#ffffff";
+        simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.textBaseline = "middle";
+        simCtx.fillText(`${state.mass.toFixed(1)} kg`, 0, 0);
+        simCtx.restore();
+
+        // Dibujar vectores DCL sobre el bloque
+        const forces = computeForces(state.v);
+        drawForceVectorsOnBlock(simCtx, bx, by, forces);
+
+        // Mini recuadro esquemático DCL (Ejes rotados x'-y') en esquina superior derecha
+        drawMiniFBD(simCtx, w - 168, 14, 154, 134, forces);
+      }
+
+      function drawRampRuler(ctx, topX, topY, rampPx, rad) {
+        ctx.save();
+        ctx.translate(topX, topY);
+        ctx.rotate(rad);
+        const stepM = state.rampLength <= 10 ? 1 : 2;
+        ctx.strokeStyle = "#475569";
+        ctx.fillStyle = "#475569";
+        ctx.font = "10px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+
+        for (let m = 0; m <= state.rampLength; m += stepM) {
+          const px = (m / state.rampLength) * rampPx;
+          ctx.beginPath();
+          ctx.moveTo(px, 3);
+          ctx.lineTo(px, 11);
+          ctx.stroke();
+          ctx.fillText(`${m}m`, px, 22);
+        }
+        ctx.restore();
+      }
+
+      function drawStop(ctx, x, y, rad, side) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rad);
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(side < 0 ? -6 : 0, -18, 6, 18);
+        ctx.restore();
+      }
+
+      function drawForceVectorsOnBlock(ctx, bx, by, f) {
+        // Escala proporcional al peso (P ≈ 85px)
+        const scale = 82 / Math.max(10, f.P);
+        const maxLen = 115;
+        const clampLen = (val) => Math.min(maxLen, Math.abs(val) * scale);
+
+        const ux = Math.cos(f.rad); // unitario rampa abajo
+        const uy = Math.sin(f.rad);
+        const nx = Math.sin(f.rad); // unitario normal hacia arriba
+        const ny = -Math.cos(f.rad);
+
+        // 1. Peso P (vertical hacia abajo)
+        if (state.showP) {
+          const lenP = clampLen(f.P);
+          drawArrow(ctx, bx, by, bx, by + lenP, "#dc2626", "P", 2.4);
+        }
+
+        // 2. Componentes Px y Py con líneas punteadas de proyección
+        if (state.showComp && state.angleDeg > 0.5) {
+          const lenPx = clampLen(f.Px);
+          const lenPy = clampLen(f.Py);
+          const pxEndX = bx + ux * lenPx;
+          const pxEndY = by + uy * lenPx;
+          const pyEndX = bx - nx * lenPy;
+          const pyEndY = by - ny * lenPy;
+
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(234, 88, 12, 0.55)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(pxEndX, pxEndY);
+          ctx.lineTo(bx, by + clampLen(f.P));
+          ctx.lineTo(pyEndX, pyEndY);
+          ctx.stroke();
+          ctx.restore();
+
+          drawArrow(ctx, bx, by, pxEndX, pxEndY, "#ea580c", "Pₓ", 2.0);
+          drawArrow(ctx, bx, by, pyEndX, pyEndY, "#ea580c", "Pᵧ", 2.0);
+        }
+
+        // 3. Normal N (perpendicular hacia arriba)
+        if (state.showN) {
+          const lenN = clampLen(f.N);
+          drawArrow(ctx, bx, by, bx + nx * lenN, by + ny * lenN, "#16a34a", "N", 2.4);
+        }
+
+        // 4. Fricción f (paralela al plano)
+        if (state.showF && Math.abs(f.fFriction) > 0.2) {
+          const lenF = clampLen(f.fFriction);
+          const dir = Math.sign(f.fFriction);
+          const lbl = f.isStatic ? "fₛ" : "fₖ";
+          drawArrow(ctx, bx, by, bx + ux * dir * lenF, by + uy * dir * lenF, "#7c3aed", lbl, 2.4);
+        }
+
+        // 5. Fuerza externa F_ext (+ rampa arriba => -u)
+        if (state.showExt && Math.abs(state.fExt) > 0.5) {
+          const lenExt = clampLen(state.fExt);
+          const dir = -Math.sign(state.fExt);
+          drawArrow(ctx, bx, by, bx + ux * dir * lenExt, by + uy * dir * lenExt, "#0891b2", "F_ext", 2.4);
+        }
+
+        // 6. Fuerza Neta F_neta
+        if (state.showNet && Math.abs(f.fNet) > 0.2) {
+          const lenNet = clampLen(f.fNet);
+          const dir = Math.sign(f.fNet);
+          drawArrow(ctx, bx, by, bx + ux * dir * lenNet, by + uy * dir * lenNet, "#1e3a8a", "F_neta", 3.4);
+        }
+      }
+
+      function drawMiniFBD(ctx, x, y, w, h, f) {
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#1e3a8a";
+        ctx.font = "bold 10px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("DCL (Ejes rotados x'–y')", x + w / 2, y + 14);
+
+        const cx = x + w / 2;
+        const cy = y + h / 2 + 8;
+
+        // Ejes x' y y'
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x + 14, cy);
+        ctx.lineTo(x + w - 14, cy);
+        ctx.moveTo(cx, y + 26);
+        ctx.lineTo(cx, y + h - 10);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const s = 38 / Math.max(10, f.P);
+        const cap = (v) => Math.min(44, Math.abs(v) * s);
+
+        // Normal (+y') y Py (-y')
+        drawArrow(ctx, cx, cy, cx, cy - cap(f.N), "#16a34a", "N", 1.8);
+        drawArrow(ctx, cx, cy, cx, cy + cap(f.Py), "#ea580c", "Pᵧ", 1.8);
+
+        // Px (+x' derecha)
+        if (f.Px > 0.5) drawArrow(ctx, cx, cy, cx + cap(f.Px), cy, "#ea580c", "Pₓ", 1.8);
+
+        // Fricción
+        if (Math.abs(f.fFriction) > 0.2) {
+          drawArrow(ctx, cx, cy, cx + Math.sign(f.fFriction) * cap(f.fFriction), cy, "#7c3aed", f.isStatic ? "fₛ" : "fₖ", 1.8);
+        }
+
+        // Fuerza externa
+        if (Math.abs(state.fExt) > 0.5) {
+          drawArrow(ctx, cx, cy, cx - Math.sign(state.fExt) * cap(state.fExt), cy - 6, "#0891b2", "F_e", 1.8);
+        }
+
+        // Punto central
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, label, width = 2.2) {
+        const head = 7;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, x2 + Math.cos(angle) * 12, y2 + Math.sin(angle) * 12);
+        }
+        ctx.restore();
+      }
+
+      /* =========================================================
+         GRÁFICA EN TIEMPO REAL (3 VISTAS)
+         ========================================================= */
+      function drawChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        if (state.chartMode === "dynamics") {
+          drawDynamicsBarChart(chartCtx, w, h);
+        } else if (state.chartMode === "energy") {
+          drawEnergyChart(chartCtx, w, h);
+        } else {
+          drawKinematicsChart(chartCtx, w, h);
+        }
+      }
+
+      function drawKinematicsChart(ctx, w, h) {
+        const pad = { left: 48, right: 20, top: 24, bottom: 28 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        const maxT = Math.max(3, state.t * 1.05);
+        let maxVal = Math.max(state.rampLength, 10);
+        for (const s of state.samples) maxVal = Math.max(maxVal, Math.abs(s.v), s.x);
+
+        // Cuadrícula
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (plotH * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(w - pad.right, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#64748b";
+          ctx.font = "10px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText((maxVal * (1 - i / 4)).toFixed(1), pad.left - 7, y);
+        }
+
+        ctx.strokeStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, h - pad.bottom);
+        ctx.lineTo(w - pad.right, h - pad.bottom);
+        ctx.stroke();
+
+        const mapX = (t) => pad.left + (t / maxT) * plotW;
+        const mapY = (val) => pad.top + plotH - (Math.max(0, val) / maxVal) * plotH;
+
+        if (state.samples.length > 1) {
+          plotLine(ctx, state.samples, (s) => s.x, mapX, mapY, "#2563eb");
+          plotLine(ctx, state.samples, (s) => Math.abs(s.v), mapX, mapY, "#ea580c");
+        }
+
+        ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#2563eb";
+        ctx.fillText("— Posición x(t) [m]", w - pad.right - 130, 14);
+        ctx.fillStyle = "#ea580c";
+        ctx.fillText("— Rapidez |v(t)| [m/s]", w - pad.right, 14);
+      }
+
+      function drawDynamicsBarChart(ctx, w, h) {
+        const f = computeForces(state.v);
+        const items = [
+          { label: "Peso Pₓ", val: f.Px, color: "#ea580c" },
+          { label: "F. Externa", val: state.fExt, color: "#0891b2" },
+          { label: "Fricción f", val: f.fFriction, color: "#7c3aed" },
+          { label: "Fuerza Neta", val: f.fNet, color: "#1e3a8a" }
+        ];
+
+        const pad = { left: 48, right: 20, top: 24, bottom: 34 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+        const midY = pad.top + plotH / 2;
+        const maxAbs = Math.max(50, ...items.map((it) => Math.abs(it.val))) * 1.15;
+
+        // Línea cero
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, midY);
+        ctx.lineTo(w - pad.right, midY);
+        ctx.stroke();
+
+        const barW = Math.min(72, plotW / 6);
+        const gap = plotW / items.length;
+
+        items.forEach((it, idx) => {
+          const cx = pad.left + gap * idx + gap / 2;
+          const bh = (it.val / maxAbs) * (plotH / 2 - 12);
+          ctx.fillStyle = it.color;
+          ctx.fillRect(cx - barW / 2, bh >= 0 ? midY - bh : midY, barW, Math.abs(bh));
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${it.val.toFixed(1)} N`, cx, bh >= 0 ? midY - bh - 8 : midY - bh + 12);
+          ctx.fillStyle = "#475569";
+          ctx.fillText(it.label, cx, h - 12);
+        });
+      }
+
+      function drawEnergyChart(ctx, w, h) {
+        const en = computeEnergies();
+        const items = [
+          { label: "Cinética (E_c)", val: en.ec, color: "#16a34a" },
+          { label: "Potencial (E_p)", val: en.ep, color: "#2563eb" },
+          { label: "Calor fricc. (Q)", val: en.q, color: "#ea580c" },
+          { label: "Mecánica (E_m)", val: en.em, color: "#0f172a" }
+        ];
+        const maxE = Math.max(10, en.em + en.q, ...items.map((i) => i.val)) * 1.15;
+        const pad = { left: 48, right: 20, top: 24, bottom: 34 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        ctx.strokeStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, h - pad.bottom);
+        ctx.lineTo(w - pad.right, h - pad.bottom);
+        ctx.stroke();
+
+        const barW = Math.min(72, plotW / 6);
+        const gap = plotW / items.length;
+        items.forEach((it, idx) => {
+          const cx = pad.left + gap * idx + gap / 2;
+          const bh = (it.val / maxE) * (plotH - 16);
+          ctx.fillStyle = it.color;
+          ctx.fillRect(cx - barW / 2, h - pad.bottom - bh, barW, bh);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${it.val.toFixed(0)} J`, cx, h - pad.bottom - bh - 8);
+          ctx.fillStyle = "#475569";
+          ctx.fillText(it.label, cx, h - 12);
+        });
+      }
+
+      function plotLine(ctx, samples, getter, mapX, mapY, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < samples.length; i++) {
+          const x = mapX(samples[i].t);
+          const y = mapY(getter(samples[i]));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* =========================================================
+         TELEMETRÍA E HISTORIAL
+         ========================================================= */
+      function updateTelemetryUI() {
+        const f = computeForces(state.v);
+        telX.textContent = state.x.toFixed(2);
+        telV.textContent = state.v.toFixed(2);
+        telA.textContent = f.a.toFixed(2);
+        telT.textContent = state.t.toFixed(2);
+        telN.textContent = f.N.toFixed(2);
+        telPx.textContent = f.Px.toFixed(2);
+        telF.textContent = f.fFriction.toFixed(2);
+        telFsMax.textContent = state.hideFriction ? "???" : `${f.fsMax.toFixed(2)} N`;
+        telFnet.textContent = f.fNet.toFixed(2);
+
+        const statusMap = {
+          rest: { txt: "EN REPOSO (Fricción Estática)", cls: "rest" },
+          down: { txt: "DESLIZANDO HACIA ABAJO", cls: "down" },
+          up: { txt: "SUBIENDO POR LA RAMPA", cls: "up" },
+          end: { txt: "LLEGÓ AL EXTREMO", cls: "end" }
+        };
+        const st = statusMap[state.status];
+        statusBadge.textContent = st.txt;
+        statusBadge.className = `status-badge ${st.cls}`;
+
+        if (state.hideFriction) {
+          critAngleBadge.textContent = "Ángulo crítico θc = ???";
+        } else if (Math.abs(state.fExt) < 0.5) {
+          const critDeg = (Math.atan(state.mus) * 180) / Math.PI;
+          critAngleBadge.textContent = `Ángulo crítico θc = ${critDeg.toFixed(1)}°`;
+        } else {
+          critAngleBadge.textContent = `F_ext activa (${state.fExt > 0 ? "+" : ""}${state.fExt} N)`;
+        }
+      }
+
+      function recordHistoryRow() {
+        const f = computeForces(state.v);
+        const surfName = SURFACES[state.surfId]?.name || "Personalizado";
+        state.history.push({
+          surfName,
+          angle: state.angleDeg,
+          mass: state.mass,
+          muStr: state.hideFriction ? "???" : `${state.mus.toFixed(2)} / ${state.muk.toFixed(2)}`,
+          fExt: state.fExt,
+          a: f.a,
+          vFinal: state.v,
+          t: state.t,
+          statusText: statusBadge.textContent
+        });
+        renderHistoryTable();
+      }
+
+      function renderHistoryTable() {
+        if (state.history.length === 0) {
+          historyTbody.innerHTML =
+            '<tr class="empty-row"><td colspan="10">Aún no se han registrado ensayos. Completa un recorrido o pulsa "Registrar ensayo".</td></tr>';
+          return;
+        }
+        historyTbody.innerHTML = state.history
+          .map(
+            (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.surfName}</td>
+            <td>${r.angle.toFixed(1)}°</td>
+            <td>${r.mass.toFixed(1)}</td>
+            <td>${r.muStr}</td>
+            <td>${r.fExt}</td>
+            <td>${r.a.toFixed(2)}</td>
+            <td><strong>${r.vFinal.toFixed(2)}</strong></td>
+            <td>${r.t.toFixed(2)}</td>
+            <td>${r.statusText}</td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      /* =========================================================
+         BUCLE DE ANIMACIÓN
+         ========================================================= */
+      function startSimulation() {
+        if (state.reachedEnd) resetSimulation();
+        if (state.isRunning) return;
+        state.isRunning = true;
+        state.lastTs = null;
+        btnPlay.textContent = "Pausar";
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      function pauseSimulation() {
+        state.isRunning = false;
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        btnPlay.textContent = "Iniciar";
+      }
+
+      function resetSimulation() {
+        pauseSimulation();
+        state.x = state.startPos === "top" ? 0 : state.startPos === "mid" ? state.rampLength / 2 : state.rampLength;
+        state.v = 0;
+        state.t = 0;
+        state.heatQ = 0;
+        state.reachedEnd = false;
+        state.autoRecordedThisRun = false;
+        state.samples = [];
+        updateStatus();
+        recordSample();
+        updateTelemetryUI();
+        drawSim();
+        drawChart();
+      }
+
+      function loop(ts) {
+        if (!state.isRunning) return;
+        if (state.lastTs === null) state.lastTs = ts;
+        const dtReal = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+
+        stepPhysics(dtReal * state.timeScale);
+        updateTelemetryUI();
+        drawSim();
+        drawChart();
+
+        if (state.isRunning) {
+          state.rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      /* =========================================================
+         RINCÓN HISTÓRICO Y MODO RETO
+         ========================================================= */
+      function renderScientist(key) {
+        const s = SCIENTISTS[key];
+        scientistTabs.forEach((t) => t.classList.toggle("active", t.dataset.scientist === key));
+        scientistBody.innerHTML = `
+          <div>
+            <div class="scientist-meta">${s.era}</div>
+            <div class="scientist-title">${s.title}</div>
+            <p class="scientist-desc">${s.desc}</p>
+            <div class="scientist-quote">${s.quote}</div>
+          </div>
+          <button id="btn-scientist-action" class="btn btn-primary" style="grid-column:auto;white-space:nowrap;">${s.actionLabel}</button>
+        `;
+        document.getElementById("btn-scientist-action").addEventListener("click", s.actionFn);
+      }
+
+      function exitMysteryIfNeeded() {
+        if (state.hideFriction) {
+          state.hideFriction = false;
+          sliderMus.disabled = false;
+          sliderMuk.disabled = false;
+          surfBtns.forEach((b) => (b.disabled = false));
+        }
+      }
+
+      function generateChallenge() {
+        exitMysteryIfNeeded();
+        const type = Math.floor(Math.random() * 3) + 1;
+        challengeFeedbackEl.className = "challenge-feedback";
+
+        if (type === 1) {
+          // 1. Ángulo Crítico Misterioso
+          const secretMus = +(0.25 + Math.random() * 0.65).toFixed(2);
+          state.surfId = "mystery";
+          state.mus = secretMus;
+          state.muk = +(secretMus * 0.75).toFixed(2);
+          state.hideFriction = true;
+          state.angleDeg = 5;
+          state.fExt = 0;
+          state.mass = 10;
+          state.startPos = "top";
+          sliderMus.disabled = true;
+          sliderMuk.disabled = true;
+          surfBtns.forEach((b) => (b.disabled = true));
+          syncControlsUI();
+          resetSimulation();
+
+          state.challenge = { type: 1, secretMus, resolved: false };
+          challengeTypeLabel.textContent = "Ángulo Crítico Misterioso";
+          challengePromptEl.textContent =
+            "Hemos ocultado el coeficiente de fricción estática μₛ de esta superficie. Aumenta gradualmente el ángulo θ (con F_ext = 0) hasta que el bloque rompa el reposo, calcula μₛ = tan(θc) e ingresa tu resultado.";
+          challengeControlsEl.innerHTML = `
+            <input id="input-mus-guess" class="challenge-input" type="number" step="0.01" placeholder="Ej. 0.45" />
+            <button id="btn-verify-mus" class="btn btn-primary" style="grid-column:auto;">Verificar μₛ</button>
+          `;
+          challengeFeedbackEl.textContent = "Inclina la rampa poco a poco, pulsa 'Iniciar' para probar si desliza y calcula tan(θc).";
+
+          document.getElementById("btn-verify-mus").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            const guess = parseFloat(document.getElementById("input-mus-guess").value);
+            if (isNaN(guess) || guess < 0) {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = "Ingresa un número válido mayor o igual a 0.";
+              return;
+            }
+            state.attempts += 1;
+            const err = Math.abs(guess - state.challenge.secretMus);
+            if (err <= 0.05) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              exitMysteryIfNeeded();
+              syncControlsUI();
+              const critDeg = (Math.atan(state.challenge.secretMus) * 180) / Math.PI;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Excelente! El valor exacto es μₛ = ${state.challenge.secretMus.toFixed(2)} (ángulo crítico θc = ${critDeg.toFixed(1)}°).`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Tu valor (${guess.toFixed(2)}) está alejado. Encuentra el menor ángulo θ donde el estado cambia a "DESLIZANDO" y calcula tan(θ).`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        } else if (type === 2) {
+          // 2. Equilibrio de Newton
+          applySurface("ice");
+          state.angleDeg = [15, 20, 25, 30, 35, 40][Math.floor(Math.random() * 6)];
+          state.mass = [5, 10, 15, 20][Math.floor(Math.random() * 4)];
+          state.g = 9.81;
+          state.fExt = 0;
+          state.startPos = "mid";
+          syncControlsUI();
+          resetSimulation();
+
+          const targetFext = state.mass * state.g * Math.sin((state.angleDeg * Math.PI) / 180);
+          state.challenge = { type: 2, targetFext, resolved: false };
+          challengeTypeLabel.textContent = "Equilibrio de Newton";
+          challengePromptEl.textContent = `En esta rampa sin fricción (θ = ${state.angleDeg}°, m = ${state.mass} kg), ajusta la Fuerza Externa (F_ext) para mantener el bloque exactamente en equilibrio (F_neta = 0 N).`;
+          challengeControlsEl.innerHTML = `<button id="btn-verify-eq" class="btn btn-primary" style="grid-column:auto;">Comprobar Equilibrio</button>`;
+          challengeFeedbackEl.textContent = "Calcula Pₓ = m·g·sen(θ), ajusta el slider de F_ext y pulsa 'Comprobar Equilibrio'.";
+
+          document.getElementById("btn-verify-eq").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            state.attempts += 1;
+            const err = Math.abs(state.fExt - state.challenge.targetFext);
+            if (err <= 2.0) {
+              state.hits += 1;
+              state.challenge.resolved = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Correcto! Con F_ext = ${state.fExt} N se equilibra exactamente Pₓ = ${state.challenge.targetFext.toFixed(1)} N (∑F = 0).`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Con F_ext = ${state.fExt} N aún hay fuerza neta. Recuerda: F_ext debe igualar a m·g·sen(${state.angleDeg}°).`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        } else {
+          // 3. Cronómetro de Galileo
+          applySurface("ice");
+          state.rampLength = 10;
+          state.mass = 10;
+          state.g = 9.81;
+          state.fExt = 0;
+          state.startPos = "top";
+          state.angleDeg = 10;
+          syncControlsUI();
+          resetSimulation();
+
+          const targetAngles = [12, 18, 25, 35, 45];
+          const chosenAngle = targetAngles[Math.floor(Math.random() * targetAngles.length)];
+          const targetTime = Math.sqrt((2 * 10) / (9.81 * Math.sin((chosenAngle * Math.PI) / 180)));
+
+          state.challenge = { type: 3, targetTime, chosenAngle, resolved: false };
+          challengeTypeLabel.textContent = "Cronómetro de Galileo";
+          challengePromptEl.textContent = `Sin fricción y con rampa de 10 m en la Tierra, ajusta el ángulo θ para que el bloque recorra los 10 m en exactamente ${targetTime.toFixed(2)} s (tolerancia ±0.12 s). Luego pulsa "Iniciar".`;
+          challengeControlsEl.innerHTML = `<span style="font-size:0.84rem;color:var(--muted);">Pista: a = 2L / t² y sen(θ) = a / g</span>`;
+          challengeFeedbackEl.textContent = "Ajusta el ángulo θ y pulsa 'Iniciar' para cronometrar el descenso completo.";
+        }
+      }
+
+      function evaluateGalileoChallenge() {
+        state.attempts += 1;
+        const err = Math.abs(state.t - state.challenge.targetTime);
+        if (err <= 0.12) {
+          state.hits += 1;
+          state.challenge.resolved = true;
+          challengeFeedbackEl.className = "challenge-feedback hit";
+          challengeFeedbackEl.textContent = `¡Precisión de Galileo! Recorrió 10 m en ${state.t.toFixed(2)} s (objetivo: ${state.challenge.targetTime.toFixed(2)} s, θ ≈ ${state.challenge.chosenAngle}°).`;
+        } else {
+          challengeFeedbackEl.className = "challenge-feedback miss";
+          challengeFeedbackEl.textContent = `Tardó ${state.t.toFixed(2)} s (objetivo: ${state.challenge.targetTime.toFixed(2)} s). ${state.t > state.challenge.targetTime ? "Aumenta el ángulo θ para acelerar más." : "Reduce el ángulo θ para tardar un poco más."}`;
+        }
+        hitsCountEl.textContent = state.hits;
+        attemptsCountEl.textContent = state.attempts;
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE CONTROLES Y MODOS
+         ========================================================= */
+      function applySurface(surfId) {
+        const s = SURFACES[surfId];
+        if (!s) return;
+        state.surfId = surfId;
+        if (surfId !== "custom") {
+          state.mus = s.mus;
+          state.muk = s.muk;
+        }
+      }
+
+      function setMode(newMode) {
+        if (newMode !== "challenge") exitMysteryIfNeeded();
+        state.mode = newMode;
+
+        tabFree.classList.toggle("active", newMode === "free");
+        tabChallenge.classList.toggle("active", newMode === "challenge");
+        tabHistory.classList.toggle("active", newMode === "history");
+
+        historyPanel.classList.toggle("visible", newMode === "history");
+        challengePanel.classList.toggle("visible", newMode === "challenge");
+
+        if (newMode === "challenge") {
+          generateChallenge();
+        } else {
+          syncControlsUI();
+          updateTelemetryUI();
+        }
+      }
+
+      function syncControlsUI() {
+        sliderAngle.value = state.angleDeg;
+        sliderMass.value = state.mass;
+        sliderLength.value = state.rampLength;
+        sliderMus.value = state.mus;
+        sliderMuk.value = state.muk;
+        sliderFext.value = state.fExt;
+
+        valAngle.textContent = `${state.angleDeg.toFixed(1)}°`;
+        valMass.textContent = `${state.mass.toFixed(1)} kg`;
+        valLength.textContent = `${state.rampLength} m`;
+        valMus.textContent = state.hideFriction ? "???" : state.mus.toFixed(2);
+        valMuk.textContent = state.hideFriction ? "???" : state.muk.toFixed(2);
+        valFext.textContent = `${state.fExt > 0 ? "+" : ""}${state.fExt} N`;
+
+        surfBtns.forEach((b) => b.classList.toggle("active", b.dataset.surf === state.surfId));
+        gBtns.forEach((b) => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.g) - state.g) < 0.02));
+        posBtns.forEach((b) => b.classList.toggle("active", b.dataset.pos === state.startPos));
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => setMode("free"));
+      tabChallenge.addEventListener("click", () => setMode("challenge"));
+      tabHistory.addEventListener("click", () => setMode("history"));
+      btnCloseHistory.addEventListener("click", () => setMode("free"));
+      btnNewChallenge.addEventListener("click", generateChallenge);
+
+      btnJumpEquations.addEventListener("click", () => {
+        equationsDetails.open = true;
+        equationsDetails.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      scientistTabs.forEach((t) => t.addEventListener("click", () => renderScientist(t.dataset.scientist)));
+
+      sliderAngle.addEventListener("input", () => {
+        state.angleDeg = parseFloat(sliderAngle.value);
+        syncControlsUI();
+        if (!state.isRunning) {
+          updateStatus();
+          updateTelemetryUI();
+          drawSim();
+          drawChart();
+        }
+      });
+
+      sliderMass.addEventListener("input", () => {
+        state.mass = parseFloat(sliderMass.value);
+        syncControlsUI();
+        if (!state.isRunning) {
+          updateTelemetryUI();
+          drawSim();
+          drawChart();
+        }
+      });
+
+      sliderLength.addEventListener("input", () => {
+        state.rampLength = parseInt(sliderLength.value, 10);
+        syncControlsUI();
+        resetSimulation();
+      });
+
+      surfBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applySurface(btn.dataset.surf);
+          syncControlsUI();
+          if (!state.isRunning) {
+            updateStatus();
+            updateTelemetryUI();
+            drawSim();
+            drawChart();
+          }
+        });
+      });
+
+      sliderMus.addEventListener("input", () => {
+        state.surfId = "custom";
+        state.mus = parseFloat(sliderMus.value);
+        if (state.muk > state.mus) state.muk = state.mus;
+        syncControlsUI();
+        if (!state.isRunning) {
+          updateStatus();
+          updateTelemetryUI();
+          drawSim();
+          drawChart();
+        }
+      });
+
+      sliderMuk.addEventListener("input", () => {
+        state.surfId = "custom";
+        state.muk = Math.min(parseFloat(sliderMuk.value), state.mus);
+        syncControlsUI();
+        if (!state.isRunning) {
+          updateStatus();
+          updateTelemetryUI();
+          drawSim();
+          drawChart();
+        }
+      });
+
+      sliderFext.addEventListener("input", () => {
+        state.fExt = parseInt(sliderFext.value, 10);
+        syncControlsUI();
+        if (!state.isRunning) {
+          updateStatus();
+          updateTelemetryUI();
+          drawSim();
+          drawChart();
+        }
+      });
+
+      btnFextZero.addEventListener("click", () => {
+        state.fExt = 0;
+        syncControlsUI();
+        if (!state.isRunning) {
+          updateStatus();
+          updateTelemetryUI();
+          drawSim();
+          drawChart();
+        }
+      });
+
+      gBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.g = parseFloat(btn.dataset.g);
+          syncControlsUI();
+          if (!state.isRunning) {
+            updateTelemetryUI();
+            drawSim();
+            drawChart();
+          }
+        });
+      });
+
+      posBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.startPos = btn.dataset.pos;
+          syncControlsUI();
+          resetSimulation();
+        });
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.timeScale = parseFloat(btn.dataset.speed);
+          speedBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      chkP.addEventListener("change", () => { state.showP = chkP.checked; drawSim(); });
+      chkComp.addEventListener("change", () => { state.showComp = chkComp.checked; drawSim(); });
+      chkN.addEventListener("change", () => { state.showN = chkN.checked; drawSim(); });
+      chkF.addEventListener("change", () => { state.showF = chkF.checked; drawSim(); });
+      chkExt.addEventListener("change", () => { state.showExt = chkExt.checked; drawSim(); });
+      chkNet.addEventListener("change", () => { state.showNet = chkNet.checked; drawSim(); });
+
+      btnPlay.addEventListener("click", () => {
+        if (state.isRunning) pauseSimulation();
+        else startSimulation();
+      });
+
+      btnStep.addEventListener("click", () => {
+        pauseSimulation();
+        stepPhysics(0.05);
+        updateTelemetryUI();
+        drawSim();
+        drawChart();
+      });
+
+      btnReset.addEventListener("click", resetSimulation);
+      btnRecord.addEventListener("click", recordHistoryRow);
+
+      btnClearHistory.addEventListener("click", () => {
+        state.history = [];
+        renderHistoryTable();
+      });
+
+      chartBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.chartMode = btn.dataset.chart;
+          chartBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          drawChart();
+        });
+      });
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        renderScientist("galileo");
+        syncControlsUI();
+        resetSimulation();
+        resizeCanvases();
+      });
+    })();
+  </script>
+</body>
+</html>

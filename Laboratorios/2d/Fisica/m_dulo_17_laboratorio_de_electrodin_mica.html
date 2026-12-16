@@ -1,0 +1,2548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 17 · Laboratorio de Electrodinámica (Cargas en Movimiento y Circuitos)</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta institucional limpia)
+       ========================================================= */
+    :root {
+      --navy-dark: #0f172a;
+      --navy: #1d4ed8;
+      --primary: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --bg-subtle: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+
+      /* Acentos semánticos */
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --blue: #2563eb;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO COMPACTO
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), #1e3a8a, var(--navy));
+      color: #ffffff;
+      padding: 0.8rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.1); }
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Pestañas tipo píldora de las 4 estaciones */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.36);
+      padding: 5px;
+      border-radius: 999px;
+    }
+
+    .station-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.81rem;
+      font-weight: 600;
+      padding: 0.48rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .station-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .station-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL DE DOS COLUMNAS RESPONSIVAS
+       ========================================================= */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 365px;
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       COLUMNA IZQUIERDA: CANVAS HiDPI + BARRA ACCIONES + TELEMETRÍA
+       ========================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    .canvas-card { overflow: hidden; }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.64rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 455px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      padding: 0.62rem 1rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    /* Tarjetas de Telemetría en Vivo */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .tel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.72rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .tel-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tel-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tel-unit {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    /* =========================================================
+       COLUMNA DERECHA: MODO RETO Y CONTROLES
+       ========================================================= */
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .controls-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.48rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.78rem;
+    }
+
+    .station-controls.visible { display: flex; }
+
+    .mini-title {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.28rem;
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.36rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.34rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.42rem 0.36rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text);
+      gap: 0.4rem;
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .control-value.red { background: var(--red-soft); color: var(--red); }
+    .control-value.green { background: var(--green-soft); color: var(--green); }
+    .control-value.amber { background: var(--amber-soft); color: #b45309; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    select.ctrl-select,
+    input.ctrl-input {
+      width: 100%;
+      padding: 0.44rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    select.ctrl-select:focus,
+    input.ctrl-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .sub-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.74rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.52rem;
+    }
+
+    .cost-highlight {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 0.42rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    .switch-pill {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 0.35rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .switch-pill.on { background: var(--green-soft); color: #065f46; border-color: #a7f3d0; }
+    .switch-pill.off { background: var(--red-soft); color: #991b1b; border-color: #fecaca; }
+
+    /* Botones generales */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    /* Panel Modo Reto */
+    .challenge-card {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      padding: 0.92rem;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .challenge-card.visible { display: flex; }
+
+    .ch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px solid var(--primary-border);
+    }
+
+    .ch-prompt { font-size: 0.83rem; color: var(--text); font-weight: 500; }
+
+    .ch-feedback {
+      font-size: 0.79rem;
+      padding: 0.52rem 0.68rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+
+    .ch-feedback.hit { background: var(--green-soft); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--amber-soft); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0 0.5rem;
+      gap: 0.25rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.76rem 1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .bottom-tab:hover { color: var(--navy); }
+    .bottom-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .tab-pane { display: none; padding: 1rem; }
+    .tab-pane.visible { display: block; }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 245px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* Padres de la Electrodinámica */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .scientist-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .scientist-era {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .scientist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .scientist-desc { font-size: 0.8rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    .scientist-quote {
+      font-style: italic;
+      font-size: 0.77rem;
+      color: var(--navy);
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+      padding: 0.35rem 0.55rem;
+      border-radius: 0 5px 5px 0;
+      margin-top: 0.4rem;
+    }
+
+    /* Ecuaciones */
+    .equations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .eq-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.76rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.35rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.01rem;
+      color: var(--navy);
+      margin: 0.2rem 0;
+    }
+
+    .eq-note { font-size: 0.75rem; color: var(--muted); margin-top: 0.28rem; }
+
+    /* Registro */
+    .log-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.54rem 0.72rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.52rem 0.72rem;
+      border-bottom: 1px solid var(--bg-subtle);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.2rem; }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .station-nav { grid-template-columns: repeat(2, 1fr); border-radius: 12px; }
+      .station-btn { border-radius: 8px; }
+      .canvas-wrapper { height: 365px; }
+    }
+
+    @media (max-width: 480px) {
+      .station-nav { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2 12 6 12 8 7 11 17 14 7 16 12 22 12" />
+              <circle cx="4" cy="12" r="1.5" fill="#93c5fd" />
+              <circle cx="20" cy="12" r="1.5" fill="#93c5fd" />
+            </svg>
+          </div>
+          <div>
+            <h1>Módulo 17 · Electrodinámica</h1>
+            <p>Cargas en Movimiento, Circuitos CC, Kirchhoff y Circuitos RC</p>
+          </div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo de uso">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto (<span id="hdr-score">0/0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Selector de 4 Estaciones en pestañas tipo píldora -->
+      <nav class="station-nav" role="tablist" aria-label="Estaciones experimentales">
+        <button class="station-btn active" data-station="ohm" role="tab" aria-selected="true">1. Ley de Ohm y Joule</button>
+        <button class="station-btn" data-station="dc" role="tab" aria-selected="false">2. Circuitos CC</button>
+        <button class="station-btn" data-station="kirchhoff" role="tab" aria-selected="false">3. Leyes de Kirchhoff</button>
+        <button class="station-btn" data-station="rc" role="tab" aria-selected="false">4. Circuitos RC</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- WORKSPACE PRINCIPAL -->
+    <main class="workspace">
+      <!-- COLUMNA IZQUIERDA: CANVAS HiDPI + ACCIONES + TELEMETRÍA -->
+      <section class="stage-column">
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span id="stage-title">Estación 1 · Corriente Eléctrica, Ley de Ohm y Efecto Joule</span>
+              <span id="stage-hint" class="hint-badge">Observa los iones vibrando con T y el halo térmico de potencia P</span>
+            </div>
+          </div>
+
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Lienzo interactivo del laboratorio de electrodinámica"></canvas>
+          </div>
+
+          <!-- Barra de reproducción y acciones -->
+          <div class="action-bar">
+            <div class="action-group">
+              <button id="btn-play" class="btn btn-primary">Pausar</button>
+              <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+              <div id="rc-speed-wrap" style="display:none;gap:0.3rem;align-items:center;">
+                <button class="seg-btn" data-rcspd="0.5">0.5x</button>
+                <button class="seg-btn active" data-rcspd="1">1x</button>
+                <button class="seg-btn" data-rcspd="2">2x</button>
+              </div>
+            </div>
+            <div class="action-group">
+              <button id="btn-quick-log" class="btn btn-outline">+ Registrar Ensayo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjetas de Telemetría en Vivo -->
+        <div id="telemetry-grid" class="telemetry-grid" aria-label="Telemetría en vivo"></div>
+      </section>
+
+      <!-- COLUMNA DERECHA: MODO RETO Y CONTROLES -->
+      <aside class="controls-column">
+        <!-- Panel de Modo Reto -->
+        <section id="challenge-card" class="card challenge-card" aria-live="polite">
+          <div class="ch-header">
+            <span class="status-pill" id="ch-badge">Reto</span>
+            <span class="status-pill">Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-attempts">0</strong></span>
+          </div>
+          <div class="btn-grid-3">
+            <button class="seg-btn active" data-chtype="1">1. Ley Ohm</button>
+            <button class="seg-btn" data-chtype="2">2. Kirchhoff</button>
+            <button class="seg-btn" data-chtype="3">3. RC (τ)</button>
+          </div>
+          <p id="ch-prompt" class="ch-prompt"></p>
+          <div id="ch-input-wrap"></div>
+          <div class="btn-grid-2">
+            <button id="btn-ch-verify" class="btn btn-primary">Verificar Respuesta</button>
+            <button id="btn-ch-new" class="btn btn-outline">Nuevo Reto</button>
+          </div>
+          <div id="ch-feedback" class="ch-feedback">Ajusta los parámetros y pulsa "Verificar Respuesta".</div>
+        </section>
+
+        <!-- Tarjeta de Controles -->
+        <section class="card controls-card" aria-label="Controles de parámetros">
+          <h2 id="controls-heading">Controles · Ley de Ohm y Joule</h2>
+
+          <!-- ESTACIÓN 1: CORRIENTE, OHM Y JOULE -->
+          <div id="ctrl-ohm" class="station-controls visible">
+            <div class="control-group">
+              <label for="o-mat" class="control-label-row">Material del conductor</label>
+              <select id="o-mat" class="ctrl-select">
+                <option value="copper">Cobre (ρ₀=1.68×10⁻⁸ Ω·m)</option>
+                <option value="aluminum">Aluminio (ρ₀=2.82×10⁻⁸ Ω·m)</option>
+                <option value="iron">Hierro (ρ₀=9.71×10⁻⁸ Ω·m)</option>
+                <option value="tungsten">Tungsteno (ρ₀=5.60×10⁻⁸ Ω·m)</option>
+                <option value="nichrome" selected>Nicrom (ρ₀=1.10×10⁻⁶ Ω·m)</option>
+                <option value="carbon">Carbono (ρ₀=3.50×10⁻⁵ Ω·m, α&lt;0)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="o-V">Voltaje fuente (V)</label><span id="o-V-val" class="control-value red">12.0 V</span></div>
+              <input id="o-V" type="range" min="0" max="24" step="0.5" value="12" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="o-L">Longitud (L)</label><span id="o-L-val" class="control-value">4.0 m</span></div>
+              <input id="o-L" type="range" min="0.5" max="20" step="0.5" value="4" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="o-A">Área transversal (A)</label><span id="o-A-val" class="control-value">0.50 mm²</span></div>
+              <input id="o-A" type="range" min="0.1" max="5.0" step="0.1" value="0.5" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="o-T">Temperatura (T)</label><span id="o-T-val" class="control-value amber">20 °C</span></div>
+              <input id="o-T" type="range" min="-50" max="400" step="5" value="20" />
+            </div>
+
+            <div>
+              <div class="mini-title">Sentido Visual de la Corriente</div>
+              <div class="btn-grid-2">
+                <button class="seg-btn active" data-flow="electrons">Electrones (− → +)</button>
+                <button class="seg-btn" data-flow="conventional">Convencional (+ → −)</button>
+              </div>
+            </div>
+
+            <!-- Sub-panel Consumo Energético (Efecto Joule) -->
+            <div class="sub-box">
+              <div class="mini-title" style="margin-bottom:0;">Consumo Energético (Efecto Joule)</div>
+              <div class="control-group">
+                <div class="control-label-row"><label for="o-hrs">Horas de uso / día</label><span id="o-hrs-val" class="control-value">6 h/día</span></div>
+                <input id="o-hrs" type="range" min="1" max="24" step="1" value="6" />
+              </div>
+              <div class="control-group">
+                <label for="o-rate" class="control-label-row">Tarifa eléctrica (COP/kWh)</label>
+                <input id="o-rate" class="ctrl-input" type="number" min="100" max="5000" step="10" value="850" />
+              </div>
+              <div class="cost-highlight">
+                <span id="o-kwh-out">0.00 kWh/mes</span>
+                <span id="o-cop-out">$0 COP/mes</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 2: CIRCUITOS CC -->
+          <div id="ctrl-dc" class="station-controls">
+            <div>
+              <div class="mini-title">Topología del Circuito</div>
+              <div class="btn-grid-3">
+                <button class="seg-btn active" data-topo="series">Serie</button>
+                <button class="seg-btn" data-topo="parallel">Paralelo</button>
+                <button class="seg-btn" data-topo="mixed">Mixto</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="d-V">Voltaje de fuente (V)</label><span id="d-V-val" class="control-value red">12.0 V</span></div>
+              <input id="d-V" type="range" min="1" max="24" step="0.5" value="12" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="d-R1">Resistencia R₁</label><span id="d-R1-val" class="control-value">20 Ω</span></div>
+              <input id="d-R1" type="range" min="5" max="200" step="5" value="20" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="d-R2">Resistencia R₂</label><span id="d-R2-val" class="control-value">30 Ω</span></div>
+              <input id="d-R2" type="range" min="5" max="200" step="5" value="30" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="d-R3">Resistencia R₃</label><span id="d-R3-val" class="control-value">60 Ω</span></div>
+              <input id="d-R3" type="range" min="5" max="200" step="5" value="60" />
+            </div>
+
+            <div>
+              <div class="mini-title">Interruptores (o haz clic en el circuito)</div>
+              <div class="btn-grid-3">
+                <button id="sw-1" class="switch-pill on">S₁: ON</button>
+                <button id="sw-2" class="switch-pill on">S₂: ON</button>
+                <button id="sw-3" class="switch-pill on">S₃: ON</button>
+              </div>
+            </div>
+
+            <!-- Tarjeta Multímetro Inspector -->
+            <div class="sub-box">
+              <div class="mini-title" style="margin-bottom:0;">Multímetro (Componente Inspeccionado)</div>
+              <div id="dc-inspector" style="font-size:0.8rem;color:var(--text-sec);">
+                Pasa el ratón o haz clic sobre R₁, R₂, R₃ o la Fuente en el canvas.
+              </div>
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 3: LEYES DE KIRCHHOFF -->
+          <div id="ctrl-kirchhoff" class="station-controls">
+            <div>
+              <div class="mini-title">Presets Rápidos</div>
+              <div class="btn-grid-3">
+                <button class="seg-btn active" data-kpre="sym">Simétricas</button>
+                <button class="seg-btn" data-kpre="rev">Inversión I</button>
+                <button class="seg-btn" data-kpre="dead">Batería 0V</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="mini-title">Resaltado Pedagógico</div>
+              <div class="btn-grid-2">
+                <button class="seg-btn active" data-khl="all">Mostrar Todo</button>
+                <button class="seg-btn" data-khl="nodeA">Nodo A (ΣI = 0)</button>
+                <button class="seg-btn" data-khl="loop1">Malla 1 (ΣΔV = 0)</button>
+                <button class="seg-btn" data-khl="loop2">Malla 2 (ΣΔV = 0)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="k-e1">Fuente izquierda (ε₁)</label><span id="k-e1-val" class="control-value red">12.0 V</span></div>
+              <input id="k-e1" type="range" min="0" max="24" step="1" value="12" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="k-e2">Fuente derecha (ε₂)</label><span id="k-e2-val" class="control-value red">12.0 V</span></div>
+              <input id="k-e2" type="range" min="0" max="24" step="1" value="12" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="k-R1">Resistencia R₁ (izq.)</label><span id="k-R1-val" class="control-value">10 Ω</span></div>
+              <input id="k-R1" type="range" min="5" max="100" step="5" value="10" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="k-R2">Resistencia R₂ (central)</label><span id="k-R2-val" class="control-value">20 Ω</span></div>
+              <input id="k-R2" type="range" min="5" max="100" step="5" value="20" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="k-R3">Resistencia R₃ (der.)</label><span id="k-R3-val" class="control-value">10 Ω</span></div>
+              <input id="k-R3" type="range" min="5" max="100" step="5" value="10" />
+            </div>
+          </div>
+
+          <!-- ESTACIÓN 4: CIRCUITOS RC -->
+          <div id="ctrl-rc" class="station-controls">
+            <div>
+              <div class="mini-title">Conmutador de 3 Posiciones</div>
+              <div class="btn-grid-3">
+                <button class="seg-btn active" data-rcpos="charge">Cargar (A)</button>
+                <button class="seg-btn" data-rcpos="open">Abierto</button>
+                <button class="seg-btn" data-rcpos="discharge">Descargar (B)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="rc-eps">Fuente (ε)</label><span id="rc-eps-val" class="control-value red">12.0 V</span></div>
+              <input id="rc-eps" type="range" min="1" max="24" step="1" value="12" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="rc-R">Resistencia (R)</label><span id="rc-R-val" class="control-value">20 kΩ</span></div>
+              <input id="rc-R" type="range" min="1" max="100" step="1" value="20" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row"><label for="rc-C">Capacitancia (C)</label><span id="rc-C-val" class="control-value green">100 µF</span></div>
+              <input id="rc-C" type="range" min="10" max="500" step="10" value="100" />
+            </div>
+
+            <div class="sub-box">
+              <div class="control-label-row">
+                <span>Constante de tiempo τ = R·C</span>
+                <span id="rc-tau-val" class="control-value green">2.00 s</span>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-sec);">
+                1τ = 63.2% · 3τ = 95.0% · 5τ = 99.3%
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- PANEL INFERIOR CON 4 PESTAÑAS -->
+    <section class="card bottom-card">
+      <div class="bottom-tabs" role="tablist">
+        <button class="bottom-tab active" data-btab="graph" role="tab" aria-selected="true">Gráfica y Análisis</button>
+        <button class="bottom-tab" data-btab="history" role="tab" aria-selected="false">Padres de la Electrodinámica</button>
+        <button class="bottom-tab" data-btab="equations" role="tab" aria-selected="false">Ecuaciones y Modelos</button>
+        <button class="bottom-tab" data-btab="log" role="tab" aria-selected="false">Registro de Ensayos</button>
+      </div>
+
+      <!-- Pestaña 1: Gráfica y Análisis -->
+      <div id="pane-graph" class="tab-pane visible">
+        <div class="chart-toolbar">
+          <span id="chart-title" style="font-size:0.84rem;font-weight:700;color:var(--navy);">Curva Característica I vs. V (Pendiente = 1/R) y Resistividad ρ(T)</span>
+          <span class="hint-badge">Actualización en vivo</span>
+        </div>
+        <div id="chart-canvas-wrapper" class="chart-wrapper">
+          <canvas id="chart-canvas" aria-label="Gráfica analítica contextual"></canvas>
+        </div>
+      </div>
+
+      <!-- Pestaña 2: Padres de la Electrodinámica -->
+      <div id="pane-history" class="tab-pane">
+        <div class="history-grid">
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1800 · Pila Eléctrica</div>
+              <h4 class="scientist-name">Alessandro Volta</h4>
+              <p class="scientist-desc">Construyó la primera pila voltaica capaz de suministrar corriente eléctrica continua y estable, abriendo la era de los circuitos eléctricos.</p>
+              <div class="scientist-quote">«Un flujo continuo de fluido eléctrico nace del contacto entre metales distintos.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="volta">Probar Experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1820 · Electrodinámica y Corriente</div>
+              <h4 class="scientist-name">André-Marie Ampère</h4>
+              <p class="scientist-desc">Acuñó el término electrodinámica, distinguió rigurosamente entre voltaje y corriente eléctrica, y en su honor la unidad de corriente es el Amperio (A).</p>
+              <div class="scientist-quote">«La acción mutua de dos corrientes eléctricas revela la naturaleza dinámica de la carga.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="ampere">Probar Experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1827 · Ley de Ohm</div>
+              <h4 class="scientist-name">Georg Simon Ohm</h4>
+              <p class="scientist-desc">Demostró experimentalmente que la corriente en un conductor metálico es directamente proporcional al voltaje e inversamente proporcional a su resistencia (V = I·R).</p>
+              <div class="scientist-quote">«La magnitud de la corriente es igual a la fuerza electromotriz dividida por la resistencia total.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="ohm">Probar Experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1840 · Efecto Joule</div>
+              <h4 class="scientist-name">James Prescott Joule</h4>
+              <p class="scientist-desc">Estableció que el calor generado por una corriente al atravesar una resistencia es proporcional al cuadrado de la corriente y al tiempo (P = I²R).</p>
+              <div class="scientist-quote">«El calor desarrollado en un conductor es proporcional al cuadrado de la intensidad.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="joule">Probar Experimento</button>
+          </article>
+
+          <article class="scientist-card">
+            <div>
+              <div class="scientist-era">1845 · Reglas de Nodos y Mallas</div>
+              <h4 class="scientist-name">Gustav Kirchhoff</h4>
+              <p class="scientist-desc">Siendo estudiante universitario, formuló las dos leyes fundamentales que permiten resolver cualquier red eléctrica compleja a partir de la conservación de la carga y la energía.</p>
+              <div class="scientist-quote">«En todo nodo la suma de corrientes es nula; en toda malla la suma de voltajes es nula.»</div>
+            </div>
+            <button class="btn btn-outline" data-hist="kirchhoff">Probar Experimento</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- Pestaña 3: Ecuaciones y Modelos -->
+      <div id="pane-equations" class="tab-pane">
+        <div class="equations-grid">
+          <div class="eq-box">
+            <h4>Corriente, Densidad y Ley de Ohm</h4>
+            <p class="eq-formula">I = ΔQ / Δt &nbsp;|&nbsp; J = I / A</p>
+            <p class="eq-formula">ρ(T) = ρ₀ · [1 + α·(T − 20°C)]</p>
+            <p class="eq-formula">R = ρ(T) · L / A &nbsp;|&nbsp; V = I · R</p>
+            <p class="eq-note">J en A/mm² indica cuán concentrada fluye la corriente por el conductor.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Potencia y Consumo (Joule)</h4>
+            <p class="eq-formula">P = V · I = I² · R = V² / R</p>
+            <p class="eq-formula">E(kWh) = (P_W / 1000) · t_horas</p>
+            <p class="eq-note">El Efecto Joule convierte energía eléctrica en energía térmica.</p>
+          </div>
+          <div class="eq-box">
+            <h4>Circuitos CC y Kirchhoff</h4>
+            <p class="eq-formula">Serie: R_eq = R₁ + R₂ + R₃</p>
+            <p class="eq-formula">Paralelo: 1/R_eq = 1/R₁ + 1/R₂ + 1/R₃</p>
+            <p class="eq-formula">Nodo: ΣI_ent = ΣI_sal &nbsp;|&nbsp; Malla: ΣΔV = 0</p>
+            <p class="eq-note">Conservación de carga (nodos) y conservación de energía (mallas).</p>
+          </div>
+          <div class="eq-box">
+            <h4>Circuitos RC (Transitorios)</h4>
+            <p class="eq-formula">τ = R · C &nbsp;(segundos)</p>
+            <p class="eq-formula">Carga: V_c(t) = ε·(1 − e^(−t/τ))</p>
+            <p class="eq-formula">Descarga: V_c(t) = V₀·e^(−t/τ) &nbsp;|&nbsp; U = ½CV_c²</p>
+            <p class="eq-note">Tras 5τ el capacitor alcanza el 99.3% de su carga final.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestaña 4: Registro de Ensayos -->
+      <div id="pane-log" class="tab-pane">
+        <div class="log-toolbar">
+          <span style="font-size:0.84rem;font-weight:700;color:var(--navy);">Historial comparativo de ensayos</span>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button id="btn-log-add" class="btn btn-primary" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Registrar Ensayo Actual</button>
+            <button id="btn-log-csv" class="btn btn-outline" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Exportar CSV</button>
+            <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.38rem 0.72rem;font-size:0.78rem;">Limpiar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Estación</th>
+                <th>Parámetros Clave</th>
+                <th>Corriente / Voltaje</th>
+                <th>Resultado Principal</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody">
+              <tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar Ensayo Actual" para guardar datos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         CATÁLOGO DE MATERIALES CONDUCTORES
+         ========================================================= */
+      const MATERIALS = {
+        copper:   { name: "Cobre",     rho0: 1.68e-8, alpha: 0.0039, color: "#d97706" },
+        aluminum: { name: "Aluminio",  rho0: 2.82e-8, alpha: 0.0039, color: "#94a3b8" },
+        iron:     { name: "Hierro",    rho0: 9.71e-8, alpha: 0.0050, color: "#64748b" },
+        tungsten: { name: "Tungsteno", rho0: 5.60e-8, alpha: 0.0045, color: "#475569" },
+        nichrome: { name: "Nicrom",    rho0: 1.10e-6, alpha: 0.0004, color: "#64748b" },
+        carbon:   { name: "Carbono",   rho0: 3.50e-5, alpha: -0.0005, color: "#1e293b" }
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      const state = {
+        mode: "free",        // "free" | "challenge"
+        station: "ohm",      // "ohm" | "dc" | "kirchhoff" | "rc"
+        paused: false,
+        time: 0,
+
+        // Estación 1: Ley de Ohm y Joule
+        s1: {
+          mat: "nichrome",
+          V: 12.0,
+          L: 4.0,            // m
+          A: 0.50,           // mm²
+          T: 20,             // °C
+          flow: "electrons", // "electrons" | "conventional"
+          hrsDay: 6,
+          rateCOP: 850,
+          particles: []
+        },
+
+        // Estación 2: Circuitos CC
+        s2: {
+          topo: "series",    // "series" | "parallel" | "mixed"
+          V: 12.0,
+          R1: 20, R2: 30, R3: 60,
+          sw1: true, sw2: true, sw3: true,
+          inspected: "source",
+          hitBoxes: [],      // { id, type, x, y, w, h }
+          phase: 0
+        },
+
+        // Estación 3: Leyes de Kirchhoff
+        s3: {
+          e1: 12, e2: 12,
+          R1: 10, R2: 20, R3: 10,
+          highlight: "all",  // "all" | "nodeA" | "loop1" | "loop2"
+          phase: 0
+        },
+
+        // Estación 4: Circuitos RC
+        s4: {
+          pos: "charge",     // "charge" | "open" | "discharge"
+          eps: 12.0,
+          Rk: 20,            // kΩ
+          Cu: 100,           // µF
+          speed: 1.0,
+          t: 0,
+          Vc: 0,
+          history: [],       // { t, Vc, Vr, I }
+          phase: 0
+        },
+
+        // Registro de ensayos
+        logs: [],
+
+        // Modo Reto
+        chType: 1,
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      function initS1Particles() {
+        state.s1.particles = [];
+        for (let i = 0; i < 42; i++) {
+          state.s1.particles.push({
+            u: Math.random(),
+            lane: 0.14 + Math.random() * 0.72,
+            jitter: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const hdrScore = document.getElementById("hdr-score");
+      const stationBtns = document.querySelectorAll(".station-btn");
+
+      const stageTitle = document.getElementById("stage-title");
+      const stageHint = document.getElementById("stage-hint");
+      const controlsHeading = document.getElementById("controls-heading");
+      const telemetryGrid = document.getElementById("telemetry-grid");
+      const chartTitle = document.getElementById("chart-title");
+
+      const btnPlay = document.getElementById("btn-play");
+      const btnReset = document.getElementById("btn-reset");
+      const rcSpeedWrap = document.getElementById("rc-speed-wrap");
+      const rcSpeedBtns = document.querySelectorAll("[data-rcspd]");
+      const btnQuickLog = document.getElementById("btn-quick-log");
+
+      const ctrlOhm = document.getElementById("ctrl-ohm");
+      const ctrlDc = document.getElementById("ctrl-dc");
+      const ctrlKirchhoff = document.getElementById("ctrl-kirchhoff");
+      const ctrlRc = document.getElementById("ctrl-rc");
+
+      // Reto
+      const challengeCard = document.getElementById("challenge-card");
+      const chBadge = document.getElementById("ch-badge");
+      const chHits = document.getElementById("ch-hits");
+      const chAttempts = document.getElementById("ch-attempts");
+      const chTypeBtns = document.querySelectorAll("[data-chtype]");
+      const chPrompt = document.getElementById("ch-prompt");
+      const chInputWrap = document.getElementById("ch-input-wrap");
+      const chFeedback = document.getElementById("ch-feedback");
+      const btnChVerify = document.getElementById("btn-ch-verify");
+      const btnChNew = document.getElementById("btn-ch-new");
+
+      // Estación 1
+      const oMat = document.getElementById("o-mat");
+      const oV = document.getElementById("o-V"); const oVVal = document.getElementById("o-V-val");
+      const oL = document.getElementById("o-L"); const oLVal = document.getElementById("o-L-val");
+      const oA = document.getElementById("o-A"); const oAVal = document.getElementById("o-A-val");
+      const oT = document.getElementById("o-T"); const oTVal = document.getElementById("o-T-val");
+      const flowBtns = document.querySelectorAll("[data-flow]");
+      const oHrs = document.getElementById("o-hrs"); const oHrsVal = document.getElementById("o-hrs-val");
+      const oRate = document.getElementById("o-rate");
+      const oKwhOut = document.getElementById("o-kwh-out");
+      const oCopOut = document.getElementById("o-cop-out");
+
+      // Estación 2
+      const topoBtns = document.querySelectorAll("[data-topo]");
+      const dV = document.getElementById("d-V"); const dVVal = document.getElementById("d-V-val");
+      const dR1 = document.getElementById("d-R1"); const dR1Val = document.getElementById("d-R1-val");
+      const dR2 = document.getElementById("d-R2"); const dR2Val = document.getElementById("d-R2-val");
+      const dR3 = document.getElementById("d-R3"); const dR3Val = document.getElementById("d-R3-val");
+      const sw1Btn = document.getElementById("sw-1");
+      const sw2Btn = document.getElementById("sw-2");
+      const sw3Btn = document.getElementById("sw-3");
+      const dcInspector = document.getElementById("dc-inspector");
+
+      // Estación 3
+      const kPreBtns = document.querySelectorAll("[data-kpre]");
+      const kHlBtns = document.querySelectorAll("[data-khl]");
+      const kE1 = document.getElementById("k-e1"); const kE1Val = document.getElementById("k-e1-val");
+      const kE2 = document.getElementById("k-e2"); const kE2Val = document.getElementById("k-e2-val");
+      const kR1 = document.getElementById("k-R1"); const kR1Val = document.getElementById("k-R1-val");
+      const kR2 = document.getElementById("k-R2"); const kR2Val = document.getElementById("k-R2-val");
+      const kR3 = document.getElementById("k-R3"); const kR3Val = document.getElementById("k-R3-val");
+
+      // Estación 4
+      const rcPosBtns = document.querySelectorAll("[data-rcpos]");
+      const rcEps = document.getElementById("rc-eps"); const rcEpsVal = document.getElementById("rc-eps-val");
+      const rcR = document.getElementById("rc-R"); const rcRVal = document.getElementById("rc-R-val");
+      const rcC = document.getElementById("rc-C"); const rcCVal = document.getElementById("rc-C-val");
+      const rcTauVal = document.getElementById("rc-tau-val");
+
+      // Panel inferior
+      const bottomTabs = document.querySelectorAll(".bottom-tab");
+      const logTbody = document.getElementById("log-tbody");
+      const btnLogAdd = document.getElementById("btn-log-add");
+      const btnLogCsv = document.getElementById("btn-log-csv");
+      const btnLogClear = document.getElementById("btn-log-clear");
+
+      /* =========================================================
+         CÁLCULOS FÍSICOS EXACTOS POR ESTACIÓN
+         ========================================================= */
+      function getOhmPhysics() {
+        const s = state.s1;
+        const mat = MATERIALS[s.mat];
+        const rhoT = Math.max(1e-10, mat.rho0 * (1 + mat.alpha * (s.T - 20)));
+        const R = (rhoT * s.L) / (s.A * 1e-6);
+        const I = s.V / R;
+        const J = I / s.A; // A/mm²
+        const P = s.V * I; // W
+        const kWhMonth = (P / 1000) * s.hrsDay * 30;
+        const costCOP = kWhMonth * Math.max(0, s.rateCOP);
+        return { mat, rhoT, R, I, J, P, kWhMonth, costCOP };
+      }
+
+      function getDCPhysics() {
+        const s = state.s2;
+        let Req = Infinity, Itot = 0;
+        let I1 = 0, I2 = 0, I3 = 0;
+        let V1 = 0, V2 = 0, V3 = 0;
+
+        if (s.topo === "series") {
+          if (s.sw1 && s.sw2 && s.sw3) {
+            Req = s.R1 + s.R2 + s.R3;
+            Itot = s.V / Req;
+            I1 = I2 = I3 = Itot;
+            V1 = I1 * s.R1; V2 = I2 * s.R2; V3 = I3 * s.R3;
+          }
+        } else if (s.topo === "parallel") {
+          const g1 = s.sw1 ? 1 / s.R1 : 0;
+          const g2 = s.sw2 ? 1 / s.R2 : 0;
+          const g3 = s.sw3 ? 1 / s.R3 : 0;
+          const gTot = g1 + g2 + g3;
+          if (gTot > 0) {
+            Req = 1 / gTot;
+            Itot = s.V / Req;
+            I1 = s.sw1 ? s.V / s.R1 : 0;
+            I2 = s.sw2 ? s.V / s.R2 : 0;
+            I3 = s.sw3 ? s.V / s.R3 : 0;
+            V1 = s.sw1 ? s.V : 0;
+            V2 = s.sw2 ? s.V : 0;
+            V3 = s.sw3 ? s.V : 0;
+          }
+        } else {
+          // Mixto: R1 en serie con (R2 || R3)
+          if (s.sw1 && (s.sw2 || s.sw3)) {
+            const g23 = (s.sw2 ? 1 / s.R2 : 0) + (s.sw3 ? 1 / s.R3 : 0);
+            const R23 = 1 / g23;
+            Req = s.R1 + R23;
+            Itot = s.V / Req;
+            I1 = Itot;
+            V1 = I1 * s.R1;
+            const V23 = s.V - V1;
+            V2 = s.sw2 ? V23 : 0;
+            V3 = s.sw3 ? V23 : 0;
+            I2 = s.sw2 ? V23 / s.R2 : 0;
+            I3 = s.sw3 ? V23 / s.R3 : 0;
+          }
+        }
+
+        const P1 = V1 * I1, P2 = V2 * I2, P3 = V3 * I3;
+        const Ptot = s.V * Itot;
+        return { Req, Itot, I1, I2, I3, V1, V2, V3, P1, P2, P3, Ptot };
+      }
+
+      function getKirchhoffPhysics() {
+        // Nodo A (arriba central), Nodo B (abajo central = 0 V)
+        // Convención: I1 entra a A desde izq, I3 entra a A desde der, I2 baja de A a B por R2
+        // (VA - e1)/R1 + VA/R2 + (VA - e2)/R3 = 0
+        const { e1, e2, R1, R2, R3 } = state.s3;
+        const g1 = 1 / R1, g2 = 1 / R2, g3 = 1 / R3;
+        const VA = (e1 * g1 + e2 * g3) / (g1 + g2 + g3);
+        const I1 = (e1 - VA) / R1;
+        const I3 = (e2 - VA) / R3;
+        const I2 = VA / R2; // = I1 + I3
+        return { VA, I1, I2, I3 };
+      }
+
+      function getRCPhysics() {
+        const s = state.s4;
+        const R = s.Rk * 1000;
+        const C = s.Cu * 1e-6;
+        const tau = R * C; // segundos
+        const Vsrc = s.pos === "charge" ? s.eps : 0;
+        const Vr = s.pos === "open" ? 0 : Vsrc - s.Vc;
+        const I_mA = (Vr / R) * 1000;
+        const Q_uC = s.Cu * s.Vc;
+        const U_mJ = 0.5 * C * s.Vc * s.Vc * 1000;
+        const pct = (s.Vc / Math.max(0.1, s.eps)) * 100;
+        return { R, C, tau, Vr, I_mA, Q_uC, U_mJ, pct };
+      }
+
+      /* =========================================================
+         ACTUALIZACIÓN POR FOTOGRAMA
+         ========================================================= */
+      function updatePhysics(dt) {
+        if (state.paused) return;
+        state.time += dt;
+
+        // Estación 1: partículas en el conductor
+        if (state.station === "ohm") {
+          const op = getOhmPhysics();
+          const dir = state.s1.flow === "electrons" ? 1 : -1;
+          const spd = Math.min(1.6, Math.log10(1 + op.J * 4) * 0.65);
+          for (const p of state.s1.particles) {
+            p.u += dir * spd * dt;
+            if (p.u > 1) p.u -= 1;
+            if (p.u < 0) p.u += 1;
+          }
+        } else if (state.station === "dc") {
+          state.s2.phase += dt;
+        } else if (state.station === "kirchhoff") {
+          state.s3.phase += dt;
+        } else {
+          // Estación 4: integración exponencial exacta incremental
+          const s = state.s4;
+          const dtEff = dt * s.speed;
+          const tau = (s.Rk * 1000) * (s.Cu * 1e-6);
+
+          if (s.pos === "charge") {
+            s.Vc = s.eps + (s.Vc - s.eps) * Math.exp(-dtEff / tau);
+            s.t += dtEff;
+          } else if (s.pos === "discharge") {
+            s.Vc = s.Vc * Math.exp(-dtEff / tau);
+            s.t += dtEff;
+          }
+
+          const rcp = getRCPhysics();
+          s.phase += dtEff * Math.min(4, Math.abs(rcp.I_mA) * 3.5);
+
+          if (s.history.length === 0 || s.t - s.history[s.history.length - 1].t >= 0.04) {
+            s.history.push({ t: s.t, Vc: s.Vc, Vr: rcp.Vr, I: rcp.I_mA });
+            if (s.history.length > 350) s.history.shift();
+          }
+        }
+      }
+
+      /* =========================================================
+         CANVAS HiDPI Y UTILIDADES
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        if (r2.width > 0 && r2.height > 0) {
+          chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+          chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+          chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function drawDotsAlongSegment(ctx, x1, y1, x2, y2, current, color, phaseBase) {
+        if (Math.abs(current) < 1e-4) return;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const count = Math.max(2, Math.floor(len / 34));
+        const speed = Math.min(2.6, Math.abs(current) * 1.4);
+        const dir = current > 0 ? 1 : -1;
+
+        ctx.save();
+        ctx.fillStyle = color;
+        for (let i = 0; i < count; i++) {
+          let u = (i / count + dir * phaseBase * speed * 0.25) % 1;
+          if (u < 0) u += 1;
+          const px = x1 + (x2 - x1) * u;
+          const py = y1 + (y2 - y1) * u;
+          ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawResistorBox(ctx, cx, cy, label, Rval, powerW, highlighted, horiz = true) {
+        const rw = horiz ? 56 : 26;
+        const rh = horiz ? 26 : 56;
+        ctx.save();
+
+        // Halo dorado proporcional a la potencia disipada (bombilla/resistor)
+        if (powerW > 0.05) {
+          const glowR = 26 + Math.min(48, Math.sqrt(powerW) * 14);
+          const gr = ctx.createRadialGradient(cx, cy, 4, cx, cy, glowR);
+          gr.addColorStop(0, "rgba(245, 158, 11, 0.72)");
+          gr.addColorStop(0.55, "rgba(251, 191, 36, 0.28)");
+          gr.addColorStop(1, "rgba(245, 158, 11, 0)");
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(cx, cy, glowR, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = highlighted ? "#eff6ff" : "#ffffff";
+        ctx.strokeStyle = highlighted ? "#2563eb" : "#334155";
+        ctx.lineWidth = highlighted ? 3 : 2.2;
+        ctx.beginPath(); ctx.roundRect(cx - rw / 2, cy - rh / 2, rw, rh, 6); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 10.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, cx, cy - 5);
+        ctx.font = "600 9.5px sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.fillText(`${Rval}Ω`, cx, cy + 7);
+        ctx.restore();
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 1: CORRIENTE, LEY DE OHM Y EFECTO JOULE
+         ========================================================= */
+      function drawOhmStation(w, h) {
+        const s = state.s1;
+        const op = getOhmPhysics();
+
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        const midY = h * 0.44;
+        const condW = Math.min(w * 0.62, 130 + (s.L / 20) * (w * 0.44));
+        const condH = 38 + (s.A / 5.0) * 84;
+        const cx = w * 0.50;
+        const leftX = cx - condW / 2;
+        const rightX = cx + condW / 2;
+        const botWireY = h - 72;
+
+        // 1. Halo térmico (Efecto Joule) proporcional a P
+        if (op.P > 0.2) {
+          const glowAlpha = Math.min(0.65, Math.log10(1 + op.P) * 0.24);
+          const gr = simCtx.createRadialGradient(cx, midY, condH * 0.3, cx, midY, condW * 0.58);
+          gr.addColorStop(0, `rgba(239, 68, 68, ${glowAlpha.toFixed(2)})`);
+          gr.addColorStop(0.55, `rgba(245, 158, 11, ${(glowAlpha * 0.5).toFixed(2)})`);
+          gr.addColorStop(1, "rgba(245, 158, 11, 0)");
+          simCtx.fillStyle = gr;
+          simCtx.fillRect(leftX - 50, midY - condH - 45, condW + 100, condH * 2 + 90);
+        }
+
+        // 2. Circuito externo: cables, fuente DC abajo, amperímetro y voltímetro
+        simCtx.save();
+        simCtx.strokeStyle = "#334155";
+        simCtx.lineWidth = 2.8;
+        simCtx.beginPath();
+        simCtx.moveTo(leftX, midY);
+        simCtx.lineTo(54, midY);
+        simCtx.lineTo(54, botWireY);
+        simCtx.lineTo(w - 54, botWireY);
+        simCtx.lineTo(w - 54, midY);
+        simCtx.lineTo(rightX, midY);
+        simCtx.stroke();
+
+        // Fuente DC centrada abajo
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(cx - 28, botWireY - 18, 56, 36);
+        simCtx.strokeStyle = "#ef4444"; simCtx.lineWidth = 4;
+        simCtx.beginPath(); simCtx.moveTo(cx + 12, botWireY - 18); simCtx.lineTo(cx + 12, botWireY + 18); simCtx.stroke();
+        simCtx.strokeStyle = "#2563eb"; simCtx.lineWidth = 4;
+        simCtx.beginPath(); simCtx.moveTo(cx - 12, botWireY - 10); simCtx.lineTo(cx - 12, botWireY + 10); simCtx.stroke();
+        simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 11.5px sans-serif"; simCtx.textAlign = "center";
+        simCtx.fillText(`Fuente: ${s.V.toFixed(1)} V`, cx, botWireY + 34);
+        simCtx.fillStyle = "#ef4444"; simCtx.fillText("+", cx + 22, botWireY - 14);
+        simCtx.fillStyle = "#2563eb"; simCtx.fillText("−", cx - 22, botWireY - 14);
+
+        // Amperímetro integrado en la rama derecha
+        const ampX = w - 54, ampY = (midY + botWireY) / 2;
+        simCtx.fillStyle = "#ffffff";
+        simCtx.strokeStyle = "#2563eb"; simCtx.lineWidth = 2.4;
+        simCtx.beginPath(); simCtx.arc(ampX, ampY, 24, 0, Math.PI * 2); simCtx.fill(); simCtx.stroke();
+        simCtx.fillStyle = "#1d4ed8"; simCtx.font = "bold 10px sans-serif";
+        simCtx.fillText("A", ampX, ampY - 7);
+        simCtx.font = "bold 9.5px sans-serif";
+        simCtx.fillText(op.I >= 10 ? `${op.I.toFixed(1)}A` : `${op.I.toFixed(2)}A`, ampX, ampY + 8);
+
+        // Voltímetro en paralelo sobre el conductor
+        const voltY = Math.max(32, midY - condH / 2 - 44);
+        simCtx.strokeStyle = "#94a3b8"; simCtx.lineWidth = 1.6;
+        simCtx.setLineDash([4, 3]);
+        simCtx.beginPath();
+        simCtx.moveTo(leftX + 12, midY - condH / 2); simCtx.lineTo(leftX + 12, voltY);
+        simCtx.lineTo(rightX - 12, voltY); simCtx.lineTo(rightX - 12, midY - condH / 2);
+        simCtx.stroke(); simCtx.setLineDash([]);
+
+        simCtx.fillStyle = "#ffffff"; simCtx.strokeStyle = "#ef4444"; simCtx.lineWidth = 2.2;
+        simCtx.beginPath(); simCtx.arc(cx, voltY, 22, 0, Math.PI * 2); simCtx.fill(); simCtx.stroke();
+        simCtx.fillStyle = "#ef4444"; simCtx.font = "bold 10px sans-serif";
+        simCtx.fillText("V", cx, voltY - 6);
+        simCtx.fillText(`${s.V.toFixed(1)}V`, cx, voltY + 8);
+
+        // 3. Conductor cilíndrico
+        simCtx.fillStyle = "rgba(241, 245, 249, 0.92)";
+        simCtx.strokeStyle = op.mat.color;
+        simCtx.lineWidth = 3.2;
+        simCtx.beginPath(); simCtx.roundRect(leftX, midY - condH / 2, condW, condH, 10); simCtx.fill(); simCtx.stroke();
+
+        // Red de iones positivos vibrando según T
+        const vibAmp = 0.8 + ((s.T + 50) / 450) * 5.2;
+        const cols = 7, rows = Math.max(2, Math.round(condH / 32));
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const ix = leftX + ((c + 0.5) * condW) / cols + Math.sin(state.time * 18 + c * 2 + r) * vibAmp;
+            const iy = midY - condH / 2 + ((r + 0.5) * condH) / rows + Math.cos(state.time * 16 + r * 3 + c) * vibAmp;
+            simCtx.beginPath(); simCtx.arc(ix, iy, 5.5, 0, Math.PI * 2);
+            simCtx.fillStyle = "rgba(239, 68, 68, 0.28)"; simCtx.fill();
+            simCtx.fillStyle = "#b91c1c"; simCtx.font = "bold 9px sans-serif";
+            simCtx.fillText("+", ix, iy + 3);
+          }
+        }
+
+        // Partículas de carga móviles (electrones azules o convencional rojo)
+        const isElec = s.flow === "electrons";
+        for (const p of s.particles) {
+          const px = leftX + 8 + p.u * (condW - 16);
+          const py = midY - condH / 2 + p.lane * condH + Math.sin(state.time * 9 + p.jitter) * 2.5;
+          simCtx.beginPath(); simCtx.arc(px, py, 3.8, 0, Math.PI * 2);
+          simCtx.fillStyle = isElec ? "#2563eb" : "#ef4444";
+          simCtx.fill();
+        }
+
+        // Etiqueta de material y sentido
+        simCtx.fillStyle = "#334155";
+        simCtx.font = "bold 11px sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.fillText(`${op.mat.name} · L=${s.L}m · A=${s.A.toFixed(1)}mm² · T=${s.T}°C`, cx, midY + condH / 2 + 18);
+        simCtx.restore();
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 2: CIRCUITOS CC (SERIE, PARALELO, MIXTO)
+         ========================================================= */
+      function drawDCStation(w, h) {
+        const s = state.s2;
+        const dp = getDCPhysics();
+        s.hitBoxes = [];
+
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        const padX = 64, topY = 78, botY = h - 72;
+        const leftX = padX, rightX = w - padX;
+        const midY = (topY + botY) / 2;
+
+        const addBox = (id, type, cx, cy, bw, bh) => s.hitBoxes.push({ id, type, x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh });
+
+        const drawSwitch = (cx, cy, isOn, swId) => {
+          addBox(swId, "switch", cx, cy, 38, 26);
+          simCtx.save();
+          simCtx.fillStyle = "#ffffff"; simCtx.fillRect(cx - 16, cy - 8, 32, 16);
+          simCtx.strokeStyle = isOn ? "#10b981" : "#ef4444"; simCtx.lineWidth = 3;
+          simCtx.beginPath();
+          simCtx.moveTo(cx - 14, cy);
+          simCtx.lineTo(cx + 14, isOn ? cy : cy - 13);
+          simCtx.stroke();
+          simCtx.fillStyle = "#334155";
+          simCtx.beginPath(); simCtx.arc(cx - 14, cy, 3.5, 0, Math.PI * 2); simCtx.arc(cx + 14, cy, 3.5, 0, Math.PI * 2); simCtx.fill();
+          simCtx.restore();
+        };
+
+        // Fuente DC a la izquierda
+        simCtx.strokeStyle = "#334155"; simCtx.lineWidth = 2.6;
+        simCtx.beginPath(); simCtx.moveTo(leftX, topY); simCtx.lineTo(leftX, botY); simCtx.stroke();
+        simCtx.fillStyle = "#ffffff"; simCtx.fillRect(leftX - 24, midY - 24, 48, 48);
+        simCtx.strokeStyle = "#ef4444"; simCtx.lineWidth = 4;
+        simCtx.beginPath(); simCtx.moveTo(leftX - 18, midY - 10); simCtx.lineTo(leftX + 18, midY - 10); simCtx.stroke();
+        simCtx.strokeStyle = "#2563eb"; simCtx.lineWidth = 4;
+        simCtx.beginPath(); simCtx.moveTo(leftX - 10, midY + 10); simCtx.lineTo(leftX + 10, midY + 10); simCtx.stroke();
+        simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 11.5px sans-serif"; simCtx.textAlign = "center";
+        simCtx.fillText(`${s.V.toFixed(1)} V`, leftX, midY + 34);
+        addBox("source", "comp", leftX, midY, 50, 56);
+
+        if (s.topo === "series") {
+          simCtx.strokeStyle = "#334155"; simCtx.lineWidth = 2.6;
+          simCtx.beginPath();
+          simCtx.moveTo(leftX, topY); simCtx.lineTo(rightX, topY);
+          simCtx.lineTo(rightX, botY); simCtx.lineTo(leftX, botY);
+          simCtx.stroke();
+
+          drawDotsAlongSegment(simCtx, leftX, topY, rightX, topY, dp.Itot, "#2563eb", s.phase);
+          drawDotsAlongSegment(simCtx, rightX, topY, rightX, botY, dp.Itot, "#2563eb", s.phase);
+          drawDotsAlongSegment(simCtx, rightX, botY, leftX, botY, dp.Itot, "#2563eb", s.phase);
+
+          const x1 = leftX + (rightX - leftX) * 0.25;
+          const x2 = leftX + (rightX - leftX) * 0.55;
+          const x3 = leftX + (rightX - leftX) * 0.82;
+          drawSwitch(x1 - 48, topY, s.sw1, "sw1");
+          drawResistorBox(simCtx, x1, topY, "R₁", s.R1, dp.P1, s.inspected === "R1"); addBox("R1", "comp", x1, topY, 60, 32);
+          drawSwitch(x2 - 48, topY, s.sw2, "sw2");
+          drawResistorBox(simCtx, x2, topY, "R₂", s.R2, dp.P2, s.inspected === "R2"); addBox("R2", "comp", x2, topY, 60, 32);
+          drawSwitch(x3 - 48, topY, s.sw3, "sw3");
+          drawResistorBox(simCtx, x3, topY, "R₃", s.R3, dp.P3, s.inspected === "R3"); addBox("R3", "comp", x3, topY, 60, 32);
+        } else if (s.topo === "parallel") {
+          const xs = [
+            leftX + (rightX - leftX) * 0.34,
+            leftX + (rightX - leftX) * 0.64,
+            leftX + (rightX - leftX) * 0.94
+          ];
+          simCtx.strokeStyle = "#334155"; simCtx.lineWidth = 2.6;
+          simCtx.beginPath();
+          simCtx.moveTo(leftX, topY); simCtx.lineTo(xs[2], topY);
+          simCtx.moveTo(leftX, botY); simCtx.lineTo(xs[2], botY);
+          xs.forEach((bx) => { simCtx.moveTo(bx, topY); simCtx.lineTo(bx, botY); });
+          simCtx.stroke();
+
+          drawDotsAlongSegment(simCtx, leftX, topY, xs[0], topY, dp.Itot, "#2563eb", s.phase);
+          drawDotsAlongSegment(simCtx, xs[0], topY, xs[0], botY, dp.I1, "#2563eb", s.phase);
+          drawDotsAlongSegment(simCtx, xs[1], topY, xs[1], botY, dp.I2, "#2563eb", s.phase);
+          drawDotsAlongSegment(simCtx, xs[2], topY, xs[2], botY, dp.I3, "#2563eb", s.phase);
+
+          const sws = [s.sw1, s.sw2, s.sw3], Rs = [s.R1, s.R2, s.R3], Ps = [dp.P1, dp.P2, dp.P3];
+          xs.forEach((bx, idx) => {
+            drawSwitch(bx, topY + 42, sws[idx], `sw${idx + 1}`);
+            drawResistorBox(simCtx, bx, midY + 18, `R${idx + 1}`, Rs[idx], Ps[idx], s.inspected === `R${idx + 1}`, false);
+            addBox(`R${idx + 1}`, "comp", bx, midY + 18, 32, 60);
+          });
+        } else {
+          // Mixto: R1 en serie con (R2 || R3)
+          const xSplit = leftX + (rightX - leftX) * 0.56;
+          const xRight = rightX - 12;
+          simCtx.strokeStyle = "#334155"; simCtx.lineWidth = 2.6;
+          simCtx.beginPath();
+          simCtx.moveTo(leftX, topY); simCtx.lineTo(xRight, topY);
+          simCtx.moveTo(leftX, botY); simCtx.lineTo(xRight, botY);
+          simCtx.moveTo(xSplit, topY); simCtx.lineTo(xSplit, botY);
+          simCtx.moveTo(xRight, topY); simCtx.lineTo(xRight, botY);
+          simCtx.stroke();
+
+          drawDotsAlongSegment(simCtx, leftX, topY, xSplit, topY, dp.I1, "#2563eb", s.phase);
+          drawDotsAlongSegment(simCtx, xSplit, topY, xSplit, botY, dp.I2, "#2563eb", s.phase);
+          drawDotsAlongSegment(simCtx, xRight, topY, xRight, botY, dp.I3, "#2563eb", s.phase);
+
+          const xR1 = (leftX + xSplit) / 2;
+          drawSwitch(xR1 - 54, topY, s.sw1, "sw1");
+          drawResistorBox(simCtx, xR1, topY, "R₁", s.R1, dp.P1, s.inspected === "R1"); addBox("R1", "comp", xR1, topY, 60, 32);
+
+          drawSwitch(xSplit, topY + 42, s.sw2, "sw2");
+          drawResistorBox(simCtx, xSplit, midY + 18, "R₂", s.R2, dp.P2, s.inspected === "R2", false); addBox("R2", "comp", xSplit, midY + 18, 32, 60);
+
+          drawSwitch(xRight, topY + 42, s.sw3, "sw3");
+          drawResistorBox(simCtx, xRight, midY + 18, "R₃", s.R3, dp.P3, s.inspected === "R3", false); addBox("R3", "comp", xRight, midY + 18, 32, 60);
+        }
+
+        // Actualizar tarjeta de inspector
+        const map = {
+          source: `<strong>Fuente DC:</strong> V = ${s.V.toFixed(1)} V · I_total = ${dp.Itot.toFixed(3)} A · P_total = ${dp.Ptot.toFixed(2)} W`,
+          R1: `<strong>Resistor R₁:</strong> R = ${s.R1} Ω · V₁ = ${dp.V1.toFixed(2)} V · I₁ = ${dp.I1.toFixed(3)} A · P₁ = ${dp.P1.toFixed(2)} W`,
+          R2: `<strong>Resistor R₂:</strong> R = ${s.R2} Ω · V₂ = ${dp.V2.toFixed(2)} V · I₂ = ${dp.I2.toFixed(3)} A · P₂ = ${dp.P2.toFixed(2)} W`,
+          R3: `<strong>Resistor R₃:</strong> R = ${s.R3} Ω · V₃ = ${dp.V3.toFixed(2)} V · I₃ = ${dp.I3.toFixed(3)} A · P₃ = ${dp.P3.toFixed(2)} W`
+        };
+        dcInspector.innerHTML = map[s.inspected] || map.source;
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 3: LEYES DE KIRCHHOFF (2 MALLAS)
+         ========================================================= */
+      function drawKirchhoffStation(w, h) {
+        const s = state.s3;
+        const kp = getKirchhoffPhysics();
+
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        const lx = 78, rx = w - 78, mx = w / 2;
+        const ty = 86, by = h - 98, cy = (ty + by) / 2;
+
+        // Resaltado de Malla 1 o Malla 2
+        if (s.highlight === "loop1") {
+          simCtx.fillStyle = "rgba(37, 99, 235, 0.08)";
+          simCtx.fillRect(lx, ty, mx - lx, by - ty);
+        } else if (s.highlight === "loop2") {
+          simCtx.fillStyle = "rgba(16, 185, 129, 0.09)";
+          simCtx.fillRect(mx, ty, rx - mx, by - ty);
+        }
+
+        // Cables
+        simCtx.strokeStyle = "#334155"; simCtx.lineWidth = 2.8;
+        simCtx.beginPath();
+        simCtx.moveTo(lx, ty); simCtx.lineTo(rx, ty);
+        simCtx.lineTo(rx, by); simCtx.lineTo(lx, by); simCtx.lineTo(lx, ty);
+        simCtx.moveTo(mx, ty); simCtx.lineTo(mx, by);
+        simCtx.stroke();
+
+        // Partículas animadas respetando el signo real de I1, I2, I3
+        drawDotsAlongSegment(simCtx, lx, ty, mx, ty, kp.I1, "#2563eb", s.phase);
+        drawDotsAlongSegment(simCtx, mx, ty, mx, by, kp.I2, "#10b981", s.phase);
+        drawDotsAlongSegment(simCtx, rx, ty, mx, ty, kp.I3, "#f59e0b", s.phase);
+
+        // Fuente ε1 (izquierda) y ε2 (derecha)
+        const drawBat = (bx, val, lbl) => {
+          simCtx.fillStyle = "#ffffff"; simCtx.fillRect(bx - 22, cy - 22, 44, 44);
+          simCtx.strokeStyle = "#ef4444"; simCtx.lineWidth = 4;
+          simCtx.beginPath(); simCtx.moveTo(bx - 16, cy - 10); simCtx.lineTo(bx + 16, cy - 10); simCtx.stroke();
+          simCtx.strokeStyle = "#2563eb"; simCtx.lineWidth = 4;
+          simCtx.beginPath(); simCtx.moveTo(bx - 9, cy + 10); simCtx.lineTo(bx + 9, cy + 10); simCtx.stroke();
+          simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 11px sans-serif"; simCtx.textAlign = "center";
+          simCtx.fillText(`${lbl}=${val}V`, bx, cy + 32);
+        };
+        drawBat(lx, s.e1, "ε₁");
+        drawBat(rx, s.e2, "ε₂");
+
+        // Resistores R1, R2, R3
+        drawResistorBox(simCtx, (lx + mx) / 2, ty, "R₁", s.R1, kp.I1 * kp.I1 * s.R1, false);
+        drawResistorBox(simCtx, mx, cy, "R₂", s.R2, kp.I2 * kp.I2 * s.R2, false, false);
+        drawResistorBox(simCtx, (mx + rx) / 2, ty, "R₃", s.R3, kp.I3 * kp.I3 * s.R3, false);
+
+        // Nodos A y B
+        simCtx.save();
+        simCtx.beginPath(); simCtx.arc(mx, ty, s.highlight === "nodeA" ? 9 : 5.5, 0, Math.PI * 2);
+        simCtx.fillStyle = s.highlight === "nodeA" ? "#ef4444" : "#1d4ed8"; simCtx.fill();
+        simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 11.5px sans-serif"; simCtx.textAlign = "center";
+        simCtx.fillText("Nodo A", mx, ty - 14);
+        simCtx.beginPath(); simCtx.arc(mx, by, 5.5, 0, Math.PI * 2); simCtx.fillStyle = "#475569"; simCtx.fill();
+        simCtx.fillText("Nodo B (0 V)", mx, by + 18);
+
+        // Etiquetas de corrientes con dirección real
+        simCtx.font = "bold 11px sans-serif";
+        simCtx.fillStyle = "#1d4ed8";
+        simCtx.fillText(`I₁ = ${kp.I1.toFixed(2)} A ${kp.I1 >= 0 ? "→" : "← (inv.)"}`, (lx + mx) / 2, ty - 22);
+        simCtx.fillStyle = "#047857";
+        simCtx.fillText(`I₂ = ${kp.I2.toFixed(2)} A ${kp.I2 >= 0 ? "↓" : "↑"}`, mx + 52, cy);
+        simCtx.fillStyle = "#b45309";
+        simCtx.fillText(`I₃ = ${kp.I3.toFixed(2)} A ${kp.I3 >= 0 ? "←" : "→ (inv.)"}`, (mx + rx) / 2, ty - 22);
+
+        // Cuadro superpuesto de verificación numérica
+        simCtx.fillStyle = "rgba(248, 250, 252, 0.96)";
+        simCtx.strokeStyle = "#bfdbfe"; simCtx.lineWidth = 1.5;
+        simCtx.beginPath(); simCtx.roundRect(18, h - 62, w - 36, 48, 8); simCtx.fill(); simCtx.stroke();
+
+        simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 11px monospace"; simCtx.textAlign = "center";
+        if (s.highlight === "nodeA") {
+          simCtx.fillText(`Nodo A: I₁ (${kp.I1.toFixed(2)}) + I₃ (${kp.I3.toFixed(2)}) − I₂ (${kp.I2.toFixed(2)}) = ${(kp.I1 + kp.I3 - kp.I2).toFixed(3)} A  ✓`, w / 2, h - 34);
+        } else if (s.highlight === "loop1") {
+          const sum1 = s.e1 - kp.I1 * s.R1 - kp.I2 * s.R2;
+          simCtx.fillText(`Malla 1: +ε₁(${s.e1}) − I₁R₁(${(kp.I1 * s.R1).toFixed(2)}) − I₂R₂(${(kp.I2 * s.R2).toFixed(2)}) = ${sum1.toFixed(3)} V  ✓`, w / 2, h - 34);
+        } else if (s.highlight === "loop2") {
+          const sum2 = s.e2 - kp.I3 * s.R3 - kp.I2 * s.R2;
+          simCtx.fillText(`Malla 2: +ε₂(${s.e2}) − I₃R₃(${(kp.I3 * s.R3).toFixed(2)}) − I₂R₂(${(kp.I2 * s.R2).toFixed(2)}) = ${sum2.toFixed(3)} V  ✓`, w / 2, h - 34);
+        } else {
+          simCtx.fillText(`ΣI(Nodo A) = 0.000 A  |  ΣΔV(Malla 1) = 0.000 V  |  ΣΔV(Malla 2) = 0.000 V`, w / 2, h - 34);
+        }
+        simCtx.restore();
+      }
+
+      /* =========================================================
+         RENDER ESTACIÓN 4: CIRCUITOS RC (CARGA Y DESCARGA)
+         ========================================================= */
+      function drawRCStation(w, h) {
+        const s = state.s4;
+        const rcp = getRCPhysics();
+
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        const lx = 78, rx = w - 88, ty = 78, by = h - 106, cy = (ty + by) / 2;
+        const swX = w * 0.34;
+
+        // Cables principales
+        simCtx.strokeStyle = "#334155"; simCtx.lineWidth = 2.6;
+        simCtx.beginPath();
+        simCtx.moveTo(lx, ty); simCtx.lineTo(swX - 24, ty);
+        simCtx.moveTo(swX + 24, ty); simCtx.lineTo(rx, ty);
+        simCtx.lineTo(rx, by); simCtx.lineTo(lx, by); simCtx.lineTo(lx, ty);
+        // Rama de descarga B
+        simCtx.moveTo(swX - 24, ty + 38); simCtx.lineTo(swX - 24, by);
+        simCtx.stroke();
+
+        // Partículas de corriente desacelerando exponencialmente
+        if (Math.abs(rcp.I_mA) > 0.005) {
+          drawDotsAlongSegment(simCtx, swX + 24, ty, rx, ty, rcp.I_mA * 2.5, "#2563eb", s.phase);
+          drawDotsAlongSegment(simCtx, rx, by, swX - 24, by, rcp.I_mA * 2.5, "#2563eb", s.phase);
+        }
+
+        // Fuente ε a la izquierda
+        simCtx.fillStyle = "#ffffff"; simCtx.fillRect(lx - 22, cy - 22, 44, 44);
+        simCtx.strokeStyle = "#ef4444"; simCtx.lineWidth = 4;
+        simCtx.beginPath(); simCtx.moveTo(lx - 16, cy - 10); simCtx.lineTo(lx + 16, cy - 10); simCtx.stroke();
+        simCtx.strokeStyle = "#2563eb"; simCtx.lineWidth = 4;
+        simCtx.beginPath(); simCtx.moveTo(lx - 9, cy + 10); simCtx.lineTo(lx + 9, cy + 10); simCtx.stroke();
+        simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 11.5px sans-serif"; simCtx.textAlign = "center";
+        simCtx.fillText(`ε = ${s.eps} V`, lx, cy + 34);
+
+        // Conmutador de 3 posiciones
+        simCtx.save();
+        simCtx.fillStyle = "#10b981"; simCtx.beginPath(); simCtx.arc(swX - 24, ty, 5, 0, Math.PI * 2); simCtx.fill();
+        simCtx.fillStyle = "#f59e0b"; simCtx.beginPath(); simCtx.arc(swX - 24, ty + 38, 5, 0, Math.PI * 2); simCtx.fill();
+        simCtx.fillStyle = "#334155"; simCtx.beginPath(); simCtx.arc(swX + 24, ty, 5, 0, Math.PI * 2); simCtx.fill();
+
+        simCtx.strokeStyle = s.pos === "charge" ? "#10b981" : s.pos === "discharge" ? "#f59e0b" : "#94a3b8";
+        simCtx.lineWidth = 3.5;
+        simCtx.beginPath();
+        simCtx.moveTo(swX + 24, ty);
+        if (s.pos === "charge") simCtx.lineTo(swX - 24, ty);
+        else if (s.pos === "discharge") simCtx.lineTo(swX - 24, ty + 38);
+        else simCtx.lineTo(swX - 18, ty - 24);
+        simCtx.stroke();
+
+        simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 10.5px sans-serif";
+        simCtx.fillText("Pos. A (Cargar)", swX - 24, ty - 14);
+        simCtx.fillText("Pos. B (Descargar)", swX - 66, ty + 42);
+        simCtx.restore();
+
+        // Resistor R
+        drawResistorBox(simCtx, (swX + 24 + rx) / 2, ty, `R`, `${s.Rk}k`, Math.abs(rcp.Vr * rcp.I_mA) * 0.1, false);
+
+        // Capacitor C con placas cargadas y líneas de campo eléctrico
+        const capW = 68, capGap = 28;
+        simCtx.fillStyle = "#ffffff"; simCtx.fillRect(rx - capW / 2 - 4, cy - capGap / 2 - 6, capW + 8, capGap + 12);
+        simCtx.fillStyle = "#334155";
+        simCtx.fillRect(rx - capW / 2, cy - capGap / 2 - 6, capW, 6);
+        simCtx.fillRect(rx - capW / 2, cy + capGap / 2, capW, 6);
+
+        const chargeFrac = Math.min(1, s.Vc / Math.max(0.1, s.eps));
+        const nSigns = Math.round(chargeFrac * 6);
+        for (let i = 0; i < nSigns; i++) {
+          const sx = rx - capW / 2 + 8 + (i * (capW - 16)) / Math.max(1, nSigns - 1);
+          simCtx.fillStyle = "#ef4444"; simCtx.font = "bold 11px sans-serif"; simCtx.fillText("+", sx, cy - capGap / 2 - 12);
+          simCtx.fillStyle = "#2563eb"; simCtx.fillText("−", sx, cy + capGap / 2 + 16);
+          simCtx.strokeStyle = "rgba(16, 185, 129, 0.55)"; simCtx.lineWidth = 1.4;
+          simCtx.beginPath(); simCtx.moveTo(sx, cy - capGap / 2 + 2); simCtx.lineTo(sx, cy + capGap / 2 - 2); simCtx.stroke();
+        }
+        simCtx.fillStyle = "#0f172a"; simCtx.font = "bold 11px sans-serif";
+        simCtx.fillText(`C=${s.Cu}µF`, rx + 52, cy);
+
+        // Barra inferior de progreso en múltiplos de τ (1τ, 3τ, 5τ)
+        const barX = 48, barY = h - 54, barW = w - 96, barH = 14;
+        simCtx.fillStyle = "#f1f5f9";
+        simCtx.strokeStyle = "#cbd5e1";
+        simCtx.beginPath(); simCtx.roundRect(barX, barY, barW, barH, 7); simCtx.fill(); simCtx.stroke();
+
+        simCtx.fillStyle = "#2563eb";
+        simCtx.beginPath(); simCtx.roundRect(barX, barY, barW * chargeFrac, barH, 7); simCtx.fill();
+
+        simCtx.fillStyle = "#475569"; simCtx.font = "bold 10px sans-serif"; simCtx.textAlign = "center";
+        [
+          { p: 0.632, l: "1τ (63.2%)" },
+          { p: 0.950, l: "3τ (95.0%)" },
+          { p: 0.993, l: "5τ" }
+        ].forEach((m) => {
+          const mx = barX + m.p * barW;
+          simCtx.strokeStyle = "#64748b";
+          simCtx.beginPath(); simCtx.moveTo(mx, barY - 3); simCtx.lineTo(mx, barY + barH + 3); simCtx.stroke();
+          simCtx.fillText(m.l, mx, barY + barH + 15);
+        });
+      }
+
+      /* =========================================================
+         GRÁFICA ANALÍTICA INFERIOR (PESTAÑA 1)
+         ========================================================= */
+      function drawAnalysisChart() {
+        const w = chartWrapper.clientWidth, h = chartWrapper.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const pad = { left: 52, right: 20, top: 22, bottom: 28 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        if (state.station === "ohm") {
+          chartTitle.textContent = "Curva Característica I vs. V (Pendiente = 1/R)";
+          const op = getOhmPhysics();
+          const iMax = Math.max(1, 24 / op.R) * 1.15;
+          const mapX = (v) => pad.left + (v / 24) * plotW;
+          const mapY = (i) => pad.top + plotH - (Math.min(iMax, i) / iMax) * (plotH - 10);
+
+          chartCtx.strokeStyle = "#2563eb"; chartCtx.lineWidth = 2.4;
+          chartCtx.beginPath();
+          chartCtx.moveTo(mapX(0), mapY(0));
+          chartCtx.lineTo(mapX(24), mapY(24 / op.R));
+          chartCtx.stroke();
+
+          chartCtx.beginPath(); chartCtx.arc(mapX(state.s1.V), mapY(op.I), 6, 0, Math.PI * 2);
+          chartCtx.fillStyle = "#ef4444"; chartCtx.fill();
+        } else if (state.station === "dc") {
+          chartTitle.textContent = "Comparativa de Voltaje (azul) y Potencia (ámbar) en R₁, R₂ y R₃";
+          const dp = getDCPhysics();
+          const maxV = Math.max(1, state.s2.V);
+          const maxP = Math.max(0.5, dp.P1, dp.P2, dp.P3) * 1.15;
+          const groups = [
+            { l: "R₁", v: dp.V1, p: dp.P1 },
+            { l: "R₂", v: dp.V2, p: dp.P2 },
+            { l: "R₃", v: dp.V3, p: dp.P3 }
+          ];
+          groups.forEach((g, idx) => {
+            const cx = pad.left + ((idx + 0.5) * plotW) / 3;
+            const hV = (g.v / maxV) * (plotH - 18);
+            const hP = (g.p / maxP) * (plotH - 18);
+            chartCtx.fillStyle = "#2563eb"; chartCtx.fillRect(cx - 26, h - pad.bottom - hV, 22, hV);
+            chartCtx.fillStyle = "#f59e0b"; chartCtx.fillRect(cx + 4, h - pad.bottom - hP, 22, hP);
+            chartCtx.fillStyle = "#0f172a"; chartCtx.font = "bold 10.5px sans-serif"; chartCtx.textAlign = "center";
+            chartCtx.fillText(`${g.l} (${g.v.toFixed(1)}V | ${g.p.toFixed(1)}W)`, cx, h - 10);
+          });
+        } else if (state.station === "kirchhoff") {
+          chartTitle.textContent = "Perfil Escalonado de Potencial V a lo largo de la Malla 1 (ΣΔV = 0)";
+          const s = state.s3;
+          const kp = getKirchhoffPhysics();
+          const pts = [
+            { l: "Nodo B", v: 0 },
+            { l: "Tras ε₁", v: s.e1 },
+            { l: "Nodo A", v: kp.VA },
+            { l: "Vuelta a B", v: 0 }
+          ];
+          const vMax = Math.max(12, s.e1, kp.VA) * 1.15;
+          const mapX = (i) => pad.left + (i / 3) * plotW;
+          const mapY = (v) => pad.top + plotH - (Math.max(0, v) / vMax) * (plotH - 14);
+
+          chartCtx.strokeStyle = "#2563eb"; chartCtx.lineWidth = 2.6;
+          chartCtx.beginPath();
+          pts.forEach((pt, i) => {
+            if (i === 0) chartCtx.moveTo(mapX(i), mapY(pt.v));
+            else chartCtx.lineTo(mapX(i), mapY(pt.v));
+          });
+          chartCtx.stroke();
+          pts.forEach((pt, i) => {
+            chartCtx.fillStyle = "#ef4444"; chartCtx.beginPath(); chartCtx.arc(mapX(i), mapY(pt.v), 5, 0, Math.PI * 2); chartCtx.fill();
+            chartCtx.fillStyle = "#0f172a"; chartCtx.font = "bold 10px sans-serif"; chartCtx.textAlign = "center";
+            chartCtx.fillText(`${pt.l} (${pt.v.toFixed(1)}V)`, mapX(i), h - 10);
+          });
+        } else {
+          // Osciloscopio RC en vivo
+          chartTitle.textContent = "Osciloscopio RC: V_c(t) (azul), V_R(t) (ámbar) con marcas en 1τ, 2τ, 3τ, 5τ";
+          const rcp = getRCPhysics();
+          const tMax = Math.max(rcp.tau * 5.2, state.s4.t * 1.05);
+          const vMax = Math.max(1, state.s4.eps * 1.1);
+          const mapX = (t) => pad.left + (t / tMax) * plotW;
+          const mapY = (v) => pad.top + plotH - (Math.max(0, v) / vMax) * (plotH - 10);
+
+          // Marcas verticales en 1τ, 2τ, 3τ, 5τ
+          [1, 2, 3, 5].forEach((m) => {
+            const tx = mapX(m * rcp.tau);
+            if (tx < w - pad.right) {
+              chartCtx.save(); chartCtx.setLineDash([4, 4]); chartCtx.strokeStyle = "#cbd5e1";
+              chartCtx.beginPath(); chartCtx.moveTo(tx, pad.top); chartCtx.lineTo(tx, h - pad.bottom); chartCtx.stroke();
+              chartCtx.fillStyle = "#64748b"; chartCtx.font = "bold 9.5px sans-serif"; chartCtx.textAlign = "center";
+              chartCtx.fillText(`${m}τ`, tx, pad.top + 10);
+              chartCtx.restore();
+            }
+          });
+
+          const hist = state.s4.history;
+          if (hist.length > 1) {
+            chartCtx.strokeStyle = "#2563eb"; chartCtx.lineWidth = 2.4;
+            chartCtx.beginPath();
+            hist.forEach((p, i) => (i === 0 ? chartCtx.moveTo(mapX(p.t), mapY(p.Vc)) : chartCtx.lineTo(mapX(p.t), mapY(p.Vc))));
+            chartCtx.stroke();
+
+            chartCtx.strokeStyle = "#f59e0b"; chartCtx.lineWidth = 2.0;
+            chartCtx.beginPath();
+            hist.forEach((p, i) => (i === 0 ? chartCtx.moveTo(mapX(p.t), mapY(Math.abs(p.Vr))) : chartCtx.lineTo(mapX(p.t), mapY(Math.abs(p.Vr)))));
+            chartCtx.stroke();
+          }
+        }
+      }
+
+      /* =========================================================
+         TELEMETRÍA EN VIVO
+         ========================================================= */
+      function renderTelemetry() {
+        if (state.station === "ohm") {
+          const op = getOhmPhysics();
+          oKwhOut.textContent = `${op.kWhMonth.toFixed(2)} kWh/mes`;
+          oCopOut.textContent = `$${Math.round(op.costCOP).toLocaleString("es-CO")} COP/mes`;
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Resistividad ρ(T)</span><span class="tel-val">${op.rhoT.toExponential(2)}<span class="tel-unit">Ω·m</span></span></div>
+            <div class="tel-card"><span class="tel-label">Resistencia (R)</span><span class="tel-val">${op.R.toFixed(2)}<span class="tel-unit">Ω</span></span></div>
+            <div class="tel-card"><span class="tel-label">Corriente (I)</span><span class="tel-val" style="color:var(--primary);">${op.I.toFixed(2)}<span class="tel-unit">A</span></span></div>
+            <div class="tel-card"><span class="tel-label">Densidad (J)</span><span class="tel-val">${op.J.toFixed(2)}<span class="tel-unit">A/mm²</span></span></div>
+            <div class="tel-card"><span class="tel-label">Potencia (P)</span><span class="tel-val" style="color:var(--amber);">${op.P.toFixed(1)}<span class="tel-unit">W</span></span></div>
+          `;
+        } else if (state.station === "dc") {
+          const dp = getDCPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">R_equivalente</span><span class="tel-val">${isFinite(dp.Req) ? dp.Req.toFixed(2) : "∞"}<span class="tel-unit">Ω</span></span></div>
+            <div class="tel-card"><span class="tel-label">I_total</span><span class="tel-val" style="color:var(--primary);">${dp.Itot.toFixed(3)}<span class="tel-unit">A</span></span></div>
+            <div class="tel-card"><span class="tel-label">P_fuente</span><span class="tel-val" style="color:var(--amber);">${dp.Ptot.toFixed(2)}<span class="tel-unit">W</span></span></div>
+            <div class="tel-card"><span class="tel-label">ΣP_i (Conserv.)</span><span class="tel-val" style="color:var(--green);">${(dp.P1 + dp.P2 + dp.P3).toFixed(2)}<span class="tel-unit">W</span></span></div>
+          `;
+        } else if (state.station === "kirchhoff") {
+          const kp = getKirchhoffPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Corriente I₁</span><span class="tel-val" style="color:var(--primary);">${kp.I1.toFixed(3)}<span class="tel-unit">A</span></span></div>
+            <div class="tel-card"><span class="tel-label">Corriente I₂ (cen.)</span><span class="tel-val" style="color:var(--green);">${kp.I2.toFixed(3)}<span class="tel-unit">A</span></span></div>
+            <div class="tel-card"><span class="tel-label">Corriente I₃</span><span class="tel-val" style="color:var(--amber);">${kp.I3.toFixed(3)}<span class="tel-unit">A</span></span></div>
+            <div class="tel-card"><span class="tel-label">Potencial Nodo A</span><span class="tel-val">${kp.VA.toFixed(2)}<span class="tel-unit">V</span></span></div>
+          `;
+        } else {
+          const rcp = getRCPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="tel-card"><span class="tel-label">Constante τ</span><span class="tel-val" style="color:var(--green);">${rcp.tau.toFixed(2)}<span class="tel-unit">s</span></span></div>
+            <div class="tel-card"><span class="tel-label">Voltaje V_c(t)</span><span class="tel-val" style="color:var(--primary);">${rcp.pct.toFixed(1)}% (${state.s4.Vc.toFixed(2)}V)</span></div>
+            <div class="tel-card"><span class="tel-label">Corriente I(t)</span><span class="tel-val">${rcp.I_mA.toFixed(3)}<span class="tel-unit">mA</span></span></div>
+            <div class="tel-card"><span class="tel-label">Carga Q(t)</span><span class="tel-val">${rcp.Q_uC.toFixed(1)}<span class="tel-unit">µC</span></span></div>
+            <div class="tel-card"><span class="tel-label">Energía U(t)</span><span class="tel-val" style="color:var(--amber);">${rcp.U_mJ.toFixed(2)}<span class="tel-unit">mJ</span></span></div>
+          `;
+        }
+      }
+
+      /* =========================================================
+         BUCLE PRINCIPAL DE ANIMACIÓN
+         ========================================================= */
+      let lastTs = null;
+      function mainLoop(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        updatePhysics(dt);
+
+        const w = simWrapper.clientWidth, h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        if (state.station === "ohm") drawOhmStation(w, h);
+        else if (state.station === "dc") drawDCStation(w, h);
+        else if (state.station === "kirchhoff") drawKirchhoffStation(w, h);
+        else drawRCStation(w, h);
+
+        renderTelemetry();
+        drawAnalysisChart();
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* =========================================================
+         INTERACCIÓN EN CANVAS (ESTACIÓN 2: CLIC INTERRUPTORES Y MULTÍMETRO)
+         ========================================================= */
+      simCanvas.addEventListener("pointermove", (e) => {
+        if (state.station !== "dc") return;
+        const rect = simCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left, py = e.clientY - rect.top;
+        for (const box of state.s2.hitBoxes) {
+          if (box.type === "comp" && px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
+            state.s2.inspected = box.id;
+            return;
+          }
+        }
+      });
+
+      simCanvas.addEventListener("pointerdown", (e) => {
+        if (state.station !== "dc") return;
+        const rect = simCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left, py = e.clientY - rect.top;
+        for (const box of state.s2.hitBoxes) {
+          if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
+            if (box.type === "switch") {
+              state.s2[box.id] = !state.s2[box.id];
+              syncDCUI();
+            } else {
+              state.s2.inspected = box.id;
+            }
+            return;
+          }
+        }
+      });
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS EVALUABLES)
+         ========================================================= */
+      function updateScoreUI() {
+        chHits.textContent = state.hits;
+        chAttempts.textContent = state.attempts;
+        hdrScore.textContent = `${state.hits}/${state.attempts}`;
+      }
+
+      function generateChallenge(type = state.chType) {
+        state.chType = type;
+        chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+        chFeedback.className = "ch-feedback";
+        chInputWrap.innerHTML = "";
+
+        if (type === 1) {
+          setStation("ohm");
+          state.s1.mat = "nichrome"; state.s1.A = 0.5; state.s1.T = 20; state.s1.V = 6; state.s1.L = 4;
+          syncOhmUI();
+          const targetI = [1.5, 2.0, 2.5][Math.floor(Math.random() * 3)];
+          const maxP = targetI * 20;
+          state.challenge = { type: 1, targetI, maxP, resolved: false };
+          chBadge.textContent = "Reto 1 · Ley de Ohm";
+          chPrompt.textContent = `Ajusta el voltaje V y/o la longitud L en Nicrom para lograr I = ${targetI.toFixed(2)} A (±3%) sin superar P_máx = ${maxP.toFixed(0)} W.`;
+          chFeedback.textContent = "Recuerda: I = V / R y P = V · I.";
+        } else if (type === 2) {
+          setStation("kirchhoff");
+          state.s3.e1 = [8, 12, 16, 20][Math.floor(Math.random() * 4)];
+          state.s3.e2 = [6, 10, 14, 18][Math.floor(Math.random() * 4)];
+          state.s3.R1 = [10, 20][Math.floor(Math.random() * 2)];
+          state.s3.R2 = [10, 20, 40][Math.floor(Math.random() * 3)];
+          state.s3.R3 = [10, 20][Math.floor(Math.random() * 2)];
+          syncKirchhoffUI();
+          const exactI2 = getKirchhoffPhysics().I2;
+          state.challenge = { type: 2, exactI2, resolved: false };
+          chBadge.textContent = "Reto 2 · Detective de Kirchhoff";
+          chPrompt.textContent = `Calcula la corriente central I₂ (en A) para ε₁=${state.s3.e1}V, ε₂=${state.s3.e2}V, R₁=${state.s3.R1}Ω, R₂=${state.s3.R2}Ω, R₃=${state.s3.R3}Ω.`;
+          chInputWrap.innerHTML = `<input id="ch-i2-in" class="ctrl-input" type="number" step="0.01" placeholder="Corriente I₂ en A" />`;
+          chFeedback.textContent = "Ingresa tu cálculo de I₂ (tolerancia ±0.05 A) y verifica.";
+        } else {
+          setStation("rc");
+          state.s4.pos = "charge"; state.s4.Vc = 0; state.s4.t = 0; state.s4.history = [];
+          state.s4.Rk = 10; state.s4.Cu = 100;
+          syncRCUI();
+          const targetTau = [2.4, 3.6, 4.5, 6.0][Math.floor(Math.random() * 4)];
+          state.challenge = { type: 3, targetTau, resolved: false };
+          chBadge.textContent = "Reto 3 · Temporizador RC";
+          chPrompt.textContent = `Configura R (kΩ) y C (µF) para obtener una constante de tiempo exacta τ = ${targetTau.toFixed(2)} s (±3%).`;
+          chFeedback.textContent = "Usa τ = R · C (recuerda: kΩ × µF = ms, así que 10 kΩ × 100 µF = 1.0 s).";
+        }
+      }
+
+      function verifyChallenge() {
+        if (!state.challenge || state.challenge.resolved) return;
+        state.attempts++;
+
+        if (state.challenge.type === 1) {
+          const op = getOhmPhysics();
+          const err = Math.abs(op.I - state.challenge.targetI) / state.challenge.targetI;
+          if (err <= 0.03 && op.P <= state.challenge.maxP) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Excelente! Lograste I = ${op.I.toFixed(2)} A con P = ${op.P.toFixed(1)} W ≤ ${state.challenge.maxP} W.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Actual: I = ${op.I.toFixed(2)} A, P = ${op.P.toFixed(1)} W. Ajusta V y L.`;
+          }
+        } else if (state.challenge.type === 2) {
+          const guess = parseFloat(document.getElementById("ch-i2-in")?.value);
+          if (isNaN(guess)) { chFeedback.className = "ch-feedback miss"; chFeedback.textContent = "Ingresa un número válido."; state.attempts--; return; }
+          if (Math.abs(guess - state.challenge.exactI2) <= 0.05) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Correcto! La corriente central exacta es I₂ = ${state.challenge.exactI2.toFixed(3)} A.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Tu valor (${guess.toFixed(2)} A) difiere de ${state.challenge.exactI2.toFixed(2)} A.`;
+          }
+        } else {
+          const curTau = getRCPhysics().tau;
+          const err = Math.abs(curTau - state.challenge.targetTau) / state.challenge.targetTau;
+          if (err <= 0.03) {
+            state.hits++; state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Exacto! Con R=${state.s4.Rk}kΩ y C=${state.s4.Cu}µF obtienes τ = ${curTau.toFixed(2)} s.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Actualmente τ = ${curTau.toFixed(2)} s (objetivo: ${state.challenge.targetTau.toFixed(2)} s).`;
+          }
+        }
+        updateScoreUI();
+      }
+
+      /* =========================================================
+         REGISTRO DE ENSAYOS Y EXPORTACIÓN CSV (BOM UTF-8)
+         ========================================================= */
+      function addLogRow() {
+        let row = null;
+        if (state.station === "ohm") {
+          const op = getOhmPhysics();
+          row = { st: "Ley de Ohm", par: `${op.mat.name}, L=${state.s1.L}m, A=${state.s1.A}mm², T=${state.s1.T}°C`, iv: `V=${state.s1.V}V | I=${op.I.toFixed(2)}A`, res: `R=${op.R.toFixed(2)}Ω, P=${op.P.toFixed(1)}W` };
+        } else if (state.station === "dc") {
+          const dp = getDCPhysics();
+          row = { st: `CC (${state.s2.topo})`, par: `R1=${state.s2.R1}, R2=${state.s2.R2}, R3=${state.s2.R3}Ω`, iv: `V=${state.s2.V}V | I_tot=${dp.Itot.toFixed(2)}A`, res: `R_eq=${isFinite(dp.Req) ? dp.Req.toFixed(1) : "∞"}Ω, P=${dp.Ptot.toFixed(1)}W` };
+        } else if (state.station === "kirchhoff") {
+          const kp = getKirchhoffPhysics();
+          row = { st: "Kirchhoff", par: `ε1=${state.s3.e1}V, ε2=${state.s3.e2}V`, iv: `I1=${kp.I1.toFixed(2)}, I2=${kp.I2.toFixed(2)}, I3=${kp.I3.toFixed(2)}A`, res: `VA=${kp.VA.toFixed(2)}V` };
+        } else {
+          const rcp = getRCPhysics();
+          row = { st: "Circuito RC", par: `ε=${state.s4.eps}V, R=${state.s4.Rk}kΩ, C=${state.s4.Cu}µF`, iv: `t=${state.s4.t.toFixed(2)}s | Vc=${state.s4.Vc.toFixed(2)}V`, res: `τ=${rcp.tau.toFixed(2)}s, U=${rcp.U_mJ.toFixed(2)}mJ` };
+        }
+        state.logs.push(row);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML = '<tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar Ensayo Actual" para guardar datos.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.st}</strong></td><td>${r.par}</td><td>${r.iv}</td><td>${r.res}</td></tr>`)
+          .join("");
+      }
+
+      function exportCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Estacion,Parametros Clave,Corriente / Voltaje,Resultado Principal\n";
+        const body = state.logs.map((r, i) => `${i + 1},"${r.st}","${r.par}","${r.iv}","${r.res}"`).join("\n");
+        const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "registro_electrodinamica.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE UI Y ESTACIONES
+         ========================================================= */
+      function setStation(st) {
+        state.station = st;
+        stationBtns.forEach((b) => {
+          const active = b.dataset.station === st;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+
+        ctrlOhm.classList.toggle("visible", st === "ohm");
+        ctrlDc.classList.toggle("visible", st === "dc");
+        ctrlKirchhoff.classList.toggle("visible", st === "kirchhoff");
+        ctrlRc.classList.toggle("visible", st === "rc");
+        rcSpeedWrap.style.display = st === "rc" ? "inline-flex" : "none";
+
+        if (st === "ohm") {
+          controlsHeading.textContent = "Controles · Ley de Ohm y Joule";
+          stageTitle.textContent = "Estación 1 · Corriente Eléctrica, Ley de Ohm y Efecto Joule";
+          stageHint.textContent = "Observa los iones vibrando con T y el halo térmico de potencia P";
+        } else if (st === "dc") {
+          controlsHeading.textContent = "Controles · Circuitos CC";
+          stageTitle.textContent = "Estación 2 · Circuitos de Corriente Continua (Serie, Paralelo y Mixto)";
+          stageHint.textContent = "Haz clic en los interruptores o pasa el ratón sobre R₁, R₂, R₃";
+        } else if (st === "kirchhoff") {
+          controlsHeading.textContent = "Controles · Leyes de Kirchhoff";
+          stageTitle.textContent = "Estación 3 · Leyes de Kirchhoff (Nodos y Mallas)";
+          stageHint.textContent = "Usa los botones de resaltado para verificar ΣI = 0 y ΣΔV = 0";
+        } else {
+          controlsHeading.textContent = "Controles · Circuitos RC";
+          stageTitle.textContent = "Estación 4 · Circuitos RC (Carga y Descarga Exponencial)";
+          stageHint.textContent = "Conmuta entre Cargar (A), Abierto y Descargar (B) en vivo";
+        }
+      }
+
+      function syncOhmUI() {
+        const s = state.s1;
+        oMat.value = s.mat;
+        oV.value = s.V; oVVal.textContent = `${s.V.toFixed(1)} V`;
+        oL.value = s.L; oLVal.textContent = `${s.L.toFixed(1)} m`;
+        oA.value = s.A; oAVal.textContent = `${s.A.toFixed(2)} mm²`;
+        oT.value = s.T; oTVal.textContent = `${s.T} °C`;
+        oHrs.value = s.hrsDay; oHrsVal.textContent = `${s.hrsDay} h/día`;
+        flowBtns.forEach((b) => b.classList.toggle("active", b.dataset.flow === s.flow));
+      }
+
+      function syncDCUI() {
+        const s = state.s2;
+        topoBtns.forEach((b) => b.classList.toggle("active", b.dataset.topo === s.topo));
+        dV.value = s.V; dVVal.textContent = `${s.V.toFixed(1)} V`;
+        dR1.value = s.R1; dR1Val.textContent = `${s.R1} Ω`;
+        dR2.value = s.R2; dR2Val.textContent = `${s.R2} Ω`;
+        dR3.value = s.R3; dR3Val.textContent = `${s.R3} Ω`;
+        [
+          [sw1Btn, s.sw1, "S₁"],
+          [sw2Btn, s.sw2, "S₂"],
+          [sw3Btn, s.sw3, "S₃"]
+        ].forEach(([el, on, lbl]) => {
+          el.textContent = `${lbl}: ${on ? "ON" : "OFF"}`;
+          el.className = `switch-pill ${on ? "on" : "off"}`;
+        });
+      }
+
+      function syncKirchhoffUI() {
+        const s = state.s3;
+        kHlBtns.forEach((b) => b.classList.toggle("active", b.dataset.khl === s.highlight));
+        kE1.value = s.e1; kE1Val.textContent = `${s.e1.toFixed(1)} V`;
+        kE2.value = s.e2; kE2Val.textContent = `${s.e2.toFixed(1)} V`;
+        kR1.value = s.R1; kR1Val.textContent = `${s.R1} Ω`;
+        kR2.value = s.R2; kR2Val.textContent = `${s.R2} Ω`;
+        kR3.value = s.R3; kR3Val.textContent = `${s.R3} Ω`;
+      }
+
+      function syncRCUI() {
+        const s = state.s4;
+        rcPosBtns.forEach((b) => b.classList.toggle("active", b.dataset.rcpos === s.pos));
+        rcEps.value = s.eps; rcEpsVal.textContent = `${s.eps.toFixed(1)} V`;
+        rcR.value = s.Rk; rcRVal.textContent = `${s.Rk} kΩ`;
+        rcC.value = s.Cu; rcCVal.textContent = `${s.Cu} µF`;
+        rcTauVal.textContent = `${getRCPhysics().tau.toFixed(2)} s`;
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => {
+        state.mode = "free";
+        tabFree.classList.add("active");
+        tabChallenge.classList.remove("active");
+        challengeCard.classList.remove("visible");
+      });
+
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengeCard.classList.add("visible");
+        generateChallenge(state.chType);
+      });
+
+      chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+      btnChVerify.addEventListener("click", verifyChallenge);
+      btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+      stationBtns.forEach((b) => b.addEventListener("click", () => setStation(b.dataset.station)));
+
+      btnPlay.addEventListener("click", () => { state.paused = !state.paused; btnPlay.textContent = state.paused ? "Reanudar" : "Pausar"; });
+      btnReset.addEventListener("click", () => {
+        if (state.station === "rc") { state.s4.Vc = 0; state.s4.t = 0; state.s4.history = []; }
+        else if (state.station === "ohm") { state.s1.V = 12; state.s1.L = 4; state.s1.A = 0.5; state.s1.T = 20; syncOhmUI(); }
+        else if (state.station === "dc") { state.s2.sw1 = state.s2.sw2 = state.s2.sw3 = true; syncDCUI(); }
+        else { state.s3.e1 = 12; state.s3.e2 = 12; state.s3.R1 = 10; state.s3.R2 = 20; state.s3.R3 = 10; syncKirchhoffUI(); }
+      });
+
+      rcSpeedBtns.forEach((b) => b.addEventListener("click", () => {
+        state.s4.speed = parseFloat(b.dataset.rcspd);
+        rcSpeedBtns.forEach((x) => x.classList.toggle("active", x === b));
+      }));
+
+      // Estación 1
+      oMat.addEventListener("change", () => { state.s1.mat = oMat.value; });
+      oV.addEventListener("input", () => { state.s1.V = parseFloat(oV.value); syncOhmUI(); });
+      oL.addEventListener("input", () => { state.s1.L = parseFloat(oL.value); syncOhmUI(); });
+      oA.addEventListener("input", () => { state.s1.A = parseFloat(oA.value); syncOhmUI(); });
+      oT.addEventListener("input", () => { state.s1.T = parseInt(oT.value, 10); syncOhmUI(); });
+      flowBtns.forEach((b) => b.addEventListener("click", () => { state.s1.flow = b.dataset.flow; syncOhmUI(); }));
+      oHrs.addEventListener("input", () => { state.s1.hrsDay = parseInt(oHrs.value, 10); syncOhmUI(); });
+      oRate.addEventListener("input", () => { state.s1.rateCOP = parseFloat(oRate.value) || 0; });
+
+      // Estación 2
+      topoBtns.forEach((b) => b.addEventListener("click", () => { state.s2.topo = b.dataset.topo; syncDCUI(); }));
+      dV.addEventListener("input", () => { state.s2.V = parseFloat(dV.value); syncDCUI(); });
+      dR1.addEventListener("input", () => { state.s2.R1 = parseInt(dR1.value, 10); syncDCUI(); });
+      dR2.addEventListener("input", () => { state.s2.R2 = parseInt(dR2.value, 10); syncDCUI(); });
+      dR3.addEventListener("input", () => { state.s2.R3 = parseInt(dR3.value, 10); syncDCUI(); });
+      sw1Btn.addEventListener("click", () => { state.s2.sw1 = !state.s2.sw1; syncDCUI(); });
+      sw2Btn.addEventListener("click", () => { state.s2.sw2 = !state.s2.sw2; syncDCUI(); });
+      sw3Btn.addEventListener("click", () => { state.s2.sw3 = !state.s2.sw3; syncDCUI(); });
+
+      // Estación 3
+      kPreBtns.forEach((b) => b.addEventListener("click", () => {
+        const k = b.dataset.kpre;
+        kPreBtns.forEach((x) => x.classList.toggle("active", x === b));
+        if (k === "sym") { state.s3.e1 = 12; state.s3.e2 = 12; state.s3.R1 = 10; state.s3.R2 = 20; state.s3.R3 = 10; }
+        else if (k === "rev") { state.s3.e1 = 22; state.s3.e2 = 4; state.s3.R1 = 10; state.s3.R2 = 15; state.s3.R3 = 10; }
+        else { state.s3.e1 = 18; state.s3.e2 = 0; state.s3.R1 = 15; state.s3.R2 = 30; state.s3.R3 = 15; }
+        syncKirchhoffUI();
+      }));
+      kHlBtns.forEach((b) => b.addEventListener("click", () => { state.s3.highlight = b.dataset.khl; syncKirchhoffUI(); }));
+      kE1.addEventListener("input", () => { state.s3.e1 = parseFloat(kE1.value); syncKirchhoffUI(); });
+      kE2.addEventListener("input", () => { state.s3.e2 = parseFloat(kE2.value); syncKirchhoffUI(); });
+      kR1.addEventListener("input", () => { state.s3.R1 = parseInt(kR1.value, 10); syncKirchhoffUI(); });
+      kR2.addEventListener("input", () => { state.s3.R2 = parseInt(kR2.value, 10); syncKirchhoffUI(); });
+      kR3.addEventListener("input", () => { state.s3.R3 = parseInt(kR3.value, 10); syncKirchhoffUI(); });
+
+      // Estación 4
+      rcPosBtns.forEach((b) => b.addEventListener("click", () => { state.s4.pos = b.dataset.rcpos; syncRCUI(); }));
+      rcEps.addEventListener("input", () => { state.s4.eps = parseFloat(rcEps.value); syncRCUI(); });
+      rcR.addEventListener("input", () => { state.s4.Rk = parseInt(rcR.value, 10); syncRCUI(); });
+      rcC.addEventListener("input", () => { state.s4.Cu = parseInt(rcC.value, 10); syncRCUI(); });
+
+      // Panel inferior (4 pestañas)
+      bottomTabs.forEach((t) => t.addEventListener("click", () => {
+        const key = t.dataset.btab;
+        bottomTabs.forEach((x) => {
+          const active = x === t;
+          x.classList.toggle("active", active);
+          x.setAttribute("aria-selected", String(active));
+        });
+        ["graph", "history", "equations", "log"].forEach((p) => {
+          document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+        });
+        if (key === "graph") resizeCanvases();
+      }));
+
+      // Padres de la Electrodinámica
+      document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+        const h = btn.dataset.hist;
+        if (h === "volta") { setStation("dc"); state.s2.topo = "series"; state.s2.V = 18; syncDCUI(); }
+        else if (h === "ampere") { setStation("ohm"); state.s1.mat = "copper"; state.s1.V = 12; state.s1.L = 2; state.s1.A = 0.5; syncOhmUI(); }
+        else if (h === "ohm") { setStation("ohm"); state.s1.mat = "nichrome"; state.s1.V = 12; state.s1.L = 5; state.s1.A = 0.5; syncOhmUI(); }
+        else if (h === "joule") { setStation("ohm"); state.s1.mat = "nichrome"; state.s1.V = 24; state.s1.L = 2; state.s1.A = 0.4; state.s1.T = 220; syncOhmUI(); }
+        else if (h === "kirchhoff") { setStation("kirchhoff"); state.s3.e1 = 22; state.s3.e2 = 4; state.s3.highlight = "loop1"; syncKirchhoffUI(); }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      // Registro
+      btnQuickLog.addEventListener("click", addLogRow);
+      btnLogAdd.addEventListener("click", addLogRow);
+      btnLogCsv.addEventListener("click", exportCSV);
+      btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        initS1Particles();
+        syncOhmUI();
+        syncDCUI();
+        syncKirchhoffUI();
+        syncRCUI();
+        setStation("ohm");
+        resizeCanvases();
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

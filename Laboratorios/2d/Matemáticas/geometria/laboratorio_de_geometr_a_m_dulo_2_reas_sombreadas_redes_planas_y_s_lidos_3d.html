@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Geometría — Módulo 2: Áreas Sombreadas, Redes Planas y Sólidos 3D</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (Renderizado puro mediante katex.renderToString, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes softPulseBlue {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); }
+    }
+    @keyframes softPulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    .pulse-var {
+      animation: softPulseBlue 0.8s ease-out 1;
+    }
+    .pulse-inv {
+      animation: softPulseGreen 0.8s ease-out 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Sólido 3D y Área Sombreada -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Geometría y Trigonometría • Grados 7° a 11°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Geometría — Módulo 2: Áreas Sombreadas, Redes Planas y Sólidos 3D
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Reacomodo 2D, Desplegador de Redes Planas, Llenado 3:1 (Cilindro vs. Cono) y Escala Cúbica (k³)
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Reto Saber 11, Marcador y Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber 11</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">Aciertos: 0 / 0</span>
+              <span id="headerCompMini" class="block text-[10px] text-blue-200/90">IR: 0 · FE: 0 · AR: 0</span>
+            </div>
+            <button id="btnToggleSaber" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Modo Reto Tipo Saber 11
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="shaded" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Áreas Sombreadas y Reacomodo (2D)
+        </button>
+        <button type="button" data-tab="nets" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Desplegador 3D (Redes Planas)
+        </button>
+        <button type="button" data-tab="volumes" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Volúmenes, Llenado 3:1 y Escala (k³)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER 11 (BLOQUEO PEDAGÓGICO + COMPETENCIA ICFES) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Saber 11 — <span id="saberTopicTag">Geometría 2D y 3D</span>
+          </span>
+          <span id="saberCompetencyBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border">
+            Interpretación y Representación
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado oculto hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnExitSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Salir del Reto
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <div id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: TALLER DE ÁREAS SOMBREADAS Y REACOMODO (2D)                -->
+    <!-- ===================================================================== -->
+    <div id="panelShaded" class="space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelShaded" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              Escenarios 2D Saber 11
+            </h2>
+            <span id="shadedScenarioPill" class="text-[11px] font-bold bg-blue-50 text-blue-900 px-2.5 py-0.5 rounded-full border border-blue-200">Reacomodo</span>
+          </div>
+
+          <!-- Selector de 4 Escenarios -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-sc="quarters" class="shaded-sc-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              1. Cuadrado con 4 Cuartos de Círculo
+            </button>
+            <button type="button" data-sc="ring" class="shaded-sc-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              2. Corona Circular (Pista / Anillo)
+            </button>
+            <button type="button" data-sc="trirect" class="shaded-sc-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              3. Triángulo en Rectángulo (Invariante)
+            </button>
+            <button type="button" data-sc="lshape" class="shaded-sc-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              4. Terreno en L (Suma vs. Resta)
+            </button>
+          </div>
+
+          <!-- Controles Escenario 1: Cuadrado con 4 Cuartos -->
+          <div id="ctrlQuarters" class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderQSide">Lado del cuadrado L (4 a 12 cm):</label>
+                <span id="valQSide" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">8 cm</span>
+              </div>
+              <input id="sliderQSide" type="range" min="4" max="12" step="1" value="8" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div class="pt-2 border-t border-blue-200/70">
+              <div class="flex justify-between font-extrabold text-amber-950 mb-1">
+                <label for="sliderQMerge">🧩 Animar Reacomodo (0% → 100%):</label>
+                <span id="valQMerge" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300">0%</span>
+              </div>
+              <input id="sliderQMerge" type="range" min="0" max="100" step="5" value="0" class="w-full accent-amber-600 cursor-pointer" />
+              <p class="text-[11px] text-slate-600 mt-1">Desliza al 100% para unir las 4 esquinas en 1 círculo completo de radio r = L/2.</p>
+            </div>
+          </div>
+
+          <!-- Controles Escenario 2: Corona Circular -->
+          <div id="ctrlRing" class="hidden bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderRingR">Radio exterior R (5 a 10 cm):</label>
+                <span id="valRingR" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">8 cm</span>
+              </div>
+              <input id="sliderRingR" type="range" min="5" max="10" step="1" value="8" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-indigo-950 mb-1">
+                <label for="sliderRingSmallR">Radio interior r (1 a R−1 cm):</label>
+                <span id="valRingSmallR" class="bg-white px-2 py-0.5 rounded border border-indigo-200 font-extrabold">4 cm</span>
+              </div>
+              <input id="sliderRingSmallR" type="range" min="1" max="7" step="1" value="4" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <div class="bg-rose-50 border border-rose-300 rounded-xl p-2.5 space-y-1.5">
+              <label class="flex items-center gap-2 cursor-pointer font-extrabold text-rose-900">
+                <input id="chkRingError" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
+                <span>Activar Verificador de Error Clásico</span>
+              </label>
+              <div id="ringErrorAlert" class="hidden text-[11px] text-rose-900 bg-white rounded-lg p-2 border border-rose-200"></div>
+            </div>
+          </div>
+
+          <!-- Controles Escenario 3: Triángulo en Rectángulo -->
+          <div id="ctrlTriRect" class="hidden bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-bold text-blue-950 mb-1">
+                <label for="sliderTriB">Base b (6 a 12 cm):</label>
+                <span id="valTriB" class="bg-white px-2 py-0.5 rounded border border-blue-200 font-extrabold">10 cm</span>
+              </div>
+              <input id="sliderTriB" type="range" min="6" max="12" step="1" value="10" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-indigo-950 mb-1">
+                <label for="sliderTriH">Altura h (4 a 8 cm):</label>
+                <span id="valTriH" class="bg-white px-2 py-0.5 rounded border border-indigo-200 font-extrabold">6 cm</span>
+              </div>
+              <input id="sliderTriH" type="range" min="4" max="8" step="1" value="6" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <div class="pt-2 border-t border-blue-200/70">
+              <div class="flex justify-between font-extrabold text-amber-950 mb-1">
+                <label for="sliderTriP">Posición vértice superior P (0% a 100%):</label>
+                <span id="valTriP" class="bg-amber-50 px-2 py-0.5 rounded border border-amber-300">50%</span>
+              </div>
+              <input id="sliderTriP" type="range" min="0" max="100" step="5" value="50" class="w-full accent-amber-600 cursor-pointer" />
+            </div>
+            <!-- Insignias Invariante vs Variable -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div id="triInvBox" class="rounded-lg bg-emerald-50 border border-emerald-300 p-2 text-center">
+                <span class="block text-[10px] font-extrabold text-emerald-800 uppercase">🔒 Invariante</span>
+                <span id="triInvAreaVal" class="font-mono font-extrabold text-emerald-950">30.0 cm²</span>
+              </div>
+              <div id="triVarBox" class="rounded-lg bg-blue-50 border border-blue-300 p-2 text-center">
+                <span class="block text-[10px] font-extrabold text-blue-800 uppercase">🔄 Varía</span>
+                <span id="triVarPerimVal" class="font-mono font-extrabold text-blue-950">25.6 cm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles Escenario 4: Terreno en L -->
+          <div id="ctrlLShape" class="hidden bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Ancho W:</span><span id="valLW">10 m</span></div>
+                <input id="sliderLW" type="range" min="8" max="14" step="1" value="10" class="w-full accent-blue-700 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Alto H:</span><span id="valLH">8 m</span></div>
+                <input id="sliderLH" type="range" min="6" max="12" step="1" value="8" class="w-full accent-blue-700 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-rose-800 mb-1"><span>Corte w:</span><span id="valLCutW">4 m</span></div>
+                <input id="sliderLCutW" type="range" min="2" max="6" step="1" value="4" class="w-full accent-rose-600 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-rose-800 mb-1"><span>Corte h:</span><span id="valLCutH">3 m</span></div>
+                <input id="sliderLCutH" type="range" min="2" max="5" step="1" value="3" class="w-full accent-rose-600 cursor-pointer" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button type="button" data-lmethod="sub" class="l-method-btn py-2 px-2 rounded-lg bg-blue-700 text-white text-[11px] font-bold shadow-2xs transition cursor-pointer">Método 1: Resta</button>
+              <button type="button" data-lmethod="add" class="l-method-btn py-2 px-2 rounded-lg bg-white text-slate-700 border border-slate-300 text-[11px] font-bold transition cursor-pointer">Método 2: Suma</button>
+            </div>
+            <div class="rounded-lg bg-emerald-50 border border-emerald-300 p-2 text-[11px] text-emerald-950 font-semibold">
+              🔒 <strong>Perímetro Invariante:</strong> Recortar una esquina NO cambia el perímetro exterior (<span id="lPerimInvarText">36 m</span>).
+            </div>
+          </div>
+        </aside>
+
+        <!-- Visualización SVG + Desglose KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="shadedVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Cuadrado con 4 Cuartos de Círculo en las Esquinas
+                </h2>
+                <p id="shadedVizSub" class="text-[11px] text-slate-500">
+                  Desliza el reacomodo para transformar 4 cuartos de círculo en 1 círculo completo
+                </p>
+              </div>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="shadedSvg" viewBox="0 0 640 340" class="w-full h-auto max-h-[350px] select-none touch-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Taller interactivo de áreas sombreadas"></svg>
+            </div>
+          </div>
+
+          <!-- Desglose Paso a Paso en KaTeX -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
+              Desglose Matemático Paso a Paso
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">1. Área Total / Base</span>
+                <div id="shadedKatexTotal" class="text-slate-900 overflow-x-auto"></div>
+              </div>
+              <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+                <span class="block font-bold uppercase text-slate-500">2. Área Blanca / Recortada</span>
+                <div id="shadedKatexWhite" class="text-slate-900 overflow-x-auto"></div>
+              </div>
+              <div id="shadedResultCard" class="bg-blue-50/80 rounded-xl border-2 border-blue-300 p-3 text-center space-y-1">
+                <span class="block font-extrabold uppercase text-blue-900">3. Área Sombreada</span>
+                <div id="shadedKatexFinal" class="text-blue-950 overflow-x-auto"></div>
+              </div>
+              <div id="shadedPerimCard" class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3 text-center space-y-1">
+                <span class="block font-extrabold uppercase text-emerald-900">4. Perímetro</span>
+                <div id="shadedKatexPerim" class="text-emerald-950 overflow-x-auto"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: DESPLEGADOR 3D (REDES PLANAS Y ÁREA SUPERFICIAL)           -->
+    <!-- ===================================================================== -->
+    <div id="panelNets" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelNets" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              Sólido y Despliegue 3D → 2D
+            </h2>
+            <span id="netUnfoldPill" class="text-xs font-extrabold bg-indigo-50 text-indigo-900 px-2.5 py-0.5 rounded-full border border-indigo-200">0% (3D)</span>
+          </div>
+
+          <!-- Selector de 3 Sólidos -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-solid="prism" class="net-solid-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              1. Prisma Rectangular (Empaque / Caja)
+            </button>
+            <button type="button" data-solid="cylinder" class="net-solid-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              2. Cilindro Circular Recto (Lata / Tanque)
+            </button>
+            <button type="button" data-solid="pyramid" class="net-solid-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              3. Pirámide Cuadrangular Recta
+            </button>
+          </div>
+
+          <!-- Deslizador Principal de Despliegue -->
+          <div class="bg-amber-50/80 rounded-xl border-2 border-amber-300 p-3.5 space-y-2.5 text-xs">
+            <div class="flex justify-between font-extrabold text-amber-950">
+              <label for="sliderUnfold">📦 Desplegar Sólido a Red Plana:</label>
+              <span id="valUnfold" class="bg-white px-2 py-0.5 rounded border border-amber-300">0%</span>
+            </div>
+            <input id="sliderUnfold" type="range" min="0" max="100" step="5" value="0" class="w-full accent-amber-600 cursor-pointer" />
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnView3D" type="button" class="py-1.5 px-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold cursor-pointer">Ver 3D (0%)</button>
+              <button id="btnUnfoldNet" type="button" class="py-1.5 px-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs cursor-pointer">Desplegar Red (100%)</button>
+            </div>
+          </div>
+
+          <!-- Dimensiones Dinámicas según Sólido -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5 text-xs">
+            <div id="netDim1Wrap">
+              <div class="flex justify-between font-bold text-blue-950 mb-1"><label id="lblNetD1" for="sliderNetD1">Largo l:</label><span id="valNetD1">6 cm</span></div>
+              <input id="sliderNetD1" type="range" min="2" max="8" step="1" value="6" class="w-full accent-blue-700 cursor-pointer" />
+            </div>
+            <div id="netDim2Wrap">
+              <div class="flex justify-between font-bold text-indigo-950 mb-1"><label id="lblNetD2" for="sliderNetD2">Ancho w:</label><span id="valNetD2">4 cm</span></div>
+              <input id="sliderNetD2" type="range" min="2" max="8" step="1" value="4" class="w-full accent-indigo-600 cursor-pointer" />
+            </div>
+            <div id="netDim3Wrap">
+              <div class="flex justify-between font-bold text-emerald-950 mb-1"><label id="lblNetD3" for="sliderNetD3">Alto h:</label><span id="valNetD3">5 cm</span></div>
+              <input id="sliderNetD3" type="range" min="2" max="9" step="1" value="5" class="w-full accent-emerald-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Contexto de Empaque (Caras Incluidas) -->
+          <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2 text-xs">
+            <span class="block font-extrabold uppercase text-blue-950">Contexto de Empaque (Caras)</span>
+            <div class="grid grid-cols-1 gap-1.5">
+              <button type="button" data-ctx="all" class="net-ctx-btn text-left px-3 py-1.5 rounded-lg bg-blue-700 text-white font-bold transition cursor-pointer">Con todas las caras (Área Total)</button>
+              <button type="button" data-ctx="lateral" class="net-ctx-btn text-left px-3 py-1.5 rounded-lg bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 font-bold transition cursor-pointer">Solo Área Lateral (Etiqueta / Paredes)</button>
+              <button type="button" data-ctx="opentop" class="net-ctx-btn text-left px-3 py-1.5 rounded-lg bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 font-bold transition cursor-pointer">Sin tapa superior (Tanque abierto)</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Visualización SVG Desplegador + KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="netVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Prisma Rectangular: Vista 3D y Red Plana de 6 Caras
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  Las caras atenuadas están excluidas según el contexto de empaque seleccionado
+                </p>
+              </div>
+              <span id="netAreaBadge" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0"></span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="netSvg" viewBox="0 0 680 370" class="w-full h-auto max-h-[385px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Desplegador interactivo de sólidos 3D a redes planas"></svg>
+            </div>
+          </div>
+
+          <!-- Fórmulas KaTeX de Área Superficial -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div id="netFormulaKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950"></div>
+            <div id="netExtraKatex" class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center overflow-x-auto text-slate-800 text-xs"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: VOLÚMENES, LLENADO 3:1 Y ESCALA CÚBICA (k³)                -->
+    <!-- ===================================================================== -->
+    <div id="panelVolumes" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelVolumes" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Laboratorios de Volumen
+            </h2>
+          </div>
+
+          <!-- Selector Sub-Laboratorio A vs B -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-vlab="pour" class="vol-lab-btn text-left px-3 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              A. Llenado Cilindro vs. Cono (Razón 3:1)
+            </button>
+            <button type="button" data-vlab="scale3d" class="vol-lab-btn text-left px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              B. Factor de Escala 3D (k, k², k³)
+            </button>
+          </div>
+
+          <!-- Controles Lab A: Llenado 3:1 -->
+          <div id="ctrlVolPour" class="space-y-4 text-xs">
+            <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+              <div>
+                <div class="flex justify-between font-bold text-blue-950 mb-1"><label for="sliderPourR">Radio compartido r (2 a 5 cm):</label><span id="valPourR">3 cm</span></div>
+                <input id="sliderPourR" type="range" min="2" max="5" step="1" value="3" class="w-full accent-blue-700 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-indigo-950 mb-1"><label for="sliderPourH">Altura compartida h (4 a 10 cm):</label><span id="valPourH">6 cm</span></div>
+                <input id="sliderPourH" type="range" min="4" max="10" step="1" value="6" class="w-full accent-indigo-600 cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="bg-emerald-50/80 rounded-xl border-2 border-emerald-300 p-3.5 space-y-2.5">
+              <div class="flex justify-between font-extrabold text-emerald-950">
+                <span>Vertidos realizados:</span>
+                <span id="valPourCount" class="bg-white px-2.5 py-0.5 rounded border border-emerald-300">0 / 3 conos</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnPourOne" type="button" class="py-2 px-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-xs transition cursor-pointer">
+                  💧 Verter 1 Cono
+                </button>
+                <button id="btnEmptyCyl" type="button" class="py-2 px-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl transition cursor-pointer">
+                  Vaciar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles Lab B: Escala 3D -->
+          <div id="ctrlVolScale" class="hidden space-y-4 text-xs">
+            <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-3">
+              <div>
+                <div class="flex justify-between font-bold text-blue-950 mb-1"><label for="sliderCubeEdge">Arista base a (2 a 4 cm):</label><span id="valCubeEdge">2 cm</span></div>
+                <input id="sliderCubeEdge" type="range" min="2" max="4" step="1" value="2" class="w-full accent-blue-700 cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-indigo-950 mb-1"><label for="sliderScale3K">Factor de Escala k (1 a 3):</label><span id="valScale3K">2.0</span></div>
+                <input id="sliderScale3K" type="range" min="1" max="3" step="0.5" value="2" class="w-full accent-indigo-700 cursor-pointer" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-k3="2" class="quick-k3-btn py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-300 font-bold cursor-pointer">k = 2 (8 cubos)</button>
+                <button type="button" data-k3="3" class="quick-k3-btn py-1.5 rounded-lg bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-300 font-bold cursor-pointer">k = 3 (27 cubos)</button>
+              </div>
+            </div>
+
+            <!-- Alerta Saber 11 sobre Escala Cúbica -->
+            <div class="bg-rose-50/90 border border-rose-300 rounded-xl p-3.5 text-rose-950 space-y-1 leading-relaxed">
+              <strong class="block text-rose-900">⚠ Trampa Clásica Saber 11 (Volumen)</strong>
+              <p>Duplicar las dimensiones de un tanque (k = 2) NO duplica su capacidad: el volumen se multiplica por <strong>k³ = 2³ = 8 veces</strong>.</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Visualización SVG + Panel KaTeX y Barras (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="volVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Experimento de Llenado: 3 Conos = 1 Cilindro
+                </h2>
+                <p id="volVizSub" class="text-[11px] text-slate-500">
+                  Ambos recipientes tienen exactamente el mismo radio r y la misma altura h
+                </p>
+              </div>
+              <span id="volStatusBadge" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-blue-100 text-blue-900 border border-blue-200 shrink-0"></span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="volSvg" viewBox="0 0 680 350" class="w-full h-auto max-h-[365px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Laboratorio interactivo de volúmenes y escala cúbica"></svg>
+            </div>
+          </div>
+
+          <!-- Panel KaTeX y Barras Comparativas -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div id="volFormulaKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950"></div>
+
+            <!-- Barras k, k², k³ (visibles en Lab B) -->
+            <div id="volScaleBars" class="hidden space-y-2.5 text-xs">
+              <div>
+                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Longitud / Arista (×k)</span><span id="bar3kLbl">2×</span></div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200"><div id="bar3kFill" class="h-full bg-slate-600 rounded-full transition-all duration-300" style="width: 8%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-blue-800 mb-1"><span>Área Superficial (×k²)</span><span id="bar3k2Lbl">4×</span></div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200"><div id="bar3k2Fill" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 15%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-bold text-emerald-800 mb-1"><span>Volumen / Capacidad (×k³)</span><span id="bar3k3Lbl">8×</span></div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200"><div id="bar3k3Fill" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 30%"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BITÁCORA DEL ESTUDIANTE Y EXPORTACIÓN CSV -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Retos Tipo Saber 11
+          </h2>
+          <p class="text-xs text-slate-500">Registra tu nombre, curso y desempeño por competencia ICFES para exportar en .csv</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="inputStudentName" type="text" placeholder="Nombre del Estudiante" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="inputStudentCourse" type="text" placeholder="Curso (ej. 10-A)" class="w-28 text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer px-2">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Fecha/Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Reto</th>
+              <th class="py-2.5 px-4 font-semibold">Competencia ICFES</th>
+              <th class="py-2.5 px-4 font-semibold">Respuesta / Clave</th>
+              <th class="py-2.5 px-4 font-semibold">Estado</th>
+              <th class="py-2.5 px-4 font-semibold">Puntaje</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="6" class="py-6 text-center text-slate-400">
+                Activa el <strong>Modo Reto Tipo Saber 11</strong> para registrar tu evidencia por competencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grados 7° a 11° — Módulo 2 de Geometría: Áreas Sombreadas, Redes Planas y Sólidos 3D
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HELPER KATEX PURO (CERO SIGNOS $ CRUDOS EN TODA LA APLICACIÓN)
+    // =========================================================================
+    function texToHtml(tex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(tex, { displayMode, throwOnError: false });
+        } catch (err) {
+          return escapeHtml(tex);
+        }
+      }
+      return escapeHtml(tex);
+    }
+
+    function renderLatex(el, tex, displayMode = false) {
+      if (!el) return;
+      el.innerHTML = texToHtml(tex, displayMode);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 2) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function triggerPulse(elId, clsName) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove(clsName);
+      void el.offsetWidth;
+      el.classList.add(clsName);
+    }
+
+    // =========================================================================
+    // MISIONES GUIADAS PASO A PASO (VERIFICACIÓN AUTOMÁTICA)
+    // =========================================================================
+    const MISSIONS = {
+      shaded: [
+        {
+          text: "Paso 1: En el escenario 1 (Cuadrado con 4 Cuartos), mueve el deslizador 'Animar Reacomodo' hasta 100%.",
+          reward: "¡Descubierto! 4 cuartos de círculo forman exactamente 1 círculo completo de radio L/2.",
+          done: false
+        },
+        {
+          text: "Paso 2: Cambia al escenario 3 (Triángulo en Rectángulo) y mueve el vértice superior P para observar el área invariante.",
+          reward: "¡Excelente! El área (b·h/2) permanece fija mientras el perímetro cambia al mover P.",
+          done: false
+        },
+        {
+          text: "Paso 3: Explora la Corona Circular (escenario 2) y activa el 'Verificador de Error Clásico'.",
+          reward: "¡Clave Saber 11! π(R² − r²) nunca es igual a π(R − r)².",
+          done: false
+        }
+      ],
+      nets: [
+        {
+          text: "Paso 1: Desliza 'Desplegar Sólido a Red Plana' hasta 100% en el Prisma Rectangular para ver sus 6 caras.",
+          reward: "¡Bien! El área superficial es la suma de 3 parejas de rectángulos opuestos.",
+          done: false
+        },
+        {
+          text: "Paso 2: Cambia al Cilindro Circular Recto y despliégalo para ver cómo la pared se vuelve un rectángulo de base 2πr.",
+          reward: "¡Exacto! Al desenrollar el cilindro, la longitud de la circunferencia 2πr es la base del rectángulo.",
+          done: false
+        },
+        {
+          text: "Paso 3: Activa el modo 'Solo Área Lateral (Etiqueta / Paredes)' y observa cómo se excluyen las tapas.",
+          reward: "¡Dominado! En problemas de etiquetas o paredes se omiten las dos bases.",
+          done: false
+        }
+      ],
+      volumes: [
+        {
+          text: "Paso 1: Pulsa 'Verter 1 Cono' tres veces seguidas hasta llenar el cilindro al 100%.",
+          reward: "¡Comprobado! Un cono contiene exactamente 1/3 del volumen de un cilindro de igual base y altura.",
+          done: false
+        },
+        {
+          text: "Paso 2: Cambia al laboratorio 'B. Factor de Escala 3D' y fija k = 2 para contar las 8 copias de volumen.",
+          reward: "¡Ojo al dato! Duplicar aristas (k = 2) multiplica el volumen por k³ = 8.",
+          done: false
+        },
+        {
+          text: "Paso 3: Sube el factor de escala a k = 3 y compara las barras de k (3×), k² (9×) y k³ (27×).",
+          reward: "¡Perfecto! Longitud crece como k, área como k² y volumen como k³.",
+          done: false
+        }
+      ]
+    };
+
+    function completeMission(tabKey, idx) {
+      const m = MISSIONS[tabKey][idx];
+      if (!m || m.done) return;
+      m.done = true;
+      renderMissionPanel(tabKey);
+    }
+
+    function renderMissionPanel(tabKey) {
+      const mapId = { shaded: "missionPanelShaded", nets: "missionPanelNets", volumes: "missionPanelVolumes" };
+      const container = document.getElementById(mapId[tabKey]);
+      const list = MISSIONS[tabKey];
+      const doneCount = list.filter(x => x.done).length;
+      const pct = Math.round((doneCount / list.length) * 100);
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Misión Guiada Paso a Paso</span>
+            <span class="text-xs font-bold text-slate-600">Progreso: <strong class="text-blue-900">${doneCount}/${list.length}</strong></span>
+          </div>
+          <div class="w-full sm:w-44 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${list.map(m => `
+            <div class="p-2.5 rounded-xl border text-xs transition-all ${m.done ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <div class="flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ${m.done ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-800'}">
+                  ${m.done ? "✓" : "•"}
+                </span>
+                <div>
+                  <p class="font-semibold leading-snug">${escapeHtml(m.text)}</p>
+                  ${m.done ? `<p class="text-[11px] text-emerald-800 font-bold mt-1">${escapeHtml(m.reward)}</p>` : ""}
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // BANCO DE 9 RETOS TIPO SABER 11 (3 POR PESTAÑA, 3 POR COMPETENCIA)
+    // =========================================================================
+    const COMP_STYLES = {
+      "Interpretación y Representación": { code: "IR", cls: "bg-blue-100 text-blue-900 border-blue-300" },
+      "Formulación y Ejecución": { code: "FE", cls: "bg-indigo-100 text-indigo-900 border-indigo-300" },
+      "Argumentación": { code: "AR", cls: "bg-purple-100 text-purple-900 border-purple-300" }
+    };
+
+    const SABER_CHALLENGES = [
+      // --- PESTAÑA 1: ÁREAS SOMBREADAS (3 retos) ---
+      {
+        id: "R1",
+        tab: "shaded",
+        topicTag: "Cuadrado con 4 Cuartos de Círculo",
+        competency: "Formulación y Ejecución",
+        statement: `Una baldosa cuadrada de lado ${texToHtml("L = 8\\text{ cm}")} tiene en sus cuatro esquinas cuartos de círculo blancos de radio ${texToHtml("r = 4\\text{ cm}")}. ¿Qué expresión representa exactamente el área de la región central sombreada?`,
+        setup: () => { state.shadedSc = "quarters"; state.qSide = 8; state.qMerge = 0; },
+        options: [
+          texToHtml("64 - 16\\pi\\text{ cm}^2"),
+          texToHtml("64 - 4\\pi\\text{ cm}^2"),
+          texToHtml("64 - 64\\pi\\text{ cm}^2"),
+          texToHtml("32 - 16\\pi\\text{ cm}^2")
+        ],
+        correctIndex: 0, // A
+        strategy: "Reacomoda las 4 esquinas: 4 cuartos forman 1 círculo completo de radio r = L/2 = 4 cm, cuya área es π·4² = 16π.",
+        distractorNotes: [
+          "¡Correcto! Área del cuadrado = 8² = 64 cm²; área de los 4 cuartos = 1 círculo de radio 4 → π(4²) = 16π. Resta: 64 − 16π cm².",
+          "Error: restaste solo un cuarto de círculo (4π) en lugar de los 4 cuartos completos (16π).",
+          "Error de radio: usaste r = L = 8 cm en lugar de r = L/2 = 4 cm.",
+          "Error: calculaste el perímetro 32 en lugar del área del cuadrado 64."
+        ]
+      },
+      {
+        id: "R2",
+        tab: "shaded",
+        topicTag: "Invarianza de Área en Triángulo",
+        competency: "Argumentación",
+        statement: `Dentro de un rectángulo de base ${texToHtml("b = 10\\text{ cm}")} y altura ${texToHtml("h = 6\\text{ cm}")} se inscribe un triángulo cuya base coincide con el borde inferior y su vértice superior ${texToHtml("P")} se desliza sobre el borde superior. Un estudiante afirma: "Si muevo ${texToHtml("P")} hacia una esquina, el área del triángulo disminuye". ¿Es válida esta afirmación?`,
+        setup: () => { state.shadedSc = "trirect"; state.triB = 10; state.triH = 6; state.triP = 15; },
+        options: [
+          "Sí, porque al inclinarse el triángulo se vuelve más estrecho.",
+          "No, porque la base (10 cm) y la altura perpendicular (6 cm) no cambian, manteniendo el área constante en 30 cm².",
+          "Sí, el área solo es máxima cuando P está exactamente en el centro.",
+          "No, porque tanto el área como el perímetro permanecen constantes."
+        ],
+        correctIndex: 1, // B
+        strategy: "Recuerda el principio de Cavalieri en 2D: todo triángulo con igual base y vértice sobre una paralela tiene exactamente la misma área.",
+        distractorNotes: [
+          "Error perceptivo: aunque la forma se inclina, la altura perpendicular h sigue siendo 6 cm.",
+          "¡Correcto! A = (10 × 6)/2 = 30 cm² es invariante; lo único que varía al mover P es el perímetro.",
+          "Falso: en el centro el perímetro es mínimo, pero el área es idéntica en cualquier posición de P.",
+          "Error parcial: el área es invariante, pero el perímetro SÍ varía al mover P."
+        ]
+      },
+      {
+        id: "R3",
+        tab: "shaded",
+        topicTag: "Corona Circular (Error Clásico)",
+        competency: "Interpretación y Representación",
+        statement: `Una pista circular tiene radio exterior ${texToHtml("R = 8\\text{ m}")} y radio interior ${texToHtml("r = 4\\text{ m}")}. ¿Cuál es el área exacta de la pista (corona circular)?`,
+        setup: () => { state.shadedSc = "ring"; state.ringR = 8; state.ringSmallR = 4; state.showRingErr = false; },
+        options: [
+          texToHtml("16\\pi\\text{ m}^2 \\text{ (calculando } \\pi(8-4)^2\\text{)}"),
+          texToHtml("12\\pi\\text{ m}^2"),
+          texToHtml("48\\pi\\text{ m}^2 \\text{ (calculando } \\pi(8^2-4^2)\\text{)}"),
+          texToHtml("64\\pi\\text{ m}^2")
+        ],
+        correctIndex: 2, // C
+        strategy: "Resta las áreas de ambos círculos: πR² − πr² = π(R² − r²). Jamás restes los radios antes de elevar al cuadrado.",
+        distractorNotes: [
+          "Trampa clásica Saber 11: restaste 8 − 4 = 4 antes de elevar al cuadrado, perdiendo 32π m².",
+          "Error: multiplicaste π(8 + 4) sin elevar al cuadrado.",
+          "¡Correcto! π(8² − 4²) = π(64 − 16) = 48π m².",
+          "64π m² es el área del círculo completo sin descontar el centro blanco."
+        ]
+      },
+
+      // --- PESTAÑA 2: REDES PLANAS Y ÁREA SUPERFICIAL (3 retos) ---
+      {
+        id: "R4",
+        tab: "nets",
+        topicTag: "Etiqueta de Cilindro (Área Lateral)",
+        competency: "Interpretación y Representación",
+        statement: `Una fábrica de conservas diseña una etiqueta de papel que cubre únicamente la pared lateral de una lata cilíndrica de radio ${texToHtml("r = 3\\text{ cm}")} y altura ${texToHtml("h = 6\\text{ cm}")} (sin cubrir las tapas). Al desplegar la etiqueta sobre una mesa, ¿qué figura plana y dimensiones se obtienen?`,
+        setup: () => { state.netSolid = "cylinder"; state.netD1 = 3; state.netD3 = 6; state.netUnfold = 0; state.netCtx = "lateral"; },
+        options: [
+          `Un rectángulo de base ${texToHtml("3\\text{ cm}")} y altura ${texToHtml("6\\text{ cm}")}.`,
+          `Un rectángulo de base ${texToHtml("9\\pi\\text{ cm}")} y altura ${texToHtml("6\\text{ cm}")}.`,
+          `Un círculo de radio ${texToHtml("6\\text{ cm}")}.`,
+          `Un rectángulo de base ${texToHtml("2\\pi r = 6\\pi\\text{ cm}")} y altura ${texToHtml("6\\text{ cm}")} (área ${texToHtml("36\\pi\\text{ cm}^2")}).`
+        ],
+        correctIndex: 3, // D
+        strategy: "Al desplegar la pared de un cilindro siempre obtienes un rectángulo cuya base coincide con el perímetro de la tapa (2πr).",
+        distractorNotes: [
+          "Error: usaste el radio r = 3 cm como base del rectángulo en lugar de la circunferencia 2πr.",
+          "Error: usaste el área de la tapa (πr² = 9π) en lugar de su perímetro (2πr = 6π).",
+          "Confusión geométrica: la pared lateral desenrollada es rectangular, no circular.",
+          "¡Correcto! Base = 2π(3) = 6π cm, altura = 6 cm → Área lateral = 36π cm²."
+        ]
+      },
+      {
+        id: "R5",
+        tab: "nets",
+        topicTag: "Empaque de Caja (Prisma Rectangular)",
+        competency: "Formulación y Ejecución",
+        statement: `¿Cuántos centímetros cuadrados de cartón se necesitan exactamente para fabricar una caja cerrada (6 caras) de dimensiones ${texToHtml("l = 6\\text{ cm}")}, ${texToHtml("w = 4\\text{ cm}")} y ${texToHtml("h = 5\\text{ cm}")}?`,
+        setup: () => { state.netSolid = "prism"; state.netD1 = 6; state.netD2 = 4; state.netD3 = 5; state.netUnfold = 100; state.netCtx = "all"; },
+        options: [
+          texToHtml("148\\text{ cm}^2"),
+          texToHtml("120\\text{ cm}^2"),
+          texToHtml("74\\text{ cm}^2"),
+          texToHtml("124\\text{ cm}^2")
+        ],
+        correctIndex: 0, // A
+        strategy: "Suma las 3 parejas de caras opuestas: A_T = 2(lw + lh + wh). No confundas área superficial con volumen (l·w·h).",
+        distractorNotes: [
+          "¡Correcto! A_T = 2(6·4 + 6·5 + 4·5) = 2(24 + 30 + 20) = 2(74) = 148 cm².",
+          "Confusión clásica: 6 × 4 × 5 = 120 cm³ es el VOLUMEN, no el área de cartón.",
+          "Error: olvidaste multiplicar por 2 las caras opuestas (solo sumaste 3 caras).",
+          "124 cm² corresponde a una caja SIN tapa superior (148 − 24)."
+        ]
+      },
+      {
+        id: "R6",
+        tab: "nets",
+        topicTag: "Apotema Lateral en Pirámide",
+        competency: "Argumentación",
+        statement: `Para calcular el área lateral de una pirámide cuadrangular recta de base ${texToHtml("L = 6\\text{ cm}")} y altura vertical ${texToHtml("h = 4\\text{ cm}")}, un estudiante usa ${texToHtml("h = 4\\text{ cm}")} como la altura de los 4 triángulos laterales. ¿Por qué comete un error?`,
+        setup: () => { state.netSolid = "pyramid"; state.netD1 = 6; state.netD3 = 4; state.netUnfold = 0; state.netCtx = "lateral"; },
+        options: [
+          "No comete error: la altura vertical h siempre es igual a la altura de las caras triangulares.",
+          `Comete un error porque las caras laterales están inclinadas; su altura real es la apotema ${texToHtml("a_p = \\sqrt{4^2 + 3^2} = 5\\text{ cm}")}.`,
+          "Comete un error porque debería multiplicar por L² = 36.",
+          "Comete un error porque una pirámide cuadrangular solo tiene 3 caras triangulares."
+        ],
+        correctIndex: 1, // B
+        strategy: "En toda pirámide recta, la altura vertical h, la mitad del lado (L/2) y la apotema lateral a_p forman un triángulo rectángulo.",
+        distractorNotes: [
+          "Falso: h va por el centro interior; las caras laterales están inclinadas y son más largas.",
+          "¡Correcto! Por Pitágoras, a_p = √(h² + (L/2)²) = √(16 + 9) = 5 cm, dando A_L = 4·(6·5/2) = 60 cm².",
+          "Error: L² es el área de la base cuadrada, no de las caras laterales.",
+          "Falso: una base cuadrada tiene 4 lados y por tanto 4 triángulos laterales."
+        ]
+      },
+
+      // --- PESTAÑA 3: VOLÚMENES Y ESCALA CÚBICA (3 retos) ---
+      {
+        id: "R7",
+        tab: "volumes",
+        topicTag: "Razón 3:1 (Cilindro vs. Cono)",
+        competency: "Formulación y Ejecución",
+        statement: `Un vaso cónico y un vaso cilíndrico tienen exactamente el mismo radio ${texToHtml("r = 3\\text{ cm}")} y la misma altura ${texToHtml("h = 6\\text{ cm}")}. Si el cilindro tiene una capacidad de ${texToHtml("54\\pi\\text{ cm}^3")}, ¿cuál es el volumen exacto de 1 vaso cónico?`,
+        setup: () => { state.volLab = "pour"; state.pourR = 3; state.pourH = 6; state.pourCount = 1; },
+        options: [
+          texToHtml("27\\pi\\text{ cm}^3 \\text{ (la mitad)}"),
+          texToHtml("54\\pi\\text{ cm}^3 \\text{ (el mismo volumen)}"),
+          texToHtml("18\\pi\\text{ cm}^3 \\text{ (un tercio del cilindro)}"),
+          texToHtml("162\\pi\\text{ cm}^3 \\text{ (el triple)}")
+        ],
+        correctIndex: 2, // C
+        strategy: "Un cono tiene siempre 1/3 del volumen de un cilindro con igual base y altura: V_cono = (1/3)πr²h.",
+        distractorNotes: [
+          "Error común: dividiste entre 2 como si fuera un triángulo 2D, pero en 3D el factor es 1/3.",
+          "Falso: el cono se estrecha hacia la punta y ocupa mucho menos espacio.",
+          "¡Correcto! V_cono = 54π / 3 = 18π cm³ (se requieren exactamente 3 conos para llenar el cilindro).",
+          "Invertiste la relación: el cilindro es el triple del cono, no al revés."
+        ]
+      },
+      {
+        id: "R8",
+        tab: "volumes",
+        topicTag: "Factor de Escala Cúbica (k = 2)",
+        competency: "Interpretación y Representación",
+        statement: `Un cubo de arista ${texToHtml("a = 2\\text{ cm}")} tiene un volumen de ${texToHtml("8\\text{ cm}^3")}. Si construimos un cubo semejante duplicando todas sus aristas (${texToHtml("k = 2")}), ¿cuántos cubos originales caben exactamente dentro del cubo ampliado?`,
+        setup: () => { state.volLab = "scale3d"; state.cubeEdge = 2; state.scale3K = 2; },
+        options: [
+          "2 cubos originales (factor k)",
+          "4 cubos originales (factor k²)",
+          "6 cubos originales",
+          "8 cubos originales (factor k³ = 2³ = 8)"
+        ],
+        correctIndex: 3, // D
+        strategy: "En 3D, al multiplicar largo, ancho y alto por k, el volumen se multiplica por k · k · k = k³.",
+        distractorNotes: [
+          "Error lineal: k = 2 es el crecimiento de la arista, no del volumen.",
+          "Error 2D: k² = 4 es el crecimiento del área superficial, no del volumen.",
+          "Error de conteo.",
+          "¡Correcto! 2 × 2 × 2 = 8 cubos originales (volumen 64 cm³ = 8 × 8 cm³)."
+        ]
+      },
+      {
+        id: "R9",
+        tab: "volumes",
+        topicTag: "Validación de Capacidad en Tanques (k = 3)",
+        competency: "Argumentación",
+        statement: `Un ingeniero desea triplicar la capacidad (volumen) de un tanque cúbico y propone triplicar la medida de cada una de sus aristas (${texToHtml("k = 3")}). ¿Por qué su propuesta excede ampliamente el objetivo?`,
+        setup: () => { state.volLab = "scale3d"; state.cubeEdge = 2; state.scale3K = 3; },
+        options: [
+          `Porque al triplicar cada arista (${texToHtml("k = 3")}), el volumen no se triplica sino que se multiplica por ${texToHtml("3^3 = 27")} veces.`,
+          "Porque al triplicar las aristas el volumen se multiplica por 9 veces.",
+          "Su propuesta es correcta: si cada lado es 3 veces mayor, la capacidad es 3 veces mayor.",
+          "Porque al triplicar las aristas el volumen disminuye a un tercio."
+        ],
+        correctIndex: 0, // A
+        strategy: "En preguntas de Argumentación Saber 11, evalúa el efecto dimensional: ×k en 1D, ×k² en 2D y ×k³ en 3D.",
+        distractorNotes: [
+          "¡Correcto! Al escalar por k = 3 en las tres dimensiones, el volumen crece k³ = 27 veces (9 veces más de lo solicitado).",
+          "Error 2D: 3² = 9 es el factor del área superficial de las paredes, no del volumen.",
+          "Error clásico: el volumen no crece de forma lineal con la arista.",
+          "Falso: ampliar las dimensiones siempre aumenta el volumen."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const state = {
+      activeTab: "shaded", // 'shaded' | 'nets' | 'volumes'
+
+      // Tab 1: Áreas Sombreadas
+      shadedSc: "quarters", // 'quarters' | 'ring' | 'trirect' | 'lshape'
+      qSide: 8, qMerge: 0,
+      ringR: 8, ringSmallR: 4, showRingErr: false,
+      triB: 10, triH: 6, triP: 50, draggingTriP: false,
+      lW: 10, lH: 8, lCutW: 4, lCutH: 3, lMethod: "sub",
+
+      // Tab 2: Redes Planas
+      netSolid: "prism", // 'prism' | 'cylinder' | 'pyramid'
+      netUnfold: 0,      // 0..100
+      netD1: 6, netD2: 4, netD3: 5,
+      netCtx: "all",     // 'all' | 'lateral' | 'opentop'
+
+      // Tab 3: Volúmenes
+      volLab: "pour",    // 'pour' | 'scale3d'
+      pourR: 3, pourH: 6, pourCount: 0,
+      cubeEdge: 2, scale3K: 2,
+
+      // Reto Saber 11
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+      compScores: { IR: 0, FE: 0, AR: 0 },
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN PRINCIPAL
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelShaded").classList.toggle("hidden", tabName !== "shaded");
+      document.getElementById("panelNets").classList.toggle("hidden", tabName !== "nets");
+      document.getElementById("panelVolumes").classList.toggle("hidden", tabName !== "volumes");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // PESTAÑA 1: ÁREAS SOMBREADAS Y REACOMODO (2D)
+    // =========================================================================
+    function renderShadedTab() {
+      const sc = state.shadedSc;
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".shaded-sc-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-sc") === sc;
+        btn.className = isCurr
+          ? "shaded-sc-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "shaded-sc-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("ctrlQuarters").classList.toggle("hidden", sc !== "quarters");
+      document.getElementById("ctrlRing").classList.toggle("hidden", sc !== "ring");
+      document.getElementById("ctrlTriRect").classList.toggle("hidden", sc !== "trirect");
+      document.getElementById("ctrlLShape").classList.toggle("hidden", sc !== "lshape");
+
+      const svg = document.getElementById("shadedSvg");
+      const kTot = document.getElementById("shadedKatexTotal");
+      const kWhi = document.getElementById("shadedKatexWhite");
+      const kFin = document.getElementById("shadedKatexFinal");
+      const kPer = document.getElementById("shadedKatexPerim");
+
+      if (sc === "quarters") {
+        const L = state.qSide, r = L / 2, pct = state.qMerge;
+        document.getElementById("shadedScenarioPill").textContent = "Reacomodo 4→1";
+        document.getElementById("valQSide").textContent = `${L} cm`;
+        document.getElementById("valQMerge").textContent = `${pct}%`;
+        document.getElementById("shadedVizTitle").textContent = "Cuadrado con 4 Cuartos de Círculo en las Esquinas";
+        document.getElementById("shadedVizSub").textContent = "Desliza el reacomodo al 100% para unir los 4 cuartos en 1 círculo completo de radio r = L/2";
+
+        const aTot = L * L, aCirc = Math.PI * r * r, aSomb = aTot - aCirc;
+        renderLatex(kTot, `A_{\\text{cuad}} = ${L}^2 = ${aTot}\\text{ cm}^2`);
+        renderLatex(kWhi, `A_{\\text{blanca}} = \\pi(${fmtNum(r, 1)})^2 = ${fmtNum(r * r, 2)}\\pi \\approx ${fmtNum(aCirc, 2)}\\text{ cm}^2`);
+        renderLatex(kFin, locked ? "A_{\\text{somb}} = ?" : `A_{\\text{somb}} = ${aTot} - ${fmtNum(r * r, 2)}\\pi \\approx ${fmtNum(aSomb, 2)}\\text{ cm}^2`);
+        renderLatex(kPer, locked ? "P = ?" : `P_{\\text{somb}} = 2\\pi(${fmtNum(r, 1)}) = ${L}\\pi \\approx ${fmtNum(L * Math.PI, 2)}\\text{ cm}`);
+
+        // SVG: cuadrado centrado + 4 cuartos que se trasladan hacia el centro según t = pct/100
+        const t = pct / 100;
+        const size = 210, x0 = 215, y0 = 65, rad = size / 2;
+        const cx = x0 + rad, cy = y0 + rad;
+        // Desplazamientos hacia el centro
+        const dx = rad * t, dy = rad * t;
+
+        svg.innerHTML = `
+          <!-- Cuadrado sombreado azul -->
+          <rect x="${x0}" y="${y0}" width="${size}" height="${size}" fill="#3b82f6" fill-opacity="0.78" stroke="#1e3a8a" stroke-width="2.5" rx="3" />
+          <text x="${cx}" y="${y0 - 14}" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="800">L = ${L} cm (r = ${fmtNum(r, 1)} cm)</text>
+
+          <!-- 4 Cuartos de círculo blancos que se desplazan al centro -->
+          <path d="M ${x0 + dx} ${y0 + dy} L ${x0 + rad + dx} ${y0 + dy} A ${rad} ${rad} 0 0 1 ${x0 + dx} ${y0 + rad + dy} Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8" />
+          <path d="M ${x0 + size - dx} ${y0 + dy} L ${x0 + size - dx} ${y0 + rad + dy} A ${rad} ${rad} 0 0 1 ${x0 + rad - dx} ${y0 + dy} Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8" />
+          <path d="M ${x0 + size - dx} ${y0 + size - dy} L ${x0 + rad - dx} ${y0 + size - dy} A ${rad} ${rad} 0 0 1 ${x0 + size - dx} ${y0 + rad - dy} Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8" />
+          <path d="M ${x0 + dx} ${y0 + size - dy} L ${x0 + dx} ${y0 + rad - dy} A ${rad} ${rad} 0 0 1 ${x0 + rad + dx} ${y0 + size - dy} Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.8" />
+
+          ${pct === 100 ? `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="800">1 Círculo (r = ${fmtNum(r, 1)})</text>` : ""}
+          <text x="${cx}" y="${y0 + size + 28}" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700">
+            ${pct === 100 ? "✓ 4 cuartos unidos = 1 círculo exacto" : `Reacomodo: ${pct}%`}
+          </text>
+        `;
+      } else if (sc === "ring") {
+        if (state.ringSmallR >= state.ringR) state.ringSmallR = state.ringR - 1;
+        const R = state.ringR, r = state.ringSmallR;
+        document.getElementById("shadedScenarioPill").textContent = "Corona Circular";
+        document.getElementById("valRingR").textContent = `${R} cm`;
+        document.getElementById("valRingSmallR").textContent = `${r} cm`;
+        document.getElementById("sliderRingSmallR").max = R - 1;
+        document.getElementById("sliderRingSmallR").value = r;
+        document.getElementById("shadedVizTitle").textContent = "Corona Circular (Pista / Anillo)";
+        document.getElementById("shadedVizSub").textContent = "Resta el área del círculo interior al área del círculo exterior";
+
+        const diffSq = R * R - r * r;
+        const wrongSq = (R - r) * (R - r);
+        const errBox = document.getElementById("ringErrorAlert");
+        errBox.classList.toggle("hidden", !state.showRingErr);
+        if (state.showRingErr) {
+          errBox.innerHTML = `${texToHtml(`\\pi(${R}^2 - ${r}^2) = ${diffSq}\\pi`)} &nbsp;≠&nbsp; ${texToHtml(`\\pi(${R} - ${r})^2 = ${wrongSq}\\pi`)}`;
+        }
+
+        renderLatex(kTot, `A_{\\text{ext}} = \\pi(${R})^2 = ${R * R}\\pi\\text{ cm}^2`);
+        renderLatex(kWhi, `A_{\\text{int}} = \\pi(${r})^2 = ${r * r}\\pi\\text{ cm}^2`);
+        renderLatex(kFin, locked ? "A_{\\text{corona}} = ?" : `A_{\\text{corona}} = ${diffSq}\\pi \\approx ${fmtNum(diffSq * Math.PI, 2)}\\text{ cm}^2`);
+        renderLatex(kPer, locked ? "P = ?" : `P_{\\text{total}} = 2\\pi(${R} + ${r}) = ${2 * (R + r)}\\pi\\text{ cm}`);
+
+        const scale = 12.5;
+        const cx = 320, cy = 170;
+        svg.innerHTML = `
+          <circle cx="${cx}" cy="${cy}" r="${R * scale}" fill="#3b82f6" fill-opacity="0.78" stroke="#1e3a8a" stroke-width="2.5" />
+          <circle cx="${cx}" cy="${cy}" r="${r * scale}" fill="#ffffff" stroke="#4338ca" stroke-width="2.2" />
+          <line x1="${cx}" y1="${cy}" x2="${cx + R * scale}" y2="${cy}" stroke="#1e3a8a" stroke-width="2.2" />
+          <text x="${cx + (R * scale) / 2}" y="${cy - 8}" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="800">R = ${R}</text>
+          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r * scale}" stroke="#4338ca" stroke-width="2.2" />
+          <text x="${cx - 10}" y="${cy - (r * scale) / 2}" text-anchor="end" fill="#4338ca" font-size="11.5" font-weight="800">r = ${r}</text>
+        `;
+      } else if (sc === "trirect") {
+        const b = state.triB, h = state.triH, pFrac = state.triP / 100;
+        document.getElementById("shadedScenarioPill").textContent = "Área Invariante";
+        document.getElementById("valTriB").textContent = `${b} cm`;
+        document.getElementById("valTriH").textContent = `${h} cm`;
+        document.getElementById("valTriP").textContent = `${state.triP}%`;
+        document.getElementById("shadedVizTitle").textContent = "Triángulo Inscrito en Rectángulo (Arrastra el Vértice P)";
+        document.getElementById("shadedVizSub").textContent = "Observa cómo el Área sombreada permanece INVARIANTE mientras el Perímetro VARÍA";
+
+        const pxCm = b * pFrac;
+        const side1 = Math.hypot(pxCm, h);
+        const side2 = Math.hypot(b - pxCm, h);
+        const areaTri = (b * h) / 2;
+        const perimTri = b + side1 + side2;
+
+        document.getElementById("triInvAreaVal").textContent = locked ? "?" : `${fmtNum(areaTri, 1)} cm²`;
+        document.getElementById("triVarPerimVal").textContent = `${fmtNum(perimTri, 2)} cm`;
+
+        renderLatex(kTot, `A_{\\text{rect}} = ${b} \\cdot ${h} = ${b * h}\\text{ cm}^2`);
+        renderLatex(kWhi, `A_{\\text{blanca}} = ${b * h} - ${fmtNum(areaTri, 1)} = ${fmtNum(areaTri, 1)}\\text{ cm}^2`);
+        renderLatex(kFin, locked ? "A_{\\text{tri}} = ?" : `A_{\\text{tri}} = \\frac{${b} \\cdot ${h}}{2} = ${fmtNum(areaTri, 1)}\\text{ cm}^2 \\; (\\text{Invariante})`);
+        renderLatex(kPer, `P_{\\text{tri}} = ${b} + ${fmtNum(side1, 2)} + ${fmtNum(side2, 2)} = ${fmtNum(perimTri, 2)}\\text{ cm}`);
+
+        const scale = 28;
+        const rw = b * scale, rh = h * scale;
+        const x0 = 320 - rw / 2, y0 = 175 - rh / 2;
+        const vx = x0 + rw * pFrac, vy = y0;
+
+        svg.innerHTML = `
+          <rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4" />
+          <polygon points="${x0},${y0 + rh} ${x0 + rw},${y0 + rh} ${vx},${vy}" fill="#3b82f6" fill-opacity="0.75" stroke="#1e3a8a" stroke-width="2.4" />
+          <line x1="${vx}" y1="${vy}" x2="${vx}" y2="${y0 + rh}" stroke="#059669" stroke-width="2" stroke-dasharray="4 3" />
+          <text x="${vx + 8}" y="${y0 + rh / 2}" fill="#065f46" font-size="11.5" font-weight="800">h = ${h}</text>
+          <text x="${x0 + rw / 2}" y="${y0 + rh + 22}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">Base b = ${b} cm</text>
+          <circle id="triVertexP" cx="${vx}" cy="${vy}" r="9" fill="#f59e0b" stroke="#ffffff" stroke-width="2.4" class="cursor-grab active:cursor-grabbing" />
+          <text x="${vx}" y="${vy - 15}" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800">P (Arrastra)</text>
+        `;
+      } else {
+        // Terreno en L
+        const W = state.lW, H = state.lH, cw = Math.min(W - 2, state.lCutW), ch = Math.min(H - 2, state.lCutH);
+        const isSub = state.lMethod === "sub";
+        document.getElementById("shadedScenarioPill").textContent = isSub ? "Método Resta" : "Método Suma";
+        document.getElementById("valLW").textContent = `${W} m`;
+        document.getElementById("valLH").textContent = `${H} m`;
+        document.getElementById("valLCutW").textContent = `${cw} m`;
+        document.getElementById("valLCutH").textContent = `${ch} m`;
+
+        document.querySelectorAll(".l-method-btn").forEach(btn => {
+          const isCurr = btn.getAttribute("data-lmethod") === state.lMethod;
+          btn.className = isCurr
+            ? "l-method-btn py-2 px-2 rounded-lg bg-blue-700 text-white text-[11px] font-bold shadow-2xs transition cursor-pointer"
+            : "l-method-btn py-2 px-2 rounded-lg bg-white text-slate-700 border border-slate-300 text-[11px] font-bold transition cursor-pointer";
+        });
+
+        const aTot = W * H, aCut = cw * ch, aL = aTot - aCut;
+        const perim = 2 * (W + H);
+        document.getElementById("lPerimInvarText").textContent = `${perim} m`;
+        document.getElementById("shadedVizTitle").textContent = "Terreno en L: Estrategia de Resta vs. Suma de Rectángulos";
+        document.getElementById("shadedVizSub").textContent = "Ambos métodos dan exactamente la misma área y el perímetro coincide con el rectángulo completo";
+
+        renderLatex(kTot, isSub ? `A_{\\text{rect}} = ${W} \\cdot ${H} = ${aTot}\\text{ m}^2` : `A_1 = ${W - cw} \\cdot ${H} = ${(W - cw) * H}\\text{ m}^2`);
+        renderLatex(kWhi, isSub ? `A_{\\text{corte}} = ${cw} \\cdot ${ch} = ${aCut}\\text{ m}^2` : `A_2 = ${cw} \\cdot ${H - ch} = ${cw * (H - ch)}\\text{ m}^2`);
+        renderLatex(kFin, locked ? "A_L = ?" : (isSub ? `A_L = ${aTot} - ${aCut} = ${aL}\\text{ m}^2` : `A_L = ${(W - cw) * H} + ${cw * (H - ch)} = ${aL}\\text{ m}^2`));
+        renderLatex(kPer, `P_L = 2(${W} + ${H}) = ${perim}\\text{ m}`);
+
+        const scPx = 22;
+        const rw = W * scPx, rh = H * scPx, rcw = cw * scPx, rch = ch * scPx;
+        const x0 = 320 - rw / 2, y0 = 175 - rh / 2;
+
+        svg.innerHTML = `
+          ${isSub ? `
+            <rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="#3b82f6" fill-opacity="0.78" stroke="#1e3a8a" stroke-width="2.2" />
+            <rect x="${x0 + rw - rcw}" y="${y0}" width="${rcw}" height="${rch}" fill="#fef2f2" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 4" />
+            <text x="${x0 + rw - rcw / 2}" y="${y0 + rch / 2 + 4}" text-anchor="middle" fill="#be123c" font-size="11" font-weight="800">−${aCut} m²</text>
+          ` : `
+            <rect x="${x0}" y="${y0}" width="${rw - rcw}" height="${rh}" fill="#3b82f6" fill-opacity="0.78" stroke="#1e3a8a" stroke-width="2.2" />
+            <rect x="${x0 + rw - rcw}" y="${y0 + rch}" width="${rcw}" height="${rh - rch}" fill="#10b981" fill-opacity="0.78" stroke="#065f46" stroke-width="2.2" />
+            <text x="${x0 + (rw - rcw) / 2}" y="${y0 + rh / 2}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">A₁ = ${(W - cw) * H}</text>
+            <text x="${x0 + rw - rcw / 2}" y="${y0 + rch + (rh - rch) / 2}" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">A₂ = ${cw * (H - ch)}</text>
+          `}
+          <text x="${x0 + rw / 2}" y="${y0 + rh + 22}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">W = ${W} m</text>
+          <text x="${x0 - 12}" y="${y0 + rh / 2}" text-anchor="end" fill="#1e3a8a" font-size="12" font-weight="800">H = ${H} m</text>
+        `;
+      }
+    }
+
+    function initTriPDragging() {
+      const svg = document.getElementById("shadedSvg");
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target && e.target.id === "triVertexP") {
+          state.draggingTriP = true;
+          svg.setPointerCapture(e.pointerId);
+        }
+      });
+      svg.addEventListener("pointermove", (e) => {
+        if (!state.draggingTriP || state.shadedSc !== "trirect") return;
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((e.clientX - rect.left) / rect.width) * 640;
+        const rw = state.triB * 28;
+        const x0 = 320 - rw / 2;
+        const pct = Math.max(0, Math.min(100, Math.round(((svgX - x0) / rw) * 20) * 5));
+        state.triP = pct;
+        document.getElementById("sliderTriP").value = pct;
+        triggerPulse("triVarBox", "pulse-var");
+        triggerPulse("triInvBox", "pulse-inv");
+        completeMission("shaded", 1);
+        renderShadedTab();
+      });
+      svg.addEventListener("pointerup", () => { state.draggingTriP = false; });
+      svg.addEventListener("pointercancel", () => { state.draggingTriP = false; });
+    }
+
+    // =========================================================================
+    // PESTAÑA 2: DESPLEGADOR 3D (REDES PLANAS Y ÁREA SUPERFICIAL)
+    // =========================================================================
+    function renderNetsTab() {
+      const solid = state.netSolid;
+      const pct = state.netUnfold;
+      const ctx = state.netCtx;
+      const locked = state.resultLocked;
+
+      document.getElementById("valUnfold").textContent = `${pct}%`;
+      document.getElementById("netUnfoldPill").textContent = pct === 0 ? "0% (Vista 3D)" : (pct === 100 ? "100% (Red 2D)" : `${pct}% Desplegando`);
+
+      document.querySelectorAll(".net-solid-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-solid") === solid;
+        btn.className = isCurr
+          ? "net-solid-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "net-solid-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.querySelectorAll(".net-ctx-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-ctx") === ctx;
+        btn.className = isCurr
+          ? "net-ctx-btn text-left px-3 py-1.5 rounded-lg bg-blue-700 text-white font-bold transition cursor-pointer"
+          : "net-ctx-btn text-left px-3 py-1.5 rounded-lg bg-white hover:bg-blue-100 text-slate-700 border border-blue-200 font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("netDim2Wrap").classList.toggle("hidden", solid !== "prism");
+
+      const svg = document.getElementById("netSvg");
+      const kForm = document.getElementById("netFormulaKatex");
+      const kExtra = document.getElementById("netExtraKatex");
+      const areaBadge = document.getElementById("netAreaBadge");
+
+      const incTop = ctx === "all";
+      const incBot = ctx !== "lateral";
+      const t = pct / 100;
+
+      if (solid === "prism") {
+        const l = state.netD1, w = state.netD2, h = state.netD3;
+        document.getElementById("lblNetD1").textContent = "Largo l:"; document.getElementById("valNetD1").textContent = `${l} cm`;
+        document.getElementById("lblNetD2").textContent = "Ancho w:"; document.getElementById("valNetD2").textContent = `${w} cm`;
+        document.getElementById("lblNetD3").textContent = "Alto h:"; document.getElementById("valNetD3").textContent = `${h} cm`;
+        document.getElementById("netVizTitle").textContent = "Prisma Rectangular: 6 Caras (Empaque / Caja)";
+
+        const aLat = 2 * (l * h + w * h);
+        const aBase = l * w;
+        const area = ctx === "all" ? aLat + 2 * aBase : (ctx === "lateral" ? aLat : aLat + aBase);
+        areaBadge.textContent = locked ? "Área = ?" : `Área = ${area} cm²`;
+
+        if (locked) {
+          renderLatex(kForm, "A = ?");
+          renderLatex(kExtra, `l=${l},\\; w=${w},\\; h=${h}`);
+        } else {
+          const tex = ctx === "all"
+            ? `A_T = 2(lw + lh + wh) = 2(${l * w} + ${l * h} + ${w * h}) = ${area}\\text{ cm}^2`
+            : (ctx === "lateral"
+              ? `A_L = 2(lh + wh) = 2(${l * h} + ${w * h}) = ${area}\\text{ cm}^2`
+              : `A_{\\text{sin tapa}} = lw + 2(lh + wh) = ${aBase} + ${aLat} = ${area}\\text{ cm}^2`);
+          renderLatex(kForm, tex, true);
+          renderLatex(kExtra, `\\text{Base} = ${aBase}\\text{ cm}^2,\\quad \\text{Paredes laterales} = ${aLat}\\text{ cm}^2`);
+        }
+
+        if (t < 0.35) {
+          // Vista 3D Isométrica
+          const sc = 22, sx = l * sc, sy = w * sc * 0.55, sz = h * sc;
+          const ox = 250, oy = 255;
+          svg.innerHTML = `
+            <polygon points="${ox},${oy - sz} ${ox + sy},${oy - sz - sy * 0.65} ${ox + sx + sy},${oy - sz - sy * 0.65} ${ox + sx},${oy - sz}" fill="${incTop ? '#93c5fd' : '#f1f5f9'}" stroke="#1e3a8a" stroke-width="2" ${!incTop ? 'stroke-dasharray="5 4" opacity="0.45"' : ''} />
+            <polygon points="${ox + sx},${oy - sz} ${ox + sx + sy},${oy - sz - sy * 0.65} ${ox + sx + sy},${oy - sy * 0.65} ${ox + sx},${oy}" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2" />
+            <rect x="${ox}" y="${oy - sz}" width="${sx}" height="${sz}" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" />
+            <text x="${ox + sx / 2}" y="${oy + 22}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">l = ${l} cm</text>
+            <text x="${ox - 12}" y="${oy - sz / 2}" text-anchor="end" fill="#065f46" font-size="12" font-weight="800">h = ${h} cm</text>
+            <text x="${ox + sx + sy / 2 + 16}" y="${oy - sy * 0.2}" fill="#4338ca" font-size="12" font-weight="800">w = ${w} cm</text>
+          `;
+        } else {
+          // Red plana desplegada con separación proporcional a t
+          const sc = 19, Lpx = l * sc, Wpx = w * sc, Hpx = h * sc;
+          const cx = 300, cy = 185;
+          const xB = cx - Lpx / 2, yB = cy - Wpx / 2;
+          const opTop = incTop ? 0.9 : 0.2, opBot = incBot ? 0.9 : 0.2;
+
+          svg.innerHTML = `
+            <!-- Base inferior (centro) -->
+            <rect x="${xB}" y="${yB}" width="${Lpx}" height="${Wpx}" fill="#dbeafe" fill-opacity="${opBot}" stroke="#1e3a8a" stroke-width="2" />
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">Base (${l * w})</text>
+            <!-- Cara frontal (abajo) -->
+            <rect x="${xB}" y="${yB + Wpx}" width="${Lpx}" height="${Hpx}" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" />
+            <text x="${cx}" y="${yB + Wpx + Hpx / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">Frente (${l * h})</text>
+            <!-- Cara trasera (arriba) -->
+            <rect x="${xB}" y="${yB - Hpx}" width="${Lpx}" height="${Hpx}" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" />
+            <text x="${cx}" y="${yB - Hpx / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">Atrás (${l * h})</text>
+            <!-- Lateral izquierda -->
+            <rect x="${xB - Hpx}" y="${yB}" width="${Hpx}" height="${Wpx}" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2" />
+            <text x="${xB - Hpx / 2}" y="${cy + 4}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">Izq (${w * h})</text>
+            <!-- Lateral derecha -->
+            <rect x="${xB + Lpx}" y="${yB}" width="${Hpx}" height="${Wpx}" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2" />
+            <text x="${xB + Lpx + Hpx / 2}" y="${cy + 4}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">Der (${w * h})</text>
+            <!-- Tapa superior (a la derecha de Der) -->
+            <rect x="${xB + Lpx + Hpx}" y="${yB}" width="${Lpx}" height="${Wpx}" fill="#93c5fd" fill-opacity="${opTop}" stroke="#1e3a8a" stroke-width="2" ${!incTop ? 'stroke-dasharray="4 3"' : ''} />
+            <text x="${xB + Lpx + Hpx + Lpx / 2}" y="${cy + 4}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">Tapa (${l * w})</text>
+          `;
+        }
+      } else if (solid === "cylinder") {
+        const r = Math.min(5, state.netD1), h = state.netD3;
+        document.getElementById("lblNetD1").textContent = "Radio r (2 a 5 cm):"; document.getElementById("valNetD1").textContent = `${r} cm`;
+        document.getElementById("lblNetD3").textContent = "Altura h (3 a 9 cm):"; document.getElementById("valNetD3").textContent = `${h} cm`;
+        document.getElementById("netVizTitle").textContent = "Cilindro Circular Recto: Pared Desenrollada (2πr × h) + Tapas";
+
+        const aLat = 2 * Math.PI * r * h;
+        const aBase = Math.PI * r * r;
+        const area = ctx === "all" ? aLat + 2 * aBase : (ctx === "lateral" ? aLat : aLat + aBase);
+        areaBadge.textContent = locked ? "Área = ?" : `Área ≈ ${fmtNum(area, 1)} cm²`;
+
+        if (locked) {
+          renderLatex(kForm, "A = ?");
+          renderLatex(kExtra, `r = ${r}\\text{ cm},\\quad h = ${h}\\text{ cm}`);
+        } else {
+          const piCoef = ctx === "all" ? (2 * r * h + 2 * r * r) : (ctx === "lateral" ? (2 * r * h) : (2 * r * h + r * r));
+          renderLatex(kForm, `A = ${piCoef}\\pi \\approx ${fmtNum(area, 2)}\\text{ cm}^2`, true);
+          renderLatex(kExtra, `\\text{Base del rectángulo lateral} = 2\\pi r = ${2 * r}\\pi \\approx ${fmtNum(2 * Math.PI * r, 2)}\\text{ cm}`);
+        }
+
+        if (t < 0.35) {
+          const rx = r * 18, ry = rx * 0.35, Hpx = h * 22;
+          const cx = 340, topY = 185 - Hpx / 2, botY = topY + Hpx;
+          svg.innerHTML = `
+            <path d="M ${cx - rx} ${topY} L ${cx - rx} ${botY} A ${rx} ${ry} 0 0 0 ${cx + rx} ${botY} L ${cx + rx} ${topY} Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2.2" />
+            <ellipse cx="${cx}" cy="${topY}" rx="${rx}" ry="${ry}" fill="${incTop ? '#93c5fd' : '#f1f5f9'}" stroke="#1e3a8a" stroke-width="2" ${!incTop ? 'stroke-dasharray="4 3" opacity="0.5"' : ''} />
+            <line x1="${cx}" y1="${topY}" x2="${cx + rx}" y2="${topY}" stroke="#1e3a8a" stroke-width="2" />
+            <text x="${cx + rx / 2}" y="${topY - 8}" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="800">r = ${r}</text>
+            <text x="${cx + rx + 14}" y="${(topY + botY) / 2}" fill="#065f46" font-size="12" font-weight="800">h = ${h} cm</text>
+          `;
+        } else {
+          const rectW = Math.min(440, 2 * Math.PI * r * 12 * (0.4 + 0.6 * t));
+          const rectH = h * 15;
+          const rx0 = 340 - rectW / 2, ry0 = 185 - rectH / 2;
+          const cr = r * 12;
+          svg.innerHTML = `
+            <circle cx="340" cy="${ry0 - cr - 6}" r="${cr}" fill="#93c5fd" fill-opacity="${incTop ? 0.9 : 0.18}" stroke="#1e3a8a" stroke-width="2" ${!incTop ? 'stroke-dasharray="4 3"' : ''} />
+            <rect x="${rx0}" y="${ry0}" width="${rectW}" height="${rectH}" fill="#3b82f6" fill-opacity="0.82" stroke="#1e3a8a" stroke-width="2.2" rx="3" />
+            <text x="340" y="189" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">Pared Lateral: base 2πr = ${2 * r}π cm × h = ${h} cm</text>
+            <circle cx="340" cy="${ry0 + rectH + cr + 6}" r="${cr}" fill="#dbeafe" fill-opacity="${incBot ? 0.9 : 0.18}" stroke="#1e3a8a" stroke-width="2" ${!incBot ? 'stroke-dasharray="4 3"' : ''} />
+          `;
+        }
+      } else {
+        // Pirámide Cuadrangular Recta
+        const L = Math.max(3, state.netD1), h = Math.max(3, state.netD3);
+        document.getElementById("lblNetD1").textContent = "Lado base L (3 a 8 cm):"; document.getElementById("valNetD1").textContent = `${L} cm`;
+        document.getElementById("lblNetD3").textContent = "Altura h (3 a 8 cm):"; document.getElementById("valNetD3").textContent = `${h} cm`;
+        document.getElementById("netVizTitle").textContent = "Pirámide Cuadrangular Recta: Base + 4 Triángulos Isósceles";
+
+        const ap = Math.hypot(h, L / 2);
+        const aBase = L * L;
+        const aLat = 4 * ((L * ap) / 2);
+        const area = ctx === "lateral" ? aLat : aBase + aLat;
+        areaBadge.textContent = locked ? "Área = ?" : `Área ≈ ${fmtNum(area, 1)} cm²`;
+
+        if (locked) {
+          renderLatex(kForm, "A = ?");
+          renderLatex(kExtra, `a_p = \\sqrt{${h}^2 + (${fmtNum(L / 2, 1)})^2} = ?`);
+        } else {
+          renderLatex(kForm, ctx === "lateral"
+            ? `A_L = 4\\left(\\frac{${L} \\cdot ${fmtNum(ap, 2)}}{2}\\right) = ${fmtNum(aLat, 2)}\\text{ cm}^2`
+            : `A_T = ${L}^2 + 4\\left(\\frac{${L} \\cdot ${fmtNum(ap, 2)}}{2}\\right) = ${aBase} + ${fmtNum(aLat, 2)} = ${fmtNum(area, 2)}\\text{ cm}^2`, true);
+          renderLatex(kExtra, `\\text{Apotema lateral: } a_p = \\sqrt{h^2 + (L/2)^2} = \\sqrt{${h * h} + ${fmtNum((L / 2) ** 2, 2)}} = ${fmtNum(ap, 2)}\\text{ cm}`);
+        }
+
+        if (t < 0.35) {
+          const cx = 340, cy = 245, s = L * 18, hp = h * 22;
+          const p1x = cx - s * 0.6, p1y = cy + s * 0.25;
+          const p2x = cx + s * 0.4, p2y = cy + s * 0.25;
+          const p3x = cx + s * 0.7, p3y = cy - s * 0.2;
+          const p4x = cx - s * 0.3, p4y = cy - s * 0.2;
+          const ax = cx + s * 0.05, ay = cy - hp;
+          svg.innerHTML = `
+            <polygon points="${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y} ${p4x},${p4y}" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.8" />
+            <polygon points="${p1x},${p1y} ${p2x},${p2y} ${ax},${ay}" fill="#60a5fa" fill-opacity="0.85" stroke="#1e3a8a" stroke-width="2" />
+            <polygon points="${p2x},${p2y} ${p3x},${p3y} ${ax},${ay}" fill="#3b82f6" fill-opacity="0.85" stroke="#1e3a8a" stroke-width="2" />
+            <line x1="${ax}" y1="${ay}" x2="${cx + s * 0.05}" y2="${cy}" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="${cx + s * 0.05 - 8}" y="${(ay + cy) / 2}" text-anchor="end" fill="#be123c" font-size="11.5" font-weight="800">h=${h}</text>
+          `;
+        } else {
+          const cx = 340, cy = 185, s = L * 14, apPx = ap * 14;
+          const x0 = cx - s / 2, y0 = cy - s / 2;
+          svg.innerHTML = `
+            <rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="#dbeafe" fill-opacity="${incBot ? 0.95 : 0.2}" stroke="#1e3a8a" stroke-width="2" />
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">Base (${aBase})</text>
+            <polygon points="${x0},${y0} ${x0 + s},${y0} ${cx},${y0 - apPx}" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" />
+            <polygon points="${x0},${y0 + s} ${x0 + s},${y0 + s} ${cx},${y0 + s + apPx}" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2" />
+            <polygon points="${x0},${y0} ${x0},${y0 + s} ${x0 - apPx},${cy}" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2" />
+            <polygon points="${x0 + s},${y0} ${x0 + s},${y0 + s} ${x0 + s + apPx},${cy}" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2" />
+          `;
+        }
+      }
+    }
+
+    // =========================================================================
+    // PESTAÑA 3: VOLÚMENES, LLENADO 3:1 Y ESCALA CÚBICA (k³)
+    // =========================================================================
+    function renderVolumesTab() {
+      const lab = state.volLab;
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".vol-lab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-vlab") === lab;
+        btn.className = isCurr
+          ? "vol-lab-btn text-left px-3 py-2.5 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "vol-lab-btn text-left px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("ctrlVolPour").classList.toggle("hidden", lab !== "pour");
+      document.getElementById("ctrlVolScale").classList.toggle("hidden", lab !== "scale3d");
+      document.getElementById("volScaleBars").classList.toggle("hidden", lab !== "scale3d");
+
+      const svg = document.getElementById("volSvg");
+      const kForm = document.getElementById("volFormulaKatex");
+      const badge = document.getElementById("volStatusBadge");
+
+      if (lab === "pour") {
+        const r = state.pourR, h = state.pourH, cnt = state.pourCount;
+        document.getElementById("valPourR").textContent = `${r} cm`;
+        document.getElementById("valPourH").textContent = `${h} cm`;
+        document.getElementById("valPourCount").textContent = `${cnt} / 3 conos`;
+        document.getElementById("volVizTitle").textContent = "Experimento de Llenado: Cilindro vs. Cono (Razón 3:1)";
+        document.getElementById("volVizSub").textContent = "Vierte conos llenos de agua dentro del cilindro de igual radio y altura";
+
+        const vCylPi = r * r * h;
+        const vConePi = vCylPi / 3;
+        badge.textContent = `Nivel del Cilindro: ${cnt}/3 (${Math.round((cnt / 3) * 100)}%)`;
+
+        renderLatex(kForm, locked
+          ? `V_{\\text{cil}} = ${vCylPi}\\pi\\text{ cm}^3 \\implies V_{\\text{cono}} = ?`
+          : `V_{\\text{cil}} = \\pi(${r})^2(${h}) = ${vCylPi}\\pi\\text{ cm}^3 \\qquad | \\qquad V_{\\text{cono}} = \\frac{1}{3}V_{\\text{cil}} = ${fmtNum(vConePi, 2)}\\pi\\text{ cm}^3`, true);
+
+        const rx = r * 14, ry = rx * 0.34, Hpx = h * 20;
+        const botY = 275, topY = botY - Hpx;
+        const coneCx = 185, cylCx = 485;
+        const fillH = (cnt / 3) * Hpx;
+
+        svg.innerHTML = `
+          <!-- Cono Izquierdo -->
+          <polygon points="${coneCx - rx},${topY} ${coneCx + rx},${topY} ${coneCx},${botY}" fill="#bae6fd" stroke="#0284c7" stroke-width="2.2" />
+          <ellipse cx="${coneCx}" cy="${topY}" rx="${rx}" ry="${ry}" fill="#38bdf8" stroke="#0284c7" stroke-width="2" />
+          <text x="${coneCx}" y="310" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="800">Cono (r=${r}, h=${h})</text>
+
+          <!-- Flecha central -->
+          <line x1="290" y1="180" x2="365" y2="180" stroke="#2563eb" stroke-width="3" stroke-dasharray="5 4" />
+          <polygon points="370,180 358,173 358,187" fill="#2563eb" />
+          <text x="330" y="166" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">${cnt} vertido(s)</text>
+
+          <!-- Cilindro Derecho -->
+          <path d="M ${cylCx - rx} ${topY} L ${cylCx - rx} ${botY} A ${rx} ${ry} 0 0 0 ${cylCx + rx} ${botY} L ${cylCx + rx} ${topY} Z" fill="#f8fafc" stroke="#1e3a8a" stroke-width="2.2" />
+          ${cnt > 0 ? `
+            <path d="M ${cylCx - rx} ${botY - fillH} L ${cylCx - rx} ${botY} A ${rx} ${ry} 0 0 0 ${cylCx + rx} ${botY} L ${cylCx + rx} ${botY - fillH} Z" fill="#3b82f6" fill-opacity="0.78" />
+            <ellipse cx="${cylCx}" cy="${botY - fillH}" rx="${rx}" ry="${ry}" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.5" />
+          ` : ""}
+          <!-- Marcas de tercios -->
+          <line x1="${cylCx - rx - 8}" y1="${botY - Hpx / 3}" x2="${cylCx + rx + 8}" y2="${botY - Hpx / 3}" stroke="#94a3b8" stroke-dasharray="3 3" />
+          <line x1="${cylCx - rx - 8}" y1="${botY - (2 * Hpx) / 3}" x2="${cylCx + rx + 8}" y2="${botY - (2 * Hpx) / 3}" stroke="#94a3b8" stroke-dasharray="3 3" />
+          <ellipse cx="${cylCx}" cy="${topY}" rx="${rx}" ry="${ry}" fill="none" stroke="#1e3a8a" stroke-width="2" />
+          <text x="${cylCx}" y="310" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">Cilindro (Llenado: ${cnt}/3)</text>
+        `;
+      } else {
+        // Escala 3D (k, k², k³)
+        const a = state.cubeEdge, k = state.scale3K;
+        const k2 = k * k, k3 = k * k * k;
+        document.getElementById("valCubeEdge").textContent = `${a} cm`;
+        document.getElementById("valScale3K").textContent = k.toFixed(1);
+        document.getElementById("volVizTitle").textContent = "Factor de Escala 3D: Longitud (k), Área (k²) y Volumen (k³)";
+        document.getElementById("volVizSub").textContent = "Cuenta cuántos cubos originales caben dentro del cubo escalado";
+
+        badge.textContent = locked ? "Volumen: ?" : `Caben ${fmtNum(k3, 2)} cubos originales (k³)`;
+
+        const v0 = a * a * a, vNew = v0 * k3;
+        renderLatex(kForm, locked
+          ? `V_0 = ${v0}\\text{ cm}^3,\\quad k = ${fmtNum(k, 1)} \\implies V_{\\text{nuevo}} = ?`
+          : `V_0 = ${a}^3 = ${v0}\\text{ cm}^3 \\implies V_{\\text{nuevo}} = ${fmtNum(k, 1)}^3 \\cdot ${v0} = ${fmtNum(k3, 2)} \\cdot ${v0} = ${fmtNum(vNew, 2)}\\text{ cm}^3`, true);
+
+        document.getElementById("bar3kLbl").textContent = `${fmtNum(k, 1)}×`;
+        document.getElementById("bar3k2Lbl").textContent = locked ? "?" : `${fmtNum(k2, 2)}×`;
+        document.getElementById("bar3k3Lbl").textContent = locked ? "?" : `${fmtNum(k3, 2)}×`;
+        document.getElementById("bar3kFill").style.width = `${(k / 27) * 100}%`;
+        document.getElementById("bar3k2Fill").style.width = locked ? "0%" : `${(k2 / 27) * 100}%`;
+        document.getElementById("bar3k3Fill").style.width = locked ? "0%" : `${(k3 / 27) * 100}%`;
+
+        // Dibujo isométrico de cubo original y escalado con subdivisión interna para k=2 y k=3
+        const drawIsoCube = (cx, botY, size, fillTop, fillLeft, fillRight, divs) => {
+          const dx = size * 0.866, dy = size * 0.5;
+          const p0 = [cx, botY];
+          const pR = [cx + dx, botY - dy];
+          const pL = [cx - dx, botY - dy];
+          const pC = [cx, botY - size];
+          const pTR = [cx + dx, botY - size - dy];
+          const pTL = [cx - dx, botY - size - dy];
+          const pTop = [cx, botY - size - 2 * dy];
+
+          let s = `
+            <polygon points="${pC} ${pTR} ${pTop} ${pTL}" fill="${fillTop}" stroke="#1e3a8a" stroke-width="1.8" />
+            <polygon points="${p0} ${pL} ${pTL} ${pC}" fill="${fillLeft}" stroke="#1e3a8a" stroke-width="1.8" />
+            <polygon points="${p0} ${pR} ${pTR} ${pC}" fill="${fillRight}" stroke="#1e3a8a" stroke-width="1.8" />
+          `;
+          if (divs > 1) {
+            for (let i = 1; i < divs; i++) {
+              const f = i / divs;
+              // Líneas de subdivisión en las 3 caras visibles
+              s += `<line x1="${pC[0] + f * dx}" y1="${pC[1] - f * dy}" x2="${pTL[0] + f * dx}" y2="${pTL[1] - f * dy}" stroke="#1e3a8a" stroke-width="1" stroke-dasharray="3 2" />`;
+              s += `<line x1="${pC[0] - f * dx}" y1="${pC[1] - f * dy}" x2="${pTR[0] - f * dx}" y2="${pTR[1] - f * dy}" stroke="#1e3a8a" stroke-width="1" stroke-dasharray="3 2" />`;
+              s += `<line x1="${p0[0] + f * dx}" y1="${p0[1] - f * dy}" x2="${pC[0] + f * dx}" y2="${pC[1] - f * dy}" stroke="#1e3a8a" stroke-width="1" stroke-dasharray="3 2" />`;
+              s += `<line x1="${p0[0]}" y1="${p0[1] - f * size}" x2="${pR[0]}" y2="${pR[1] - f * size}" stroke="#1e3a8a" stroke-width="1" stroke-dasharray="3 2" />`;
+              s += `<line x1="${p0[0] - f * dx}" y1="${p0[1] - f * dy}" x2="${pC[0] - f * dx}" y2="${pC[1] - f * dy}" stroke="#1e3a8a" stroke-width="1" stroke-dasharray="3 2" />`;
+              s += `<line x1="${p0[0]}" y1="${p0[1] - f * size}" x2="${pL[0]}" y2="${pL[1] - f * size}" stroke="#1e3a8a" stroke-width="1" stroke-dasharray="3 2" />`;
+            }
+          }
+          return s;
+        };
+
+        const baseSize = 42;
+        const scaledSize = Math.min(126, baseSize * k);
+        const divs = Number.isInteger(k) ? k : 1;
+
+        svg.innerHTML = `
+          ${drawIsoCube(165, 265, baseSize, "#bfdbfe", "#60a5fa", "#3b82f6", 1)}
+          <text x="165" y="305" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">Original (a = ${a} cm, V = ${v0} cm³)</text>
+
+          ${drawIsoCube(475, 280, scaledSize, "#a7f3d0", "#34d399", "#059669", divs)}
+          <text x="475" y="318" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">
+            ${locked ? `Escala k = ${k.toFixed(1)} (V = ?)` : `Escala k = ${k.toFixed(1)} (${fmtNum(k3, 1)} cubos, V = ${fmtNum(vNew, 1)} cm³)`}
+          </text>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER 11 ARTICULADO (BLOQUEO + COMPETENCIAS ICFES)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Salir del Reto";
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+
+      const compStyle = COMP_STYLES[q.competency];
+      const compBadge = document.getElementById("saberCompetencyBadge");
+      compBadge.textContent = `Competencia ICFES: ${q.competency}`;
+      compBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg border ${compStyle.cls}`;
+
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultado oculto hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").innerHTML = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) {
+            state.saberScore += 1;
+            state.compScores[compStyle.code] += 1;
+          }
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore} / ${state.saberTotal}`;
+          document.getElementById("headerCompMini").textContent = `IR: ${state.compScores.IR} · FE: ${state.compScores.FE} · AR: ${state.compScores.AR}`;
+
+          state.resultLocked = false;
+          document.getElementById("saberLockBadge").textContent = "🔓 Resultado desbloqueado en el simulador";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2 bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2 bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `
+            <div><strong>${isCorrect ? "¡Excelente!" : "Analicemos tu elección:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}</div>
+            <div class="bg-white/80 rounded-lg p-2.5 border border-slate-200 text-slate-800">
+              <strong class="text-blue-900">🎯 Estrategia Saber 11:</strong> ${escapeHtml(q.strategy)}
+            </div>
+          `;
+
+          addLogEntry(q.id, q.competency, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto", `${state.saberScore}/${state.saberTotal}`);
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function exitSaberMode() {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Reto Tipo Saber 11";
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(retoId, competency, userAns, correctAns, status, scoreStr) {
+      const dateStr = new Date().toLocaleString("es-CO", { hour12: false });
+      state.logEntries.push({ dateStr, retoId, competency, userAns, correctAns, status, scoreStr });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-6 text-center text-slate-400">
+              Activa el <strong>Modo Reto Tipo Saber 11</strong> para registrar tu evidencia por competencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.retoId)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.competency)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.userAns)} (Clave: ${escapeHtml(r.correctAns)})</td>
+          <td class="py-2 px-4 font-bold ${r.status === 'Correcto' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.status)}</td>
+          <td class="py-2 px-4 font-mono font-bold text-slate-800">${escapeHtml(r.scoreStr)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const student = document.getElementById("inputStudentName").value.trim() || "Sin especificar";
+      const course = document.getElementById("inputStudentCourse").value.trim() || "Sin especificar";
+      const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+
+      const lines = [
+        "Estudiante,Curso,Fecha,Reto,Competencia_ICFES,Respuesta_Estudiante,Respuesta_Correcta,Estado,Puntaje_Acumulado"
+      ];
+      state.logEntries.forEach(r => {
+        lines.push([esc(student), esc(course), esc(r.dateStr), esc(r.retoId), esc(r.competency), esc(r.userAns), esc(r.correctAns), esc(r.status), esc(r.scoreStr)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_geometria_modulo2.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_geometria_modulo2.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderQSide").value = state.qSide;
+      document.getElementById("sliderQMerge").value = state.qMerge;
+      document.getElementById("sliderRingR").value = state.ringR;
+      document.getElementById("sliderRingSmallR").value = state.ringSmallR;
+      document.getElementById("chkRingError").checked = state.showRingErr;
+      document.getElementById("sliderTriB").value = state.triB;
+      document.getElementById("sliderTriH").value = state.triH;
+      document.getElementById("sliderTriP").value = state.triP;
+
+      document.getElementById("sliderUnfold").value = state.netUnfold;
+      document.getElementById("sliderNetD1").value = state.netD1;
+      document.getElementById("sliderNetD2").value = state.netD2;
+      document.getElementById("sliderNetD3").value = state.netD3;
+
+      document.getElementById("sliderPourR").value = state.pourR;
+      document.getElementById("sliderPourH").value = state.pourH;
+      document.getElementById("sliderCubeEdge").value = state.cubeEdge;
+      document.getElementById("sliderScale3K").value = state.scale3K;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "shaded") renderShadedTab();
+      if (state.activeTab === "nets") renderNetsTab();
+      if (state.activeTab === "volumes") renderVolumesTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.querySelectorAll(".shaded-sc-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.shadedSc = btn.getAttribute("data-sc"); renderShadedTab(); });
+    });
+    document.getElementById("sliderQSide").addEventListener("input", (e) => { state.qSide = Number(e.target.value); renderShadedTab(); });
+    document.getElementById("sliderQMerge").addEventListener("input", (e) => {
+      state.qMerge = Number(e.target.value);
+      if (state.qMerge === 100) completeMission("shaded", 0);
+      renderShadedTab();
+    });
+    document.getElementById("sliderRingR").addEventListener("input", (e) => { state.ringR = Number(e.target.value); renderShadedTab(); });
+    document.getElementById("sliderRingSmallR").addEventListener("input", (e) => { state.ringSmallR = Number(e.target.value); renderShadedTab(); });
+    document.getElementById("chkRingError").addEventListener("change", (e) => {
+      state.showRingErr = e.target.checked;
+      if (state.showRingErr) completeMission("shaded", 2);
+      renderShadedTab();
+    });
+    document.getElementById("sliderTriB").addEventListener("input", (e) => { state.triB = Number(e.target.value); renderShadedTab(); });
+    document.getElementById("sliderTriH").addEventListener("input", (e) => { state.triH = Number(e.target.value); renderShadedTab(); });
+    document.getElementById("sliderTriP").addEventListener("input", (e) => {
+      state.triP = Number(e.target.value);
+      triggerPulse("triVarBox", "pulse-var");
+      triggerPulse("triInvBox", "pulse-inv");
+      completeMission("shaded", 1);
+      renderShadedTab();
+    });
+    ["sliderLW", "sliderLH", "sliderLCutW", "sliderLCutH"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderLW") state.lW = v;
+        if (id === "sliderLH") state.lH = v;
+        if (id === "sliderLCutW") state.lCutW = v;
+        if (id === "sliderLCutH") state.lCutH = v;
+        renderShadedTab();
+      });
+    });
+    document.querySelectorAll(".l-method-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.lMethod = btn.getAttribute("data-lmethod"); renderShadedTab(); });
+    });
+
+    // Tab 2 Listeners
+    document.querySelectorAll(".net-solid-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.netSolid = btn.getAttribute("data-solid");
+        if (state.netSolid === "cylinder" && state.netUnfold >= 80) completeMission("nets", 1);
+        renderNetsTab();
+      });
+    });
+    document.getElementById("sliderUnfold").addEventListener("input", (e) => {
+      state.netUnfold = Number(e.target.value);
+      if (state.netSolid === "prism" && state.netUnfold === 100) completeMission("nets", 0);
+      if (state.netSolid === "cylinder" && state.netUnfold >= 80) completeMission("nets", 1);
+      renderNetsTab();
+    });
+    document.getElementById("btnView3D").addEventListener("click", () => {
+      state.netUnfold = 0; document.getElementById("sliderUnfold").value = 0; renderNetsTab();
+    });
+    document.getElementById("btnUnfoldNet").addEventListener("click", () => {
+      state.netUnfold = 100; document.getElementById("sliderUnfold").value = 100;
+      if (state.netSolid === "prism") completeMission("nets", 0);
+      if (state.netSolid === "cylinder") completeMission("nets", 1);
+      renderNetsTab();
+    });
+    ["sliderNetD1", "sliderNetD2", "sliderNetD3"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (id === "sliderNetD1") state.netD1 = v;
+        if (id === "sliderNetD2") state.netD2 = v;
+        if (id === "sliderNetD3") state.netD3 = v;
+        renderNetsTab();
+      });
+    });
+    document.querySelectorAll(".net-ctx-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.netCtx = btn.getAttribute("data-ctx");
+        if (state.netCtx === "lateral") completeMission("nets", 2);
+        renderNetsTab();
+      });
+    });
+
+    // Tab 3 Listeners
+    document.querySelectorAll(".vol-lab-btn").forEach(btn => {
+      btn.addEventListener("click", () => { state.volLab = btn.getAttribute("data-vlab"); renderVolumesTab(); });
+    });
+    document.getElementById("sliderPourR").addEventListener("input", (e) => { state.pourR = Number(e.target.value); renderVolumesTab(); });
+    document.getElementById("sliderPourH").addEventListener("input", (e) => { state.pourH = Number(e.target.value); renderVolumesTab(); });
+    document.getElementById("btnPourOne").addEventListener("click", () => {
+      if (state.pourCount < 3) {
+        state.pourCount += 1;
+        if (state.pourCount === 3) completeMission("volumes", 0);
+        renderVolumesTab();
+      } else {
+        showToast("El cilindro ya está lleno al 100% (3/3 conos).");
+      }
+    });
+    document.getElementById("btnEmptyCyl").addEventListener("click", () => { state.pourCount = 0; renderVolumesTab(); });
+    document.getElementById("sliderCubeEdge").addEventListener("input", (e) => { state.cubeEdge = Number(e.target.value); renderVolumesTab(); });
+    document.getElementById("sliderScale3K").addEventListener("input", (e) => {
+      state.scale3K = Number(e.target.value);
+      if (state.scale3K === 2) completeMission("volumes", 1);
+      if (state.scale3K === 3) completeMission("volumes", 2);
+      renderVolumesTab();
+    });
+    document.querySelectorAll(".quick-k3-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.scale3K = Number(btn.getAttribute("data-k3"));
+        document.getElementById("sliderScale3K").value = state.scale3K;
+        if (state.scale3K === 2) completeMission("volumes", 1);
+        if (state.scale3K === 3) completeMission("volumes", 2);
+        renderVolumesTab();
+      });
+    });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnToggleSaber").addEventListener("click", () => {
+      if (state.saberActive) exitSaberMode();
+      else loadSaberChallenge(state.saberIdx);
+    });
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnExitSaber").addEventListener("click", exitSaberMode);
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      renderMissionPanel("shaded");
+      renderMissionPanel("nets");
+      renderMissionPanel("volumes");
+      initTriPDragging();
+      syncAllSliders();
+      switchTab("shaded");
+    });
+  </script>
+</body>
+</html>

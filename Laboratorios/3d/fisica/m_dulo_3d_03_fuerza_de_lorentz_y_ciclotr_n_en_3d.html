@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 3D-03 · Laboratorio de Fuerza de Lorentz y Ciclotrón en 3D</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS INSTITUCIONALES (Azul / Blanco / Gris)
+       ========================================================= */
+    :root {
+      --navy-dark: #0f2952;
+      --navy: #1e3a8a;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+
+      --vec-v: #f59e0b;
+      --vec-fb: #2563eb;
+      --vec-fe: #ef4444;
+      --vec-fn: #10b981;
+
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warn: #f59e0b;
+      --warn-bg: #fffbeb;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR (Responsive con flex-wrap)
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy), var(--primary));
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-mod {
+      display: inline-block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      color: #dbeafe;
+      padding: 0.06rem 0.44rem;
+      border-radius: 999px;
+      margin-bottom: 0.1rem;
+    }
+
+    .brand h1 { font-size: 0.98rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
+
+    .env-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem;
+      background: rgba(15, 23, 42, 0.36);
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .env-btn {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.34rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .env-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .env-btn.active { background: #ffffff; color: var(--navy); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+
+    .hdr-right { display: flex; align-items: center; gap: 0.38rem; flex-shrink: 0; }
+
+    .hdr-btn {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.36rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .hdr-btn.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .hdr-btn.audio-on { background: var(--success); border-color: #a7f3d0; color: #ffffff; }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL 3 COLUMNAS EN DESKTOP
+       ========================================================= */
+    .workspace {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: 315px minmax(0, 1fr) 265px;
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-left, .sidebar-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: calc(100vh - 82px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .sidebar-left::-webkit-scrollbar, .sidebar-right::-webkit-scrollbar { width: 5px; }
+    .sidebar-left::-webkit-scrollbar-thumb, .sidebar-right::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    .ctrl-section {
+      padding: 0.82rem 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .ctrl-section h2 {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: 0.36rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.38rem 0.3rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover { border-color: var(--primary-bright); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary-bright); color: #ffffff; border-color: var(--primary-bright); }
+
+    .control-group { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .val-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--primary-bright);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-row input { width: 15px; height: 15px; accent-color: var(--primary-bright); cursor: pointer; }
+
+    /* Telemetría en Panel Derecho */
+    .tel-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.42rem; }
+
+    .tel-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.42rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.05rem;
+    }
+
+    .tel-box.full { grid-column: 1 / -1; }
+    .tel-lbl { font-size: 0.61rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .tel-val { font-size: 0.87rem; font-weight: 800; color: var(--navy-dark); font-variant-numeric: tabular-nums; }
+
+    /* Panel Modo Reto */
+    .challenge-box {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary-bright);
+      padding: 0.8rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .challenge-box.visible { display: flex; }
+
+    .ch-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .ch-prompt { font-size: 0.78rem; color: var(--text); font-weight: 500; }
+
+    .ch-feedback {
+      font-size: 0.75rem;
+      padding: 0.44rem 0.56rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .ch-feedback.hit { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS
+       ========================================================= */
+    .center-stage { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+    .viewport-card { overflow: hidden; }
+
+    #viewport-3d {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      min-height: 460px;
+      background: #dbeafe;
+      touch-action: none;
+      overflow: hidden;
+      cursor: grab;
+    }
+    #viewport-3d:active { cursor: grabbing; }
+    #viewport-3d canvas { display: block; width: 100%; height: 100%; }
+
+    /* Etiquetas HTML proyectadas sobre vectores 3D */
+    .vec-label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: #ffffff;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      z-index: 8;
+      display: none;
+    }
+
+    .hud-top-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .regime-pill {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      color: var(--navy);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+
+    .orbit-hint {
+      background: rgba(15, 23, 42, 0.76);
+      color: #e2e8f0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Barra flotante de 5 cámaras rápidas */
+    .cam-floating-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(6px);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 12;
+      max-width: 96%;
+    }
+
+    .cam-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.34rem 0.62rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .cam-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .cam-btn.active { background: var(--primary-bright); color: #ffffff; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.58rem 0.88rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary { background: var(--primary-bright); color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary-bright); }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0 0.5rem;
+      gap: 0.2rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.7rem 0.92rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .bottom-tab:hover { color: var(--navy); }
+    .bottom-tab.active { color: var(--primary-bright); border-bottom-color: var(--primary-bright); background: #ffffff; }
+
+    .tab-pane { display: none; padding: 0.95rem; }
+    .tab-pane.visible { display: block; }
+
+    .charts-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .chart-box { border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; overflow: hidden; }
+    .chart-box-title {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 0.35rem 0.65rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-wrap { width: 100%; height: 225px; }
+    .chart-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .eq-grid, .hist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .eq-box, .hist-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+    .eq-box h4 { font-size: 0.75rem; color: var(--primary-bright); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.35rem; }
+    .eq-formula { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 0.97rem; color: var(--navy); margin: 0.16rem 0; }
+    .eq-note { font-size: 0.74rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .hist-card { display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+    .hist-era { font-size: 0.69rem; font-weight: 700; color: var(--primary-bright); text-transform: uppercase; }
+    .hist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .hist-desc { font-size: 0.79rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    .chart-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.79rem; text-align: left; }
+    th { background: var(--bg); color: var(--muted); font-weight: 600; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 0.48rem 0.65rem; border-bottom: 1px solid #f1f5f9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.15rem; }
+
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 310px minmax(0, 1fr); }
+      .sidebar-right { grid-column: 1 / -1; max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar-left { max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(2, 1fr); }
+      #viewport-3d { height: 460px; }
+    }
+    @media (max-width: 680px) {
+      .charts-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 17c2-9 6-9 8 0s6 9 8 0" stroke="#38bdf8" />
+            <circle cx="12" cy="12" r="2.5" fill="#f59e0b" stroke="#ffffff" />
+          </svg>
+        </div>
+        <div>
+          <span class="badge-mod">MÓDULO 3D-03</span>
+          <h1>Laboratorio de Fuerza de Lorentz y Ciclotrón en 3D</h1>
+        </div>
+      </div>
+
+      <!-- Selector de 3 Entornos Ambientales -->
+      <nav class="env-bar" aria-label="Entorno experimental">
+        <button class="env-btn active" data-env="vacuum">🔬 Cámara de Vacío (Lab)</button>
+        <button class="env-btn" data-env="aurora">🌌 Aurora / Magnetosfera</button>
+        <button class="env-btn" data-env="cern">⚛️ Detector CERN / Cryo</button>
+      </nav>
+
+      <div class="hdr-right">
+        <button id="btn-audio" class="hdr-btn" aria-pressed="false">🔇 Audio</button>
+        <button id="btn-mode-challenge" class="hdr-btn">🎯 Modo Reto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL LATERAL IZQUIERDO -->
+    <aside class="sidebar-left">
+      <!-- Modo Reto -->
+      <section id="challenge-box" class="card challenge-box" aria-live="polite">
+        <div class="ch-stats">
+          <span>🎯 MODO RETO</span>
+          <span>Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-att">0</strong></span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="seg-btn active" data-chtype="1">1. Selector E×B</button>
+          <button class="seg-btn" data-chtype="2">2. Radio R</button>
+          <button class="seg-btn" data-chtype="3">3. Paso p</button>
+        </div>
+        <p id="ch-prompt" class="ch-prompt"></p>
+        <div class="btn-grid-2">
+          <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+          <button id="btn-ch-new" class="btn btn-outline">Nuevo Reto</button>
+        </div>
+        <div id="ch-feedback" class="ch-feedback">Configura los campos y pulsa "Verificar".</div>
+      </section>
+
+      <!-- Presets Rápidos -->
+      <section class="card ctrl-section">
+        <h2>Presets Rápidos</h2>
+        <div class="btn-grid-2">
+          <button class="seg-btn" data-preset="circle">Órbita Circular (v ⊥ B)</button>
+          <button class="seg-btn active" data-preset="helix">Hélice Magnética 3D</button>
+          <button class="seg-btn" data-preset="selector">Selector Veloc. (E × B)</button>
+          <button class="seg-btn" data-preset="spectro">Espectrómetro de Masas</button>
+        </div>
+      </section>
+
+      <!-- Parámetros Electromagnéticos -->
+      <section class="card ctrl-section">
+        <h2>Partícula y Campos (E, B)</h2>
+        <div class="control-group">
+          <label for="sel-part" class="control-label-row">Partícula cargada</label>
+          <select id="sel-part" class="ctrl-select">
+            <option value="proton" selected>Protón (p⁺ · +1e, 1.007 u)</option>
+            <option value="electron">Electrón (e⁻ · −1e, 0.00055 u)</option>
+            <option value="alpha">Partícula Alfa (He²⁺ · +2e, 4.002 u)</option>
+            <option value="deuteron">Deuterón (²H⁺ · +1e, 2.014 u)</option>
+            <option value="c12">Ion Carbono-12 (¹²C⁺ · +1e, 12.00 u)</option>
+            <option value="c13">Ion Carbono-13 (¹³C⁺ · +1e, 13.00 u)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-Bz">Campo magnético B<sub>z</sub></label><span id="val-Bz" class="val-pill">+80 mT</span></div>
+          <input id="sl-Bz" type="range" min="-150" max="150" step="2" value="80" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-Ey">Campo eléctrico E<sub>y</sub></label><span id="val-Ey" class="val-pill">0.0 kV/m</span></div>
+          <input id="sl-Ey" type="range" min="-50" max="50" step="0.5" value="0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-v0">Rapidez inicial (v₀)</label><span id="val-v0" class="val-pill">4.00×10⁵ m/s</span></div>
+          <input id="sl-v0" type="range" min="1.0" max="8.0" step="0.1" value="4.0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-alpha">Ángulo de inyección (α con B)</label><span id="val-alpha" class="val-pill">55.0°</span></div>
+          <input id="sl-alpha" type="range" min="0" max="180" step="1" value="55" />
+        </div>
+      </section>
+
+      <!-- Capas Visuales 3D -->
+      <section class="card ctrl-section">
+        <h2>Capas Visuales 3D</h2>
+        <label class="chk-row"><input id="chk-vecs" type="checkbox" checked /><span>Vectores 3D (v, F_B, F_E, F_neta)</span></label>
+        <label class="chk-row"><input id="chk-labels" type="checkbox" checked /><span>Etiquetas 3D flotantes</span></label>
+        <label class="chk-row"><input id="chk-bfield" type="checkbox" checked /><span>Líneas de campo magnético B</span></label>
+        <label class="chk-row"><input id="chk-eplates" type="checkbox" /><span>Placas paralelas de campo E</span></label>
+        <label class="chk-row"><input id="chk-trail" type="checkbox" checked /><span>Estela helicoidal 3D y proyección XY</span></label>
+      </section>
+    </aside>
+
+    <!-- COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS -->
+    <section class="center-stage">
+      <div class="card viewport-card">
+        <div id="viewport-3d">
+          <!-- Etiquetas HTML proyectadas sobre vectores 3D -->
+          <div id="lbl-V" class="vec-label-3d" style="background:#d97706;">v</div>
+          <div id="lbl-FB" class="vec-label-3d" style="background:#2563eb;">F_B</div>
+          <div id="lbl-FE" class="vec-label-3d" style="background:#ef4444;">F_E</div>
+          <div id="lbl-FN" class="vec-label-3d" style="background:#10b981;">F_neta</div>
+
+          <div class="hud-top-badge">
+            <span id="hud-regime" class="regime-pill">Trayectoria: Hélice Magnética (α = 55°)</span>
+            <span class="orbit-hint">Arrastra: Rotar · Shift/Der: Pan · Rueda: Zoom</span>
+          </div>
+
+          <!-- Barra flotante de 5 vistas rápidas -->
+          <div class="cam-floating-bar" role="toolbar" aria-label="Cámaras rápidas">
+            <button class="cam-btn active" data-cam="orbital">Orbital 3/4</button>
+            <button class="cam-btn" data-cam="frontal">Frontal Axial (XY)</button>
+            <button class="cam-btn" data-cam="lateral">Lateral (ZY)</button>
+            <button class="cam-btn" data-cam="top">Superior (XZ)</button>
+            <button class="cam-btn" data-cam="follow">Seguir Partícula</button>
+          </div>
+        </div>
+
+        <!-- Barra de acciones -->
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="btn-play" class="btn btn-primary">Pausar</button>
+            <button id="btn-step" class="btn btn-outline">Paso a paso</button>
+            <button id="btn-reset" class="btn btn-secondary">Relanzar Partícula</button>
+            <button id="btn-clear-trail" class="btn btn-outline">Limpiar Trazas</button>
+          </div>
+          <div class="action-group">
+            <span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Velocidad:</span>
+            <button class="seg-btn" data-spd="0.25">0.25x</button>
+            <button class="seg-btn" data-spd="0.5">0.5x</button>
+            <button class="seg-btn active" data-spd="1">1x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel inferior con 4 pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graphs">1. Gráfica y Análisis</button>
+          <button class="bottom-tab" data-btab="equations">2. Ecuaciones 3D</button>
+          <button class="bottom-tab" data-btab="history">3. Padres del Electromagnetismo</button>
+          <button class="bottom-tab" data-btab="log">4. Registro de Ensayos (CSV)</button>
+        </div>
+
+        <!-- Pestaña 1: Gráfica y Análisis -->
+        <div id="pane-graphs" class="tab-pane visible">
+          <div class="charts-split">
+            <div class="chart-box">
+              <div class="chart-box-title">Proyección Transversal en Pantalla Detectora: Y vs. X</div>
+              <div id="wrap-xy" class="chart-wrap"><canvas id="chart-xy"></canvas></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-box-title">Componentes de Velocidad: v_x (naranja), v_y (rojo), v_z (azul) vs. t</div>
+              <div id="wrap-vel" class="chart-wrap"><canvas id="chart-vel"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Ecuaciones 3D -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="eq-grid">
+            <div class="eq-box">
+              <h4>Fuerza Electromagnética de Lorentz</h4>
+              <p class="eq-formula">F<sub>L</sub> = q · (E + v × B)</p>
+              <p class="eq-formula">F<sub>x</sub> = q · v<sub>y</sub> · B<sub>z</sub> &nbsp;|&nbsp; F<sub>y</sub> = q · (E<sub>y</sub> − v<sub>x</sub> · B<sub>z</sub>)</p>
+              <p class="eq-note">F<sub>z</sub> = 0 cuando B apunta en +Z y E en +Y; la componente v<sub>z</sub> = v₀·cos(α) es constante.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Radio y Frecuencia de Ciclotrón</h4>
+              <p class="eq-formula">R = (m · v<sub>⊥</sub>) / (|q| · |B<sub>z</sub>|) &nbsp;|&nbsp; v<sub>⊥</sub> = v₀·sen(α)</p>
+              <p class="eq-formula">f<sub>c</sub> = (|q| · |B<sub>z</sub>|) / (2π · m) &nbsp;|&nbsp; T<sub>c</sub> = 1 / f<sub>c</sub></p>
+              <p class="eq-note">La frecuencia f<sub>c</sub> no depende de la rapidez ni del radio (principio del ciclotrón).</p>
+            </div>
+            <div class="eq-box">
+              <h4>Paso Helicoidal y Selector E × B</h4>
+              <p class="eq-formula">p = v<sub>∥</sub> · T<sub>c</sub> = (v₀ · cos α) / f<sub>c</sub></p>
+              <p class="eq-formula">Equilibrio F<sub>L</sub> = 0 ⇒ v<sub>sel</sub> = E<sub>y</sub> / B<sub>z</sub> (α = 90°)</p>
+              <p class="eq-note">Solo las partículas con v = E<sub>y</sub>/B<sub>z</sub> cruzan sin desviarse.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Espectrometría de Masas</h4>
+              <p class="eq-formula">m / |q| = (B<sub>z</sub> · R) / v<sub>⊥</sub></p>
+              <p class="eq-formula">E<sub>c</sub> = ½ · m · v² &nbsp;(1 eV = 1.602 × 10⁻¹⁹ J)</p>
+              <p class="eq-note">Isótopos como ¹²C⁺ y ¹³C⁺ con igual v₀ y B<sub>z</sub> describen radios proporcionales a su masa.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Padres del Electromagnetismo -->
+        <div id="pane-history" class="tab-pane">
+          <div class="hist-grid">
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1895 · Teoría Electromagnética</div>
+                <h4 class="hist-name">Hendrik Antoon Lorentz</h4>
+                <p class="hist-desc">Deduce la fuerza exacta que ejercen los campos eléctrico y magnético sobre cargas en movimiento: F = q(E + v × B).</p>
+              </div>
+              <button class="btn btn-outline" data-hist="lorentz">Cargar Hélice Magnética</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1897 · Descubrimiento del Electrón</div>
+                <h4 class="hist-name">J. J. Thomson</h4>
+                <p class="hist-desc">Utilizó campos eléctricos y magnéticos cruzados (E × B) en tubos de rayos catódicos para medir la relación carga/masa (e/m) del electrón.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="thomson">Cargar Selector E × B (e⁻)</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1930 · Acelerador Ciclotrón</div>
+                <h4 class="hist-name">Ernest O. Lawrence</h4>
+                <p class="hist-desc">Inventó el ciclotrón aprovechando que la frecuencia de giro f<sub>c</sub> = qB / (2πm) es independiente del radio orbital de los iones.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="lawrence">Cargar Órbita Circular (p⁺)</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Registro de Ensayos (CSV) -->
+        <div id="pane-log" class="tab-pane">
+          <div class="chart-toolbar">
+            <span style="font-size:0.82rem;font-weight:700;color:var(--navy);">Historial de mediciones de la sesión</span>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button id="btn-log-add" class="btn btn-primary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">+ Registrar Ensayo</button>
+              <button id="btn-log-csv" class="btn btn-outline" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Partícula</th>
+                  <th>B<sub>z</sub> (mT)</th>
+                  <th>E<sub>y</sub> (kV/m)</th>
+                  <th>v₀ (m/s)</th>
+                  <th>α (°)</th>
+                  <th>Radio R</th>
+                  <th>Paso p</th>
+                  <th>f<sub>c</sub> (MHz)</th>
+                  <th>E<sub>c</sub> (keV)</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="10">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: TELEMETRÍA EN VIVO -->
+    <aside class="sidebar-right">
+      <section class="card ctrl-section">
+        <h2>Telemetría en Vivo</h2>
+        <div class="tel-list">
+          <div class="tel-box"><span class="tel-lbl">Radio Ciclotrón R</span><span id="tel-R" class="tel-val" style="color:var(--primary-bright);">4.28 cm</span></div>
+          <div class="tel-box"><span class="tel-lbl">Paso Hélice p</span><span id="tel-p" class="tel-val">18.84 cm</span></div>
+          <div class="tel-box"><span class="tel-lbl">Frec. Ciclotrón f_c</span><span id="tel-fc" class="tel-val">1.22 MHz</span></div>
+          <div class="tel-box"><span class="tel-lbl">Período T_c</span><span id="tel-Tc" class="tel-val">0.820 µs</span></div>
+          <div class="tel-box"><span class="tel-lbl">Fuerza Mag. |F_B|</span><span id="tel-FB" class="tel-val" style="color:var(--vec-fb);">4.20 fN</span></div>
+          <div class="tel-box"><span class="tel-lbl">Fuerza Eléc. |F_E|</span><span id="tel-FE" class="tel-val" style="color:var(--vec-fe);">0.00 fN</span></div>
+          <div class="tel-box"><span class="tel-lbl">Fuerza Neta |F_L|</span><span id="tel-FN" class="tel-val" style="color:var(--vec-fn);">4.20 fN</span></div>
+          <div class="tel-box"><span class="tel-lbl">E. Cinética E_c</span><span id="tel-Ec" class="tel-val" style="color:var(--vec-v);">0.835 keV</span></div>
+          <div class="tel-box full"><span class="tel-lbl">Vel. Selector Equilibrada (v_sel = E_y / B_z)</span><span id="tel-vsel" class="tel-val">0.00×10⁵ m/s</span></div>
+        </div>
+        <button id="btn-right-log" class="btn btn-primary" style="width:100%;">+ Registrar Ensayo en Tabla</button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Carga principal de Three.js r128 con fallback automático a unpkg -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      function bootWhenReady() {
+        if (typeof window.THREE !== "undefined") {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp, { once: true });
+          } else {
+            initApp();
+          }
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/three@0.128.0/build/three.min.js";
+        s.onload = function () {
+          if (typeof window.THREE !== "undefined") initApp();
+          else showFatalError("No se pudo cargar Three.js r128 desde CDN.");
+        };
+        s.onerror = function () {
+          showFatalError("No se pudo cargar Three.js r128. Verifica tu conexión a internet.");
+        };
+        document.head.appendChild(s);
+      }
+
+      function showFatalError(msg) {
+        const vp = document.getElementById("viewport-3d");
+        if (vp) {
+          vp.innerHTML =
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:2rem;color:#0f172a;background:#f8fafc;text-align:center;font-weight:700;">' +
+            msg + "</div>";
+        }
+      }
+
+      function initApp() {
+        const viewportEl = document.getElementById("viewport-3d");
+        const E_CHG = 1.602176634e-19; // C
+        const AMU = 1.660539066e-27;   // kg
+        const MAX_TRAIL_PTS = 420;
+        const CHAMBER_Z_START = -3.4;
+        const CHAMBER_Z_END = 3.4;
+
+        /* =========================================================
+           CATÁLOGO DE PARTÍCULAS Y ENTORNOS
+           ========================================================= */
+        const PARTICLES = {
+          proton:   { key: "proton",   label: "Protón (p⁺)",      qE:  1, mU: 1.007276, color: 0xef4444, scaleCmToWorld: 0.14, unitDist: "cm", unitMult: 100 },
+          electron: { key: "electron", label: "Electrón (e⁻)",    qE: -1, mU: 0.0005486,color: 0x38bdf8, scaleCmToWorld: 240,  unitDist: "µm", unitMult: 1e6 },
+          alpha:    { key: "alpha",    label: "Partícula Alfa",   qE:  2, mU: 4.001506, color: 0xf59e0b, scaleCmToWorld: 0.08, unitDist: "cm", unitMult: 100 },
+          deuteron: { key: "deuteron", label: "Deuterón (²H⁺)",   qE:  1, mU: 2.013553, color: 0x10b981, scaleCmToWorld: 0.08, unitDist: "cm", unitMult: 100 },
+          c12:      { key: "c12",      label: "Carbono-12 (¹²C⁺)",qE:  1, mU: 12.0000,  color: 0x8b5cf6, scaleCmToWorld: 0.022,unitDist: "cm", unitMult: 100 },
+          c13:      { key: "c13",      label: "Carbono-13 (¹³C⁺)",qE:  1, mU: 13.00335, color: 0xec4899, scaleCmToWorld: 0.022,unitDist: "cm", unitMult: 100 }
+        };
+
+        const ENVS = {
+          vacuum: {
+            key: "vacuum", name: "Cámara de Vacío (Lab)",
+            bg: 0xdbeafe, fogCol: 0xdbeafe, fogDens: 0.012,
+            hemiSky: 0xe0f2fe, hemiGround: 0x475569, hemiInt: 1.05,
+            dirCol: 0xffffff, dirInt: 1.15
+          },
+          aurora: {
+            key: "aurora", name: "Aurora / Magnetosfera",
+            bg: 0x091124, fogCol: 0x091124, fogDens: 0.016,
+            hemiSky: 0x38bdf8, hemiGround: 0x0f172a, hemiInt: 0.65,
+            dirCol: 0xe0f2fe, dirInt: 1.05
+          },
+          cern: {
+            key: "cern", name: "Detector CERN / Cryo",
+            bg: 0x0f172a, fogCol: 0x0f172a, fogDens: 0.015,
+            hemiSky: 0x60a5fa, hemiGround: 0x1e293b, hemiInt: 0.72,
+            dirCol: 0xffffff, dirInt: 1.18
+          }
+        };
+
+        /* =========================================================
+           ESTADO GLOBAL
+           ========================================================= */
+        const state = {
+          env: "vacuum",
+          partKey: "proton",
+          Bz_mT: 80.0,     // mT (-150..+150)
+          Ey_kVm: 0.0,     // kV/m (-50..+50)
+          v0_1e5: 4.0,     // x10^5 m/s (1.0..8.0)
+          alphaDeg: 55.0,  // 0..180 deg
+
+          spectroMode: false,
+
+          showVecs: true,
+          showLabels: true,
+          showBField: true,
+          showEPlates: false,
+          showTrail: true,
+
+          camMode: "orbital",
+          timeScale: 1.0,
+          paused: false,
+          audioOn: false,
+
+          // Estado físico SI (metros y m/s)
+          tSI: 0,
+          posSI: new THREE.Vector3(0, 0, 0),
+          velSI: new THREE.Vector3(0, 0, 0),
+          // Ion de referencia (12C+) para Espectrómetro de Masas
+          refPosSI: new THREE.Vector3(0, 0, 0),
+          refVelSI: new THREE.Vector3(0, 0, 0),
+
+          sampleAcc: 0,
+          trailCount: 0,
+          refTrailCount: 0,
+          xyPoints: [],
+          graphSamples: [],
+          logs: [],
+
+          challengeMode: false,
+          chType: 1,
+          challenge: null,
+          hits: 0,
+          attempts: 0
+        };
+
+        /* =========================================================
+           REFERENCIAS AL DOM
+           ========================================================= */
+        const envBtns = document.querySelectorAll(".env-btn");
+        const presetBtns = document.querySelectorAll("[data-preset]");
+        const btnAudio = document.getElementById("btn-audio");
+        const btnModeChallenge = document.getElementById("btn-mode-challenge");
+
+        const selPart = document.getElementById("sel-part");
+        const slBz = document.getElementById("sl-Bz"), valBz = document.getElementById("val-Bz");
+        const slEy = document.getElementById("sl-Ey"), valEy = document.getElementById("val-Ey");
+        const slV0 = document.getElementById("sl-v0"), valV0 = document.getElementById("val-v0");
+        const slAlpha = document.getElementById("sl-alpha"), valAlpha = document.getElementById("val-alpha");
+
+        const chkVecs = document.getElementById("chk-vecs");
+        const chkLabels = document.getElementById("chk-labels");
+        const chkBField = document.getElementById("chk-bfield");
+        const chkEPlates = document.getElementById("chk-eplates");
+        const chkTrail = document.getElementById("chk-trail");
+
+        const lblV = document.getElementById("lbl-V");
+        const lblFB = document.getElementById("lbl-FB");
+        const lblFE = document.getElementById("lbl-FE");
+        const lblFN = document.getElementById("lbl-FN");
+        const hudRegime = document.getElementById("hud-regime");
+
+        const telR = document.getElementById("tel-R");
+        const telP = document.getElementById("tel-p");
+        const telFc = document.getElementById("tel-fc");
+        const telTc = document.getElementById("tel-Tc");
+        const telFB = document.getElementById("tel-FB");
+        const telFE = document.getElementById("tel-FE");
+        const telFN = document.getElementById("tel-FN");
+        const telEc = document.getElementById("tel-Ec");
+        const telVsel = document.getElementById("tel-vsel");
+
+        const camBtns = document.querySelectorAll(".cam-btn");
+        const spdBtns = document.querySelectorAll("[data-spd]");
+        const btnPlay = document.getElementById("btn-play");
+        const btnStep = document.getElementById("btn-step");
+        const btnReset = document.getElementById("btn-reset");
+        const btnClearTrail = document.getElementById("btn-clear-trail");
+
+        const challengeBox = document.getElementById("challenge-box");
+        const chHits = document.getElementById("ch-hits");
+        const chAtt = document.getElementById("ch-att");
+        const chTypeBtns = document.querySelectorAll("[data-chtype]");
+        const chPrompt = document.getElementById("ch-prompt");
+        const chFeedback = document.getElementById("ch-feedback");
+        const btnChVerify = document.getElementById("btn-ch-verify");
+        const btnChNew = document.getElementById("btn-ch-new");
+
+        const bottomTabs = document.querySelectorAll(".bottom-tab");
+        const logTbody = document.getElementById("log-tbody");
+        const btnLogAdd = document.getElementById("btn-log-add");
+        const btnRightLog = document.getElementById("btn-right-log");
+        const btnCsv = document.getElementById("btn-log-csv");
+        const btnLogClear = document.getElementById("btn-log-clear");
+
+        const cXy = document.getElementById("chart-xy"), ctxXy = cXy.getContext("2d");
+        const wrapXy = document.getElementById("wrap-xy");
+        const cVel = document.getElementById("chart-vel"), ctxVel = cVel.getContext("2d");
+        const wrapVel = document.getElementById("wrap-vel");
+
+        /* =========================================================
+           WEB AUDIO API (PULSO CICLOTRÓN OPCIONAL)
+           ========================================================= */
+        let audioCtx = null;
+        let audioAcc = 0;
+        function playCyclotronTick(fcMHz) {
+          if (!state.audioOn) return;
+          try {
+            if (!audioCtx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AC();
+            }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(260 + Math.min(520, fcMHz * 140), now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.035, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } catch (e) {}
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN THREE.JS r128 (A PRUEBA DE FALLOS)
+           ========================================================= */
+        let scene, camera, renderer, hemiLight, dirLight, rimLight;
+        try {
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0xdbeafe);
+          scene.fog = new THREE.FogExp2(0xdbeafe, 0.012);
+
+          const initW = Math.max(320, viewportEl.clientWidth || 800);
+          const initH = Math.max(460, viewportEl.clientHeight || 540);
+
+          camera = new THREE.PerspectiveCamera(44, initW / initH, 0.08, 220);
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(initW, initH);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          viewportEl.appendChild(renderer.domElement);
+
+          hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x475569, 1.05);
+          scene.add(hemiLight);
+
+          dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+          dirLight.position.set(6, 10, 6);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.width = 1024;
+          dirLight.shadow.mapSize.height = 1024;
+          scene.add(dirLight);
+
+          rimLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+          rimLight.position.set(-6, 5, -5);
+          scene.add(rimLight);
+        } catch (err) {
+          showFatalError("No se pudo inicializar WebGL 3D: " + err.message);
+          return;
+        }
+
+        /* =========================================================
+           CONTROLADOR ORBITAL NATIVO (AMORTIGUAMIENTO SUAVE)
+           ========================================================= */
+        const orbit = {
+          target: new THREE.Vector3(0, 0, 0),
+          targetGoal: new THREE.Vector3(0, 0, 0),
+          spherical: { radius: 8.6, theta: 0.62, phi: 1.18 },
+          goal: { radius: 8.6, theta: 0.62, phi: 1.18 },
+          dragging: false,
+          panning: false,
+          lastX: 0,
+          lastY: 0,
+          pinchDist: 0,
+
+          setFromVectors(camPos, lookVec) {
+            this.targetGoal.copy(lookVec);
+            const off = camPos.clone().sub(lookVec);
+            const r = Math.max(1.2, Math.min(26, off.length()));
+            const phi = Math.max(0.08, Math.min(Math.PI - 0.08, Math.acos(Math.max(-1, Math.min(1, off.y / r)))));
+            const theta = Math.atan2(off.x, off.z);
+            this.goal.radius = r;
+            this.goal.phi = phi;
+            this.goal.theta = theta;
+          },
+
+          snapNow() {
+            this.target.copy(this.targetGoal);
+            this.spherical.radius = this.goal.radius;
+            this.spherical.theta = this.goal.theta;
+            this.spherical.phi = this.goal.phi;
+            this.apply();
+          },
+
+          update() {
+            const d = 0.16;
+            this.target.lerp(this.targetGoal, d);
+            this.spherical.radius += (this.goal.radius - this.spherical.radius) * d;
+            this.spherical.theta += (this.goal.theta - this.spherical.theta) * d;
+            this.spherical.phi += (this.goal.phi - this.spherical.phi) * d;
+            this.apply();
+          },
+
+          apply() {
+            const { radius, theta, phi } = this.spherical;
+            const sinP = Math.sin(phi);
+            camera.position.set(
+              this.target.x + radius * sinP * Math.sin(theta),
+              this.target.y + radius * Math.cos(phi),
+              this.target.z + radius * sinP * Math.cos(theta)
+            );
+            camera.lookAt(this.target);
+          }
+        };
+
+        const domEl = renderer.domElement;
+        domEl.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        domEl.addEventListener("pointerdown", (e) => {
+          domEl.setPointerCapture(e.pointerId);
+          orbit.dragging = true;
+          orbit.panning = (e.button === 2 || e.shiftKey);
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+        });
+
+        domEl.addEventListener("pointermove", (e) => {
+          if (!orbit.dragging) return;
+          const dx = e.clientX - orbit.lastX;
+          const dy = e.clientY - orbit.lastY;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+
+          if (orbit.panning) {
+            const sc = orbit.goal.radius * 0.0014;
+            const right = new THREE.Vector3();
+            camera.getWorldDirection(right);
+            right.cross(new THREE.Vector3(0, 1, 0)).normalize();
+            orbit.targetGoal.addScaledVector(right, -dx * sc);
+            orbit.targetGoal.y = Math.max(-3.5, Math.min(3.5, orbit.targetGoal.y + dy * sc));
+          } else {
+            orbit.goal.theta -= dx * 0.007;
+            orbit.goal.phi = Math.max(0.08, Math.min(Math.PI - 0.08, orbit.goal.phi - dy * 0.007));
+          }
+        });
+
+        domEl.addEventListener("pointerup", () => {
+          orbit.dragging = false;
+          orbit.panning = false;
+        });
+
+        domEl.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          orbit.goal.radius = Math.max(1.5, Math.min(24, orbit.goal.radius * (e.deltaY > 0 ? 1.09 : 0.91)));
+        }, { passive: false });
+
+        domEl.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 2) {
+            orbit.dragging = false;
+            orbit.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        domEl.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 2 && orbit.pinchDist > 0) {
+            const d = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            orbit.goal.radius = Math.max(1.5, Math.min(24, orbit.goal.radius * (orbit.pinchDist / Math.max(10, d))));
+            orbit.pinchDist = d;
+          }
+        }, { passive: true });
+
+        /* =========================================================
+           TEXTURAS PROCEDURALES Y MONTAJE DE 3 ENTORNOS
+           ========================================================= */
+        function createSkyTexture(topHex, midHex, botHex) {
+          const c = document.createElement("canvas");
+          c.width = 64; c.height = 256;
+          const ctx = c.getContext("2d");
+          const g = ctx.createLinearGradient(0, 0, 0, 256);
+          g.addColorStop(0.0, topHex);
+          g.addColorStop(0.5, midHex);
+          g.addColorStop(1.0, botHex);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 64, 256);
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createDetectorScreenTexture() {
+          const size = 512;
+          const c = document.createElement("canvas");
+          c.width = c.height = size;
+          const ctx = c.getContext("2d");
+          const cx = size / 2, cy = size / 2;
+
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+          ctx.lineWidth = 1.5;
+          for (let i = 32; i < size; i += 32) {
+            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+          }
+
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          for (let r = 55; r <= 220; r += 55) {
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.moveTo(0, cy); ctx.lineTo(size, cy);
+          ctx.moveTo(cx, 0); ctx.lineTo(cx, size);
+          ctx.stroke();
+
+          return new THREE.CanvasTexture(c);
+        }
+
+        const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false });
+        const skyDome = new THREE.Mesh(new THREE.SphereGeometry(95, 36, 24), skyMat);
+        scene.add(skyDome);
+
+        const envGroups = {
+          vacuum: new THREE.Group(),
+          aurora: new THREE.Group(),
+          cern: new THREE.Group()
+        };
+        Object.values(envGroups).forEach((g) => scene.add(g));
+
+        // --- ENTORNO 1: CÁMARA DE VACÍO + BOBINAS DE HELMHOLTZ EN COBRE ---
+        const labBench = new THREE.Mesh(
+          new THREE.BoxGeometry(9.5, 0.28, 11.0),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, metalness: 0.1 })
+        );
+        labBench.position.y = -2.35;
+        labBench.receiveShadow = true;
+        envGroups.vacuum.add(labBench);
+
+        const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.82, roughness: 0.22 });
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.72, roughness: 0.28 });
+
+        [-1.35, 1.35].forEach((zCoil) => {
+          const coil = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.16, 24, 64), copperMat);
+          coil.position.z = zCoil;
+          coil.castShadow = true;
+          envGroups.vacuum.add(coil);
+
+          const frame = new THREE.Mesh(new THREE.TorusGeometry(2.32, 0.05, 16, 64), steelMat);
+          frame.position.z = zCoil;
+          envGroups.vacuum.add(frame);
+
+          const stand = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.35, 0.28), steelMat);
+          stand.position.set(0, -2.18, zCoil);
+          envGroups.vacuum.add(stand);
+        });
+
+        // Tubo cilíndrico de vidrio de alto vacío
+        const glassTube = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.75, 1.75, 6.8, 48, 1, true),
+          new THREE.MeshStandardMaterial({
+            color: 0xbae6fd,
+            transparent: true,
+            opacity: 0.14,
+            roughness: 0.12,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        glassTube.rotation.x = Math.PI / 2;
+        envGroups.vacuum.add(glassTube);
+
+        // Cañón inyector de partículas (atrás en z = -3.55)
+        const gunGroup = new THREE.Group();
+        gunGroup.position.set(0, 0, -3.55);
+        const gunBody = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.55, 32), steelMat);
+        gunBody.rotation.x = Math.PI / 2;
+        gunGroup.add(gunBody);
+        const gunNozzle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 14, 32), copperMat);
+        gunNozzle.position.z = 0.26;
+        gunGroup.add(gunNozzle);
+        envGroups.vacuum.add(gunGroup);
+
+        // Pantalla detectora graduada (adelante en z = +3.45)
+        const screenMesh = new THREE.Mesh(
+          new THREE.CircleGeometry(1.75, 48),
+          new THREE.MeshBasicMaterial({ map: createDetectorScreenTexture(), side: THREE.DoubleSide })
+        );
+        screenMesh.position.set(0, 0, CHAMBER_Z_END + 0.05);
+        envGroups.vacuum.add(screenMesh);
+
+        // --- ENTORNO 2: AURORA / MAGNETOSFERA ---
+        const starArr = new Float32Array(1500 * 3);
+        for (let i = 0; i < 1500; i++) {
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.acos(2 * Math.random() - 1);
+          starArr[i * 3] = 75 * Math.sin(ph) * Math.cos(th);
+          starArr[i * 3 + 1] = 75 * Math.cos(ph);
+          starArr[i * 3 + 2] = 75 * Math.sin(ph) * Math.sin(th);
+        }
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute("position", new THREE.BufferAttribute(starArr, 3));
+        envGroups.aurora.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, fog: false })));
+
+        // Cortinas luminosas de aurora
+        const auroraMat = new THREE.MeshBasicMaterial({
+          color: 0x10b981,
+          transparent: true,
+          opacity: 0.16,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const auroraRibbon = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 8.5, 48, 1, true), auroraMat);
+        auroraRibbon.rotation.x = Math.PI / 2;
+        envGroups.aurora.add(auroraRibbon);
+
+        // --- ENTORNO 3: DETECTOR CERN / CRYO ---
+        const cryoMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, metalness: 0.78, roughness: 0.22 });
+        [-2.4, -0.8, 0.8, 2.4].forEach((zRing) => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.11, 18, 64), cryoMat);
+          ring.position.z = zRing;
+          envGroups.cern.add(ring);
+        });
+        const cernScreen = new THREE.Mesh(
+          new THREE.CircleGeometry(2.1, 48),
+          new THREE.MeshBasicMaterial({ map: createDetectorScreenTexture(), transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+        );
+        cernScreen.position.z = CHAMBER_Z_END + 0.05;
+        envGroups.cern.add(cernScreen);
+
+        /* =========================================================
+           PLACAS DE CAMPO ELÉCTRICO E, LÍNEAS DE CAMPO B, PARTÍCULAS Y VECTORES
+           ========================================================= */
+        const ePlatesGroup = new THREE.Group();
+        ePlatesGroup.visible = false;
+        scene.add(ePlatesGroup);
+
+        const topPlateMat = new THREE.MeshStandardMaterial({ color: 0xef4444, transparent: true, opacity: 0.26, roughness: 0.4 });
+        const botPlateMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.26, roughness: 0.4 });
+        const topPlate = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.06, 6.4), topPlateMat);
+        topPlate.position.set(0, 1.82, 0);
+        const botPlate = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.06, 6.4), botPlateMat);
+        botPlate.position.set(0, -1.82, 0);
+        ePlatesGroup.add(topPlate, botPlate);
+
+        const eFieldArrows = [];
+        for (let z = -2.2; z <= 2.2; z += 2.2) {
+          for (let x = -1.0; x <= 1.0; x += 2.0) {
+            const arr = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, -1.5, z), 3.0, 0xef4444, 0.22, 0.12);
+            ePlatesGroup.add(arr);
+            eFieldArrows.push(arr);
+          }
+        }
+
+        // Líneas de campo magnético B en 3D
+        const bFieldGroup = new THREE.Group();
+        scene.add(bFieldGroup);
+        const bArrows = [];
+        const bRings = [0, 0.75, 1.45];
+        bRings.forEach((rad, rIdx) => {
+          const count = rIdx === 0 ? 1 : rIdx === 1 ? 6 : 10;
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2;
+            const bx = Math.cos(ang) * rad;
+            const by = Math.sin(ang) * rad;
+            const lineGeo = new THREE.BufferGeometry().setFromPoints([
+              new THREE.Vector3(bx, by, -3.3),
+              new THREE.Vector3(bx, by, 3.3)
+            ]);
+            bFieldGroup.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.34 })));
+
+            const arr = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(bx, by, 0), 0.7, 0x0284c7, 0.18, 0.10);
+            bFieldGroup.add(arr);
+            bArrows.push(arr);
+          }
+        });
+
+        // Esfera de partícula principal y partícula de referencia (12C+)
+        const particleMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.35, roughness: 0.25 });
+        const particleMesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 32, 24), particleMat);
+        scene.add(particleMesh);
+
+        const refParticleMat = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, emissive: 0x5b21b6, emissiveIntensity: 0.35, roughness: 0.25 });
+        const refParticleMesh = new THREE.Mesh(new THREE.SphereGeometry(0.10, 28, 20), refParticleMat);
+        refParticleMesh.visible = false;
+        scene.add(refParticleMesh);
+
+        // Buffers preasignados para estelas 3D y proyección XY
+        const trailArr = new Float32Array(MAX_TRAIL_PTS * 3);
+        const trailGeo = new THREE.BufferGeometry();
+        trailGeo.setAttribute("position", new THREE.BufferAttribute(trailArr, 3));
+        trailGeo.setDrawRange(0, 0);
+        const trailMat = new THREE.LineBasicMaterial({ color: 0xef4444 });
+        const trailLine = new THREE.Line(trailGeo, trailMat);
+        scene.add(trailLine);
+
+        const projXYArr = new Float32Array(MAX_TRAIL_PTS * 3);
+        const projXYGeo = new THREE.BufferGeometry();
+        projXYGeo.setAttribute("position", new THREE.BufferAttribute(projXYArr, 3));
+        projXYGeo.setDrawRange(0, 0);
+        const projXYLine = new THREE.Line(projXYGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+        scene.add(projXYLine);
+
+        const refTrailArr = new Float32Array(MAX_TRAIL_PTS * 3);
+        const refTrailGeo = new THREE.BufferGeometry();
+        refTrailGeo.setAttribute("position", new THREE.BufferAttribute(refTrailArr, 3));
+        refTrailGeo.setDrawRange(0, 0);
+        const refTrailLine = new THREE.Line(refTrailGeo, new THREE.LineBasicMaterial({ color: 0x8b5cf6 }));
+        refTrailLine.visible = false;
+        scene.add(refTrailLine);
+
+        // Vectores 3D (ArrowHelper) protegidos
+        const arrowV  = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.7, 0xf59e0b, 0.16, 0.09);
+        const arrowFB = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.7, 0x2563eb, 0.16, 0.09);
+        const arrowFE = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.7, 0xef4444, 0.16, 0.09);
+        const arrowFN = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.7, 0x10b981, 0.16, 0.09);
+        scene.add(arrowV, arrowFB, arrowFE, arrowFN);
+
+        function updateArrowSafe(arrow, origin, vec, scale, maxLen) {
+          const mag = vec.length();
+          if (!state.showVecs || !Number.isFinite(mag) || mag < 1e-30) {
+            arrow.visible = false;
+            return null;
+          }
+          const len = Math.min(maxLen, Math.max(0.22, mag * scale));
+          if (!Number.isFinite(len) || len < 1e-4) {
+            arrow.visible = false;
+            return null;
+          }
+          const dir = vec.clone().divideScalar(mag);
+          arrow.visible = true;
+          arrow.position.copy(origin);
+          arrow.setDirection(dir);
+          arrow.setLength(len, Math.min(0.16, len * 0.35), Math.min(0.09, len * 0.22));
+          return origin.clone().addScaledVector(dir, len + 0.16);
+        }
+
+        /* =========================================================
+           FÍSICA EXACTA DE LORENTZ Y MOTOR RK4 DE 16 SUBPASOS
+           ========================================================= */
+        function getLorentzMetrics() {
+          const P = PARTICLES[state.partKey];
+          const q = P.qE * E_CHG;
+          const m = P.mU * AMU;
+          const Bz = state.Bz_mT * 1e-3;
+          const Ey = state.Ey_kVm * 1e3;
+          const v0 = state.v0_1e5 * 1e5;
+          const alphaRad = (state.alphaDeg * Math.PI) / 180;
+
+          const vPerp = v0 * Math.sin(alphaRad);
+          const vPar = v0 * Math.cos(alphaRad);
+          const absB = Math.abs(Bz);
+
+          const R_m = absB > 1e-5 ? (m * vPerp) / (Math.abs(q) * absB) : Infinity;
+          const fc_Hz = (Math.abs(q) * absB) / (2 * Math.PI * m);
+          const Tc_s = fc_Hz > 0 ? 1 / fc_Hz : Infinity;
+          const pitch_m = isFinite(Tc_s) ? Math.abs(vPar) * Tc_s : Infinity;
+
+          // Fuerzas instantáneas en la posición/velocidad actual
+          const vx = state.velSI.x, vy = state.velSI.y;
+          // v x B = (vy * Bz, -vx * Bz, 0)
+          const FBx = q * vy * Bz;
+          const FBy = -q * vx * Bz;
+          const FEy = q * Ey;
+          const FNx = FBx;
+          const FNy = FBy + FEy;
+
+          const FB_mag = Math.hypot(FBx, FBy);
+          const FE_mag = Math.abs(FEy);
+          const FN_mag = Math.hypot(FNx, FNy);
+
+          const v2 = state.velSI.lengthSq();
+          const Ec_keV = (0.5 * m * v2) / (E_CHG * 1000);
+          const vSel_1e5 = absB > 1e-5 ? (Ey / Bz) / 1e5 : 0;
+
+          return {
+            P, q, m, Bz, Ey, v0, vPerp, vPar,
+            R_m, fc_Hz, fc_MHz: fc_Hz / 1e6, Tc_us: Tc_s * 1e6, pitch_m,
+            FBvec: new THREE.Vector3(FBx, FBy, 0),
+            FEvec: new THREE.Vector3(0, FEy, 0),
+            FNvec: new THREE.Vector3(FNx, FNy, 0),
+            FB_fN: FB_mag * 1e15,
+            FE_fN: FE_mag * 1e15,
+            FN_fN: FN_mag * 1e15,
+            Ec_keV,
+            vSel_1e5
+          };
+        }
+
+        function accelLorentz(vel, qOverM, Ey, Bz) {
+          return new THREE.Vector3(
+            qOverM * vel.y * Bz,
+            qOverM * (Ey - vel.x * Bz),
+            0
+          );
+        }
+
+        function stepRK4Particle(pos, vel, dt, qOverM, Ey, Bz) {
+          const k1v = accelLorentz(vel, qOverM, Ey, Bz);
+          const k1p = vel.clone();
+
+          const v2 = vel.clone().addScaledVector(k1v, 0.5 * dt);
+          const k2v = accelLorentz(v2, qOverM, Ey, Bz);
+          const k2p = v2;
+
+          const v3 = vel.clone().addScaledVector(k2v, 0.5 * dt);
+          const k3v = accelLorentz(v3, qOverM, Ey, Bz);
+          const k3p = v3;
+
+          const v4 = vel.clone().addScaledVector(k3v, dt);
+          const k4v = accelLorentz(v4, qOverM, Ey, Bz);
+          const k4p = v4;
+
+          pos.addScaledVector(k1p, dt / 6).addScaledVector(k2p, dt / 3)
+             .addScaledVector(k3p, dt / 3).addScaledVector(k4p, dt / 6);
+          vel.addScaledVector(k1v, dt / 6).addScaledVector(k2v, dt / 3)
+             .addScaledVector(k3v, dt / 3).addScaledVector(k4v, dt / 6);
+        }
+
+        function siToWorld(posSI, P) {
+          // Escala visual: R_cm * scaleCmToWorld = R_m * 100 * scaleCmToWorld
+          const xyScale = 100 * P.scaleCmToWorld;
+          // Posición inicial en (0, -R_vis, CHAMBER_Z_START) para centrar la hélice en el eje Z
+          const Bz = state.Bz_mT * 1e-3;
+          const q = P.qE * E_CHG;
+          const m = P.mU * AMU;
+          const v0 = state.v0_1e5 * 1e5;
+          const vPerp = v0 * Math.sin((state.alphaDeg * Math.PI) / 180);
+          const R_m = Math.abs(Bz) > 1e-5 ? (m * vPerp) / (Math.abs(q) * Math.abs(Bz)) : 0;
+          const yOffset = Math.min(1.1, R_m * xyScale) * Math.sign(q * Bz || 1);
+
+          const wx = Math.max(-2.4, Math.min(2.4, posSI.x * xyScale));
+          const wy = Math.max(-2.0, Math.min(2.0, posSI.y * xyScale - yOffset));
+          // Avance longitudinal normalizado a la cámara (-3.4 .. +3.4)
+          const zScale = state.partKey === "electron" ? 3600 : 12.0;
+          const wz = CHAMBER_Z_START + posSI.z * zScale;
+          return new THREE.Vector3(wx, wy, wz);
+        }
+
+        function pushTrail(wPos, isRef) {
+          if (!isRef) {
+            if (state.trailCount < MAX_TRAIL_PTS) {
+              const idx = state.trailCount * 3;
+              trailArr[idx] = wPos.x; trailArr[idx + 1] = wPos.y; trailArr[idx + 2] = wPos.z;
+              projXYArr[idx] = wPos.x; projXYArr[idx + 1] = wPos.y; projXYArr[idx + 2] = CHAMBER_Z_END + 0.03;
+              state.trailCount++;
+            } else {
+              trailArr.copyWithin(0, 3);
+              projXYArr.copyWithin(0, 3);
+              const idx = (MAX_TRAIL_PTS - 1) * 3;
+              trailArr[idx] = wPos.x; trailArr[idx + 1] = wPos.y; trailArr[idx + 2] = wPos.z;
+              projXYArr[idx] = wPos.x; projXYArr[idx + 1] = wPos.y; projXYArr[idx + 2] = CHAMBER_Z_END + 0.03;
+            }
+            trailGeo.attributes.position.needsUpdate = true;
+            trailGeo.setDrawRange(0, state.trailCount);
+            projXYGeo.attributes.position.needsUpdate = true;
+            projXYGeo.setDrawRange(0, state.trailCount);
+
+            state.xyPoints.push({ x: wPos.x, y: wPos.y });
+            if (state.xyPoints.length > MAX_TRAIL_PTS) state.xyPoints.shift();
+          } else {
+            if (state.refTrailCount < MAX_TRAIL_PTS) {
+              const idx = state.refTrailCount * 3;
+              refTrailArr[idx] = wPos.x; refTrailArr[idx + 1] = wPos.y; refTrailArr[idx + 2] = wPos.z;
+              state.refTrailCount++;
+            } else {
+              refTrailArr.copyWithin(0, 3);
+              const idx = (MAX_TRAIL_PTS - 1) * 3;
+              refTrailArr[idx] = wPos.x; refTrailArr[idx + 1] = wPos.y; refTrailArr[idx + 2] = wPos.z;
+            }
+            refTrailGeo.attributes.position.needsUpdate = true;
+            refTrailGeo.setDrawRange(0, state.refTrailCount);
+          }
+        }
+
+        function clearTrails() {
+          state.trailCount = 0;
+          state.refTrailCount = 0;
+          state.xyPoints = [];
+          state.graphSamples = [];
+          trailGeo.setDrawRange(0, 0);
+          projXYGeo.setDrawRange(0, 0);
+          refTrailGeo.setDrawRange(0, 0);
+        }
+
+        function resetParticles() {
+          const P = PARTICLES[state.partKey];
+          const v0 = state.v0_1e5 * 1e5;
+          const alphaRad = (state.alphaDeg * Math.PI) / 180;
+          const vPerp = v0 * Math.sin(alphaRad);
+          const vPar = v0 * Math.cos(alphaRad);
+
+          state.tSI = 0;
+          state.posSI.set(0, 0, 0);
+          state.velSI.set(vPerp, 0, vPar);
+
+          state.refPosSI.set(0, 0, 0);
+          state.refVelSI.set(vPerp, 0, vPar);
+
+          particleMat.color.setHex(P.color);
+          particleMat.emissive.setHex(P.color);
+          trailMat.color.setHex(P.color);
+
+          refParticleMesh.visible = state.spectroMode;
+          refTrailLine.visible = state.spectroMode && state.showTrail;
+
+          clearTrails();
+          const w0 = siToWorld(state.posSI, P);
+          pushTrail(w0, false);
+          if (state.spectroMode) {
+            pushTrail(siToWorld(state.refPosSI, PARTICLES.c12), true);
+          }
+          updateVisuals();
+        }
+
+        /* =========================================================
+           ACTUALIZACIÓN VISUAL 3D Y ETIQUETAS PROYECTADAS
+           ========================================================= */
+        function projectLabel(worldVec, el, visible) {
+          if (!visible || !worldVec) { el.style.display = "none"; return; }
+          const v = worldVec.clone().project(camera);
+          if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || v.z > 1) { el.style.display = "none"; return; }
+          const px = (v.x * 0.5 + 0.5) * viewportEl.clientWidth;
+          const py = (-v.y * 0.5 + 0.5) * viewportEl.clientHeight;
+          if (px < 10 || px > viewportEl.clientWidth - 10 || py < 10 || py > viewportEl.clientHeight - 10) {
+            el.style.display = "none";
+            return;
+          }
+          el.style.display = "block";
+          el.style.left = `${px}px`;
+          el.style.top = `${py}px`;
+        }
+
+        function updateVisuals() {
+          const m = getLorentzMetrics();
+          const wPos = siToWorld(state.posSI, m.P);
+          particleMesh.position.copy(wPos);
+
+          if (state.spectroMode) {
+            refParticleMesh.visible = true;
+            refParticleMesh.position.copy(siToWorld(state.refPosSI, PARTICLES.c12));
+          } else {
+            refParticleMesh.visible = false;
+          }
+
+          trailLine.visible = state.showTrail;
+          projXYLine.visible = state.showTrail;
+          refTrailLine.visible = state.spectroMode && state.showTrail;
+
+          // Actualizar dirección de líneas B
+          bFieldGroup.visible = state.showBField && Math.abs(state.Bz_mT) > 0.5;
+          const bDir = new THREE.Vector3(0, 0, state.Bz_mT >= 0 ? 1 : -1);
+          bArrows.forEach((a) => a.setDirection(bDir));
+
+          // Actualizar placas y flechas de campo E
+          const eActive = Math.abs(state.Ey_kVm) > 0.1;
+          ePlatesGroup.visible = state.showEPlates || eActive;
+          if (ePlatesGroup.visible) {
+            const eUp = state.Ey_kVm >= 0;
+            topPlateMat.color.setHex(eUp ? 0x3b82f6 : 0xef4444);
+            botPlateMat.color.setHex(eUp ? 0xef4444 : 0x3b82f6);
+            const eDir = new THREE.Vector3(0, eUp ? 1 : -1, 0);
+            eFieldArrows.forEach((a) => {
+              a.visible = eActive;
+              a.setDirection(eDir);
+            });
+          }
+
+          // Vectores 3D protegidos
+          const vScale = 1.6 / Math.max(1e5, m.v0);
+          const fRef = Math.max(1e-20, Math.abs(m.q) * m.v0 * Math.max(0.02, Math.abs(m.Bz)));
+          const fScale = 0.85 / fRef;
+
+          const tipV  = updateArrowSafe(arrowV,  wPos, state.velSI, vScale, 1.35);
+          const tipFB = updateArrowSafe(arrowFB, wPos, m.FBvec,     fScale, 1.35);
+          const tipFE = updateArrowSafe(arrowFE, wPos, m.FEvec,     fScale, 1.35);
+          const tipFN = updateArrowSafe(arrowFN, wPos, m.FNvec,     fScale, 1.35);
+
+          const showLbl = state.showVecs && state.showLabels;
+          lblV.textContent  = `v = ${(state.velSI.length() / 1e5).toFixed(2)}×10⁵ m/s`;
+          lblFB.textContent = `F_B = ${m.FB_fN.toFixed(2)} fN`;
+          lblFE.textContent = `F_E = ${m.FE_fN.toFixed(2)} fN`;
+          lblFN.textContent = `F_neta = ${m.FN_fN.toFixed(2)} fN`;
+
+          projectLabel(tipV,  lblV,  showLbl);
+          projectLabel(tipFB, lblFB, showLbl);
+          projectLabel(tipFE, lblFE, showLbl && m.FE_fN > 0.01);
+          projectLabel(tipFN, lblFN, showLbl);
+
+          // Etiqueta de régimen
+          let regText = `Hélice Magnética 3D (α = ${state.alphaDeg.toFixed(0)}°)`;
+          if (state.spectroMode) regText = `Espectrómetro de Masas (${m.P.label} vs ¹²C⁺)`;
+          else if (Math.abs(state.Ey_kVm) > 0.5 && Math.abs(state.alphaDeg - 90) <= 1 && Math.abs(m.v0_1e5 - m.vSel_1e5) < 0.12) {
+            regText = "Selector de Velocidades Equilibrado (F_L ≈ 0)";
+          } else if (Math.abs(state.alphaDeg - 90) <= 1 && Math.abs(state.Ey_kVm) < 0.2) {
+            regText = "Órbita Circular Pura (v ⊥ B)";
+          } else if (state.alphaDeg <= 2 || state.alphaDeg >= 178) {
+            regText = "Movimiento Rectilíneo Paralelo a B (F_B = 0)";
+          }
+          hudRegime.textContent = `Régimen: ${regText}`;
+
+          // Telemetría derecha
+          const rScaled = isFinite(m.R_m) ? (m.R_m * m.P.unitMult).toFixed(2) + " " + m.P.unitDist : "∞";
+          const pScaled = isFinite(m.pitch_m) ? (m.pitch_m * m.P.unitMult).toFixed(2) + " " + m.P.unitDist : "∞";
+          telR.textContent = rScaled;
+          telP.textContent = pScaled;
+          telFc.textContent = `${m.fc_MHz.toFixed(2)} MHz`;
+          telTc.textContent = isFinite(m.Tc_us) ? `${m.Tc_us.toFixed(3)} µs` : "∞";
+          telFB.textContent = `${m.FB_fN.toFixed(2)} fN`;
+          telFE.textContent = `${m.FE_fN.toFixed(2)} fN`;
+          telFN.textContent = `${m.FN_fN.toFixed(2)} fN`;
+          telEc.textContent = `${m.Ec_keV.toFixed(3)} keV`;
+          telVsel.textContent = `${m.vSel_1e5.toFixed(2)}×10⁵ m/s`;
+        }
+
+        /* =========================================================
+           ENTORNOS, CÁMARAS Y MODO RETO
+           ========================================================= */
+        function applyEnvironment(envKey) {
+          state.env = envKey;
+          const E = ENVS[envKey];
+          envBtns.forEach((b) => b.classList.toggle("active", b.dataset.env === envKey));
+
+          scene.background = new THREE.Color(E.bg);
+          scene.fog = E.fogCol !== null ? new THREE.FogExp2(E.fogCol, E.fogDens) : null;
+
+          if (envKey === "vacuum") {
+            skyMat.map = createSkyTexture("#93c5fd", "#dbeafe", "#f8fafc");
+          } else if (envKey === "aurora") {
+            skyMat.map = createSkyTexture("#020617", "#091124", "#064e3b");
+          } else {
+            skyMat.map = createSkyTexture("#090d16", "#0f172a", "#1e293b");
+          }
+          skyMat.needsUpdate = true;
+
+          hemiLight.color.setHex(E.hemiSky);
+          hemiLight.groundColor.setHex(E.hemiGround);
+          hemiLight.intensity = E.hemiInt;
+          dirLight.color.setHex(E.dirCol);
+          dirLight.intensity = E.dirInt;
+
+          Object.keys(envGroups).forEach((k) => { envGroups[k].visible = k === envKey; });
+        }
+
+        function setCameraView(mode) {
+          state.camMode = mode;
+          camBtns.forEach((b) => b.classList.toggle("active", b.dataset.cam === mode));
+          if (mode === "orbital") {
+            orbit.targetGoal.set(0, 0, 0);
+            orbit.goal.radius = 8.6;
+            orbit.goal.theta = 0.62;
+            orbit.goal.phi = 1.18;
+          } else if (mode === "frontal") {
+            orbit.setFromVectors(new THREE.Vector3(0, 0, -9.2), new THREE.Vector3(0, 0, 0));
+          } else if (mode === "lateral") {
+            orbit.setFromVectors(new THREE.Vector3(9.4, 0.2, 0), new THREE.Vector3(0, 0, 0));
+          } else if (mode === "top") {
+            orbit.setFromVectors(new THREE.Vector3(0.02, 9.4, 0.02), new THREE.Vector3(0, 0, 0));
+          }
+        }
+
+        function generateChallenge(type = state.chType) {
+          state.chType = type;
+          chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+          chFeedback.className = "ch-feedback";
+          state.spectroMode = false;
+
+          if (type === 1) {
+            state.partKey = "proton";
+            state.alphaDeg = 90;
+            state.v0_1e5 = 4.0;
+            state.Bz_mT = 80;
+            state.Ey_kVm = 0;
+            syncUI();
+            resetParticles();
+            state.challenge = { type: 1, resolved: false };
+            chPrompt.textContent = `1) Selector de Velocidades (E × B): Con v₀ = 4.0×10⁵ m/s, α = 90° y B_z = +80 mT, ajusta E_y para anular la fuerza neta (|F_neta| ≤ 0.15 fN).`;
+            chFeedback.textContent = "Pista: E_y = v₀ · B_z = (4.0×10⁵ m/s) · (0.080 T) = 32.0 kV/m.";
+          } else if (type === 2) {
+            state.partKey = "proton";
+            state.alphaDeg = 90;
+            state.Ey_kVm = 0;
+            state.v0_1e5 = 5.0;
+            state.Bz_mT = 60;
+            syncUI();
+            resetParticles();
+            state.challenge = { type: 2, targetRcm: 5.00, resolved: false };
+            chPrompt.textContent = `2) Radio de Ciclotrón Objetivo: Con Protón (p⁺), α = 90° y E_y = 0, ajusta B_z y v₀ para lograr R = 5.00 ± 0.15 cm.`;
+            chFeedback.textContent = "Usa R = m·v₀ / (|q|·|B_z|) y observa el medidor Radio Ciclotrón R.";
+          } else {
+            state.partKey = "alpha";
+            state.Ey_kVm = 0;
+            state.v0_1e5 = 4.0;
+            state.Bz_mT = 80;
+            state.alphaDeg = 40;
+            syncUI();
+            resetParticles();
+            state.challenge = { type: 3, targetPcm: 20.0, resolved: false };
+            chPrompt.textContent = `3) Paso Helicoidal Exacto: Con Partícula Alfa (He²⁺) y E_y = 0, ajusta α, v₀ y B_z para lograr un paso p = 20.0 ± 0.6 cm.`;
+            chFeedback.textContent = "Usa p = (v₀ · cos α) / f_c con 0° < α < 90°.";
+          }
+        }
+
+        function verifyChallenge() {
+          if (!state.challenge || state.challenge.resolved) return;
+          state.attempts++;
+          const m = getLorentzMetrics();
+          let ok = false;
+
+          if (state.challenge.type === 1) {
+            ok = Math.abs(state.alphaDeg - 90) <= 1 && m.FN_fN <= 0.15 && Math.abs(state.Ey_kVm) > 1;
+          } else if (state.challenge.type === 2) {
+            const Rcm = m.R_m * 100;
+            ok = state.partKey === "proton" && Math.abs(state.Ey_kVm) < 0.2 && Math.abs(Rcm - state.challenge.targetRcm) <= 0.15;
+          } else {
+            const pcm = m.pitch_m * 100;
+            ok = state.partKey === "alpha" && Math.abs(state.Ey_kVm) < 0.2 && Math.abs(pcm - state.challenge.targetPcm) <= 0.6;
+          }
+
+          if (ok) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = "¡Reto electromagnetismo superado con éxito!";
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = "Aún fuera de tolerancia. Revisa la telemetría derecha y vuelve a intentar.";
+          }
+          chHits.textContent = state.hits;
+          chAtt.textContent = state.attempts;
+        }
+
+        /* =========================================================
+           GRÁFICAS 2D HiDPI Y REGISTRO CSV
+           ========================================================= */
+        function draw2DCharts() {
+          const dpr = window.devicePixelRatio || 1;
+          const prep = (canvas, ctx, wrap) => {
+            const w = wrap.clientWidth, h = wrap.clientHeight;
+            if (w <= 0 || h <= 0) return null;
+            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+              canvas.width = Math.floor(w * dpr);
+              canvas.height = Math.floor(h * dpr);
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            return { w, h };
+          };
+
+          // Gráfica 1: Proyección Transversal Y vs X en pantalla detectora
+          const g1 = prep(cXy, ctxXy, wrapXy);
+          if (g1) {
+            const cx = g1.w / 2, cy = g1.h / 2;
+            const rMaxPx = Math.min(cx, cy) - 16;
+            const spanWorld = 2.0;
+
+            ctxXy.strokeStyle = "#e2e8f0";
+            ctxXy.beginPath();
+            ctxXy.moveTo(12, cy); ctxXy.lineTo(g1.w - 12, cy);
+            ctxXy.moveTo(cx, 12); ctxXy.lineTo(cx, g1.h - 12);
+            ctxXy.arc(cx, cy, rMaxPx * 0.5, 0, Math.PI * 2);
+            ctxXy.arc(cx, cy, rMaxPx, 0, Math.PI * 2);
+            ctxXy.stroke();
+
+            if (state.xyPoints.length > 1) {
+              ctxXy.strokeStyle = "#2563eb";
+              ctxXy.lineWidth = 2.1;
+              ctxXy.beginPath();
+              state.xyPoints.forEach((p, i) => {
+                const px = cx + (p.x / spanWorld) * rMaxPx;
+                const py = cy - (p.y / spanWorld) * rMaxPx;
+                if (i === 0) ctxXy.moveTo(px, py); else ctxXy.lineTo(px, py);
+              });
+              ctxXy.stroke();
+
+              const last = state.xyPoints[state.xyPoints.length - 1];
+              ctxXy.fillStyle = "#ef4444";
+              ctxXy.beginPath();
+              ctxXy.arc(cx + (last.x / spanWorld) * rMaxPx, cy - (last.y / spanWorld) * rMaxPx, 5, 0, Math.PI * 2);
+              ctxXy.fill();
+            }
+          }
+
+          // Gráfica 2: Componentes de velocidad vx, vy, vz vs t
+          const g2 = prep(cVel, ctxVel, wrapVel);
+          if (g2 && state.graphSamples.length > 1) {
+            const pad = { l: 42, r: 12, t: 12, b: 20 };
+            const pw = g2.w - pad.l - pad.r, ph = g2.h - pad.t - pad.b;
+            const midY = pad.t + ph / 2;
+
+            ctxVel.strokeStyle = "#cbd5e1";
+            ctxVel.beginPath();
+            ctxVel.moveTo(pad.l, pad.t); ctxVel.lineTo(pad.l, g2.h - pad.b);
+            ctxVel.moveTo(pad.l, midY); ctxVel.lineTo(g2.w - pad.r, midY);
+            ctxVel.stroke();
+
+            const pts = state.graphSamples;
+            const vMax = Math.max(1.5, state.v0_1e5 * 1.3);
+            const plotLine = (getter, col) => {
+              ctxVel.strokeStyle = col;
+              ctxVel.lineWidth = 2.0;
+              ctxVel.beginPath();
+              pts.forEach((p, i) => {
+                const px = pad.l + (i / Math.max(1, pts.length - 1)) * pw;
+                const py = midY - (getter(p) / vMax) * (ph * 0.45);
+                if (i === 0) ctxVel.moveTo(px, py); else ctxVel.lineTo(px, py);
+              });
+              ctxVel.stroke();
+            };
+            plotLine((p) => p.vx, "#f59e0b");
+            plotLine((p) => p.vy, "#ef4444");
+            plotLine((p) => p.vz, "#2563eb");
+          }
+        }
+
+        function addLogEntry() {
+          const m = getLorentzMetrics();
+          state.logs.push({
+            part: m.P.label,
+            Bz: state.Bz_mT.toFixed(0),
+            Ey: state.Ey_kVm.toFixed(1),
+            v0: `${state.v0_1e5.toFixed(2)}e5`,
+            alpha: state.alphaDeg.toFixed(0),
+            R: isFinite(m.R_m) ? `${(m.R_m * m.P.unitMult).toFixed(2)} ${m.P.unitDist}` : "∞",
+            p: isFinite(m.pitch_m) ? `${(m.pitch_m * m.P.unitMult).toFixed(2)} ${m.P.unitDist}` : "∞",
+            fc: m.fc_MHz.toFixed(2),
+            Ec: m.Ec_keV.toFixed(3)
+          });
+          renderLogs();
+        }
+
+        function renderLogs() {
+          if (state.logs.length === 0) {
+            logTbody.innerHTML = '<tr class="empty-row"><td colspan="10">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>';
+            return;
+          }
+          logTbody.innerHTML = state.logs
+            .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.part}</strong></td><td>${r.Bz}</td><td>${r.Ey}</td><td>${r.v0}</td><td>${r.alpha}</td><td><strong>${r.R}</strong></td><td>${r.p}</td><td>${r.fc}</td><td>${r.Ec}</td></tr>`)
+            .join("");
+        }
+
+        function exportCSV() {
+          if (state.logs.length === 0) return;
+          const header = "#,Particula,Bz (mT),Ey (kV/m),v0 (m/s),Angulo alpha (deg),Radio R,Paso p,fc (MHz),Ec (keV)\n";
+          const body = state.logs.map((r, i) => `${i + 1},"${r.part}",${r.Bz},${r.Ey},${r.v0},${r.alpha},"${r.R}","${r.p}",${r.fc},${r.Ec}`).join("\n");
+          const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "registro_lorentz_3d.csv";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        /* =========================================================
+           BUCLE PRINCIPAL DE ANIMACIÓN (RK4 DE 16 SUBPASOS)
+           ========================================================= */
+        let lastTs = null;
+
+        function advancePhysics(dtReal) {
+          const m = getLorentzMetrics();
+          const qOverM = m.q / m.m;
+          // Escala temporal física adaptada para que se aprecien ~1.5 giros por segundo
+          const omegaEst = Math.max(1e5, (Math.abs(m.q) * Math.max(0.02, Math.abs(m.Bz))) / m.m);
+          const dtPhysical = (dtReal * 8.5) / omegaEst;
+          const subDt = dtPhysical / 16;
+
+          for (let i = 0; i < 16; i++) {
+            stepRK4Particle(state.posSI, state.velSI, subDt, qOverM, m.Ey, m.Bz);
+            if (state.spectroMode) {
+              const refQoverM = (PARTICLES.c12.qE * E_CHG) / (PARTICLES.c12.mU * AMU);
+              stepRK4Particle(state.refPosSI, state.refVelSI, subDt, refQoverM, m.Ey, m.Bz);
+            }
+          }
+          state.tSI += dtPhysical;
+
+          audioAcc += dtReal;
+          if (audioAcc >= 0.42) {
+            audioAcc = 0;
+            playCyclotronTick(m.fc_MHz);
+          }
+
+          const wPos = siToWorld(state.posSI, m.P);
+          // Reinicio cíclico suave al llegar al detector o al origen
+          if (wPos.z > CHAMBER_Z_END || wPos.z < CHAMBER_Z_START - 0.1 || state.tSI > (isFinite(m.Tc_us) ? m.Tc_us * 1e-6 * 6 : 2e-5)) {
+            resetParticles();
+            return;
+          }
+
+          state.sampleAcc += dtReal;
+          if (state.sampleAcc >= 0.018) {
+            state.sampleAcc = 0;
+            pushTrail(wPos, false);
+            if (state.spectroMode) {
+              pushTrail(siToWorld(state.refPosSI, PARTICLES.c12), true);
+            }
+            state.graphSamples.push({
+              vx: state.velSI.x / 1e5,
+              vy: state.velSI.y / 1e5,
+              vz: state.velSI.z / 1e5
+            });
+            if (state.graphSamples.length > 180) state.graphSamples.shift();
+          }
+        }
+
+        function animate(ts) {
+          try {
+            if (lastTs === null) lastTs = ts;
+            const dtReal = Math.min(0.05, (ts - lastTs) / 1000);
+            lastTs = ts;
+
+            if (!state.paused) {
+              advancePhysics(dtReal * state.timeScale);
+            }
+
+            if (state.camMode === "follow") {
+              const wP = siToWorld(state.posSI, PARTICLES[state.partKey]);
+              orbit.targetGoal.copy(wP);
+            }
+
+            orbit.update();
+            updateVisuals();
+            renderer.render(scene, camera);
+            draw2DCharts();
+            requestAnimationFrame(animate);
+          } catch (err) {
+            showFatalError("Error en el bucle de renderizado 3D: " + err.message);
+          }
+        }
+
+        /* =========================================================
+           SINCRONIZACIÓN DE UI Y EVENTOS
+           ========================================================= */
+        function syncUI() {
+          selPart.value = state.partKey;
+          slBz.value = state.Bz_mT;
+          valBz.textContent = `${state.Bz_mT >= 0 ? "+" : ""}${state.Bz_mT.toFixed(0)} mT`;
+          slEy.value = state.Ey_kVm;
+          valEy.textContent = `${state.Ey_kVm >= 0 ? "+" : ""}${state.Ey_kVm.toFixed(1)} kV/m`;
+          slV0.value = state.v0_1e5;
+          valV0.textContent = `${state.v0_1e5.toFixed(2)}×10⁵ m/s`;
+          slAlpha.value = state.alphaDeg;
+          valAlpha.textContent = `${state.alphaDeg.toFixed(0)}°`;
+        }
+
+        envBtns.forEach((b) => b.addEventListener("click", () => applyEnvironment(b.dataset.env)));
+
+        presetBtns.forEach((b) => b.addEventListener("click", () => {
+          const p = b.dataset.preset;
+          presetBtns.forEach((x) => x.classList.toggle("active", x === b));
+          state.spectroMode = false;
+          if (p === "circle") {
+            state.partKey = "proton"; state.Bz_mT = 80; state.Ey_kVm = 0; state.v0_1e5 = 4.0; state.alphaDeg = 90;
+          } else if (p === "helix") {
+            state.partKey = "proton"; state.Bz_mT = 80; state.Ey_kVm = 0; state.v0_1e5 = 4.0; state.alphaDeg = 55;
+          } else if (p === "selector") {
+            state.partKey = "proton"; state.Bz_mT = 80; state.v0_1e5 = 4.0; state.alphaDeg = 90;
+            // Ey = v0 * Bz = 4.0e5 * 0.080 = 32.0 kV/m
+            state.Ey_kVm = +(state.v0_1e5 * 1e5 * (state.Bz_mT * 1e-3) / 1e3).toFixed(1);
+          } else {
+            state.partKey = "c13"; state.Bz_mT = 110; state.Ey_kVm = 0; state.v0_1e5 = 3.2; state.alphaDeg = 72;
+            state.spectroMode = true;
+          }
+          syncUI();
+          resetParticles();
+        }));
+
+        selPart.addEventListener("change", () => { state.partKey = selPart.value; resetParticles(); });
+        slBz.addEventListener("input", () => { state.Bz_mT = parseFloat(slBz.value); syncUI(); resetParticles(); });
+        slEy.addEventListener("input", () => { state.Ey_kVm = parseFloat(slEy.value); syncUI(); resetParticles(); });
+        slV0.addEventListener("input", () => { state.v0_1e5 = parseFloat(slV0.value); syncUI(); resetParticles(); });
+        slAlpha.addEventListener("input", () => { state.alphaDeg = parseFloat(slAlpha.value); syncUI(); resetParticles(); });
+
+        chkVecs.addEventListener("change", () => { state.showVecs = chkVecs.checked; });
+        chkLabels.addEventListener("change", () => { state.showLabels = chkLabels.checked; });
+        chkBField.addEventListener("change", () => { state.showBField = chkBField.checked; });
+        chkEPlates.addEventListener("change", () => { state.showEPlates = chkEPlates.checked; });
+        chkTrail.addEventListener("change", () => { state.showTrail = chkTrail.checked; });
+
+        camBtns.forEach((b) => b.addEventListener("click", () => setCameraView(b.dataset.cam)));
+        spdBtns.forEach((b) => b.addEventListener("click", () => {
+          state.timeScale = parseFloat(b.dataset.spd);
+          spdBtns.forEach((x) => x.classList.toggle("active", x === b));
+        }));
+
+        btnPlay.addEventListener("click", () => {
+          state.paused = !state.paused;
+          btnPlay.textContent = state.paused ? "Reanudar" : "Pausar";
+        });
+        btnStep.addEventListener("click", () => {
+          state.paused = true;
+          btnPlay.textContent = "Reanudar";
+          advancePhysics(0.025);
+          updateVisuals();
+        });
+        btnReset.addEventListener("click", resetParticles);
+        btnClearTrail.addEventListener("click", clearTrails);
+
+        btnLogAdd.addEventListener("click", addLogEntry);
+        btnRightLog.addEventListener("click", addLogEntry);
+        btnCsv.addEventListener("click", exportCSV);
+        btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+        btnAudio.addEventListener("click", () => {
+          state.audioOn = !state.audioOn;
+          btnAudio.classList.toggle("audio-on", state.audioOn);
+          btnAudio.setAttribute("aria-pressed", String(state.audioOn));
+          btnAudio.textContent = state.audioOn ? "🔊 Audio ON" : "🔇 Audio";
+        });
+
+        btnModeChallenge.addEventListener("click", () => {
+          state.challengeMode = !state.challengeMode;
+          btnModeChallenge.classList.toggle("active", state.challengeMode);
+          challengeBox.classList.toggle("visible", state.challengeMode);
+          if (state.challengeMode) generateChallenge(state.chType);
+        });
+        chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+        btnChVerify.addEventListener("click", verifyChallenge);
+        btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+
+        bottomTabs.forEach((t) => t.addEventListener("click", () => {
+          const key = t.dataset.btab;
+          bottomTabs.forEach((x) => x.classList.toggle("active", x === t));
+          ["graphs", "equations", "history", "log"].forEach((p) => {
+            document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+          });
+        }));
+
+        document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          state.spectroMode = false;
+          if (h === "lorentz") {
+            applyEnvironment("vacuum");
+            state.partKey = "proton"; state.Bz_mT = 80; state.Ey_kVm = 0; state.v0_1e5 = 4.0; state.alphaDeg = 55;
+          } else if (h === "thomson") {
+            applyEnvironment("vacuum");
+            state.partKey = "electron"; state.Bz_mT = 40; state.Ey_kVm = 16; state.v0_1e5 = 4.0; state.alphaDeg = 90;
+          } else {
+            applyEnvironment("cern");
+            state.partKey = "proton"; state.Bz_mT = 95; state.Ey_kVm = 0; state.v0_1e5 = 4.5; state.alphaDeg = 90;
+          }
+          syncUI();
+          resetParticles();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }));
+
+        function onResize() {
+          const w = Math.max(320, viewportEl.clientWidth);
+          const h = Math.max(460, viewportEl.clientHeight);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(viewportEl);
+        window.addEventListener("resize", onResize);
+
+        // Arranque inmediato y verificado
+        applyEnvironment("vacuum");
+        syncUI();
+        resetParticles();
+        setCameraView("orbital");
+        orbit.snapNow();
+        onResize();
+        requestAnimationFrame(animate);
+      }
+
+      bootWhenReady();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 7 · Simulador Interactivo de Hidrostática</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta institucional azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --navy: #1e40af;
+      --navy-dark: #1e3a8a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --primary-tint: #eff6ff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #334155;
+      --text-strong: #0f172a;
+      --muted: #64748b;
+
+      /* Colores semánticos de física */
+      --vec-w: #dc2626;
+      --vec-e: #16a34a;
+      --vec-p: #2563eb;
+      --vec-net: #7c3aed;
+
+      --success-bg: #f0fdf4;
+      --warning-bg: #fffbeb;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--primary-soft);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--primary-soft);
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 0.42rem 0.88rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.44rem 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .header-btn.active {
+      background: #3b82f6;
+      border-color: #93c5fd;
+    }
+
+    /* =========================================================
+       CONTENEDOR PRINCIPAL Y TARJETAS
+       ========================================================= */
+    main {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       RINCÓN HISTÓRICO: PADRES DE LA FÍSICA
+       ========================================================= */
+    .history-panel {
+      display: none;
+      overflow: hidden;
+      border-color: #bfdbfe;
+    }
+
+    .history-panel.visible {
+      display: block;
+    }
+
+    .history-panel-header {
+      background: linear-gradient(90deg, var(--primary-tint), #f8fafc);
+      padding: 0.8rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .history-panel-header h2 {
+      font-size: 0.98rem;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .scientist-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.85rem 1.15rem 0;
+    }
+
+    .scientist-tab {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.44rem 0.88rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .scientist-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .scientist-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .scientist-body {
+      padding: 1rem 1.15rem 1.15rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .scientist-meta {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.2rem;
+    }
+
+    .scientist-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin-bottom: 0.35rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.89rem;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+    }
+
+    .scientist-quote {
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--navy);
+      background: var(--primary-tint);
+      border-left: 3px solid var(--primary);
+      padding: 0.48rem 0.75rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* =========================================================
+       PANEL DE MODO RETO
+       ========================================================= */
+    .challenge-panel {
+      display: none;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem 1.15rem;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .challenge-panel.visible {
+      display: flex;
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .challenge-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .stat-pill {
+      background: var(--primary-tint);
+      color: var(--navy);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--primary-soft);
+    }
+
+    .challenge-prompt {
+      font-size: 0.92rem;
+      color: var(--text-strong);
+      font-weight: 500;
+    }
+
+    .challenge-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .challenge-input,
+    .challenge-select {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.46rem 0.7rem;
+      font-size: 0.88rem;
+      color: var(--text-strong);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .challenge-input {
+      width: 165px;
+    }
+
+    .challenge-input:focus,
+    .challenge-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .challenge-feedback {
+      font-size: 0.87rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .challenge-feedback.hit {
+      background: var(--success-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .challenge-feedback.miss {
+      background: var(--warning-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL: IZQUIERDA LIENZO + TELEMETRÍA, DERECHA CONTROLES
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 375px;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    /* Pestañas de las 3 estaciones */
+    .station-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background: var(--surface);
+      padding: 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .station-tab {
+      border: 1px solid transparent;
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.65rem 0.75rem;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .station-tab:hover {
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+
+    .station-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--primary-tint);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 450px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Gráfica secundaria (Estación 2: Presión vs Profundidad) */
+    .pressure-chart-card {
+      display: none;
+      overflow: hidden;
+    }
+
+    .pressure-chart-card.visible {
+      display: block;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 220px;
+      background: #ffffff;
+    }
+
+    /* Telemetría en vivo */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .telemetry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.7rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .telemetry-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-unit {
+      font-size: 0.71rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    /* =========================================================
+       PANEL DERECHO DE CONTROLES
+       ========================================================= */
+    .controls-card {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .station-controls.visible {
+      display: flex;
+    }
+
+    .section-mini-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.36rem;
+    }
+
+    .preset-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.36rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-strong);
+      padding: 0.4rem 0.42rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .preset-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-tint);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .preset-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.26rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--primary-soft);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    select.ctrl-select {
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-strong);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sub-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggles-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem 0.55rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--text-strong);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .actions-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.72rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-tint);
+      border-color: var(--primary);
+    }
+
+    /* =========================================================
+       REGISTRO DE ENSAYOS Y ECUACIONES
+       ========================================================= */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.58rem 0.72rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.54rem 0.72rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.2rem;
+    }
+
+    /* Panel desplegable de Ecuaciones */
+    details.equations-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.equations-card summary {
+      padding: 0.9rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.equations-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.equations-card summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+
+    details.equations-card[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .equations-content {
+      padding: 1rem 1.15rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.79rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.42rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.02rem;
+      color: var(--navy);
+      margin: 0.22rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .scientist-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      main {
+        padding: 0.8rem;
+      }
+
+      .station-tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-wrapper {
+        height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 4v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4" />
+            <path d="M5 11c2.5-1.2 4.5 1.2 7 0s4.5 1.2 7 0" />
+            <rect x="9" y="8" width="6" height="6" rx="1" fill="#93c5fd" stroke="#ffffff" />
+          </svg>
+        </div>
+        <div>
+          <h1>Módulo 7 · Hidrostática</h1>
+          <p>Densidad, Presión Hidrostática, Principio de Pascal y Principio de Arquímedes</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist" aria-label="Modo de uso">
+          <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+          <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto</button>
+        </div>
+        <button id="btn-toggle-history" class="header-btn" aria-expanded="false">Padres de la Física</button>
+        <button id="btn-jump-equations" class="header-btn">Ecuaciones</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- RINCÓN HISTÓRICO: PADRES DE LA FÍSICA -->
+    <section id="history-panel" class="card history-panel" aria-label="Padres de la Física de la Hidrostática">
+      <div class="history-panel-header">
+        <h2>Rincón Histórico · Padres de la Física de los Fluidos</h2>
+        <button id="btn-close-history" class="btn btn-outline">Ocultar panel</button>
+      </div>
+      <div class="scientist-tabs" role="tablist">
+        <button class="scientist-tab active" data-scientist="arquimedes">Arquímedes (287–212 a.C.)</button>
+        <button class="scientist-tab" data-scientist="stevin">Simon Stevin (1548–1620)</button>
+        <button class="scientist-tab" data-scientist="torricelli">Torricelli (1608–1647)</button>
+        <button class="scientist-tab" data-scientist="pascal">Blaise Pascal (1623–1662)</button>
+      </div>
+      <div id="scientist-body" class="scientist-body"></div>
+    </section>
+
+    <!-- PANEL DE MODO RETO -->
+    <section id="challenge-panel" class="card challenge-panel" aria-live="polite">
+      <div class="challenge-top">
+        <div class="challenge-stats">
+          <span class="stat-pill">Desafío: <strong id="challenge-type-label">--</strong></span>
+          <span class="stat-pill">Aciertos: <strong id="hits-count">0</strong></span>
+          <span class="stat-pill">Intentos: <strong id="attempts-count">0</strong></span>
+        </div>
+        <button id="btn-new-challenge" class="btn btn-outline">Nuevo Reto</button>
+      </div>
+      <p id="challenge-prompt" class="challenge-prompt"></p>
+      <div id="challenge-controls" class="challenge-controls"></div>
+      <div id="challenge-feedback" class="challenge-feedback">
+        Aplica los principios de la hidrostática para resolver el desafío.
+      </div>
+    </section>
+
+    <!-- WORKSPACE DOS COLUMNAS -->
+    <section class="workspace">
+      <!-- COLUMNA IZQUIERDA: ESTACIONES, LIENZO, TELEMETRÍA E HISTORIAL -->
+      <div class="stage-column">
+        <!-- Pestañas de las 3 estaciones -->
+        <div class="station-tabs" role="tablist" aria-label="Estaciones de hidrostática">
+          <button class="station-tab active" data-station="archimedes">1. Arquímedes y Flotabilidad</button>
+          <button class="station-tab" data-station="pressure">2. Presión Hidrostática</button>
+          <button class="station-tab" data-station="pascal">3. Prensa Hidráulica (Pascal)</button>
+        </div>
+
+        <!-- Lienzo Principal HiDPI -->
+        <div class="card canvas-card">
+          <div class="canvas-header">
+            <div class="canvas-title">
+              <span id="stage-title">Estación 1 · Principio de Arquímedes</span>
+              <span id="stage-hint" class="hint-badge">Arrastra el bloque dentro o fuera del fluido</span>
+            </div>
+            <button id="btn-register-log" class="btn btn-outline">+ Registrar medición</button>
+          </div>
+          <div id="sim-canvas-wrapper" class="canvas-wrapper">
+            <canvas id="sim-canvas" aria-label="Simulador interactivo de hidrostática"></canvas>
+          </div>
+        </div>
+
+        <!-- Telemetría en vivo (dinámica según estación) -->
+        <div id="telemetry-grid" class="telemetry-grid" aria-label="Telemetría en vivo"></div>
+
+        <!-- Gráfica Presión vs Profundidad (visible solo en Estación 2) -->
+        <div id="pressure-chart-card" class="card pressure-chart-card">
+          <div class="canvas-header">
+            <div class="canvas-title">Gráfica: Presión Absoluta P(h) = P₀ + ρ·g·h</div>
+            <span class="hint-badge">Pendiente = ρ·g | Intercepto = P₀</span>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráfica de presión versus profundidad"></canvas>
+          </div>
+        </div>
+
+        <!-- Registro de Ensayos -->
+        <div class="card">
+          <div class="section-header">
+            <h3>Registro de Ensayos Comparativos</h3>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button id="btn-export-csv" class="btn btn-outline">Exportar CSV</button>
+              <button id="btn-clear-log" class="btn btn-outline">Limpiar registro</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Estación</th>
+                  <th>Configuración</th>
+                  <th>Medición Principal</th>
+                  <th>Resultado Físico</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row">
+                  <td colspan="5">Aún no hay mediciones guardadas. Pulsa "+ Registrar medición" en cualquier estación.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA: CONTROLES POR ESTACIÓN -->
+      <aside class="card controls-card" aria-label="Controles de la estación activa">
+        <h2 id="controls-heading">Controles · Arquímedes</h2>
+
+        <!-- CONTROLES ESTACIÓN 1: ARQUÍMEDES -->
+        <div id="ctrl-archimedes" class="station-controls visible">
+          <div class="control-group">
+            <label for="sel-material" class="control-label-row">Material del bloque</label>
+            <select id="sel-material" class="ctrl-select">
+              <option value="wood">Madera (650 kg/m³)</option>
+              <option value="ice">Hielo (917 kg/m³)</option>
+              <option value="brick">Ladrillo (1900 kg/m³)</option>
+              <option value="aluminum">Aluminio (2700 kg/m³)</option>
+              <option value="iron">Hierro (7870 kg/m³)</option>
+              <option value="gold">Oro (19300 kg/m³)</option>
+              <option value="custom">Personalizado (m y V)</option>
+            </select>
+          </div>
+
+          <div id="arch-custom-box" class="sub-box">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="sl-arch-mass">Masa del bloque (m)</label>
+                <span id="val-arch-mass" class="control-value">6.50 kg</span>
+              </div>
+              <input id="sl-arch-mass" type="range" min="0.5" max="50" step="0.5" value="6.5" />
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="sl-arch-vol">Volumen del bloque (V)</label>
+                <span id="val-arch-vol" class="control-value">10.0 L</span>
+              </div>
+              <input id="sl-arch-vol" type="range" min="1" max="20" step="0.5" value="10" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="sel-arch-fluid" class="control-label-row">Fluido del tanque</label>
+            <select id="sel-arch-fluid" class="ctrl-select">
+              <option value="oil">Aceite (800 kg/m³)</option>
+              <option value="water" selected>Agua dulce (1000 kg/m³)</option>
+              <option value="seawater">Agua de mar (1025 kg/m³)</option>
+              <option value="deadsea">Mar Muerto (1240 kg/m³)</option>
+              <option value="glycerin">Glicerina (1260 kg/m³)</option>
+              <option value="mercury">Mercurio (13600 kg/m³)</option>
+              <option value="custom">Fluido personalizado</option>
+            </select>
+          </div>
+
+          <div id="arch-fluid-custom-box" class="control-group" style="display:none;">
+            <div class="control-label-row">
+              <label for="sl-arch-rho">Densidad del fluido (ρ)</label>
+              <span id="val-arch-rho" class="control-value">1000 kg/m³</span>
+            </div>
+            <input id="sl-arch-rho" type="range" min="500" max="14000" step="50" value="1000" />
+          </div>
+
+          <div class="toggles-group">
+            <label class="toggle-item">
+              <input id="chk-arch-dyn" type="checkbox" />
+              <span>Dinamómetro colgante (Peso Real vs Aparente)</span>
+            </label>
+          </div>
+
+          <div>
+            <div class="section-mini-title">Vectores de Fuerza</div>
+            <div class="toggles-grid-2">
+              <label class="toggle-item">
+                <input id="chk-vec-w" type="checkbox" checked />
+                <span class="dot" style="background:var(--vec-w);"></span>
+                <span>Peso (W)</span>
+              </label>
+              <label class="toggle-item">
+                <input id="chk-vec-e" type="checkbox" checked />
+                <span class="dot" style="background:var(--vec-e);"></span>
+                <span>Empuje (E)</span>
+              </label>
+              <label class="toggle-item">
+                <input id="chk-vec-n" type="checkbox" checked />
+                <span class="dot" style="background:var(--vec-p);"></span>
+                <span>Normal (N)</span>
+              </label>
+              <label class="toggle-item">
+                <input id="chk-vec-net" type="checkbox" />
+                <span class="dot" style="background:var(--vec-net);"></span>
+                <span>F. Neta</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="actions-group">
+            <button id="btn-arch-drop" class="btn btn-primary">Soltar desde arriba</button>
+            <button id="btn-arch-reset" class="btn btn-secondary" style="grid-column:1 / -1;">Reiniciar tanque</button>
+          </div>
+        </div>
+
+        <!-- CONTROLES ESTACIÓN 2: PRESIÓN HIDROSTÁTICA -->
+        <div id="ctrl-pressure" class="station-controls">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="sl-press-h">Profundidad de la sonda (h)</label>
+              <span id="val-press-h" class="control-value">4.0 m</span>
+            </div>
+            <input id="sl-press-h" type="range" min="0" max="10" step="0.1" value="4.0" />
+          </div>
+
+          <div class="control-group">
+            <label for="sel-press-fluid" class="control-label-row">Fluido del tanque</label>
+            <select id="sel-press-fluid" class="ctrl-select">
+              <option value="oil">Aceite (800 kg/m³)</option>
+              <option value="water" selected>Agua dulce (1000 kg/m³)</option>
+              <option value="seawater">Agua de mar (1025 kg/m³)</option>
+              <option value="glycerin">Glicerina (1260 kg/m³)</option>
+              <option value="mercury">Mercurio (13600 kg/m³)</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+
+          <div id="press-fluid-custom-box" class="control-group" style="display:none;">
+            <div class="control-label-row">
+              <label for="sl-press-rho">Densidad (ρ)</label>
+              <span id="val-press-rho" class="control-value">1000 kg/m³</span>
+            </div>
+            <input id="sl-press-rho" type="range" min="500" max="14000" step="50" value="1000" />
+          </div>
+
+          <div>
+            <div class="section-mini-title">Gravedad (g)</div>
+            <div class="preset-grid">
+              <button class="preset-btn active" data-pg="9.81">Tierra (9.81)</button>
+              <button class="preset-btn" data-pg="1.62">Luna (1.62)</button>
+              <button class="preset-btn" data-pg="3.71">Marte (3.71)</button>
+              <button class="preset-btn" data-pg="24.79">Júpiter (24.79)</button>
+            </div>
+          </div>
+
+          <div class="toggles-group">
+            <label class="toggle-item">
+              <input id="chk-atm" type="checkbox" checked />
+              <span>Presión Atmosférica (P₀ = 101.325 kPa)</span>
+            </label>
+            <label class="toggle-item">
+              <input id="chk-jets" type="checkbox" />
+              <span>Válvulas de chorro lateral (Torricelli)</span>
+            </label>
+          </div>
+
+          <div class="actions-group">
+            <button id="btn-press-reset" class="btn btn-secondary" style="grid-column:1 / -1;">Restablecer sonda</button>
+          </div>
+        </div>
+
+        <!-- CONTROLES ESTACIÓN 3: PASCAL -->
+        <div id="ctrl-pascal" class="station-controls">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="sl-pasc-f1">Fuerza aplicada F₁ (Pistón izq.)</label>
+              <span id="val-pasc-f1" class="control-value">200 N</span>
+            </div>
+            <input id="sl-pasc-f1" type="range" min="0" max="1000" step="5" value="200" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="sl-pasc-a1">Área pistón pequeño (A₁)</label>
+              <span id="val-pasc-a1" class="control-value">20 cm²</span>
+            </div>
+            <input id="sl-pasc-a1" type="range" min="5" max="100" step="1" value="20" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="sl-pasc-a2">Área pistón grande (A₂)</label>
+              <span id="val-pasc-a2" class="control-value">400 cm²</span>
+            </div>
+            <input id="sl-pasc-a2" type="range" min="50" max="1000" step="10" value="400" />
+          </div>
+
+          <div>
+            <div class="section-mini-title">Carga en el pistón derecho (m)</div>
+            <div class="preset-grid-3" style="margin-bottom:0.45rem;">
+              <button class="preset-btn" data-load="150">Moto (150 kg)</button>
+              <button class="preset-btn active" data-load="1000">Auto (1000 kg)</button>
+              <button class="preset-btn" data-load="1800">Camioneta (1800)</button>
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="sl-pasc-load">Masa de la carga</label>
+                <span id="val-pasc-load" class="control-value">1000 kg</span>
+              </div>
+              <input id="sl-pasc-load" type="range" min="50" max="2000" step="10" value="1000" />
+            </div>
+          </div>
+
+          <div class="actions-group">
+            <button id="btn-pasc-push" class="btn btn-primary">Aplicar / Empujar Pistón</button>
+            <button id="btn-pasc-reset" class="btn btn-secondary" style="grid-column:1 / -1;">Reiniciar prensa</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- PANEL DESPLEGABLE DE ECUACIONES -->
+    <details id="equations-details" class="equations-card">
+      <summary>Ecuaciones Fundamentales de la Hidrostática</summary>
+      <div class="equations-content">
+        <div class="eq-box">
+          <h4>Densidad (ρ)</h4>
+          <p class="eq-formula">ρ = m / V</p>
+          <p class="eq-note">m: masa (kg), V: volumen (m³). Recuerda: 1000 L = 1 m³, por lo que 1 L = 0.001 m³.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Presión Hidrostática y Torricelli</h4>
+          <p class="eq-formula">P = P<sub>0</sub> + ρ · g · h</p>
+          <p class="eq-formula">P<sub>man</sub> = ρ · g · h &nbsp;|&nbsp; v = √(2 · g · h)</p>
+          <p class="eq-note">P<sub>0</sub> = 101.325 kPa (1 atm). La presión depende de la profundidad h, no de la forma del recipiente.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Principio de Pascal (Prensa)</h4>
+          <p class="eq-formula">ΔP = F<sub>1</sub> / A<sub>1</sub> = F<sub>2</sub> / A<sub>2</sub></p>
+          <p class="eq-formula">F<sub>2</sub> = F<sub>1</sub> · (A<sub>2</sub> / A<sub>1</sub>) &nbsp;|&nbsp; A<sub>1</sub>·Δy<sub>1</sub> = A<sub>2</sub>·Δy<sub>2</sub></p>
+          <p class="eq-note">La fuerza se multiplica por la ventaja mecánica A<sub>2</sub>/A<sub>1</sub>, pero el desplazamiento se reduce en la misma proporción.</p>
+        </div>
+        <div class="eq-box">
+          <h4>Principio de Arquímedes</h4>
+          <p class="eq-formula">E = ρ<sub>fluido</sub> · g · V<sub>sumergido</sub></p>
+          <p class="eq-formula">W<sub>aparente</sub> = W<sub>real</sub> − E</p>
+          <p class="eq-note">Si el objeto flota, la fracción sumergida es exactamente ρ<sub>objeto</sub> / ρ<sub>fluido</sub>.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         CATÁLOGOS DE MATERIALES, FLUIDOS Y PADRES DE LA FÍSICA
+         ========================================================= */
+      const MATERIALS = {
+        wood:     { id: "wood",     name: "Madera",   rho: 650,   fill: "#b45309", stroke: "#78350f", grain: true },
+        ice:      { id: "ice",      name: "Hielo",    rho: 917,   fill: "#bae6fd", stroke: "#0284c7", grain: false },
+        brick:    { id: "brick",    name: "Ladrillo", rho: 1900,  fill: "#b91c1c", stroke: "#7f1d1d", brick: true },
+        aluminum: { id: "aluminum", name: "Aluminio", rho: 2700,  fill: "#cbd5e1", stroke: "#475569", metal: true },
+        iron:     { id: "iron",     name: "Hierro",   rho: 7870,  fill: "#475569", stroke: "#0f172a", metal: true },
+        gold:     { id: "gold",     name: "Oro",      rho: 19300, fill: "#eab308", stroke: "#854d0e", metal: true },
+        custom:   { id: "custom",   name: "Personalizado", rho: 1000, fill: "#3b82f6", stroke: "#1e3a8a", metal: false },
+        mystery:  { id: "mystery",  name: "Corona Misteriosa", rho: 19300, fill: "#a855f7", stroke: "#581c87", metal: true }
+      };
+
+      const FLUIDS = {
+        oil:      { id: "oil",      name: "Aceite",       rho: 800,   color: "rgba(234, 179, 8, 0.36)",   line: "#ca8a04" },
+        water:    { id: "water",    name: "Agua dulce",   rho: 1000,  color: "rgba(37, 99, 235, 0.30)",   line: "#2563eb" },
+        seawater: { id: "seawater", name: "Agua de mar",  rho: 1025,  color: "rgba(14, 116, 144, 0.36)",  line: "#0e7490" },
+        deadsea:  { id: "deadsea",  name: "Mar Muerto",   rho: 1240,  color: "rgba(13, 148, 136, 0.42)",  line: "#0f766e" },
+        glycerin: { id: "glycerin", name: "Glicerina",    rho: 1260,  color: "rgba(148, 163, 184, 0.42)", line: "#64748b" },
+        mercury:  { id: "mercury",  name: "Mercurio",     rho: 13600, color: "rgba(100, 116, 139, 0.72)", line: "#334155" },
+        custom:   { id: "custom",   name: "Personalizado",rho: 1000,  color: "rgba(59, 130, 246, 0.32)",  line: "#2563eb" }
+      };
+
+      const SCIENTISTS = {
+        arquimedes: {
+          era: "287 – 212 a. C. · Siracusa, Magna Grecia",
+          title: "Arquímedes de Siracusa: Principio de Flotabilidad y la Corona de Hierón",
+          desc: "El rey Hierón II encargó a Arquímedes comprobar si su corona era de oro puro sin dañarla. Al notar cómo subía el agua al entrar en la bañera, descubrió que todo cuerpo sumergido recibe un empuje hacia arriba igual al peso del fluido desalojado (E = ρ·g·V_sum), permitiendo medir el volumen y la densidad exacta de cualquier objeto.",
+          quote: "«¡Eureka! Todo cuerpo sumergido total o parcialmente en un fluido experimenta un empuje vertical hacia arriba igual al peso del fluido desalojado.»",
+          actionLabel: "Recrear experimento de la corona",
+          actionFn: () => {
+            exitChallengeModeIfNeeded();
+            setStation("archimedes");
+            state.arch.material = "gold";
+            state.arch.volL = 5.0;
+            state.arch.mass = +(MATERIALS.gold.rho * 0.005).toFixed(1);
+            state.arch.fluidId = "water";
+            state.arch.fluidRho = 1000;
+            state.arch.showDyn = true;
+            syncArchControls();
+            resetArchBlock(true);
+          }
+        },
+        stevin: {
+          era: "1548 – 1620 · Brujas, Países Bajos",
+          title: "Simon Stevin: La paradoja hidrostática y P = ρ·g·h",
+          desc: "Stevin demostró que la presión ejercida por un fluido en reposo depende únicamente de su densidad, la gravedad y la profundidad vertical (P = ρgh), y no de la forma ni del volumen total del recipiente.",
+          quote: "«El agua presiona el fondo en proporción directa a su altura vertical, sin importar la anchura del vaso.»",
+          actionLabel: "Probar presión en profundidad",
+          actionFn: () => {
+            exitChallengeModeIfNeeded();
+            setStation("pressure");
+            state.press.fluidId = "water";
+            state.press.rho = 1000;
+            state.press.g = 9.81;
+            state.press.atm = true;
+            state.press.jets = false;
+            state.press.h = 7.5;
+            syncPressControls();
+          }
+        },
+        torricelli: {
+          era: "1608 – 1647 · Florencia, Italia",
+          title: "Evangelista Torricelli: Presión atmosférica y ley de chorros",
+          desc: "Discípulo de Galileo, Torricelli inventó el barómetro de mercurio demostrando que vivimos sumergidos en un 'océano de aire' que ejerce 101.325 kPa (1 atm). Además probó que un chorro que sale por un orificio a profundidad h adquiere la velocidad de caída libre v = √(2gh).",
+          quote: "«Vivimos sumergidos en el fondo de un océano del elemento aire, cuyo peso es indudable.»",
+          actionLabel: "Recrear chorros de Torricelli",
+          actionFn: () => {
+            exitChallengeModeIfNeeded();
+            setStation("pressure");
+            state.press.fluidId = "water";
+            state.press.rho = 1000;
+            state.press.g = 9.81;
+            state.press.atm = true;
+            state.press.jets = true;
+            state.press.h = 5.5;
+            syncPressControls();
+          }
+        },
+        pascal: {
+          era: "1623 – 1662 · París, Francia",
+          title: "Blaise Pascal: Transmisión de la presión y la prensa hidráulica",
+          desc: "Pascal descubrió que un incremento de presión aplicado en cualquier punto de un fluido incompresible confinado se transmite íntegramente en todas las direcciones. Este principio es la base de las prensas hidráulicas, frenos y elevadores modernos.",
+          quote: "«Un vaso lleno de agua es un nuevo principio de mecánica y una máquina nueva para multiplicar las fuerzas en el grado que se quiera.»",
+          actionLabel: "Cargar prensa hidráulica",
+          actionFn: () => {
+            exitChallengeModeIfNeeded();
+            setStation("pascal");
+            state.pascal.a1 = 20;
+            state.pascal.a2 = 500;
+            state.pascal.loadMass = 1000;
+            state.pascal.f1 = 420;
+            syncPascalControls();
+            state.pascal.pushing = true;
+          }
+        }
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      const state = {
+        mode: "free", // "free" | "challenge"
+        station: "archimedes", // "archimedes" | "pressure" | "pascal"
+        time: 0,
+
+        // Estación 1: Arquímedes (y en metros desde el fondo del tanque: 0 a 1.6 m)
+        arch: {
+          material: "wood",
+          mass: 6.5,     // kg
+          volL: 10.0,    // Litros (1 L = 0.001 m³)
+          fluidId: "water",
+          fluidRho: 1000,
+          g: 9.81,
+          showDyn: false,
+          vecW: true,
+          vecE: true,
+          vecN: true,
+          vecNet: false,
+          // Dinámica del bloque (y = posición del fondo del bloque desde el piso del tanque, en m)
+          y: 0.95,
+          vy: 0,
+          dragging: false,
+          waveAmp: 0,
+          wavePhase: 0,
+          mysteryMatId: null
+        },
+
+        // Estación 2: Presión Hidrostática
+        press: {
+          h: 4.0,        // profundidad 0..10 m
+          fluidId: "water",
+          rho: 1000,
+          g: 9.81,
+          atm: true,
+          jets: false,
+          draggingProbe: false,
+          probeXFrac: 0.45
+        },
+
+        // Estación 3: Pascal
+        pascal: {
+          f1: 200,       // N
+          a1: 20,        // cm²
+          a2: 400,       // cm²
+          loadMass: 1000,// kg
+          g: 9.81,
+          dy1: 0,        // desplazamiento pistón izq en cm (0..40 cm)
+          pushing: false
+        },
+
+        // Registro de ensayos
+        logs: [],
+
+        // Modo reto
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+      const pressureChartCard = document.getElementById("pressure-chart-card");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const btnToggleHistory = document.getElementById("btn-toggle-history");
+      const btnCloseHistory = document.getElementById("btn-close-history");
+      const btnJumpEquations = document.getElementById("btn-jump-equations");
+      const equationsDetails = document.getElementById("equations-details");
+
+      const historyPanel = document.getElementById("history-panel");
+      const scientistTabs = document.querySelectorAll(".scientist-tab");
+      const scientistBody = document.getElementById("scientist-body");
+
+      const challengePanel = document.getElementById("challenge-panel");
+      const challengeTypeLabel = document.getElementById("challenge-type-label");
+      const hitsCountEl = document.getElementById("hits-count");
+      const attemptsCountEl = document.getElementById("attempts-count");
+      const challengePromptEl = document.getElementById("challenge-prompt");
+      const challengeControlsEl = document.getElementById("challenge-controls");
+      const challengeFeedbackEl = document.getElementById("challenge-feedback");
+      const btnNewChallenge = document.getElementById("btn-new-challenge");
+
+      const stationTabs = document.querySelectorAll(".station-tab");
+      const stageTitle = document.getElementById("stage-title");
+      const stageHint = document.getElementById("stage-hint");
+      const controlsHeading = document.getElementById("controls-heading");
+      const telemetryGrid = document.getElementById("telemetry-grid");
+
+      const ctrlArch = document.getElementById("ctrl-archimedes");
+      const ctrlPress = document.getElementById("ctrl-pressure");
+      const ctrlPasc = document.getElementById("ctrl-pascal");
+
+      // Controles Estación 1
+      const selMaterial = document.getElementById("sel-material");
+      const slArchMass = document.getElementById("sl-arch-mass");
+      const slArchVol = document.getElementById("sl-arch-vol");
+      const valArchMass = document.getElementById("val-arch-mass");
+      const valArchVol = document.getElementById("val-arch-vol");
+      const selArchFluid = document.getElementById("sel-arch-fluid");
+      const archFluidCustomBox = document.getElementById("arch-fluid-custom-box");
+      const slArchRho = document.getElementById("sl-arch-rho");
+      const valArchRho = document.getElementById("val-arch-rho");
+      const chkArchDyn = document.getElementById("chk-arch-dyn");
+      const chkVecW = document.getElementById("chk-vec-w");
+      const chkVecE = document.getElementById("chk-vec-e");
+      const chkVecN = document.getElementById("chk-vec-n");
+      const chkVecNet = document.getElementById("chk-vec-net");
+      const btnArchDrop = document.getElementById("btn-arch-drop");
+      const btnArchReset = document.getElementById("btn-arch-reset");
+
+      // Controles Estación 2
+      const slPressH = document.getElementById("sl-press-h");
+      const valPressH = document.getElementById("val-press-h");
+      const selPressFluid = document.getElementById("sel-press-fluid");
+      const pressFluidCustomBox = document.getElementById("press-fluid-custom-box");
+      const slPressRho = document.getElementById("sl-press-rho");
+      const valPressRho = document.getElementById("val-press-rho");
+      const pgBtns = document.querySelectorAll(".preset-btn[data-pg]");
+      const chkAtm = document.getElementById("chk-atm");
+      const chkJets = document.getElementById("chk-jets");
+      const btnPressReset = document.getElementById("btn-press-reset");
+
+      // Controles Estación 3
+      const slPascF1 = document.getElementById("sl-pasc-f1");
+      const valPascF1 = document.getElementById("val-pasc-f1");
+      const slPascA1 = document.getElementById("sl-pasc-a1");
+      const valPascA1 = document.getElementById("val-pasc-a1");
+      const slPascA2 = document.getElementById("sl-pasc-a2");
+      const valPascA2 = document.getElementById("val-pasc-a2");
+      const loadBtns = document.querySelectorAll(".preset-btn[data-load]");
+      const slPascLoad = document.getElementById("sl-pasc-load");
+      const valPascLoad = document.getElementById("val-pasc-load");
+      const btnPascPush = document.getElementById("btn-pasc-push");
+      const btnPascReset = document.getElementById("btn-pasc-reset");
+
+      // Registro
+      const btnRegisterLog = document.getElementById("btn-register-log");
+      const btnExportCsv = document.getElementById("btn-export-csv");
+      const btnClearLog = document.getElementById("btn-clear-log");
+      const logTbody = document.getElementById("log-tbody");
+
+      /* =========================================================
+         CÁLCULOS FÍSICOS DE LAS 3 ESTACIONES
+         ========================================================= */
+      // Estación 1: Geometría física del tanque (150 L -> altura 1.50 m, 100 L = 1.00 m)
+      function getArchPhysics() {
+        const a = state.arch;
+        const volM3 = a.volL / 1000;
+        const rhoObj = a.mass / volM3;
+        const blockH = 0.16 + Math.cbrt(a.volL) * 0.06; // altura visual en metros del tanque (0.22..0.32 m)
+        const baseWaterY = 1.0; // 100 L
+
+        // Calcular fracción sumergida considerando que el nivel sube con V_sub
+        // Nivel del agua: waterY = baseWaterY + (V_sub_L / 100)
+        // Iteración rápida (3 pasos) para acoplamiento exacto entre nivel y profundidad
+        let waterY = baseWaterY;
+        let subFrac = 0;
+        for (let i = 0; i < 4; i++) {
+          const overlap = Math.max(0, Math.min(blockH, waterY - a.y));
+          subFrac = overlap / blockH;
+          const vSubL = a.volL * subFrac;
+          waterY = Math.min(1.48, baseWaterY + vSubL / 100);
+        }
+
+        const vSubL = a.volL * subFrac;
+        const vSubM3 = vSubL / 1000;
+        const W = a.mass * a.g;
+        const E = a.fluidRho * a.g * vSubM3;
+        const onBottom = a.y <= 0.001 && !a.dragging;
+        const N = onBottom ? Math.max(0, W - E) : 0;
+        const fNet = E + N - W; // positivo hacia arriba
+        const wApp = Math.max(0, W - E);
+
+        return { rhoObj, blockH, waterY, subFrac, vSubL, W, E, N, fNet, wApp, onBottom };
+      }
+
+      // Estación 2: Presión Hidrostática
+      function getPressPhysics() {
+        const p = state.press;
+        const p0 = p.atm ? 101.325 : 0; // kPa
+        const pGauge = (p.rho * p.g * p.h) / 1000; // kPa
+        const pAbs = p0 + pGauge; // kPa
+        const pAbsAtm = pAbs / 101.325;
+        return { p0, pGauge, pAbs, pAbsAtm };
+      }
+
+      // Estación 3: Principio de Pascal
+      function getPascalPhysics() {
+        const p = state.pascal;
+        const a1M2 = p.a1 / 10000;
+        const a2M2 = p.a2 / 10000;
+        const ma = p.a2 / p.a1;
+        const deltaP = p.f1 / a1M2 / 1000; // kPa
+        const f2 = p.f1 * ma; // N
+        const loadW = p.loadMass * p.g; // N
+        const dy2 = p.dy1 / ma; // cm
+        const work = p.f1 * (p.dy1 / 100); // J
+        const canLift = f2 >= loadW;
+        return { ma, deltaP, f2, loadW, dy2, work, canLift };
+      }
+
+      /* =========================================================
+         ACTUALIZACIÓN FÍSICA POR FOTOGRAMA
+         ========================================================= */
+      function updatePhysics(dt) {
+        state.time += dt;
+
+        // Estación 1: Física del bloque en fluido
+        if (state.station === "archimedes") {
+          const a = state.arch;
+          a.wavePhase += dt * 4.5;
+          a.waveAmp = Math.max(0, a.waveAmp - dt * 1.8);
+
+          if (!a.dragging) {
+            const subSteps = 6;
+            const h = dt / subSteps;
+            for (let i = 0; i < subSteps; i++) {
+              const phys = getArchPhysics();
+              const prevSub = phys.subFrac;
+              const dragCoeff = 2.5 + 14.0 * phys.subFrac; // amortiguamiento viscoso del fluido
+              const fDrag = -dragCoeff * a.vy * Math.max(1, a.mass * 0.35);
+              const accel = (phys.E - phys.W + fDrag) / a.mass;
+
+              a.vy += accel * h;
+              a.y += a.vy * h;
+
+              // Tope inferior (fondo del tanque)
+              if (a.y < 0) {
+                a.y = 0;
+                if (a.vy < 0) a.vy = 0;
+              }
+              // Tope superior
+              if (a.y > 1.45) {
+                a.y = 1.45;
+                if (a.vy > 0) a.vy = 0;
+              }
+
+              // Generar ondas al cruzar la superficie
+              const newPhys = getArchPhysics();
+              if ((prevSub === 0 && newPhys.subFrac > 0) || (prevSub > 0 && newPhys.subFrac === 0)) {
+                a.waveAmp = Math.min(8, a.waveAmp + Math.abs(a.vy) * 4.5);
+              }
+            }
+          }
+        }
+
+        // Estación 3: Animación de pistones de Pascal
+        if (state.station === "pascal") {
+          const p = state.pascal;
+          const phys = getPascalPhysics();
+          const targetDy1 = p.pushing ? (phys.canLift ? 34 : Math.min(10, (phys.f2 / Math.max(1, phys.loadW)) * 10)) : 0;
+          p.dy1 += (targetDy1 - p.dy1) * Math.min(1, dt * 6);
+        }
+      }
+
+      /* =========================================================
+         CANVAS HiDPI Y RENDERIZADO DE LAS 3 ESTACIONES
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (state.station === "pressure") {
+          const r2 = chartWrapper.getBoundingClientRect();
+          chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+          chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+          chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+        const head = 7;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, x2 + 6, y2);
+        }
+        ctx.restore();
+      }
+
+      /* --- RENDER ESTACIÓN 1: ARQUÍMEDES --- */
+      function getArchTankRect(w, h) {
+        const tw = Math.min(340, w * 0.56);
+        const th = h - 90;
+        const tx = (w - tw) / 2;
+        const ty = 54;
+        return { tx, ty, tw, th };
+      }
+
+      function drawArchimedes(w, h) {
+        const a = state.arch;
+        const phys = getArchPhysics();
+        const { tx, ty, tw, th } = getArchTankRect(w, h);
+        const fluid = FLUIDS[a.fluidId] || FLUIDS.custom;
+
+        const yToPx = (ym) => ty + th - (ym / 1.5) * th;
+        const waterPxY = yToPx(phys.waterY);
+        const baseWaterPxY = yToPx(1.0);
+
+        // 1. Fondo del tanque
+        simCtx.fillStyle = "#f8fafc";
+        simCtx.fillRect(tx, ty, tw, th);
+
+        // 2. Fluido animado con ondas suaves
+        simCtx.save();
+        simCtx.beginPath();
+        simCtx.moveTo(tx, ty + th);
+        simCtx.lineTo(tx, waterPxY);
+        for (let px = 0; px <= tw; px += 8) {
+          const wave = Math.sin(px * 0.05 + a.wavePhase) * (1.2 + a.waveAmp);
+          simCtx.lineTo(tx + px, waterPxY + wave);
+        }
+        simCtx.lineTo(tx + tw, ty + th);
+        simCtx.closePath();
+        simCtx.fillStyle = fluid.color;
+        simCtx.fill();
+
+        // Línea superficial del fluido
+        simCtx.strokeStyle = fluid.line;
+        simCtx.lineWidth = 2.2;
+        simCtx.beginPath();
+        for (let px = 0; px <= tw; px += 8) {
+          const wave = Math.sin(px * 0.05 + a.wavePhase) * (1.2 + a.waveAmp);
+          if (px === 0) simCtx.moveTo(tx + px, waterPxY + wave);
+          else simCtx.lineTo(tx + px, waterPxY + wave);
+        }
+        simCtx.stroke();
+        simCtx.restore();
+
+        // 3. Bloque interactivo con textura
+        const blockPxH = (phys.blockH / 1.5) * th;
+        const blockPxW = blockPxH * 1.15;
+        const bx = tx + tw / 2 - blockPxW / 2;
+        const by = yToPx(a.y) - blockPxH;
+        const mat = MATERIALS[a.material] || MATERIALS.custom;
+
+        simCtx.save();
+        simCtx.fillStyle = mat.fill;
+        simCtx.strokeStyle = mat.stroke;
+        simCtx.lineWidth = 2.2;
+        simCtx.beginPath();
+        simCtx.roundRect(bx, by, blockPxW, blockPxH, 5);
+        simCtx.fill();
+        simCtx.stroke();
+
+        // Textura sutil
+        if (mat.grain) {
+          simCtx.strokeStyle = "rgba(255,255,255,0.25)";
+          simCtx.lineWidth = 1;
+          for (let gy = by + 10; gy < by + blockPxH - 6; gy += 10) {
+            simCtx.beginPath();
+            simCtx.moveTo(bx + 4, gy);
+            simCtx.lineTo(bx + blockPxW - 4, gy);
+            simCtx.stroke();
+          }
+        } else if (mat.brick) {
+          simCtx.strokeStyle = "rgba(255,255,255,0.35)";
+          simCtx.lineWidth = 1.2;
+          simCtx.beginPath();
+          simCtx.moveTo(bx, by + blockPxH / 2);
+          simCtx.lineTo(bx + blockPxW, by + blockPxH / 2);
+          simCtx.moveTo(bx + blockPxW / 2, by);
+          simCtx.lineTo(bx + blockPxW / 2, by + blockPxH / 2);
+          simCtx.stroke();
+        }
+
+        simCtx.fillStyle = a.material === "ice" || a.material === "aluminum" ? "#0f172a" : "#ffffff";
+        simCtx.font = "bold 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.textBaseline = "middle";
+        const matLabel = a.material === "mystery" ? "Corona ?" : mat.name;
+        simCtx.fillText(matLabel, bx + blockPxW / 2, by + blockPxH * 0.4);
+        simCtx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.fillText(`${a.mass.toFixed(1)} kg · ${a.volL.toFixed(1)} L`, bx + blockPxW / 2, by + blockPxH * 0.68);
+        simCtx.restore();
+
+        // 4. Dinamómetro colgante opcional
+        if (a.showDyn) {
+          const cx = bx + blockPxW / 2;
+          simCtx.save();
+          simCtx.strokeStyle = "#475569";
+          simCtx.lineWidth = 2;
+          simCtx.beginPath();
+          simCtx.moveTo(cx, 12);
+          simCtx.lineTo(cx, by);
+          simCtx.stroke();
+
+          // Caja de lectura del dinamómetro
+          simCtx.fillStyle = "#ffffff";
+          simCtx.strokeStyle = "#2563eb";
+          simCtx.lineWidth = 2;
+          simCtx.beginPath();
+          simCtx.roundRect(cx - 58, 10, 116, 36, 7);
+          simCtx.fill();
+          simCtx.stroke();
+
+          simCtx.fillStyle = "#1e3a8a";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(`Dinamómetro`, cx, 22);
+          simCtx.fillStyle = "#dc2626";
+          simCtx.fillText(`W_ap = ${phys.wApp.toFixed(1)} N`, cx, 36);
+          simCtx.restore();
+        }
+
+        // 5. Paredes de vidrio del tanque y escala en Litros (0 a 150 L)
+        simCtx.save();
+        simCtx.strokeStyle = "#334155";
+        simCtx.lineWidth = 3;
+        simCtx.beginPath();
+        simCtx.moveTo(tx, ty);
+        simCtx.lineTo(tx, ty + th);
+        simCtx.lineTo(tx + tw, ty + th);
+        simCtx.lineTo(tx + tw, ty);
+        simCtx.stroke();
+
+        simCtx.fillStyle = "#475569";
+        simCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "right";
+        simCtx.textBaseline = "middle";
+        for (let L = 0; L <= 150; L += 25) {
+          const ly = yToPx(L / 100);
+          simCtx.strokeStyle = "#64748b";
+          simCtx.lineWidth = 1.4;
+          simCtx.beginPath();
+          simCtx.moveTo(tx - 7, ly);
+          simCtx.lineTo(tx, ly);
+          simCtx.stroke();
+          simCtx.fillText(`${L} L`, tx - 11, ly);
+        }
+
+        // Etiqueta de volumen desplazado a la derecha del tanque
+        if (phys.vSubL > 0.05) {
+          simCtx.setLineDash([4, 4]);
+          simCtx.strokeStyle = "#94a3b8";
+          simCtx.beginPath();
+          simCtx.moveTo(tx + tw, baseWaterPxY);
+          simCtx.lineTo(tx + tw + 18, baseWaterPxY);
+          simCtx.moveTo(tx + tw, waterPxY);
+          simCtx.lineTo(tx + tw + 18, waterPxY);
+          simCtx.stroke();
+          simCtx.setLineDash([]);
+
+          simCtx.fillStyle = "#1e40af";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "left";
+          simCtx.fillText(`Nivel: ${(100 + phys.vSubL).toFixed(1)} L`, tx + tw + 10, waterPxY);
+          simCtx.fillStyle = "#16a34a";
+          simCtx.fillText(`ΔV = +${phys.vSubL.toFixed(2)} L`, tx + tw + 10, waterPxY + 15);
+        }
+        simCtx.restore();
+
+        // 6. Vectores sobre el bloque
+        const cx = bx + blockPxW / 2;
+        const cy = by + blockPxH / 2;
+        const maxF = Math.max(phys.W, phys.E, 20);
+        const scale = 72 / maxF;
+
+        if (a.vecW) {
+          drawArrow(simCtx, cx - 10, cy, cx - 10, cy + Math.min(90, phys.W * scale), "#dc2626", `W=${phys.W.toFixed(1)}N`);
+        }
+        if (a.vecE && phys.E > 0.2) {
+          drawArrow(simCtx, cx + 10, cy, cx + 10, cy - Math.min(90, phys.E * scale), "#16a34a", `E=${phys.E.toFixed(1)}N`);
+        }
+        if (a.vecN && phys.N > 0.2) {
+          drawArrow(simCtx, cx - 22, cy, cx - 22, cy - Math.min(85, phys.N * scale), "#2563eb", `N=${phys.N.toFixed(1)}N`);
+        }
+        if (a.vecNet && Math.abs(phys.fNet) > 0.5) {
+          const dir = -Math.sign(phys.fNet); // canvas Y invertido
+          drawArrow(simCtx, cx + 24, cy, cx + 24, cy + dir * Math.min(85, Math.abs(phys.fNet) * scale), "#7c3aed", `F_n=${phys.fNet.toFixed(1)}N`);
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 2: PRESIÓN HIDROSTÁTICA --- */
+      function getPressTankRect(w, h) {
+        const tx = 64;
+        const ty = 46;
+        const tw = Math.min(340, w * 0.52);
+        const th = h - 74;
+        return { tx, ty, tw, th };
+      }
+
+      function drawPressure(w, h) {
+        const p = state.press;
+        const phys = getPressPhysics();
+        const { tx, ty, tw, th } = getPressTankRect(w, h);
+        const fluid = FLUIDS[p.fluidId] || FLUIDS.custom;
+        const hToPx = (hm) => ty + (hm / 10) * th;
+
+        // Fondo y fluido
+        simCtx.fillStyle = fluid.color;
+        simCtx.fillRect(tx, ty, tw, th);
+
+        // Flechas de presión atmosférica arriba
+        if (p.atm) {
+          simCtx.save();
+          simCtx.fillStyle = "#1e40af";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText("P₀ = 101.325 kPa (1 atm)", tx + tw / 2, 16);
+          for (let i = 1; i <= 4; i++) {
+            const ax = tx + (tw * i) / 5;
+            drawArrow(simCtx, ax, 22, ax, ty - 4, "#2563eb", "");
+          }
+          simCtx.restore();
+        } else {
+          simCtx.fillStyle = "#64748b";
+          simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText("Cámara de Vacío (P₀ = 0 kPa)", tx + tw / 2, 24);
+        }
+
+        // Paredes del tanque y escala de profundidad (0 a 10 m)
+        simCtx.save();
+        simCtx.strokeStyle = "#334155";
+        simCtx.lineWidth = 3;
+        simCtx.beginPath();
+        simCtx.moveTo(tx, ty);
+        simCtx.lineTo(tx, ty + th);
+        simCtx.lineTo(tx + tw, ty + th);
+        simCtx.lineTo(tx + tw, ty);
+        simCtx.stroke();
+
+        simCtx.fillStyle = "#475569";
+        simCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "right";
+        simCtx.textBaseline = "middle";
+        for (let hm = 0; hm <= 10; hm += 2) {
+          const py = hToPx(hm);
+          simCtx.strokeStyle = "#64748b";
+          simCtx.lineWidth = 1.3;
+          simCtx.beginPath();
+          simCtx.moveTo(tx - 7, py);
+          simCtx.lineTo(tx, py);
+          simCtx.stroke();
+          simCtx.fillText(`${hm} m`, tx - 10, py);
+        }
+        simCtx.restore();
+
+        // Válvulas de chorro lateral (Torricelli)
+        if (p.jets) {
+          const depths = [2.5, 5.5, 8.5];
+          const ppm = th / 10;
+          depths.forEach((hd) => {
+            const oy = hToPx(hd);
+            const v0 = Math.sqrt(2 * p.g * hd);
+            const tMax = Math.sqrt((2 * (10 - hd)) / p.g);
+
+            simCtx.save();
+            simCtx.strokeStyle = fluid.line;
+            simCtx.lineWidth = 4;
+            simCtx.beginPath();
+            for (let i = 0; i <= 30; i++) {
+              const t = (tMax * i) / 30;
+              const dx = v0 * t * 0.45 * ppm;
+              const dy = 0.5 * p.g * t * t * ppm;
+              const px = tx + tw + dx;
+              const py = oy + dy;
+              if (i === 0) simCtx.moveTo(px, py);
+              else simCtx.lineTo(px, py);
+            }
+            simCtx.stroke();
+
+            simCtx.fillStyle = "#0f172a";
+            simCtx.font = "bold 10px -apple-system, BlinkMacSystemFont, sans-serif";
+            simCtx.textAlign = "left";
+            simCtx.fillText(`v=${v0.toFixed(1)} m/s`, tx + tw + 8, oy - 8);
+            simCtx.restore();
+          });
+        }
+
+        // Sonda manométrica arrastrable
+        const probeX = tx + p.probeXFrac * tw;
+        const probeY = hToPx(p.h);
+        simCtx.save();
+        simCtx.beginPath();
+        simCtx.arc(probeX, probeY, 10, 0, Math.PI * 2);
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fill();
+        simCtx.lineWidth = 3;
+        simCtx.strokeStyle = "#dc2626";
+        simCtx.stroke();
+
+        // Etiqueta flotante de lectura
+        const boxX = Math.min(w - 155, probeX + 16);
+        const boxY = Math.max(10, probeY - 26);
+        simCtx.fillStyle = "rgba(255,255,255,0.95)";
+        simCtx.strokeStyle = "#2563eb";
+        simCtx.lineWidth = 1.6;
+        simCtx.beginPath();
+        simCtx.roundRect(boxX, boxY, 146, 46, 7);
+        simCtx.fill();
+        simCtx.stroke();
+
+        simCtx.fillStyle = "#1e3a8a";
+        simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "left";
+        simCtx.fillText(`P = ${phys.pAbs.toFixed(1)} kPa`, boxX + 8, boxY + 17);
+        simCtx.fillStyle = "#64748b";
+        simCtx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.fillText(`${phys.pAbsAtm.toFixed(2)} atm (h=${p.h.toFixed(1)}m)`, boxX + 8, boxY + 34);
+        simCtx.restore();
+
+        // Dibujar gráfica secundaria Presión vs Profundidad
+        drawPressureChart();
+      }
+
+      function drawPressureChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        const pad = { left: 56, right: 20, top: 20, bottom: 28 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        const p = state.press;
+        const p0 = p.atm ? 101.325 : 0;
+        const pMax = p0 + (p.rho * p.g * 10) / 1000;
+        const yMax = Math.max(150, pMax * 1.12);
+
+        const mapX = (hm) => pad.left + (hm / 10) * plotW;
+        const mapY = (pkpa) => pad.top + plotH - (pkpa / yMax) * plotH;
+
+        // Cuadrícula
+        chartCtx.strokeStyle = "#e2e8f0";
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (plotH * i) / 4;
+          chartCtx.beginPath();
+          chartCtx.moveTo(pad.left, y);
+          chartCtx.lineTo(w - pad.right, y);
+          chartCtx.stroke();
+
+          chartCtx.fillStyle = "#64748b";
+          chartCtx.font = "10px -apple-system, BlinkMacSystemFont, sans-serif";
+          chartCtx.textAlign = "right";
+          chartCtx.textBaseline = "middle";
+          chartCtx.fillText((yMax * (1 - i / 4)).toFixed(0), pad.left - 7, y);
+        }
+
+        // Ejes
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        // Recta P(h) = P0 + rho*g*h
+        chartCtx.strokeStyle = "#2563eb";
+        chartCtx.lineWidth = 2.5;
+        chartCtx.beginPath();
+        chartCtx.moveTo(mapX(0), mapY(p0));
+        chartCtx.lineTo(mapX(10), mapY(pMax));
+        chartCtx.stroke();
+
+        // Punto móvil de la sonda actual
+        const curP = p0 + (p.rho * p.g * p.h) / 1000;
+        chartCtx.beginPath();
+        chartCtx.arc(mapX(p.h), mapY(curP), 6, 0, Math.PI * 2);
+        chartCtx.fillStyle = "#dc2626";
+        chartCtx.fill();
+        chartCtx.lineWidth = 2;
+        chartCtx.strokeStyle = "#ffffff";
+        chartCtx.stroke();
+
+        chartCtx.fillStyle = "#475569";
+        chartCtx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+        chartCtx.textAlign = "center";
+        chartCtx.fillText("Profundidad h (0 a 10 m)", pad.left + plotW / 2, h - 10);
+      }
+
+      /* --- RENDER ESTACIÓN 3: PRENSA HIDRÁULICA (PASCAL) --- */
+      function drawPascal(w, h) {
+        const p = state.pascal;
+        const phys = getPascalPhysics();
+
+        const leftW = 46 + (p.a1 / 100) * 44;
+        const rightW = 90 + (p.a2 / 1000) * 110;
+        const baseY = h - 46;
+        const tubeH = 44;
+        const leftX = Math.max(52, w * 0.22 - leftW / 2);
+        const rightX = Math.min(w - rightW - 52, w * 0.72 - rightW / 2);
+
+        const colTopY = 125;
+        const p1BaseY = colTopY + 55;
+        const p2BaseY = colTopY + 95;
+
+        const p1Y = p1BaseY + p.dy1 * 2.2;
+        const p2Y = p2BaseY - phys.dy2 * 8.5;
+
+        // 1. Fluido hidráulico incompresible en U
+        simCtx.save();
+        simCtx.fillStyle = "rgba(37, 99, 235, 0.34)";
+        simCtx.beginPath();
+        simCtx.moveTo(leftX, p1Y);
+        simCtx.lineTo(leftX, baseY);
+        simCtx.lineTo(rightX + rightW, baseY);
+        simCtx.lineTo(rightX + rightW, p2Y);
+        simCtx.lineTo(rightX, p2Y);
+        simCtx.lineTo(rightX, baseY - tubeH);
+        simCtx.lineTo(leftX + leftW, baseY - tubeH);
+        simCtx.lineTo(leftX + leftW, p1Y);
+        simCtx.closePath();
+        simCtx.fill();
+
+        // Contorno metálico de la prensa
+        simCtx.strokeStyle = "#334155";
+        simCtx.lineWidth = 3.5;
+        simCtx.beginPath();
+        simCtx.moveTo(leftX, colTopY);
+        simCtx.lineTo(leftX, baseY);
+        simCtx.lineTo(rightX + rightW, baseY);
+        simCtx.lineTo(rightX + rightW, colTopY);
+        simCtx.moveTo(leftX + leftW, colTopY);
+        simCtx.lineTo(leftX + leftW, baseY - tubeH);
+        simCtx.lineTo(rightX, baseY - tubeH);
+        simCtx.lineTo(rightX, colTopY);
+        simCtx.stroke();
+
+        // Flechas internas de presión uniforme ΔP
+        if (p.f1 > 0) {
+          const midTubeY = baseY - tubeH / 2;
+          drawArrow(simCtx, leftX + leftW + 18, midTubeY, rightX - 18, midTubeY, "#2563eb", `ΔP = ${phys.deltaP.toFixed(1)} kPa`);
+        }
+
+        // 2. Pistón izquierdo (A1) y flecha F1
+        simCtx.fillStyle = "#475569";
+        simCtx.fillRect(leftX + 2, p1Y - 14, leftW - 4, 14);
+        drawArrow(simCtx, leftX + leftW / 2, p1Y - 68, leftX + leftW / 2, p1Y - 18, "#2563eb", `F₁=${p.f1} N`);
+
+        // 3. Pistón derecho (A2), plataforma y carga
+        simCtx.fillStyle = "#475569";
+        simCtx.fillRect(rightX + 2, p2Y - 14, rightW - 4, 14);
+
+        // Bloque/Vehículo de carga
+        const loadW = Math.min(rightW - 14, 110);
+        const loadH = 44;
+        const lx = rightX + rightW / 2 - loadW / 2;
+        const ly = p2Y - 14 - loadH;
+        simCtx.fillStyle = phys.canLift ? "#16a34a" : "#64748b";
+        simCtx.beginPath();
+        simCtx.roundRect(lx, ly, loadW, loadH, 6);
+        simCtx.fill();
+        simCtx.fillStyle = "#ffffff";
+        simCtx.font = "bold 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.fillText(`${p.loadMass} kg`, lx + loadW / 2, ly + 18);
+        simCtx.font = "600 10px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.fillText(`W = ${phys.loadW.toFixed(0)} N`, lx + loadW / 2, ly + 33);
+
+        // Flecha F2 hacia arriba
+        if (p.f1 > 0) {
+          drawArrow(simCtx, rightX + rightW / 2, p2Y + 46, rightX + rightW / 2, p2Y + 4, "#16a34a", `F₂=${phys.f2.toFixed(0)} N`);
+        }
+
+        // Etiquetas de áreas y desplazamientos
+        simCtx.fillStyle = "#1e3a8a";
+        simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.fillText(`A₁ = ${p.a1} cm²`, leftX + leftW / 2, baseY + 18);
+        simCtx.fillText(`A₂ = ${p.a2} cm²`, rightX + rightW / 2, baseY + 18);
+        simCtx.restore();
+      }
+
+      /* =========================================================
+         TELEMETRÍA EN VIVO
+         ========================================================= */
+      function renderTelemetry() {
+        if (state.station === "archimedes") {
+          const a = state.arch;
+          const phys = getArchPhysics();
+          const rhoStr = a.material === "mystery" ? "??? kg/m³" : `${phys.rhoObj.toFixed(0)} kg/m³`;
+          telemetryGrid.innerHTML = `
+            <div class="telemetry-card"><span class="telemetry-label">Densidad Obj.</span><span class="telemetry-value">${rhoStr}</span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Densidad Fluido</span><span class="telemetry-value">${a.fluidRho} <span class="telemetry-unit">kg/m³</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">% Sumergido</span><span class="telemetry-value" style="color:var(--primary);">${(phys.subFrac * 100).toFixed(1)}<span class="telemetry-unit">%</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">V. Desplazado</span><span class="telemetry-value">${phys.vSubL.toFixed(2)}<span class="telemetry-unit">L</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Peso Real (W)</span><span class="telemetry-value" style="color:var(--vec-w);">${phys.W.toFixed(1)}<span class="telemetry-unit">N</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Empuje (E)</span><span class="telemetry-value" style="color:var(--vec-e);">${phys.E.toFixed(1)}<span class="telemetry-unit">N</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Peso Aparente</span><span class="telemetry-value">${phys.wApp.toFixed(1)}<span class="telemetry-unit">N</span></span></div>
+          `;
+        } else if (state.station === "pressure") {
+          const p = state.press;
+          const phys = getPressPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="telemetry-card"><span class="telemetry-label">Profundidad (h)</span><span class="telemetry-value">${p.h.toFixed(1)}<span class="telemetry-unit">m</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">P. Atmosférica</span><span class="telemetry-value">${phys.p0.toFixed(1)}<span class="telemetry-unit">kPa</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">P. Manométrica</span><span class="telemetry-value" style="color:var(--primary);">${phys.pGauge.toFixed(1)}<span class="telemetry-unit">kPa</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">P. Absoluta</span><span class="telemetry-value" style="color:var(--vec-w);">${phys.pAbs.toFixed(1)}<span class="telemetry-unit">kPa</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">En Atmósferas</span><span class="telemetry-value">${phys.pAbsAtm.toFixed(2)}<span class="telemetry-unit">atm</span></span></div>
+          `;
+        } else {
+          const p = state.pascal;
+          const phys = getPascalPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="telemetry-card"><span class="telemetry-label">Ventaja Mec.</span><span class="telemetry-value" style="color:var(--primary);">${phys.ma.toFixed(1)}×</span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Presión ΔP</span><span class="telemetry-value">${phys.deltaP.toFixed(1)}<span class="telemetry-unit">kPa</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Fuerza Salida F₂</span><span class="telemetry-value" style="color:var(--vec-e);">${phys.f2.toFixed(0)}<span class="telemetry-unit">N</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Carga (W)</span><span class="telemetry-value" style="color:var(--vec-w);">${phys.loadW.toFixed(0)}<span class="telemetry-unit">N</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Δy₁ / Δy₂</span><span class="telemetry-value">${p.dy1.toFixed(1)} / ${phys.dy2.toFixed(2)}<span class="telemetry-unit">cm</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Trabajo (W)</span><span class="telemetry-value">${phys.work.toFixed(1)}<span class="telemetry-unit">J</span></span></div>
+          `;
+        }
+      }
+
+      /* =========================================================
+         BUCLE PRINCIPAL DE ANIMACIÓN
+         ========================================================= */
+      let lastTs = null;
+      function mainLoop(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        updatePhysics(dt);
+
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        if (state.station === "archimedes") drawArchimedes(w, h);
+        else if (state.station === "pressure") drawPressure(w, h);
+        else drawPascal(w, h);
+
+        renderTelemetry();
+        requestAnimationFrame(mainLoop);
+      }
+
+      /* =========================================================
+         INTERACCIÓN CON MOUSE / TÁCTIL EN EL CANVAS
+         ========================================================= */
+      function getPtr(evt) {
+        const rect = simCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      function onCanvasDown(evt) {
+        const pt = getPtr(evt);
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+
+        if (state.station === "archimedes") {
+          const { tx, ty, tw, th } = getArchTankRect(w, h);
+          const phys = getArchPhysics();
+          const yToPx = (ym) => ty + th - (ym / 1.5) * th;
+          const bH = (phys.blockH / 1.5) * th;
+          const bW = bH * 1.15;
+          const bx = tx + tw / 2 - bW / 2;
+          const by = yToPx(state.arch.y) - bH;
+          if (pt.x >= bx - 10 && pt.x <= bx + bW + 10 && pt.y >= by - 10 && pt.y <= by + bH + 10) {
+            state.arch.dragging = true;
+            state.arch.vy = 0;
+          }
+        } else if (state.station === "pressure") {
+          const { tx, ty, tw, th } = getPressTankRect(w, h);
+          if (pt.x >= tx && pt.x <= tx + tw && pt.y >= ty && pt.y <= ty + th) {
+            state.press.draggingProbe = true;
+            updateProbeFromPointer(pt, tx, ty, tw, th);
+          }
+        }
+      }
+
+      function onCanvasMove(evt) {
+        if (!state.arch.dragging && !state.press.draggingProbe) return;
+        evt.preventDefault();
+        const pt = getPtr(evt);
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+
+        if (state.arch.dragging) {
+          const { ty, th } = getArchTankRect(w, h);
+          const ym = ((ty + th - pt.y) / th) * 1.5;
+          state.arch.y = Math.max(0, Math.min(1.42, ym));
+          state.arch.vy = 0;
+        } else if (state.press.draggingProbe) {
+          const { tx, ty, tw, th } = getPressTankRect(w, h);
+          updateProbeFromPointer(pt, tx, ty, tw, th);
+        }
+      }
+
+      function updateProbeFromPointer(pt, tx, ty, tw, th) {
+        state.press.h = Math.max(0, Math.min(10, +(((pt.y - ty) / th) * 10).toFixed(1)));
+        state.press.probeXFrac = Math.max(0.08, Math.min(0.92, (pt.x - tx) / tw));
+        syncPressControls();
+      }
+
+      function onCanvasUp() {
+        state.arch.dragging = false;
+        state.press.draggingProbe = false;
+      }
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS INTERACTIVOS)
+         ========================================================= */
+      function exitChallengeModeIfNeeded() {
+        if (state.mode === "challenge") {
+          state.mode = "free";
+          tabFree.classList.add("active");
+          tabChallenge.classList.remove("active");
+          challengePanel.classList.remove("visible");
+          if (state.arch.material === "mystery") {
+            state.arch.material = "wood";
+            syncArchControls();
+          }
+        }
+      }
+
+      function generateChallenge() {
+        const type = Math.floor(Math.random() * 3) + 1;
+        challengeFeedbackEl.className = "challenge-feedback";
+
+        if (type === 1) {
+          // 1. La Corona de Hierón (Arquímedes)
+          setStation("archimedes");
+          const candidates = ["aluminum", "iron", "gold", "brick"];
+          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          const mat = MATERIALS[chosen];
+          state.arch.material = "mystery";
+          state.arch.mysteryMatId = chosen;
+          state.arch.volL = 5.0;
+          state.arch.mass = +(mat.rho * 0.005).toFixed(2);
+          state.arch.fluidId = "water";
+          state.arch.fluidRho = 1000;
+          state.arch.showDyn = true;
+          syncArchControls();
+          resetArchBlock(true);
+
+          state.challenge = { type: 1, secretRho: mat.rho, secretName: mat.name, resolved: false };
+          challengeTypeLabel.textContent = "La Corona de Hierón (Arquímedes)";
+          challengePromptEl.textContent =
+            "Hemos colocado un bloque misterioso en agua dulce. Sumérgelo, observa su Peso Real (W), Empuje (E) y Volumen Desplazado (V), calcula su densidad ρ = m/V e ingresa el valor (en kg/m³, margen ±3%).";
+          challengeControlsEl.innerHTML = `
+            <input id="ch-rho-input" class="challenge-input" type="number" step="10" placeholder="Ej. 2700 kg/m³" />
+            <button id="ch-btn-verify" class="btn btn-primary" style="grid-column:auto;">Verificar Densidad</button>
+          `;
+          challengeFeedbackEl.textContent = "Pista: m = W / 9.81 y V(m³) = V(L) / 1000.";
+
+          document.getElementById("ch-btn-verify").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            const guess = parseFloat(document.getElementById("ch-rho-input").value);
+            if (isNaN(guess) || guess <= 0) {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = "Ingresa una densidad numérica válida.";
+              return;
+            }
+            state.attempts++;
+            const err = Math.abs(guess - state.challenge.secretRho) / state.challenge.secretRho;
+            if (err <= 0.03) {
+              state.hits++;
+              state.challenge.resolved = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Eureka! La densidad es ${state.challenge.secretRho} kg/m³ (${state.challenge.secretName}).`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Tu cálculo (${guess} kg/m³) está alejado. Usa ρ = (W / 9.81) / (V_desplazado / 1000).`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        } else if (type === 2) {
+          // 2. Submarino en Equilibrio Neutro / % Sumergido objetivo
+          setStation("archimedes");
+          const fluidKeys = ["oil", "water", "deadsea", "glycerin"];
+          const fk = fluidKeys[Math.floor(Math.random() * fluidKeys.length)];
+          const fl = FLUIDS[fk];
+          const targetPct = [50, 75, 100][Math.floor(Math.random() * 3)];
+
+          state.arch.fluidId = fk;
+          state.arch.fluidRho = fl.rho;
+          state.arch.material = "custom";
+          state.arch.mass = 5.0;
+          state.arch.volL = 10.0;
+          syncArchControls();
+          resetArchBlock(false);
+
+          state.challenge = { type: 2, targetPct, fluidRho: fl.rho, resolved: false };
+          challengeTypeLabel.textContent = "Submarino en Equilibrio";
+          challengePromptEl.textContent = `En ${fl.name} (ρ = ${fl.rho} kg/m³), ajusta la masa (m) y el volumen (V) del bloque personalizado para que flote con exactamente ${targetPct}% sumergido (tolerancia ±3%).`;
+          challengeControlsEl.innerHTML = `<button id="ch-btn-sub" class="btn btn-primary" style="grid-column:auto;">Comprobar Flotabilidad</button>`;
+          challengeFeedbackEl.textContent = "Recuerda: % sumergido = (ρ_objeto / ρ_fluido) × 100%.";
+
+          document.getElementById("ch-btn-sub").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            state.attempts++;
+            const phys = getArchPhysics();
+            const actualPct = Math.min(100, (phys.rhoObj / state.challenge.fluidRho) * 100);
+            if (Math.abs(actualPct - state.challenge.targetPct) <= 3.0) {
+              state.hits++;
+              state.challenge.resolved = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Excelente! Lograste ${actualPct.toFixed(1)}% sumergido (objetivo: ${state.challenge.targetPct}%).`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Actualmente tienes ${actualPct.toFixed(1)}% sumergido (ρ_obj = ${phys.rhoObj.toFixed(0)} kg/m³). Ajusta m o V.`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        } else {
+          // 3. Ingeniero Hidráulico (Pascal)
+          setStation("pascal");
+          const a1 = [10, 20, 25][Math.floor(Math.random() * 3)];
+          const a2 = [200, 400, 500][Math.floor(Math.random() * 3)];
+          const loadMass = [400, 800, 1200, 1500][Math.floor(Math.random() * 4)];
+          state.pascal.a1 = a1;
+          state.pascal.a2 = a2;
+          state.pascal.loadMass = loadMass;
+          state.pascal.f1 = 50;
+          state.pascal.pushing = false;
+          syncPascalControls();
+
+          const reqF1 = (loadMass * 9.81 * a1) / a2;
+          state.challenge = { type: 3, reqF1, resolved: false };
+          challengeTypeLabel.textContent = "Ingeniero Hidráulico (Pascal)";
+          challengePromptEl.textContent = `Con A₁ = ${a1} cm² y A₂ = ${a2} cm², ajusta la Fuerza F₁ exacta para equilibrar una carga de ${loadMass} kg (W = ${(loadMass * 9.81).toFixed(0)} N, tolerancia ±15 N).`;
+          challengeControlsEl.innerHTML = `<button id="ch-btn-pasc" class="btn btn-primary" style="grid-column:auto;">Comprobar Fuerza F₁</button>`;
+          challengeFeedbackEl.textContent = "Usa F₁ = W · (A₁ / A₂), mueve el slider F₁ y comprueba.";
+
+          document.getElementById("ch-btn-pasc").addEventListener("click", () => {
+            if (state.challenge.resolved) return;
+            state.attempts++;
+            if (Math.abs(state.pascal.f1 - state.challenge.reqF1) <= 15) {
+              state.hits++;
+              state.challenge.resolved = true;
+              state.pascal.pushing = true;
+              challengeFeedbackEl.className = "challenge-feedback hit";
+              challengeFeedbackEl.textContent = `¡Correcto! Con F₁ = ${state.pascal.f1} N equilibras exactamente la carga (teórico: ${state.challenge.reqF1.toFixed(1)} N).`;
+            } else {
+              challengeFeedbackEl.className = "challenge-feedback miss";
+              challengeFeedbackEl.textContent = `Con F₁ = ${state.pascal.f1} N aún no coincide con el equilibrio (${state.challenge.reqF1.toFixed(1)} N).`;
+            }
+            hitsCountEl.textContent = state.hits;
+            attemptsCountEl.textContent = state.attempts;
+          });
+        }
+      }
+
+      /* =========================================================
+         REGISTRO DE ENSAYOS Y EXPORTACIÓN CSV
+         ========================================================= */
+      function registerMeasurement() {
+        let entry = null;
+        if (state.station === "archimedes") {
+          const a = state.arch;
+          const phys = getArchPhysics();
+          const matName = a.material === "mystery" ? "Misterioso" : MATERIALS[a.material].name;
+          entry = {
+            station: "Arquímedes",
+            config: `${matName} (${a.mass.toFixed(1)}kg, ${a.volL.toFixed(1)}L) en ${FLUIDS[a.fluidId].name}`,
+            measure: `Sumergido: ${(phys.subFrac * 100).toFixed(1)}% | ΔV: ${phys.vSubL.toFixed(2)} L`,
+            result: `W=${phys.W.toFixed(1)}N, E=${phys.E.toFixed(1)}N, W_ap=${phys.wApp.toFixed(1)}N`
+          };
+        } else if (state.station === "pressure") {
+          const p = state.press;
+          const phys = getPressPhysics();
+          entry = {
+            station: "Presión",
+            config: `${FLUIDS[p.fluidId].name} (ρ=${p.rho}) · g=${p.g} · h=${p.h.toFixed(1)}m`,
+            measure: `P_man = ${phys.pGauge.toFixed(1)} kPa`,
+            result: `P_abs = ${phys.pAbs.toFixed(1)} kPa (${phys.pAbsAtm.toFixed(2)} atm)`
+          };
+        } else {
+          const p = state.pascal;
+          const phys = getPascalPhysics();
+          entry = {
+            station: "Pascal",
+            config: `A₁=${p.a1}cm², A₂=${p.a2}cm², Carga=${p.loadMass}kg`,
+            measure: `F₁=${p.f1}N → ΔP=${phys.deltaP.toFixed(1)} kPa`,
+            result: `F₂=${phys.f2.toFixed(0)}N (VM ${phys.ma.toFixed(1)}×)`
+          };
+        }
+        state.logs.push(entry);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML =
+            '<tr class="empty-row"><td colspan="5">Aún no hay mediciones guardadas. Pulsa "+ Registrar medición" en cualquier estación.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map(
+            (r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${r.station}</strong></td>
+            <td>${r.config}</td>
+            <td>${r.measure}</td>
+            <td>${r.result}</td>
+          </tr>`
+          )
+          .join("");
+      }
+
+      function exportLogsCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Estacion,Configuracion,Medicion Principal,Resultado Fisico\n";
+        const rows = state.logs
+          .map((r, i) => `${i + 1},"${r.station}","${r.config}","${r.measure}","${r.result}"`)
+          .join("\n");
+        const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "registro_hidrostatica.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         CAMBIO DE ESTACIONES Y SINCRONIZACIÓN DE CONTROLES
+         ========================================================= */
+      function setStation(st) {
+        state.station = st;
+        stationTabs.forEach((t) => t.classList.toggle("active", t.dataset.station === st));
+
+        ctrlArch.classList.toggle("visible", st === "archimedes");
+        ctrlPress.classList.toggle("visible", st === "pressure");
+        ctrlPasc.classList.toggle("visible", st === "pascal");
+        pressureChartCard.classList.toggle("visible", st === "pressure");
+
+        if (st === "archimedes") {
+          stageTitle.textContent = "Estación 1 · Principio de Arquímedes y Flotabilidad";
+          stageHint.textContent = "Arrastra el bloque dentro o fuera del fluido";
+          controlsHeading.textContent = "Controles · Arquímedes";
+        } else if (st === "pressure") {
+          stageTitle.textContent = "Estación 2 · Presión Hidrostática (P = P₀ + ρgh)";
+          stageHint.textContent = "Arrastra la sonda roja por el tanque";
+          controlsHeading.textContent = "Controles · Presión Hidrostática";
+        } else {
+          stageTitle.textContent = "Estación 3 · Principio de Pascal (Prensa Hidráulica)";
+          stageHint.textContent = "Ajusta F₁, A₁ y A₂ para levantar la carga";
+          controlsHeading.textContent = "Controles · Prensa Hidráulica";
+        }
+        resizeCanvases();
+      }
+
+      function resetArchBlock(fromTop) {
+        state.arch.y = fromTop ? 1.25 : 0.95;
+        state.arch.vy = 0;
+      }
+
+      function syncArchControls() {
+        const a = state.arch;
+        if (a.material !== "mystery") selMaterial.value = a.material;
+        const isCustom = a.material === "custom";
+        slArchMass.disabled = !isCustom;
+        slArchVol.disabled = a.material === "mystery";
+        slArchMass.value = Math.min(50, a.mass);
+        slArchVol.value = a.volL;
+        valArchMass.textContent = a.material === "mystery" ? "??? kg" : `${a.mass.toFixed(1)} kg`;
+        valArchVol.textContent = `${a.volL.toFixed(1)} L`;
+
+        selArchFluid.value = a.fluidId;
+        archFluidCustomBox.style.display = a.fluidId === "custom" ? "flex" : "none";
+        slArchRho.value = a.fluidRho;
+        valArchRho.textContent = `${a.fluidRho} kg/m³`;
+        chkArchDyn.checked = a.showDyn;
+      }
+
+      function syncPressControls() {
+        const p = state.press;
+        slPressH.value = p.h;
+        valPressH.textContent = `${p.h.toFixed(1)} m`;
+        selPressFluid.value = p.fluidId;
+        pressFluidCustomBox.style.display = p.fluidId === "custom" ? "flex" : "none";
+        slPressRho.value = p.rho;
+        valPressRho.textContent = `${p.rho} kg/m³`;
+        chkAtm.checked = p.atm;
+        chkJets.checked = p.jets;
+        pgBtns.forEach((b) => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.pg) - p.g) < 0.02));
+      }
+
+      function syncPascalControls() {
+        const p = state.pascal;
+        slPascF1.value = p.f1;
+        valPascF1.textContent = `${p.f1} N`;
+        slPascA1.value = p.a1;
+        valPascA1.textContent = `${p.a1} cm²`;
+        slPascA2.value = p.a2;
+        valPascA2.textContent = `${p.a2} cm²`;
+        slPascLoad.value = p.loadMass;
+        valPascLoad.textContent = `${p.loadMass} kg`;
+        loadBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.load, 10) === p.loadMass));
+      }
+
+      function renderScientist(key) {
+        const s = SCIENTISTS[key];
+        scientistTabs.forEach((t) => t.classList.toggle("active", t.dataset.scientist === key));
+        scientistBody.innerHTML = `
+          <div>
+            <div class="scientist-meta">${s.era}</div>
+            <div class="scientist-title">${s.title}</div>
+            <p class="scientist-desc">${s.desc}</p>
+            <div class="scientist-quote">${s.quote}</div>
+          </div>
+          <button id="btn-scientist-action" class="btn btn-primary" style="grid-column:auto;white-space:nowrap;">${s.actionLabel}</button>
+        `;
+        document.getElementById("btn-scientist-action").addEventListener("click", s.actionFn);
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      tabFree.addEventListener("click", () => exitChallengeModeIfNeeded());
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengePanel.classList.add("visible");
+        generateChallenge();
+      });
+      btnNewChallenge.addEventListener("click", generateChallenge);
+
+      btnToggleHistory.addEventListener("click", () => {
+        const open = historyPanel.classList.toggle("visible");
+        btnToggleHistory.classList.toggle("active", open);
+        btnToggleHistory.setAttribute("aria-expanded", String(open));
+      });
+      btnCloseHistory.addEventListener("click", () => {
+        historyPanel.classList.remove("visible");
+        btnToggleHistory.classList.remove("active");
+        btnToggleHistory.setAttribute("aria-expanded", "false");
+      });
+      btnJumpEquations.addEventListener("click", () => {
+        equationsDetails.open = true;
+        equationsDetails.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      scientistTabs.forEach((t) => t.addEventListener("click", () => renderScientist(t.dataset.scientist)));
+      stationTabs.forEach((t) => t.addEventListener("click", () => setStation(t.dataset.station)));
+
+      // Eventos Estación 1
+      selMaterial.addEventListener("change", () => {
+        state.arch.material = selMaterial.value;
+        if (state.arch.material !== "custom") {
+          const mat = MATERIALS[state.arch.material];
+          state.arch.mass = +(mat.rho * (state.arch.volL / 1000)).toFixed(2);
+        }
+        syncArchControls();
+      });
+
+      slArchMass.addEventListener("input", () => {
+        state.arch.mass = parseFloat(slArchMass.value);
+        syncArchControls();
+      });
+
+      slArchVol.addEventListener("input", () => {
+        state.arch.volL = parseFloat(slArchVol.value);
+        if (state.arch.material !== "custom" && state.arch.material !== "mystery") {
+          state.arch.mass = +(MATERIALS[state.arch.material].rho * (state.arch.volL / 1000)).toFixed(2);
+        }
+        syncArchControls();
+      });
+
+      selArchFluid.addEventListener("change", () => {
+        state.arch.fluidId = selArchFluid.value;
+        if (state.arch.fluidId !== "custom") {
+          state.arch.fluidRho = FLUIDS[state.arch.fluidId].rho;
+        }
+        syncArchControls();
+      });
+
+      slArchRho.addEventListener("input", () => {
+        state.arch.fluidRho = parseInt(slArchRho.value, 10);
+        syncArchControls();
+      });
+
+      chkArchDyn.addEventListener("change", () => { state.arch.showDyn = chkArchDyn.checked; });
+      chkVecW.addEventListener("change", () => { state.arch.vecW = chkVecW.checked; });
+      chkVecE.addEventListener("change", () => { state.arch.vecE = chkVecE.checked; });
+      chkVecN.addEventListener("change", () => { state.arch.vecN = chkVecN.checked; });
+      chkVecNet.addEventListener("change", () => { state.arch.vecNet = chkVecNet.checked; });
+
+      btnArchDrop.addEventListener("click", () => resetArchBlock(true));
+      btnArchReset.addEventListener("click", () => resetArchBlock(false));
+
+      // Eventos Estación 2
+      slPressH.addEventListener("input", () => {
+        state.press.h = parseFloat(slPressH.value);
+        syncPressControls();
+      });
+
+      selPressFluid.addEventListener("change", () => {
+        state.press.fluidId = selPressFluid.value;
+        if (state.press.fluidId !== "custom") {
+          state.press.rho = FLUIDS[state.press.fluidId].rho;
+        }
+        syncPressControls();
+      });
+
+      slPressRho.addEventListener("input", () => {
+        state.press.rho = parseInt(slPressRho.value, 10);
+        syncPressControls();
+      });
+
+      pgBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          state.press.g = parseFloat(b.dataset.pg);
+          syncPressControls();
+        })
+      );
+
+      chkAtm.addEventListener("change", () => { state.press.atm = chkAtm.checked; });
+      chkJets.addEventListener("change", () => { state.press.jets = chkJets.checked; });
+      btnPressReset.addEventListener("click", () => {
+        state.press.h = 4.0;
+        state.press.probeXFrac = 0.45;
+        syncPressControls();
+      });
+
+      // Eventos Estación 3
+      slPascF1.addEventListener("input", () => {
+        state.pascal.f1 = parseInt(slPascF1.value, 10);
+        syncPascalControls();
+      });
+      slPascA1.addEventListener("input", () => {
+        state.pascal.a1 = parseInt(slPascA1.value, 10);
+        syncPascalControls();
+      });
+      slPascA2.addEventListener("input", () => {
+        state.pascal.a2 = parseInt(slPascA2.value, 10);
+        syncPascalControls();
+      });
+      slPascLoad.addEventListener("input", () => {
+        state.pascal.loadMass = parseInt(slPascLoad.value, 10);
+        syncPascalControls();
+      });
+      loadBtns.forEach((b) =>
+        b.addEventListener("click", () => {
+          state.pascal.loadMass = parseInt(b.dataset.load, 10);
+          syncPascalControls();
+        })
+      );
+      btnPascPush.addEventListener("click", () => {
+        state.pascal.pushing = !state.pascal.pushing;
+        btnPascPush.textContent = state.pascal.pushing ? "Soltar Pistón" : "Aplicar / Empujar Pistón";
+      });
+      btnPascReset.addEventListener("click", () => {
+        state.pascal.pushing = false;
+        state.pascal.dy1 = 0;
+        btnPascPush.textContent = "Aplicar / Empujar Pistón";
+      });
+
+      // Registro
+      btnRegisterLog.addEventListener("click", registerMeasurement);
+      btnExportCsv.addEventListener("click", exportLogsCSV);
+      btnClearLog.addEventListener("click", () => {
+        state.logs = [];
+        renderLogs();
+      });
+
+      // Mouse / Táctil en Canvas
+      simCanvas.addEventListener("mousedown", onCanvasDown);
+      window.addEventListener("mousemove", onCanvasMove);
+      window.addEventListener("mouseup", onCanvasUp);
+      simCanvas.addEventListener("touchstart", onCanvasDown, { passive: false });
+      window.addEventListener("touchmove", onCanvasMove, { passive: false });
+      window.addEventListener("touchend", onCanvasUp);
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        renderScientist("arquimedes");
+        syncArchControls();
+        syncPressControls();
+        syncPascalControls();
+        setStation("archimedes");
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

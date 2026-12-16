@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 11: Laboratorio de Acústica (Intensidad, Timbre y Resonancia)</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS BASE (Paleta académica azul/blanco/gris)
+       ========================================================= */
+    :root {
+      --slate-900: #0f172a;
+      --navy: #1e40af;
+      --navy-dark: #1e3a8a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #3b82f6;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #475569;
+      --muted: #64748b;
+
+      /* Acentos semánticos */
+      --safe: #16a34a;
+      --safe-bg: #f0fdf4;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --pain: #991b1b;
+      --purple: #7c3aed;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--slate-900), var(--navy));
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .audio-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.2s ease;
+    }
+
+    .audio-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .audio-btn.active {
+      background: var(--safe);
+      border-color: #86efac;
+      color: #ffffff;
+    }
+
+    /* Selector de 3 Estaciones */
+    .station-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .station-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.52rem 0.7rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .station-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .station-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL EN DOS COLUMNAS
+       ========================================================= */
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 1.15rem;
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       COLUMNA IZQUIERDA: CONTROLES Y MODO RETO
+       ========================================================= */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .controls-card {
+      padding: 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.88rem;
+    }
+
+    .controls-card h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-controls {
+      display: none;
+      flex-direction: column;
+      gap: 0.82rem;
+    }
+
+    .station-controls.visible {
+      display: flex;
+    }
+
+    .mini-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.38rem;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.36rem;
+    }
+
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.32rem;
+    }
+
+    .btn-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.32rem;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--slate-900);
+      padding: 0.4rem 0.36rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate-900);
+    }
+
+    .control-value {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--slate-900);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Sliders compactos de armónicos H1..H6 */
+    .harmonics-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .harm-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 40px;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--slate-900);
+    }
+
+    .harm-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+    }
+
+    /* Botones generales */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.54rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--safe);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--slate-900);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* Panel de Modo Reto */
+    .challenge-card {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      padding: 0.95rem;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .challenge-card.visible {
+      display: flex;
+    }
+
+    .ch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .ch-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--primary-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+    }
+
+    .ch-prompt {
+      font-size: 0.84rem;
+      color: var(--slate-900);
+      font-weight: 500;
+    }
+
+    .ch-feedback {
+      font-size: 0.81rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .ch-feedback.hit {
+      background: var(--safe-bg);
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .ch-feedback.miss {
+      background: var(--warn-bg);
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* =========================================================
+       COLUMNA DERECHA: CANVAS, MEDIDOR dB, TELEMETRÍA Y PANEL INFERIOR
+       ========================================================= */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .canvas-card {
+      overflow: hidden;
+    }
+
+    .canvas-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .canvas-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hint-badge {
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Barra de Salud Auditiva (Estación 1) */
+    .db-meter-bar {
+      display: none;
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .db-meter-bar.visible {
+      display: flex;
+    }
+
+    .db-meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .db-zone-pill {
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .db-track {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg,
+        #16a34a 0%, #16a34a 46.6%,
+        #d97706 46.6%, #d97706 56.6%,
+        #ea580c 56.6%, #dc2626 80%,
+        #991b1b 80%, #7f1d1d 100%);
+      overflow: visible;
+    }
+
+    .db-needle {
+      position: absolute;
+      top: -4px;
+      width: 6px;
+      height: 22px;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      border-radius: 3px;
+      transform: translateX(-50%);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      transition: left 0.06s linear;
+    }
+
+    .db-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.69rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Tarjetas de Telemetría */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .telemetry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.7rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .telemetry-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .telemetry-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-unit {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card {
+      overflow: hidden;
+    }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 0 0.5rem;
+      gap: 0.25rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.78rem 1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .bottom-tab:hover {
+      color: var(--navy);
+    }
+
+    .bottom-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .tab-pane {
+      display: none;
+      padding: 1rem;
+    }
+
+    .tab-pane.visible {
+      display: block;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .chart-wrapper {
+      width: 100%;
+      height: 225px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* Historia */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .scientist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .scientist-era {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .scientist-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 0.12rem;
+    }
+
+    .scientist-desc {
+      font-size: 0.81rem;
+      color: var(--text);
+      margin-top: 0.25rem;
+    }
+
+    /* Ecuaciones */
+    .equations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.76rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.38rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.02rem;
+      color: var(--navy);
+      margin: 0.2rem 0;
+    }
+
+    .eq-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* Registro */
+    .log-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.56rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.54rem 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.2rem;
+    }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1120px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .station-nav {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-wrapper {
+        height: 340px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="rgba(147,197,253,0.35)" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          </div>
+          <div>
+            <h1>Módulo 11: Laboratorio de Acústica</h1>
+            <p>Intensidad Sonora, Decibeles, Timbre (Fourier) y Resonancia en Tubos</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="mode-tabs" role="tablist" aria-label="Modo de uso">
+            <button id="tab-free" class="mode-tab active" role="tab" aria-selected="true">Exploración Libre</button>
+            <button id="tab-challenge" class="mode-tab" role="tab" aria-selected="false">Modo Reto (<span id="hdr-score">0/0</span>)</button>
+          </div>
+          <button id="btn-audio-global" class="audio-btn" aria-pressed="false" title="Activar o silenciar el audio del laboratorio">
+            <span id="audio-icon" aria-hidden="true">🔇</span>
+            <span id="audio-label">Audio Silenciado</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector de 3 Estaciones -->
+      <nav class="station-nav" role="tablist" aria-label="Estaciones experimentales">
+        <button class="station-btn active" data-station="intensity" role="tab" aria-selected="true">Estación 1: Intensidad, Decibeles y 1/r²</button>
+        <button class="station-btn" data-station="timbre" role="tab" aria-selected="false">Estación 2: Tono, Timbre y Armónicos</button>
+        <button class="station-btn" data-station="tubes" role="tab" aria-selected="false">Estación 3: Tubos Sonoros y Resonancia</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- COLUMNA IZQUIERDA: RETO Y CONTROLES -->
+    <aside class="left-column">
+      <!-- Panel de Modo Reto -->
+      <section id="challenge-card" class="card challenge-card" aria-live="polite">
+        <div class="ch-header">
+          <span class="ch-badge" id="ch-title">Reto</span>
+          <span class="ch-badge">Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-attempts">0</strong></span>
+        </div>
+        <p id="ch-prompt" class="ch-prompt"></p>
+        <div id="ch-extra-actions" style="display:none;">
+          <button id="btn-play-mystery" class="btn btn-outline" style="width:100%;">🔊 Escuchar Onda Misteriosa (1.5 s)</button>
+        </div>
+        <div class="btn-grid-2">
+          <button id="btn-ch-verify" class="btn btn-primary">Verificar Respuesta</button>
+          <button id="btn-ch-new" class="btn btn-outline">Nuevo Reto</button>
+        </div>
+        <div id="ch-feedback" class="ch-feedback">Ajusta los controles y pulsa "Verificar Respuesta".</div>
+      </section>
+
+      <!-- Tarjeta de Controles -->
+      <section class="card controls-card" aria-label="Panel de controles">
+        <h2 id="controls-heading">Controles · Intensidad y Decibeles</h2>
+
+        <!-- ESTACIÓN 1: INTENSIDAD Y DECIBELES -->
+        <div id="ctrl-intensity" class="station-controls visible">
+          <div>
+            <div class="mini-title">Presets de Fuentes Sonoras</div>
+            <div class="btn-grid-3">
+              <button class="seg-btn" data-ipreset="whisper">Susurro (10⁻⁹ W)</button>
+              <button class="seg-btn active" data-ipreset="talk">Voz (10⁻⁵ W)</button>
+              <button class="seg-btn" data-ipreset="traffic">Tráfico (10⁻² W)</button>
+              <button class="seg-btn" data-ipreset="concert">Concierto (1 W)</button>
+              <button class="seg-btn" data-ipreset="jet">Turbina (100 W)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s1-logp">Potencia Acústica (P)</label>
+              <span id="s1-p-val" class="control-value">1.00×10⁻⁵ W</span>
+            </div>
+            <input id="s1-logp" type="range" min="-9" max="2" step="0.1" value="-5" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s1-r">Distancia del Sonómetro (r)</label>
+              <span id="s1-r-val" class="control-value">5.0 m</span>
+            </div>
+            <input id="s1-r" type="range" min="1" max="50" step="0.5" value="5" />
+          </div>
+
+          <div class="toggles-group">
+            <label class="toggle-item">
+              <input id="s1-second-src" type="checkbox" />
+              <span>Activar Segunda Fuente Idéntica (+3.01 dB)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ESTACIÓN 2: TONO, TIMBRE Y FOURIER -->
+        <div id="ctrl-timbre" class="station-controls">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s2-f1">Fundamental f₁</label>
+              <span id="s2-f1-val" class="control-value">440 Hz (La4)</span>
+            </div>
+            <input id="s2-f1" type="range" min="110" max="880" step="1" value="440" />
+          </div>
+
+          <div>
+            <div class="mini-title">Notas Musicales Rápidas</div>
+            <div class="btn-grid-4">
+              <button class="seg-btn" data-note="261.63">Do4</button>
+              <button class="seg-btn" data-note="293.66">Re4</button>
+              <button class="seg-btn" data-note="329.63">Mi4</button>
+              <button class="seg-btn" data-note="349.23">Fa4</button>
+              <button class="seg-btn" data-note="392.00">Sol4</button>
+              <button class="seg-btn active" data-note="440.00">La4</button>
+              <button class="seg-btn" data-note="493.88">Si4</button>
+              <button class="seg-btn" data-note="523.25">Do5</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="mini-title">Presets de Timbre</div>
+            <div class="btn-grid-3">
+              <button class="seg-btn active" data-timbre="fork">Diapasón</button>
+              <button class="seg-btn" data-timbre="flute">Flauta</button>
+              <button class="seg-btn" data-timbre="clarinet">Clarinete</button>
+              <button class="seg-btn" data-timbre="violin">Violín</button>
+              <button class="seg-btn" data-timbre="oboe">Oboe</button>
+              <button class="seg-btn" data-timbre="voice">Voz Vocal</button>
+            </div>
+          </div>
+
+          <!-- 6 Sliders de Armónicos H1..H6 -->
+          <div class="harmonics-box">
+            <div class="mini-title" style="margin-bottom:0.15rem;">Amplitud Relativa de Armónicos</div>
+            <div class="harm-row"><span>H1</span><input id="h-1" type="range" min="0" max="1" step="0.05" value="1.00" /><span id="hv-1" class="harm-val">1.00</span></div>
+            <div class="harm-row"><span>H2</span><input id="h-2" type="range" min="0" max="1" step="0.05" value="0.00" /><span id="hv-2" class="harm-val">0.00</span></div>
+            <div class="harm-row"><span>H3</span><input id="h-3" type="range" min="0" max="1" step="0.05" value="0.00" /><span id="hv-3" class="harm-val">0.00</span></div>
+            <div class="harm-row"><span>H4</span><input id="h-4" type="range" min="0" max="1" step="0.05" value="0.00" /><span id="hv-4" class="harm-val">0.00</span></div>
+            <div class="harm-row"><span>H5</span><input id="h-5" type="range" min="0" max="1" step="0.05" value="0.00" /><span id="hv-5" class="harm-val">0.00</span></div>
+            <div class="harm-row"><span>H6</span><input id="h-6" type="range" min="0" max="1" step="0.05" value="0.00" /><span id="hv-6" class="harm-val">0.00</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s2-vol">Volumen Maestro</label>
+              <span id="s2-vol-val" class="control-value">40%</span>
+            </div>
+            <input id="s2-vol" type="range" min="0" max="100" step="5" value="40" />
+          </div>
+
+          <div class="toggles-group">
+            <label class="toggle-item"><input id="s2-show-indiv" type="checkbox" checked /><span>Mostrar armónicos individuales atenuados</span></label>
+          </div>
+
+          <button id="btn-s2-play" class="btn btn-primary">🔊 Escuchar Sonido</button>
+        </div>
+
+        <!-- ESTACIÓN 3: TUBOS SONOROS Y RESONANCIA -->
+        <div id="ctrl-tubes" class="station-controls">
+          <div>
+            <div class="mini-title">Tipo de Tubo Sonoro</div>
+            <div class="btn-grid-2">
+              <button class="seg-btn active" data-ttype="open">Abierto–Abierto</button>
+              <button class="seg-btn" data-ttype="closed">Cerrado–Abierto</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s3-L">Longitud del tubo (L)</label>
+              <span id="s3-L-val" class="control-value">0.80 m</span>
+            </div>
+            <input id="s3-L" type="range" min="0.20" max="2.00" step="0.01" value="0.80" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="s3-T">Temperatura del aire (T)</label>
+              <span id="s3-T-val" class="control-value">20 °C (343.4 m/s)</span>
+            </div>
+            <input id="s3-T" type="range" min="-10" max="45" step="1" value="20" />
+          </div>
+
+          <div>
+            <div class="mini-title">Modo Armónico (n)</div>
+            <div id="s3-harm-btns" class="btn-grid-5"></div>
+          </div>
+
+          <div class="toggles-group">
+            <label class="toggle-item"><input id="s3-chk-press" type="checkbox" /><span>Superponer onda de Presión (desfasada 90°)</span></label>
+          </div>
+
+          <button id="btn-s3-sound" class="btn btn-primary">🔊 Hacer Sonar Resonancia</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- COLUMNA DERECHA: CANVAS, MEDIDOR dB, TELEMETRÍA Y PANEL INFERIOR -->
+    <section class="right-column">
+      <div class="card canvas-card">
+        <div class="canvas-header">
+          <div class="canvas-title">
+            <span id="stage-title">Estación 1 · Campo Acústico e Intensidad (1/r²)</span>
+            <span id="stage-hint" class="hint-badge">Arrastra el sonómetro horizontalmente (1 m a 50 m)</span>
+          </div>
+          <button id="btn-quick-log" class="btn btn-outline" style="padding:0.32rem 0.65rem;font-size:0.78rem;">+ Registrar Ensayo</button>
+        </div>
+
+        <div id="sim-canvas-wrapper" class="canvas-wrapper">
+          <canvas id="sim-canvas" aria-label="Lienzo principal del laboratorio de acústica"></canvas>
+        </div>
+
+        <!-- Barra de Salud Auditiva (Estación 1) -->
+        <div id="db-meter-bar" class="db-meter-bar visible">
+          <div class="db-meter-top">
+            <span>Nivel de Intensidad Sonora (β): <strong id="db-readout">45.0 dB</strong></span>
+            <span id="db-zone-pill" class="db-zone-pill" style="background:var(--safe-bg);color:var(--safe);">Zona Segura (&lt;70 dB)</span>
+          </div>
+          <div class="db-track">
+            <div id="db-needle" class="db-needle" style="left:30%;"></div>
+          </div>
+          <div class="db-scale">
+            <span>0 dB</span>
+            <span>70 dB (Segura)</span>
+            <span>85 dB (Precaución)</span>
+            <span>120 dB (Dolor)</span>
+            <span>150 dB</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Telemetría en Vivo -->
+      <div id="telemetry-grid" class="telemetry-grid" aria-label="Telemetría en vivo"></div>
+
+      <!-- Panel Inferior con 4 Pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graph" role="tab" aria-selected="true">Gráfica y Análisis</button>
+          <button class="bottom-tab" data-btab="history" role="tab" aria-selected="false">Rincón Histórico (Padres de la Acústica)</button>
+          <button class="bottom-tab" data-btab="equations" role="tab" aria-selected="false">Ecuaciones</button>
+          <button class="bottom-tab" data-btab="log" role="tab" aria-selected="false">Registro de Ensayos</button>
+        </div>
+
+        <!-- Pestaña 1: Gráfica y Análisis -->
+        <div id="pane-graph" class="tab-pane visible">
+          <div class="chart-toolbar">
+            <span id="chart-title" style="font-size:0.84rem;font-weight:700;color:var(--navy);">Nivel de Intensidad β(r) vs. Distancia r</span>
+            <div id="s1-graph-toggle" style="display:flex;gap:0.35rem;">
+              <button class="seg-btn active" data-s1g="beta">β(r) en dB</button>
+              <button class="seg-btn" data-s1g="intensity">I(r) en W/m²</button>
+            </div>
+          </div>
+          <div id="chart-canvas-wrapper" class="chart-wrapper">
+            <canvas id="chart-canvas" aria-label="Gráfica de análisis acústico"></canvas>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Rincón Histórico -->
+        <div id="pane-history" class="tab-pane">
+          <div class="history-grid">
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">570 – 495 a. C. · Armonía y Razones</div>
+                <h4 class="scientist-name">Pitágoras de Samos</h4>
+                <p class="scientist-desc">Descubrió que los intervalos musicales consonantes corresponden a razones de números enteros simples: octava (2:1), quinta (3:2) y cuarta (4:3), fundamento de la serie armónica.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="pitagoras">Cargar Experimento</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1588 – 1648 · Harmonie Universelle</div>
+                <h4 class="scientist-name">Marin Mersenne</h4>
+                <p class="scientist-desc">Considerado el padre de la acústica moderna, midió por primera vez la velocidad del sonido en el aire y estableció las leyes que relacionan la frecuencia con la longitud de cuerdas y tubos.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="mersenne">Cargar Experimento</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1821 – 1894 · Sensaciones del Tono</div>
+                <h4 class="scientist-name">Hermann von Helmholtz</h4>
+                <p class="scientist-desc">Demostró físicamente que el timbre de cualquier instrumento musical está determinado por las amplitudes relativas de sus armónicos superiores (análisis y síntesis de Fourier).</p>
+              </div>
+              <button class="btn btn-outline" data-hist="helmholtz">Cargar Experimento</button>
+            </article>
+
+            <article class="scientist-card">
+              <div>
+                <div class="scientist-era">1847 – 1922 · Escala de Decibeles</div>
+                <h4 class="scientist-name">Alexander Graham Bell</h4>
+                <p class="scientist-desc">Pionero de las telecomunicaciones y la audiología; en su honor se nombró el belio (y su décima parte, el decibelio dB) para expresar la respuesta logarítmica del oído humano a la intensidad.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="bell">Cargar Experimento</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Ecuaciones -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="equations-grid">
+            <div class="eq-box">
+              <h4>Intensidad y Ley 1/r²</h4>
+              <p class="eq-formula">I = (n · P) / (4π · r²)</p>
+              <p class="eq-formula">β = 10 · log₁₀(I / I₀)</p>
+              <p class="eq-note">I₀ = 10⁻¹² W/m² (umbral de audición). Duplicar la distancia r reduce el nivel en −6.02 dB; duplicar las fuentes suma +3.01 dB.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Síntesis de Fourier (Timbre)</h4>
+              <p class="eq-formula">y(t) = ∑ Aₙ · sen(2π · n · f₁ · t)</p>
+              <p class="eq-note">La frecuencia f₁ define el tono (altura musical), mientras que los pesos relativos A₁…A₆ definen el timbre.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Velocidad del Sonido en el Aire</h4>
+              <p class="eq-formula">v(T) = 331.4 + 0.6 · T</p>
+              <p class="eq-note">T en grados Celsius (°C) y v en m/s. A 20 °C el sonido viaja a 343.4 m/s.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Tubos Sonoros y Resonancia</h4>
+              <p class="eq-formula">Abierto: fₙ = n·v / (2L), &nbsp;λₙ = 2L/n</p>
+              <p class="eq-formula">Cerrado: fₙ = n·v / (4L), &nbsp;λₙ = 4L/n</p>
+              <p class="eq-note">En tubos abiertos n = 1, 2, 3…; en tubos cerrados en un extremo solo existen armónicos impares (n = 1, 3, 5…).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Registro de Ensayos -->
+        <div id="pane-log" class="tab-pane">
+          <div class="log-toolbar">
+            <span style="font-size:0.84rem;font-weight:700;color:var(--navy);">Historial de mediciones de la sesión</span>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button id="btn-log-add" class="btn btn-primary" style="padding:0.38rem 0.7rem;font-size:0.78rem;">Registrar Ensayo</button>
+              <button id="btn-log-csv" class="btn btn-outline" style="padding:0.38rem 0.7rem;font-size:0.78rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.38rem 0.7rem;font-size:0.78rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Estación</th>
+                  <th>Configuración</th>
+                  <th>Medición Principal</th>
+                  <th>Observación / Resultado</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar Ensayo" para guardar datos.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         UTILIDADES MUSICALES Y PRESETS
+         ========================================================= */
+      const NOTE_NAMES = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+
+      function freqToMusicalNote(freq) {
+        if (!isFinite(freq) || freq <= 20) return "--";
+        const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+        const name = NOTE_NAMES[((midi % 12) + 12) % 12];
+        const oct = Math.floor(midi / 12) - 1;
+        return `${name}${oct}`;
+      }
+
+      const TIMBRE_PRESETS = {
+        fork:     [1.00, 0.00, 0.00, 0.00, 0.00, 0.00],
+        flute:    [1.00, 0.35, 0.15, 0.05, 0.00, 0.00],
+        clarinet: [1.00, 0.00, 0.65, 0.00, 0.40, 0.00],
+        violin:   [1.00, 0.50, 0.33, 0.25, 0.20, 0.17],
+        oboe:     [0.85, 0.00, 0.30, 0.00, 0.20, 0.00],
+        voice:    [1.00, 0.70, 0.45, 0.25, 0.10, 0.05]
+      };
+
+      const INTENSITY_PRESETS = {
+        whisper: -9,
+        talk:    -5,
+        traffic: -2,
+        concert:  0,
+        jet:      2
+      };
+
+      /* =========================================================
+         ESTADO GLOBAL
+         ========================================================= */
+      const state = {
+        mode: "free",          // "free" | "challenge"
+        station: "intensity",  // "intensity" | "timbre" | "tubes"
+        time: 0,
+        audioGlobalOn: false,
+
+        // Estación 1: Intensidad y Decibeles
+        s1: {
+          logP: -5.0,          // P = 10^logP W
+          r: 5.0,              // m (1..50)
+          secondSrc: false,
+          draggingMeter: false,
+          graphMode: "beta"    // "beta" | "intensity"
+        },
+
+        // Estación 2: Tono, Timbre y Armónicos
+        s2: {
+          f1: 440,
+          harmonics: [1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+          volume: 0.40,
+          showIndiv: true,
+          playing: false
+        },
+
+        // Estación 3: Tubos Sonoros y Resonancia
+        s3: {
+          type: "open",        // "open" | "closed"
+          L: 0.80,             // m
+          T: 20,               // °C
+          n: 1,
+          showPressure: false,
+          playing: false
+        },
+
+        // Registro de ensayos
+        logs: [],
+
+        // Modo Reto
+        challenge: null,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         MOTOR DE AUDIO (WEB AUDIO API SIN CLICS)
+         ========================================================= */
+      const audio = {
+        ctx: null,
+        masterGain: null,
+        oscs: [],
+        harmGains: [],
+        initialized: false
+      };
+
+      function ensureAudioInit() {
+        if (audio.initialized) {
+          if (audio.ctx.state === "suspended") audio.ctx.resume();
+          return true;
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          audio.ctx = new AudioCtx();
+          audio.masterGain = audio.ctx.createGain();
+          audio.masterGain.gain.value = 0.0;
+          audio.masterGain.connect(audio.ctx.destination);
+
+          for (let i = 0; i < 6; i++) {
+            const osc = audio.ctx.createOscillator();
+            const g = audio.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = 440 * (i + 1);
+            g.gain.value = 0.0;
+            osc.connect(g);
+            g.connect(audio.masterGain);
+            osc.start();
+            audio.oscs.push(osc);
+            audio.harmGains.push(g);
+          }
+          audio.initialized = true;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function updateAudioEngine() {
+        if (!audio.initialized) return;
+        const now = audio.ctx.currentTime;
+
+        if (!state.audioGlobalOn) {
+          audio.masterGain.gain.setTargetAtTime(0.0, now, 0.04);
+          return;
+        }
+
+        if (state.station === "timbre" && state.s2.playing) {
+          const sumA = state.s2.harmonics.reduce((a, b) => a + b, 0) || 1;
+          const norm = (state.s2.volume * 0.22) / Math.max(1, sumA);
+          audio.masterGain.gain.setTargetAtTime(1.0, now, 0.03);
+          for (let i = 0; i < 6; i++) {
+            audio.oscs[i].frequency.setTargetAtTime(state.s2.f1 * (i + 1), now, 0.02);
+            audio.harmGains[i].gain.setTargetAtTime(state.s2.harmonics[i] * norm, now, 0.03);
+          }
+        } else if (state.station === "tubes" && state.s3.playing) {
+          const tp = getTubePhysics();
+          const fPlay = Math.max(80, Math.min(2200, tp.fn));
+          // Timbre suave tipo flauta (H1 + ligero H2/H3)
+          const weights = [0.16, 0.04, 0.015, 0, 0, 0];
+          audio.masterGain.gain.setTargetAtTime(1.0, now, 0.03);
+          for (let i = 0; i < 6; i++) {
+            audio.oscs[i].frequency.setTargetAtTime(fPlay * (i + 1), now, 0.02);
+            audio.harmGains[i].gain.setTargetAtTime(weights[i], now, 0.03);
+          }
+        } else {
+          audio.masterGain.gain.setTargetAtTime(0.0, now, 0.04);
+        }
+      }
+
+      function playMysteryTone(f1, harmonics) {
+        if (!ensureAudioInit()) return;
+        const now = audio.ctx.currentTime;
+        const tempMaster = audio.ctx.createGain();
+        tempMaster.gain.setValueAtTime(0.001, now);
+        tempMaster.gain.exponentialRampToValueAtTime(0.14, now + 0.06);
+        tempMaster.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+        tempMaster.connect(audio.ctx.destination);
+
+        const sumA = harmonics.reduce((a, b) => a + b, 0) || 1;
+        harmonics.forEach((amp, idx) => {
+          if (amp <= 0.01) return;
+          const osc = audio.ctx.createOscillator();
+          const g = audio.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = f1 * (idx + 1);
+          g.gain.value = amp / sumA;
+          osc.connect(g);
+          g.connect(tempMaster);
+          osc.start(now);
+          osc.stop(now + 1.5);
+        });
+      }
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const simCanvas = document.getElementById("sim-canvas");
+      const simCtx = simCanvas.getContext("2d");
+      const simWrapper = document.getElementById("sim-canvas-wrapper");
+
+      const chartCanvas = document.getElementById("chart-canvas");
+      const chartCtx = chartCanvas.getContext("2d");
+      const chartWrapper = document.getElementById("chart-canvas-wrapper");
+
+      const tabFree = document.getElementById("tab-free");
+      const tabChallenge = document.getElementById("tab-challenge");
+      const hdrScore = document.getElementById("hdr-score");
+      const btnAudioGlobal = document.getElementById("btn-audio-global");
+      const audioIcon = document.getElementById("audio-icon");
+      const audioLabel = document.getElementById("audio-label");
+
+      const stationBtns = document.querySelectorAll(".station-btn");
+      const controlsHeading = document.getElementById("controls-heading");
+      const stageTitle = document.getElementById("stage-title");
+      const stageHint = document.getElementById("stage-hint");
+      const telemetryGrid = document.getElementById("telemetry-grid");
+
+      const ctrlIntensity = document.getElementById("ctrl-intensity");
+      const ctrlTimbre = document.getElementById("ctrl-timbre");
+      const ctrlTubes = document.getElementById("ctrl-tubes");
+
+      // Barra dB
+      const dbMeterBar = document.getElementById("db-meter-bar");
+      const dbReadout = document.getElementById("db-readout");
+      const dbZonePill = document.getElementById("db-zone-pill");
+      const dbNeedle = document.getElementById("db-needle");
+
+      // Reto
+      const challengeCard = document.getElementById("challenge-card");
+      const chTitle = document.getElementById("ch-title");
+      const chHits = document.getElementById("ch-hits");
+      const chAttempts = document.getElementById("ch-attempts");
+      const chPrompt = document.getElementById("ch-prompt");
+      const chFeedback = document.getElementById("ch-feedback");
+      const chExtraActions = document.getElementById("ch-extra-actions");
+      const btnPlayMystery = document.getElementById("btn-play-mystery");
+      const btnChVerify = document.getElementById("btn-ch-verify");
+      const btnChNew = document.getElementById("btn-ch-new");
+
+      // Estación 1
+      const ipresetBtns = document.querySelectorAll("[data-ipreset]");
+      const s1LogP = document.getElementById("s1-logp");
+      const s1PVal = document.getElementById("s1-p-val");
+      const s1R = document.getElementById("s1-r");
+      const s1RVal = document.getElementById("s1-r-val");
+      const s1SecondSrc = document.getElementById("s1-second-src");
+
+      // Estación 2
+      const s2F1 = document.getElementById("s2-f1");
+      const s2F1Val = document.getElementById("s2-f1-val");
+      const noteBtns = document.querySelectorAll("[data-note]");
+      const timbreBtns = document.querySelectorAll("[data-timbre]");
+      const harmSliders = [1, 2, 3, 4, 5, 6].map((i) => document.getElementById(`h-${i}`));
+      const harmVals = [1, 2, 3, 4, 5, 6].map((i) => document.getElementById(`hv-${i}`));
+      const s2Vol = document.getElementById("s2-vol");
+      const s2VolVal = document.getElementById("s2-vol-val");
+      const s2ShowIndiv = document.getElementById("s2-show-indiv");
+      const btnS2Play = document.getElementById("btn-s2-play");
+
+      // Estación 3
+      const ttypeBtns = document.querySelectorAll("[data-ttype]");
+      const s3L = document.getElementById("s3-L");
+      const s3LVal = document.getElementById("s3-L-val");
+      const s3T = document.getElementById("s3-T");
+      const s3TVal = document.getElementById("s3-T-val");
+      const s3HarmBtnsWrap = document.getElementById("s3-harm-btns");
+      const s3ChkPress = document.getElementById("s3-chk-press");
+      const btnS3Sound = document.getElementById("btn-s3-sound");
+
+      // Panel inferior
+      const bottomTabs = document.querySelectorAll(".bottom-tab");
+      const chartTitle = document.getElementById("chart-title");
+      const s1GraphToggle = document.getElementById("s1-graph-toggle");
+      const s1GraphBtns = document.querySelectorAll("[data-s1g]");
+      const btnQuickLog = document.getElementById("btn-quick-log");
+      const btnLogAdd = document.getElementById("btn-log-add");
+      const btnLogCsv = document.getElementById("btn-log-csv");
+      const btnLogClear = document.getElementById("btn-log-clear");
+      const logTbody = document.getElementById("log-tbody");
+
+      /* =========================================================
+         CÁLCULOS FÍSICOS EXACTOS
+         ========================================================= */
+      function getIntensityPhysics() {
+        const s = state.s1;
+        const P = Math.pow(10, s.logP);
+        const n = s.secondSrc ? 2 : 1;
+        const I = (n * P) / (4 * Math.PI * s.r * s.r);
+        const beta = Math.max(0, 10 * Math.log10(Math.max(1e-12, I) / 1e-12));
+        let zone = { label: "Zona Segura (<70 dB)", bg: "var(--safe-bg)", color: "var(--safe)" };
+        if (beta >= 120) zone = { label: "Umbral del Dolor (≥120 dB)", bg: "var(--danger-bg)", color: "var(--pain)" };
+        else if (beta >= 85) zone = { label: "Riesgo de Daño Auditivo (85–120 dB)", bg: "var(--danger-bg)", color: "var(--danger)" };
+        else if (beta >= 70) zone = { label: "Precaución (70–85 dB)", bg: "var(--warn-bg)", color: "var(--warn)" };
+        return { P, n, I, beta, zone };
+      }
+
+      function getTubePhysics() {
+        const s = state.s3;
+        const v = 331.4 + 0.6 * s.T;
+        const isOpen = s.type === "open";
+        const fn = isOpen ? (s.n * v) / (2 * s.L) : (s.n * v) / (4 * s.L);
+        const lambda = isOpen ? (2 * s.L) / s.n : (4 * s.L) / s.n;
+        const note = freqToMusicalNote(fn);
+        return { v, fn, lambda, note };
+      }
+
+      function formatSci(val) {
+        if (val >= 0.01 && val < 1000) return val.toFixed(3);
+        const exp = Math.floor(Math.log10(Math.max(1e-20, val)));
+        const mant = val / Math.pow(10, exp);
+        return `${mant.toFixed(2)}×10^${exp}`;
+      }
+
+      /* =========================================================
+         CANVAS HiDPI Y RENDERIZADO DE LAS 3 ESTACIONES
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        const r1 = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(r1.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(r1.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const r2 = chartWrapper.getBoundingClientRect();
+        if (r2.width > 0 && r2.height > 0) {
+          chartCanvas.width = Math.max(1, Math.floor(r2.width * dpr));
+          chartCanvas.height = Math.max(1, Math.floor(r2.height * dpr));
+          chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      /* --- RENDER ESTACIÓN 1: CAMPO ACÚSTICO 2D --- */
+      function getS1Geom(w, h) {
+        const srcX = 72;
+        const maxR = 50;
+        const usableW = Math.max(100, w - srcX - 54);
+        const rToX = (rm) => srcX + ((rm - 1) / (maxR - 1)) * usableW;
+        const xToR = (px) => 1 + ((px - srcX) / usableW) * (maxR - 1);
+        return { srcX, centerY: h * 0.46, usableW, rToX, xToR };
+      }
+
+      function drawIntensityStation(w, h) {
+        const s = state.s1;
+        const phys = getIntensityPhysics();
+        const g = getS1Geom(w, h);
+
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        // Cuadrícula de distancias
+        simCtx.save();
+        simCtx.strokeStyle = "#f1f5f9";
+        simCtx.fillStyle = "#64748b";
+        simCtx.font = "10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        for (let rm = 5; rm <= 50; rm += 5) {
+          const x = g.rToX(rm);
+          simCtx.beginPath();
+          simCtx.moveTo(x, 22);
+          simCtx.lineTo(x, h - 38);
+          simCtx.stroke();
+          simCtx.fillText(`${rm}m`, x, h - 18);
+        }
+        simCtx.restore();
+
+        // Frentes de onda animados expandiéndose desde la(s) fuente(s)
+        const sources = s.secondSrc ? [g.centerY - 34, g.centerY + 34] : [g.centerY];
+        const maxRad = w - g.srcX + 60;
+        const numRings = 9;
+        const speed = 135;
+
+        simCtx.save();
+        sources.forEach((sy) => {
+          for (let i = 0; i < numRings; i++) {
+            const rad = ((state.time * speed + (i * maxRad) / numRings) % maxRad);
+            const alpha = Math.max(0.04, (1 - rad / maxRad) * 0.45);
+            simCtx.beginPath();
+            simCtx.arc(g.srcX, sy, rad, -Math.PI * 0.48, Math.PI * 0.48);
+            simCtx.strokeStyle = `rgba(37, 99, 235, ${alpha.toFixed(2)})`;
+            simCtx.lineWidth = 2.2;
+            simCtx.stroke();
+          }
+
+          // Altavoz estilizado
+          simCtx.fillStyle = "#1e3a8a";
+          simCtx.beginPath();
+          simCtx.roundRect(g.srcX - 24, sy - 16, 20, 32, 4);
+          simCtx.fill();
+          simCtx.beginPath();
+          simCtx.moveTo(g.srcX - 4, sy - 14);
+          simCtx.lineTo(g.srcX + 10, sy - 22);
+          simCtx.lineTo(g.srcX + 10, sy + 22);
+          simCtx.lineTo(g.srcX - 4, sy + 14);
+          simCtx.closePath();
+          simCtx.fillStyle = "#2563eb";
+          simCtx.fill();
+        });
+        simCtx.restore();
+
+        // Línea de distancia r
+        const meterX = g.rToX(s.r);
+        simCtx.save();
+        simCtx.setLineDash([5, 4]);
+        simCtx.strokeStyle = "#94a3b8";
+        simCtx.lineWidth = 1.5;
+        simCtx.beginPath();
+        simCtx.moveTo(g.srcX + 12, g.centerY);
+        simCtx.lineTo(meterX - 18, g.centerY);
+        simCtx.stroke();
+        simCtx.setLineDash([]);
+        simCtx.fillStyle = "#1e3a8a";
+        simCtx.font = "bold 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        simCtx.fillText(`r = ${s.r.toFixed(1)} m`, (g.srcX + meterX) / 2, g.centerY - 10);
+
+        // Sonómetro arrastrable
+        const meterColor = phys.beta >= 85 ? "#dc2626" : phys.beta >= 70 ? "#d97706" : "#16a34a";
+        simCtx.fillStyle = "#ffffff";
+        simCtx.strokeStyle = meterColor;
+        simCtx.lineWidth = 2.8;
+        simCtx.beginPath();
+        simCtx.roundRect(meterX - 24, g.centerY - 34, 48, 68, 9);
+        simCtx.fill();
+        simCtx.stroke();
+
+        // Micrófono del sonómetro
+        simCtx.fillStyle = "#334155";
+        simCtx.beginPath();
+        simCtx.arc(meterX - 26, g.centerY, 6, 0, Math.PI * 2);
+        simCtx.fill();
+
+        // Pantalla del sonómetro
+        simCtx.fillStyle = "#0f172a";
+        simCtx.fillRect(meterX - 18, g.centerY - 24, 36, 22);
+        simCtx.fillStyle = "#4ade80";
+        simCtx.font = "bold 10.5px monospace";
+        simCtx.textAlign = "center";
+        simCtx.textBaseline = "middle";
+        simCtx.fillText(`${phys.beta.toFixed(0)}dB`, meterX, g.centerY - 13);
+
+        simCtx.fillStyle = "#475569";
+        simCtx.font = "bold 9px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.fillText("SONÓM.", meterX, g.centerY + 14);
+        simCtx.restore();
+
+        // Actualizar barra de salud auditiva
+        dbReadout.textContent = `${phys.beta.toFixed(1)} dB`;
+        dbZonePill.textContent = phys.zone.label;
+        dbZonePill.style.background = phys.zone.bg;
+        dbZonePill.style.color = phys.zone.color;
+        dbNeedle.style.left = `${Math.max(0, Math.min(100, (phys.beta / 150) * 100))}%`;
+      }
+
+      /* --- RENDER ESTACIÓN 2: OSCILOSCOPIO + ESPECTRO --- */
+      function drawTimbreStation(w, h) {
+        const s = state.s2;
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        const splitY = Math.floor(h * 0.54);
+        const oscH = splitY - 18;
+        const oscMid = 14 + oscH / 2;
+
+        // 1. Mitad superior: Osciloscopio en vivo
+        simCtx.save();
+        simCtx.fillStyle = "#f8fafc";
+        simCtx.fillRect(14, 12, w - 28, oscH);
+        simCtx.strokeStyle = "#e2e8f0";
+        simCtx.strokeRect(14, 12, w - 28, oscH);
+
+        // Eje horizontal
+        simCtx.setLineDash([4, 4]);
+        simCtx.beginPath();
+        simCtx.moveTo(14, oscMid);
+        simCtx.lineTo(w - 14, oscMid);
+        simCtx.stroke();
+        simCtx.setLineDash([]);
+
+        const spanW = w - 44;
+        const x0 = 22;
+        const timeWindow = 0.008; // 8 ms visibles (3.5 ciclos a 440 Hz)
+        const maxAmp = Math.max(1.0, s.harmonics.reduce((a, b) => a + b, 0));
+        const yScale = (oscH * 0.42) / maxAmp;
+        const phaseShift = state.time * 2.2;
+
+        // Armónicos individuales atenuados
+        if (s.showIndiv) {
+          const colors = ["#93c5fd", "#a5b4fc", "#c4b5fd", "#fbcfe8", "#fed7aa", "#bbf7d0"];
+          for (let hIdx = 0; hIdx < 6; hIdx++) {
+            const amp = s.harmonics[hIdx];
+            if (amp <= 0.01) continue;
+            simCtx.strokeStyle = colors[hIdx];
+            simCtx.lineWidth = 1.4;
+            simCtx.beginPath();
+            for (let i = 0; i <= 180; i++) {
+              const t = (timeWindow * i) / 180;
+              const y = amp * Math.sin(2 * Math.PI * s.f1 * (hIdx + 1) * t - phaseShift * (hIdx + 1));
+              const px = x0 + (spanW * i) / 180;
+              const py = oscMid - y * yScale;
+              if (i === 0) simCtx.moveTo(px, py);
+              else simCtx.lineTo(px, py);
+            }
+            simCtx.stroke();
+          }
+        }
+
+        // Onda misteriosa superpuesta en Modo Reto 3
+        if (state.mode === "challenge" && state.challenge && state.challenge.type === 3) {
+          const mF1 = state.challenge.mysteryF1;
+          const mH = state.challenge.mysteryH;
+          const mMax = Math.max(1.0, mH.reduce((a, b) => a + b, 0));
+          const mScale = (oscH * 0.42) / mMax;
+          simCtx.strokeStyle = "#dc2626";
+          simCtx.lineWidth = 2.4;
+          simCtx.setLineDash([6, 4]);
+          simCtx.beginPath();
+          for (let i = 0; i <= 200; i++) {
+            const t = (timeWindow * i) / 200;
+            let y = 0;
+            for (let k = 0; k < 6; k++) y += mH[k] * Math.sin(2 * Math.PI * mF1 * (k + 1) * t - phaseShift * (k + 1));
+            const px = x0 + (spanW * i) / 200;
+            const py = oscMid - y * mScale;
+            if (i === 0) simCtx.moveTo(px, py);
+            else simCtx.lineTo(px, py);
+          }
+          simCtx.stroke();
+          simCtx.setLineDash([]);
+        }
+
+        // Onda Resultante (Fourier)
+        simCtx.strokeStyle = "#1e3a8a";
+        simCtx.lineWidth = 3;
+        simCtx.beginPath();
+        for (let i = 0; i <= 220; i++) {
+          const t = (timeWindow * i) / 220;
+          let y = 0;
+          for (let k = 0; k < 6; k++) y += s.harmonics[k] * Math.sin(2 * Math.PI * s.f1 * (k + 1) * t - phaseShift * (k + 1));
+          const px = x0 + (spanW * i) / 220;
+          const py = oscMid - y * yScale;
+          if (i === 0) simCtx.moveTo(px, py);
+          else simCtx.lineTo(px, py);
+        }
+        simCtx.stroke();
+
+        simCtx.fillStyle = "#1e3a8a";
+        simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.fillText("Osciloscopio · Onda Resultante y(t)", 22, 26);
+        simCtx.restore();
+
+        // 2. Mitad inferior: Analizador de Espectro (barras H1..H6)
+        const specTop = splitY + 8;
+        const specH = h - specTop - 16;
+        const barAreaTop = specTop + 26;
+        const barAreaBot = specTop + specH - 32;
+        const barMaxH = Math.max(20, barAreaBot - barAreaTop);
+
+        simCtx.save();
+        simCtx.fillStyle = "#f8fafc";
+        simCtx.fillRect(14, specTop, w - 28, specH);
+        simCtx.strokeStyle = "#e2e8f0";
+        simCtx.strokeRect(14, specTop, w - 28, specH);
+
+        simCtx.fillStyle = "#1e3a8a";
+        simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.fillText("Analizador de Espectro (Armónicos H1 – H6)", 22, specTop + 16);
+
+        const colW = (w - 60) / 6;
+        for (let i = 0; i < 6; i++) {
+          const cx = 30 + colW * i + colW / 2;
+          const bw = Math.min(48, colW * 0.52);
+          const amp = s.harmonics[i];
+          const bh = amp * barMaxH;
+
+          simCtx.fillStyle = i === 0 ? "#1e40af" : "#3b82f6";
+          simCtx.beginPath();
+          simCtx.roundRect(cx - bw / 2, barAreaBot - bh, bw, bh, [4, 4, 0, 0]);
+          simCtx.fill();
+
+          simCtx.fillStyle = "#0f172a";
+          simCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.textAlign = "center";
+          simCtx.fillText(`H${i + 1}`, cx, barAreaBot + 13);
+          simCtx.fillStyle = "#64748b";
+          simCtx.font = "600 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
+          simCtx.fillText(`${Math.round(s.f1 * (i + 1))} Hz`, cx, barAreaBot + 25);
+        }
+        simCtx.restore();
+      }
+
+      /* --- RENDER ESTACIÓN 3: TUBOS SONOROS Y RESONANCIA --- */
+      function drawTubesStation(w, h) {
+        const s = state.s3;
+        const phys = getTubePhysics();
+        simCtx.fillStyle = "#ffffff";
+        simCtx.fillRect(0, 0, w, h);
+
+        const padX = 54;
+        const maxTubeW = w - padX * 2;
+        const tubeW = Math.max(160, (s.L / 2.0) * maxTubeW);
+        const tubeX = (w - tubeW) / 2;
+        const tubeH = 148;
+        const midY = h * 0.50;
+        const tubeTop = midY - tubeH / 2;
+
+        // Fondo interior del tubo
+        simCtx.fillStyle = "#eff6ff";
+        simCtx.fillRect(tubeX, tubeTop, tubeW, tubeH);
+
+        // Función espacial de desplazamiento (cos para abierto-abierto, sin para cerrado en izq)
+        const dispAt = (u) => {
+          if (s.type === "open") return Math.cos(s.n * Math.PI * u);
+          return Math.sin((s.n * Math.PI * u) / 2); // cerrado en u=0 (Nodo), abierto en u=1 (Antinodo)
+        };
+        const pressAt = (u) => {
+          if (s.type === "open") return Math.sin(s.n * Math.PI * u);
+          return Math.cos((s.n * Math.PI * u) / 2);
+        };
+
+        const oscPhase = Math.cos(state.time * 7.0);
+
+        // Partículas de aire oscilando longitudinalmente
+        simCtx.save();
+        const cols = 38;
+        const rows = 5;
+        for (let c = 1; c < cols; c++) {
+          const u = c / cols;
+          const dx = dispAt(u) * oscPhase * 12;
+          const px = tubeX + u * tubeW + dx;
+          for (let r = 0; r < rows; r++) {
+            const py = tubeTop + 18 + (r * (tubeH - 36)) / (rows - 1);
+            simCtx.beginPath();
+            simCtx.arc(px, py, 2.7, 0, Math.PI * 2);
+            simCtx.fillStyle = "rgba(30, 58, 138, 0.55)";
+            simCtx.fill();
+          }
+        }
+
+        // Envolvente de onda estacionaria de desplazamiento
+        const envAmp = tubeH * 0.42;
+        simCtx.strokeStyle = "#2563eb";
+        simCtx.lineWidth = 2.6;
+        [1, -1].forEach((sign) => {
+          simCtx.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const u = i / 140;
+            const px = tubeX + u * tubeW;
+            const py = midY - sign * dispAt(u) * oscPhase * envAmp;
+            if (i === 0) simCtx.moveTo(px, py);
+            else simCtx.lineTo(px, py);
+          }
+          simCtx.stroke();
+        });
+
+        // Onda de presión opcional (desfasada 90° en espacio)
+        if (s.showPressure) {
+          simCtx.strokeStyle = "#d97706";
+          simCtx.lineWidth = 2;
+          simCtx.setLineDash([5, 4]);
+          simCtx.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const u = i / 140;
+            const px = tubeX + u * tubeW;
+            const py = midY - pressAt(u) * oscPhase * envAmp;
+            if (i === 0) simCtx.moveTo(px, py);
+            else simCtx.lineTo(px, py);
+          }
+          simCtx.stroke();
+          simCtx.setLineDash([]);
+        }
+
+        // Paredes del tubo
+        simCtx.strokeStyle = "#1e293b";
+        simCtx.lineWidth = 4;
+        simCtx.beginPath();
+        simCtx.moveTo(tubeX, tubeTop);
+        simCtx.lineTo(tubeX + tubeW, tubeTop);
+        simCtx.moveTo(tubeX, tubeTop + tubeH);
+        simCtx.lineTo(tubeX + tubeW, tubeTop + tubeH);
+        if (s.type === "closed") {
+          simCtx.moveTo(tubeX, tubeTop);
+          simCtx.lineTo(tubeX, tubeTop + tubeH);
+        }
+        simCtx.stroke();
+
+        // Marcas de Nodos (N) y Antinodos (A) de desplazamiento
+        simCtx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.textAlign = "center";
+        if (s.type === "open") {
+          for (let k = 0; k < s.n; k++) {
+            const uN = (k + 0.5) / s.n;
+            const nx = tubeX + uN * tubeW;
+            simCtx.fillStyle = "#dc2626";
+            simCtx.beginPath(); simCtx.arc(nx, midY, 5, 0, Math.PI * 2); simCtx.fill();
+            simCtx.fillText("N", nx, tubeTop - 10);
+          }
+          for (let k = 0; k <= s.n; k++) {
+            const uA = k / s.n;
+            simCtx.fillStyle = "#16a34a";
+            simCtx.fillText("A", tubeX + uA * tubeW, tubeTop + tubeH + 18);
+          }
+        } else {
+          // Cerrado en u=0 (Nodo)
+          for (let k = 0; k < (s.n + 1) / 2; k++) {
+            const uN = (2 * k) / s.n;
+            const nx = tubeX + uN * tubeW;
+            simCtx.fillStyle = "#dc2626";
+            simCtx.beginPath(); simCtx.arc(nx, midY, 5, 0, Math.PI * 2); simCtx.fill();
+            simCtx.fillText("N", nx, tubeTop - 10);
+
+            const uA = (2 * k + 1) / s.n;
+            if (uA <= 1.01) {
+              simCtx.fillStyle = "#16a34a";
+              simCtx.fillText("A", tubeX + uA * tubeW, tubeTop + tubeH + 18);
+            }
+          }
+        }
+
+        // Etiqueta de longitud y nota musical
+        simCtx.fillStyle = "#0f172a";
+        simCtx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        simCtx.fillText(`L = ${s.L.toFixed(2)} m  ·  f_${s.n} = ${phys.fn.toFixed(1)} Hz (${phys.note})`, w / 2, 26);
+        simCtx.restore();
+      }
+
+      /* =========================================================
+         GRÁFICA DE ANÁLISIS INFERIOR
+         ========================================================= */
+      function drawAnalysisChart() {
+        const w = chartWrapper.clientWidth;
+        const h = chartWrapper.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        const pad = { left: 54, right: 20, top: 18, bottom: 28 };
+        const plotW = Math.max(20, w - pad.left - pad.right);
+        const plotH = Math.max(20, h - pad.top - pad.bottom);
+
+        chartCtx.clearRect(0, 0, w, h);
+        chartCtx.fillStyle = "#ffffff";
+        chartCtx.fillRect(0, 0, w, h);
+
+        // Ejes
+        chartCtx.strokeStyle = "#64748b";
+        chartCtx.beginPath();
+        chartCtx.moveTo(pad.left, pad.top);
+        chartCtx.lineTo(pad.left, h - pad.bottom);
+        chartCtx.lineTo(w - pad.right, h - pad.bottom);
+        chartCtx.stroke();
+
+        if (state.station === "intensity") {
+          const s = state.s1;
+          const P = Math.pow(10, s.logP);
+          const n = s.secondSrc ? 2 : 1;
+          const mapX = (rm) => pad.left + ((rm - 1) / 49) * plotW;
+
+          if (s.graphMode === "beta") {
+            const mapY = (db) => pad.top + plotH - (Math.max(0, Math.min(150, db)) / 150) * plotH;
+            chartCtx.strokeStyle = "#2563eb";
+            chartCtx.lineWidth = 2.4;
+            chartCtx.beginPath();
+            for (let rm = 1; rm <= 50; rm += 0.5) {
+              const I = (n * P) / (4 * Math.PI * rm * rm);
+              const db = Math.max(0, 10 * Math.log10(Math.max(1e-12, I) / 1e-12));
+              if (rm === 1) chartCtx.moveTo(mapX(rm), mapY(db));
+              else chartCtx.lineTo(mapX(rm), mapY(db));
+            }
+            chartCtx.stroke();
+
+            const cur = getIntensityPhysics();
+            chartCtx.beginPath();
+            chartCtx.arc(mapX(s.r), mapY(cur.beta), 6, 0, Math.PI * 2);
+            chartCtx.fillStyle = "#dc2626";
+            chartCtx.fill();
+            chartTitle.textContent = "Nivel de Intensidad β(r) vs. Distancia r (1 m a 50 m)";
+          } else {
+            const Imax = (n * P) / (4 * Math.PI * 1);
+            const mapY = (ival) => pad.top + plotH - (ival / Math.max(1e-15, Imax)) * plotH;
+            chartCtx.strokeStyle = "#16a34a";
+            chartCtx.lineWidth = 2.4;
+            chartCtx.beginPath();
+            for (let rm = 1; rm <= 50; rm += 0.5) {
+              const I = (n * P) / (4 * Math.PI * rm * rm);
+              if (rm === 1) chartCtx.moveTo(mapX(rm), mapY(I));
+              else chartCtx.lineTo(mapX(rm), mapY(I));
+            }
+            chartCtx.stroke();
+
+            const cur = getIntensityPhysics();
+            chartCtx.beginPath();
+            chartCtx.arc(mapX(s.r), mapY(cur.I), 6, 0, Math.PI * 2);
+            chartCtx.fillStyle = "#dc2626";
+            chartCtx.fill();
+            chartTitle.textContent = "Intensidad I(r) vs. Distancia r (Ley del Inverso del Cuadrado)";
+          }
+        } else if (state.station === "timbre") {
+          // Comparación de energía relativa por armónico (A_n^2)
+          chartTitle.textContent = "Distribución de Energía Relativa por Armónico (Aₙ²)";
+          const colW = plotW / 6;
+          for (let i = 0; i < 6; i++) {
+            const e = state.s2.harmonics[i] * state.s2.harmonics[i];
+            const bh = e * (plotH - 14);
+            const cx = pad.left + colW * i + colW / 2;
+            const bw = Math.min(44, colW * 0.5);
+            chartCtx.fillStyle = "#2563eb";
+            chartCtx.fillRect(cx - bw / 2, h - pad.bottom - bh, bw, bh);
+            chartCtx.fillStyle = "#475569";
+            chartCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+            chartCtx.textAlign = "center";
+            chartCtx.fillText(`H${i + 1}`, cx, h - 10);
+          }
+        } else {
+          // Serie de frecuencias de resonancia del tubo actual
+          const tp = getTubePhysics();
+          const modes = state.s3.type === "open" ? [1, 2, 3, 4, 5] : [1, 3, 5, 7];
+          const maxF = (modes[modes.length - 1] * tp.v) / (state.s3.type === "open" ? 2 * state.s3.L : 4 * state.s3.L);
+          const colW = plotW / modes.length;
+          modes.forEach((m, idx) => {
+            const fm = (m * tp.v) / (state.s3.type === "open" ? 2 * state.s3.L : 4 * state.s3.L);
+            const bh = (fm / Math.max(1, maxF)) * (plotH - 22);
+            const cx = pad.left + colW * idx + colW / 2;
+            const bw = Math.min(48, colW * 0.45);
+            chartCtx.fillStyle = m === state.s3.n ? "#dc2626" : "#3b82f6";
+            chartCtx.fillRect(cx - bw / 2, h - pad.bottom - bh, bw, bh);
+            chartCtx.fillStyle = "#0f172a";
+            chartCtx.font = "bold 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+            chartCtx.textAlign = "center";
+            chartCtx.fillText(`${fm.toFixed(0)} Hz`, cx, h - pad.bottom - bh - 6);
+            chartCtx.fillText(`n=${m}`, cx, h - 10);
+          });
+          chartTitle.textContent = "Serie de Frecuencias de Resonancia del Tubo (Hz)";
+        }
+      }
+
+      /* =========================================================
+         TELEMETRÍA EN VIVO
+         ========================================================= */
+      function renderTelemetry() {
+        if (state.station === "intensity") {
+          const p = getIntensityPhysics();
+          telemetryGrid.innerHTML = `
+            <div class="telemetry-card"><span class="telemetry-label">Potencia Total</span><span class="telemetry-value">${formatSci(p.n * p.P)}<span class="telemetry-unit">W</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Distancia (r)</span><span class="telemetry-value">${state.s1.r.toFixed(1)}<span class="telemetry-unit">m</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Intensidad (I)</span><span class="telemetry-value" style="color:var(--primary);">${formatSci(p.I)}<span class="telemetry-unit">W/m²</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Nivel (β)</span><span class="telemetry-value" style="color:${p.zone.color};">${p.beta.toFixed(1)}<span class="telemetry-unit">dB</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Fuentes (n)</span><span class="telemetry-value">${p.n}</span></div>
+          `;
+        } else if (state.station === "timbre") {
+          const note = freqToMusicalNote(state.s2.f1);
+          const activeH = state.s2.harmonics.filter((x) => x > 0.01).length;
+          telemetryGrid.innerHTML = `
+            <div class="telemetry-card"><span class="telemetry-label">Fundamental f₁</span><span class="telemetry-value" style="color:var(--primary);">${state.s2.f1.toFixed(1)}<span class="telemetry-unit">Hz</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Nota Musical</span><span class="telemetry-value">${note}</span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Período (T₁)</span><span class="telemetry-value">${(1000 / state.s2.f1).toFixed(2)}<span class="telemetry-unit">ms</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Armónicos Activos</span><span class="telemetry-value">${activeH} / 6</span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Armónico H6</span><span class="telemetry-value">${(state.s2.f1 * 6).toFixed(0)}<span class="telemetry-unit">Hz</span></span></div>
+          `;
+        } else {
+          const p = getTubePhysics();
+          telemetryGrid.innerHTML = `
+            <div class="telemetry-card"><span class="telemetry-label">Vel. Sonido (v)</span><span class="telemetry-value">${p.v.toFixed(1)}<span class="telemetry-unit">m/s</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Longitud (L)</span><span class="telemetry-value">${state.s3.L.toFixed(2)}<span class="telemetry-unit">m</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Modo Armónico</span><span class="telemetry-value">n = ${state.s3.n}</span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Long. Onda λₙ</span><span class="telemetry-value">${p.lambda.toFixed(2)}<span class="telemetry-unit">m</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Resonancia fₙ</span><span class="telemetry-value" style="color:var(--primary);">${p.fn.toFixed(1)}<span class="telemetry-unit">Hz</span></span></div>
+            <div class="telemetry-card"><span class="telemetry-label">Nota Musical</span><span class="telemetry-value">${p.note}</span></div>
+          `;
+        }
+      }
+
+      /* =========================================================
+         BUCLE PRINCIPAL DE ANIMACIÓN
+         ========================================================= */
+      let lastTs = null;
+      function loop(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        state.time += dt;
+
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        if (state.station === "intensity") drawIntensityStation(w, h);
+        else if (state.station === "timbre") drawTimbreStation(w, h);
+        else drawTubesStation(w, h);
+
+        renderTelemetry();
+        drawAnalysisChart();
+        updateAudioEngine();
+
+        requestAnimationFrame(loop);
+      }
+
+      /* =========================================================
+         ARRASTRE DEL SONÓMETRO EN ESTACIÓN 1
+         ========================================================= */
+      function getPtr(evt) {
+        const rect = simCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      simCanvas.addEventListener("mousedown", (e) => {
+        if (state.station !== "intensity") return;
+        const pt = getPtr(e);
+        const g = getS1Geom(simWrapper.clientWidth, simWrapper.clientHeight);
+        if (Math.abs(pt.x - g.rToX(state.s1.r)) < 34) state.s1.draggingMeter = true;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!state.s1.draggingMeter) return;
+        const pt = getPtr(e);
+        const g = getS1Geom(simWrapper.clientWidth, simWrapper.clientHeight);
+        state.s1.r = Math.max(1, Math.min(50, +g.xToR(pt.x).toFixed(1)));
+        syncS1UI();
+      });
+      window.addEventListener("mouseup", () => { state.s1.draggingMeter = false; });
+
+      simCanvas.addEventListener("touchstart", (e) => {
+        if (state.station !== "intensity") return;
+        const pt = getPtr(e);
+        const g = getS1Geom(simWrapper.clientWidth, simWrapper.clientHeight);
+        if (Math.abs(pt.x - g.rToX(state.s1.r)) < 42) state.s1.draggingMeter = true;
+      }, { passive: false });
+      window.addEventListener("touchmove", (e) => {
+        if (!state.s1.draggingMeter) return;
+        e.preventDefault();
+        const pt = getPtr(e);
+        const g = getS1Geom(simWrapper.clientWidth, simWrapper.clientHeight);
+        state.s1.r = Math.max(1, Math.min(50, +g.xToR(pt.x).toFixed(1)));
+        syncS1UI();
+      }, { passive: false });
+      window.addEventListener("touchend", () => { state.s1.draggingMeter = false; });
+
+      /* =========================================================
+         MODO RETO (3 DESAFÍOS)
+         ========================================================= */
+      function updateScoreUI() {
+        chHits.textContent = state.hits;
+        chAttempts.textContent = state.attempts;
+        hdrScore.textContent = `${state.hits}/${state.attempts}`;
+      }
+
+      function generateChallenge() {
+        const type = Math.floor(Math.random() * 3) + 1;
+        chFeedback.className = "ch-feedback";
+        chExtraActions.style.display = "none";
+
+        if (type === 1) {
+          // 1. Ingeniero Acústico
+          setStation("intensity");
+          state.s1.logP = [-2, 0, 1][Math.floor(Math.random() * 3)];
+          state.s1.secondSrc = false;
+          state.s1.r = 25;
+          syncS1UI();
+
+          const targetR = [4, 8, 12, 18, 30][Math.floor(Math.random() * 5)];
+          const P = Math.pow(10, state.s1.logP);
+          const targetDb = 10 * Math.log10((P / (4 * Math.PI * targetR * targetR)) / 1e-12);
+          state.challenge = { type: 1, targetDb, targetR, resolved: false };
+
+          chTitle.textContent = "Ingeniero Acústico";
+          chPrompt.textContent = `Con P = ${formatSci(P)} W (1 fuente), mueve el sonómetro a la distancia exacta r para medir β = ${targetDb.toFixed(1)} dB (tolerancia ±1.5 dB).`;
+          chFeedback.textContent = "Arrastra el sonómetro o usa el slider r y pulsa Verificar.";
+        } else if (type === 2) {
+          // 2. Afinador de Tubos
+          setStation("tubes");
+          state.s3.type = Math.random() < 0.5 ? "open" : "closed";
+          state.s3.T = [10, 20, 30][Math.floor(Math.random() * 3)];
+          state.s3.n = state.s3.type === "open" ? [1, 2, 3][Math.floor(Math.random() * 3)] : [1, 3][Math.floor(Math.random() * 2)];
+          const targetL = +(0.35 + Math.random() * 1.35).toFixed(2);
+          const v = 331.4 + 0.6 * state.s3.T;
+          const targetFn = state.s3.type === "open" ? (state.s3.n * v) / (2 * targetL) : (state.s3.n * v) / (4 * targetL);
+          state.s3.L = 1.00;
+          syncS3UI();
+
+          state.challenge = { type: 2, targetFn, targetL, resolved: false };
+          chTitle.textContent = "Afinador de Tubos";
+          chPrompt.textContent = `Tubo ${state.s3.type === "open" ? "Abierto–Abierto" : "Cerrado–Abierto"} a T = ${state.s3.T} °C en modo n = ${state.s3.n}. Ajusta la longitud L para resonar en f = ${targetFn.toFixed(1)} Hz (±2%).`;
+          chFeedback.textContent = "Despeja L de la ecuación de resonancia, ajusta el slider L y verifica.";
+        } else {
+          // 3. Detector de Armónicos
+          setStation("timbre");
+          const mF1 = [220, 330, 440, 523][Math.floor(Math.random() * 4)];
+          const presets = [
+            [1.0, 0.5, 0.0, 0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.7, 0.0, 0.0, 0.0],
+            [0.8, 0.4, 0.4, 0.0, 0.0, 0.0]
+          ];
+          const mH = presets[Math.floor(Math.random() * presets.length)];
+          state.s2.f1 = mF1;
+          state.s2.harmonics = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+          syncS2UI();
+
+          state.challenge = { type: 3, mysteryF1: mF1, mysteryH: mH, resolved: false };
+          chTitle.textContent = "Detector de Armónicos";
+          chPrompt.textContent = `Se muestra una onda misteriosa (roja punteada) a f₁ = ${mF1} Hz. Ajusta los sliders H1–H3 para igualar su forma en el osciloscopio.`;
+          chExtraActions.style.display = "block";
+          chFeedback.textContent = "Puedes escuchar la onda misteriosa y ajustar H1, H2 y H3 hasta superponer ambas curvas.";
+        }
+      }
+
+      function verifyChallenge() {
+        if (!state.challenge || state.challenge.resolved) return;
+        state.attempts++;
+
+        if (state.challenge.type === 1) {
+          const curDb = getIntensityPhysics().beta;
+          if (Math.abs(curDb - state.challenge.targetDb) <= 1.5) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Excelente! Mediste ${curDb.toFixed(1)} dB en r = ${state.s1.r.toFixed(1)} m.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Actualmente mides ${curDb.toFixed(1)} dB (objetivo: ${state.challenge.targetDb.toFixed(1)} dB). ${curDb < state.challenge.targetDb ? "Acerca el sonómetro." : "Aleja el sonómetro."}`;
+          }
+        } else if (state.challenge.type === 2) {
+          const curFn = getTubePhysics().fn;
+          const err = Math.abs(curFn - state.challenge.targetFn) / state.challenge.targetFn;
+          if (err <= 0.02) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `¡Afinación exacta! Con L = ${state.s3.L.toFixed(2)} m resuena a ${curFn.toFixed(1)} Hz.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Resuena a ${curFn.toFixed(1)} Hz (objetivo: ${state.challenge.targetFn.toFixed(1)} Hz). ${curFn < state.challenge.targetFn ? "Acorta L." : "Alarga L."}`;
+          }
+        } else {
+          let diff = 0;
+          for (let i = 0; i < 6; i++) diff += Math.abs(state.s2.harmonics[i] - state.challenge.mysteryH[i]);
+          if (diff <= 0.35 && Math.abs(state.s2.f1 - state.challenge.mysteryF1) <= 10) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = "¡Oído y ojo de físico! Igualaste la composición armónica de la onda misteriosa.";
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = "Las ondas aún difieren. Ajusta H1, H2 y H3 observando cómo se acercan las curvas.";
+          }
+        }
+        updateScoreUI();
+      }
+
+      /* =========================================================
+         REGISTRO DE ENSAYOS Y EXPORTACIÓN CSV (UTF-8 BOM)
+         ========================================================= */
+      function addLogRow() {
+        let row = null;
+        if (state.station === "intensity") {
+          const p = getIntensityPhysics();
+          row = {
+            st: "Intensidad",
+            cfg: `P=${formatSci(p.P)} W, n=${p.n}, r=${state.s1.r.toFixed(1)} m`,
+            med: `I=${formatSci(p.I)} W/m² | β=${p.beta.toFixed(1)} dB`,
+            obs: p.zone.label
+          };
+        } else if (state.station === "timbre") {
+          row = {
+            st: "Timbre",
+            cfg: `f₁=${state.s2.f1} Hz (${freqToMusicalNote(state.s2.f1)})`,
+            med: `H=[${state.s2.harmonics.map((v) => v.toFixed(2)).join(", ")}]`,
+            obs: `Síntesis de Fourier`
+          };
+        } else {
+          const p = getTubePhysics();
+          row = {
+            st: "Resonancia",
+            cfg: `${state.s3.type === "open" ? "Abierto" : "Cerrado"}, L=${state.s3.L.toFixed(2)}m, T=${state.s3.T}°C`,
+            med: `n=${state.s3.n} | fₙ=${p.fn.toFixed(1)} Hz (${p.note})`,
+            obs: `λₙ=${p.lambda.toFixed(2)} m, v=${p.v.toFixed(1)} m/s`
+          };
+        }
+        state.logs.push(row);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML = '<tr class="empty-row"><td colspan="5">Aún no hay ensayos registrados. Pulsa "Registrar Ensayo" para guardar datos.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.st}</strong></td><td>${r.cfg}</td><td>${r.med}</td><td>${r.obs}</td></tr>`)
+          .join("");
+      }
+
+      function exportCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Estacion,Configuracion,Medicion Principal,Observacion\n";
+        const body = state.logs.map((r, i) => `${i + 1},"${r.st}","${r.cfg}","${r.med}","${r.obs}"`).join("\n");
+        const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "registro_acustica.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE UI Y CAMBIO DE ESTACIONES
+         ========================================================= */
+      function setStation(st) {
+        state.station = st;
+        state.s2.playing = false;
+        state.s3.playing = false;
+        btnS2Play.textContent = "🔊 Escuchar Sonido";
+        btnS3Sound.textContent = "🔊 Hacer Sonar Resonancia";
+
+        stationBtns.forEach((b) => {
+          const active = b.dataset.station === st;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+
+        ctrlIntensity.classList.toggle("visible", st === "intensity");
+        ctrlTimbre.classList.toggle("visible", st === "timbre");
+        ctrlTubes.classList.toggle("visible", st === "tubes");
+        dbMeterBar.classList.toggle("visible", st === "intensity");
+        s1GraphToggle.style.display = st === "intensity" ? "flex" : "none";
+
+        if (st === "intensity") {
+          controlsHeading.textContent = "Controles · Intensidad y Decibeles";
+          stageTitle.textContent = "Estación 1 · Campo Acústico e Intensidad (1/r²)";
+          stageHint.textContent = "Arrastra el sonómetro horizontalmente (1 m a 50 m)";
+        } else if (st === "timbre") {
+          controlsHeading.textContent = "Controles · Tono, Timbre y Fourier";
+          stageTitle.textContent = "Estación 2 · Osciloscopio y Analizador de Espectro";
+          stageHint.textContent = "Cambia los armónicos H1–H6 y escucha cómo cambia el timbre";
+        } else {
+          controlsHeading.textContent = "Controles · Tubos Sonoros y Resonancia";
+          stageTitle.textContent = "Estación 3 · Tubo Sonoro y Modos Estacionarios";
+          stageHint.textContent = "Observa Nodos (N) y Antinodos (A) de desplazamiento";
+        }
+      }
+
+      function syncS1UI() {
+        s1LogP.value = state.s1.logP;
+        s1PVal.textContent = `${formatSci(Math.pow(10, state.s1.logP))} W`;
+        s1R.value = state.s1.r;
+        s1RVal.textContent = `${state.s1.r.toFixed(1)} m`;
+        s1SecondSrc.checked = state.s1.secondSrc;
+      }
+
+      function syncS2UI() {
+        s2F1.value = state.s2.f1;
+        s2F1Val.textContent = `${state.s2.f1} Hz (${freqToMusicalNote(state.s2.f1)})`;
+        for (let i = 0; i < 6; i++) {
+          harmSliders[i].value = state.s2.harmonics[i];
+          harmVals[i].textContent = state.s2.harmonics[i].toFixed(2);
+        }
+        s2Vol.value = Math.round(state.s2.volume * 100);
+        s2VolVal.textContent = `${Math.round(state.s2.volume * 100)}%`;
+      }
+
+      function syncS3UI() {
+        ttypeBtns.forEach((b) => b.classList.toggle("active", b.dataset.ttype === state.s3.type));
+        s3L.value = state.s3.L;
+        s3LVal.textContent = `${state.s3.L.toFixed(2)} m`;
+        s3T.value = state.s3.T;
+        const v = 331.4 + 0.6 * state.s3.T;
+        s3TVal.textContent = `${state.s3.T} °C (${v.toFixed(1)} m/s)`;
+
+        const modes = state.s3.type === "open" ? [1, 2, 3, 4, 5] : [1, 3, 5, 7];
+        if (!modes.includes(state.s3.n)) state.s3.n = modes[0];
+        s3HarmBtnsWrap.innerHTML = modes
+          .map((m) => `<button class="seg-btn ${m === state.s3.n ? "active" : ""}" data-tmode="${m}">n=${m}</button>`)
+          .join("");
+        s3HarmBtnsWrap.querySelectorAll("[data-tmode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.s3.n = parseInt(btn.dataset.tmode, 10);
+            syncS3UI();
+          });
+        });
+      }
+
+      function setGlobalAudio(on) {
+        if (on) ensureAudioInit();
+        state.audioGlobalOn = on;
+        btnAudioGlobal.classList.toggle("active", on);
+        btnAudioGlobal.setAttribute("aria-pressed", String(on));
+        audioIcon.textContent = on ? "🔊" : "🔇";
+        audioLabel.textContent = on ? "Audio Activo" : "Audio Silenciado";
+      }
+
+      /* =========================================================
+         EVENTOS DE INTERFAZ
+         ========================================================= */
+      btnAudioGlobal.addEventListener("click", () => setGlobalAudio(!state.audioGlobalOn));
+
+      tabFree.addEventListener("click", () => {
+        state.mode = "free";
+        tabFree.classList.add("active");
+        tabChallenge.classList.remove("active");
+        challengeCard.classList.remove("visible");
+      });
+
+      tabChallenge.addEventListener("click", () => {
+        state.mode = "challenge";
+        tabChallenge.classList.add("active");
+        tabFree.classList.remove("active");
+        challengeCard.classList.add("visible");
+        generateChallenge();
+      });
+
+      btnChVerify.addEventListener("click", verifyChallenge);
+      btnChNew.addEventListener("click", generateChallenge);
+      btnPlayMystery.addEventListener("click", () => {
+        if (state.challenge && state.challenge.type === 3) {
+          playMysteryTone(state.challenge.mysteryF1, state.challenge.mysteryH);
+        }
+      });
+
+      stationBtns.forEach((b) => b.addEventListener("click", () => setStation(b.dataset.station)));
+
+      // Estación 1
+      ipresetBtns.forEach((b) => b.addEventListener("click", () => {
+        state.s1.logP = INTENSITY_PRESETS[b.dataset.ipreset];
+        ipresetBtns.forEach((x) => x.classList.toggle("active", x === b));
+        syncS1UI();
+      }));
+      s1LogP.addEventListener("input", () => { state.s1.logP = parseFloat(s1LogP.value); syncS1UI(); });
+      s1R.addEventListener("input", () => { state.s1.r = parseFloat(s1R.value); syncS1UI(); });
+      s1SecondSrc.addEventListener("change", () => { state.s1.secondSrc = s1SecondSrc.checked; });
+
+      // Estación 2
+      s2F1.addEventListener("input", () => { state.s2.f1 = parseInt(s2F1.value, 10); syncS2UI(); });
+      noteBtns.forEach((b) => b.addEventListener("click", () => {
+        state.s2.f1 = Math.round(parseFloat(b.dataset.note));
+        noteBtns.forEach((x) => x.classList.toggle("active", x === b));
+        syncS2UI();
+      }));
+      timbreBtns.forEach((b) => b.addEventListener("click", () => {
+        state.s2.harmonics = [...TIMBRE_PRESETS[b.dataset.timbre]];
+        timbreBtns.forEach((x) => x.classList.toggle("active", x === b));
+        syncS2UI();
+      }));
+      harmSliders.forEach((sl, idx) => sl.addEventListener("input", () => {
+        state.s2.harmonics[idx] = parseFloat(sl.value);
+        syncS2UI();
+      }));
+      s2Vol.addEventListener("input", () => { state.s2.volume = parseInt(s2Vol.value, 10) / 100; syncS2UI(); });
+      s2ShowIndiv.addEventListener("change", () => { state.s2.showIndiv = s2ShowIndiv.checked; });
+
+      btnS2Play.addEventListener("click", () => {
+        if (!state.audioGlobalOn) setGlobalAudio(true);
+        state.s2.playing = !state.s2.playing;
+        btnS2Play.textContent = state.s2.playing ? "⏹ Detener Sonido" : "🔊 Escuchar Sonido";
+        btnS2Play.classList.toggle("btn-success", state.s2.playing);
+        btnS2Play.classList.toggle("btn-primary", !state.s2.playing);
+      });
+
+      // Estación 3
+      ttypeBtns.forEach((b) => b.addEventListener("click", () => { state.s3.type = b.dataset.ttype; syncS3UI(); }));
+      s3L.addEventListener("input", () => { state.s3.L = parseFloat(s3L.value); syncS3UI(); });
+      s3T.addEventListener("input", () => { state.s3.T = parseInt(s3T.value, 10); syncS3UI(); });
+      s3ChkPress.addEventListener("change", () => { state.s3.showPressure = s3ChkPress.checked; });
+
+      btnS3Sound.addEventListener("click", () => {
+        if (!state.audioGlobalOn) setGlobalAudio(true);
+        state.s3.playing = !state.s3.playing;
+        btnS3Sound.textContent = state.s3.playing ? "⏹ Detener Resonancia" : "🔊 Hacer Sonar Resonancia";
+        btnS3Sound.classList.toggle("btn-success", state.s3.playing);
+        btnS3Sound.classList.toggle("btn-primary", !state.s3.playing);
+      });
+
+      // Panel inferior
+      bottomTabs.forEach((t) => t.addEventListener("click", () => {
+        const key = t.dataset.btab;
+        bottomTabs.forEach((x) => {
+          const active = x === t;
+          x.classList.toggle("active", active);
+          x.setAttribute("aria-selected", String(active));
+        });
+        ["graph", "history", "equations", "log"].forEach((p) => {
+          document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+        });
+        if (key === "graph") resizeCanvases();
+      }));
+
+      s1GraphBtns.forEach((b) => b.addEventListener("click", () => {
+        state.s1.graphMode = b.dataset.s1g;
+        s1GraphBtns.forEach((x) => x.classList.toggle("active", x === b));
+      }));
+
+      // Rincón Histórico
+      document.querySelectorAll("[data-hist]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          if (h === "pitagoras") {
+            setStation("timbre");
+            state.s2.f1 = 262;
+            state.s2.harmonics = [1.0, 0.5, 0.33, 0.25, 0.0, 0.0];
+            syncS2UI();
+          } else if (h === "mersenne") {
+            setStation("tubes");
+            state.s3.type = "open"; state.s3.L = 0.78; state.s3.T = 20; state.s3.n = 2;
+            syncS3UI();
+          } else if (h === "helmholtz") {
+            setStation("timbre");
+            state.s2.f1 = 440;
+            state.s2.harmonics = [...TIMBRE_PRESETS.clarinet];
+            syncS2UI();
+          } else if (h === "bell") {
+            setStation("intensity");
+            state.s1.logP = -2; state.s1.r = 5.0; state.s1.secondSrc = true;
+            syncS1UI();
+          }
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // Registro
+      btnQuickLog.addEventListener("click", addLogRow);
+      btnLogAdd.addEventListener("click", addLogRow);
+      btnLogCsv.addEventListener("click", exportCSV);
+      btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+      window.addEventListener("resize", resizeCanvases);
+
+      /* =========================================================
+         INICIALIZACIÓN
+         ========================================================= */
+      window.addEventListener("load", () => {
+        syncS1UI();
+        syncS2UI();
+        syncS3UI();
+        setStation("intensity");
+        resizeCanvases();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

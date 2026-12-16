@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 3D-07 · Laboratorio de Colisiones 3D y Cantidad de Movimiento</title>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS INSTITUCIONALES (Azul / Blanco / Gris)
+       ========================================================= */
+    :root {
+      --navy-dark: #0f172a;
+      --navy: #1e3a8a;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --muted: #64748b;
+
+      --b1-col: #ef4444;
+      --b2-col: #2563eb;
+      --cm-col: #10b981;
+      --ptot-col: #8b5cf6;
+      --warn-col: #f59e0b;
+
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warn: #f59e0b;
+      --warn-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR (Responsive con flex-wrap)
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy), var(--primary));
+      color: #ffffff;
+      padding: 0.65rem 1rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1620px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-mod {
+      display: inline-block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      color: #dbeafe;
+      padding: 0.06rem 0.44rem;
+      border-radius: 999px;
+      margin-bottom: 0.1rem;
+    }
+
+    .brand h1 { font-size: 0.96rem; font-weight: 700; color: #ffffff; line-height: 1.2; }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem;
+      background: rgba(15, 23, 42, 0.38);
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.34rem 0.58rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .mode-btn.active { background: #ffffff; color: var(--navy); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+
+    .hdr-right { display: flex; align-items: center; gap: 0.38rem; flex-shrink: 0; }
+
+    .hdr-btn {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.36rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .hdr-btn.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+    .hdr-btn.audio-on { background: var(--success); border-color: #a7f3d0; color: #ffffff; }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL 3 COLUMNAS EN DESKTOP
+       ========================================================= */
+    .workspace {
+      max-width: 1620px;
+      margin: 0 auto;
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: 315px minmax(0, 1fr) 280px;
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-left, .sidebar-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: calc(100vh - 82px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .sidebar-left::-webkit-scrollbar, .sidebar-right::-webkit-scrollbar { width: 5px; }
+    .sidebar-left::-webkit-scrollbar-thumb, .sidebar-right::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    .ctrl-section {
+      padding: 0.82rem 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.62rem;
+    }
+
+    .ctrl-section h2 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: 0.36rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 0.38rem 0.3rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover { border-color: var(--primary-bright); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary-bright); color: #ffffff; border-color: var(--primary-bright); }
+
+    .control-group { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .val-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--primary-bright);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-row input { width: 15px; height: 15px; accent-color: var(--primary-bright); cursor: pointer; }
+
+    /* Telemetría en Panel Derecho */
+    .state-banner {
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-align: center;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px solid var(--primary-border);
+    }
+    .state-banner.collided { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .state-banner.inelastic { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    .tel-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+
+    .tel-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.4rem 0.48rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.05rem;
+    }
+
+    .tel-box.full { grid-column: 1 / -1; }
+    .tel-lbl { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .tel-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Panel Modo Reto */
+    .challenge-box {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary-bright);
+      padding: 0.8rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .challenge-box.visible { display: flex; }
+
+    .ch-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .ch-prompt { font-size: 0.77rem; color: var(--text); font-weight: 500; }
+
+    .ch-hint {
+      display: none;
+      font-size: 0.73rem;
+      padding: 0.4rem 0.52rem;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--navy);
+      border: 1px dashed var(--primary-bright);
+    }
+    .ch-hint.visible { display: block; }
+
+    .ch-feedback {
+      font-size: 0.74rem;
+      padding: 0.44rem 0.56rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .ch-feedback.hit { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS
+       ========================================================= */
+    .center-stage { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+    .viewport-card { overflow: hidden; }
+
+    #viewport-3d {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      min-height: 460px;
+      background: #dbeafe;
+      touch-action: none;
+      overflow: hidden;
+      cursor: grab;
+    }
+    #viewport-3d:active { cursor: grabbing; }
+    #viewport-3d canvas { display: block; width: 100%; height: 100%; }
+
+    /* Etiquetas HTML proyectadas sobre vectores 3D */
+    .vec-label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #ffffff;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      z-index: 8;
+      display: none;
+    }
+
+    .hud-top-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .regime-pill {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      color: var(--navy);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+
+    .orbit-hint {
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Barra flotante de 5 cámaras rápidas */
+    .cam-floating-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(6px);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 12;
+      max-width: 96%;
+    }
+
+    .cam-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 0.34rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .cam-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .cam-btn.active { background: var(--primary-bright); color: #ffffff; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.58rem 0.88rem;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary { background: var(--primary-bright); color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary-bright); }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 0 0.5rem;
+      gap: 0.2rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .bottom-tab:hover { color: var(--navy); }
+    .bottom-tab.active { color: var(--primary-bright); border-bottom-color: var(--primary-bright); background: #ffffff; }
+
+    .tab-pane { display: none; padding: 0.95rem; }
+    .tab-pane.visible { display: block; }
+
+    .charts-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .chart-box { border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; overflow: hidden; }
+    .chart-box-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 0.35rem 0.65rem;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-wrap { width: 100%; height: 225px; }
+    .chart-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .eq-grid, .hist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .eq-box, .hist-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+    .eq-box h4 { font-size: 0.74rem; color: var(--primary-bright); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.35rem; }
+    .eq-formula { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 0.97rem; color: var(--navy); margin: 0.16rem 0; }
+    .eq-note { font-size: 0.74rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .hist-card { display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+    .hist-era { font-size: 0.69rem; font-weight: 700; color: var(--primary-bright); text-transform: uppercase; }
+    .hist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .hist-desc { font-size: 0.79rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    .chart-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; padding: 0.5rem 0.62rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 0.48rem 0.62rem; border-bottom: 1px solid #f1f5f9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.15rem; }
+
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 310px minmax(0, 1fr); }
+      .sidebar-right { grid-column: 1 / -1; max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar-left { max-height: none; overflow-y: visible; }
+      .tel-list { grid-template-columns: repeat(2, 1fr); }
+      #viewport-3d { height: 460px; }
+    }
+    @media (max-width: 680px) {
+      .charts-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="12" r="4" fill="#ef4444" stroke="#ffffff" />
+            <circle cx="16" cy="12" r="4" fill="#38bdf8" stroke="#ffffff" />
+            <path d="M2 12h2M20 12h2" stroke="#93c5fd" />
+          </svg>
+        </div>
+        <div>
+          <span class="badge-mod">MÓDULO 3D-07</span>
+          <h1>Laboratorio de Colisiones 3D y Cantidad de Movimiento</h1>
+        </div>
+      </div>
+
+      <!-- Selector de 4 Modos Experimentales -->
+      <nav class="mode-bar" aria-label="Modos de colisión 3D">
+        <button class="mode-btn active" data-mode="oblique3d">1. Choque Oblicuo 3D</button>
+        <button class="mode-btn" data-mode="frontal">2. Choque Frontal 1D/2D</button>
+        <button class="mode-btn" data-mode="rutherford">3. Dispersión Rutherford 3D</button>
+        <button class="mode-btn" data-mode="cluster">4. Cúmulo / Explosión (p=0)</button>
+      </nav>
+
+      <div class="hdr-right">
+        <button id="btn-audio" class="hdr-btn" aria-pressed="false">🔇 Audio</button>
+        <button id="btn-mode-challenge" class="hdr-btn">🎯 Modo Reto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL LATERAL IZQUIERDO -->
+    <aside class="sidebar-left">
+      <!-- Modo Reto -->
+      <section id="challenge-box" class="card challenge-box" aria-live="polite">
+        <div class="ch-stats">
+          <span>🎯 MODO RETO</span>
+          <span>Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-att">0</strong></span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="seg-btn active" data-chtype="1">1. Ángulo 90°</button>
+          <button class="seg-btn" data-chtype="2">2. Detener m₁</button>
+          <button class="seg-btn" data-chtype="3">3. Rutherford</button>
+        </div>
+        <p id="ch-prompt" class="ch-prompt"></p>
+        <div id="ch-hint" class="ch-hint"></div>
+        <div class="btn-grid-3">
+          <button id="btn-ch-verify" class="btn btn-primary">Verificar</button>
+          <button id="btn-ch-hint" class="btn btn-outline">Pista</button>
+          <button id="btn-ch-new" class="btn btn-secondary">Nuevo</button>
+        </div>
+        <div id="ch-feedback" class="ch-feedback">Configura los parámetros, ejecuta el choque y pulsa "Verificar".</div>
+      </section>
+
+      <!-- Presets Rápidos por Modo -->
+      <section class="card ctrl-section">
+        <h2>Presets Rápidos</h2>
+        <div id="presets-container" class="btn-grid-2"></div>
+      </section>
+
+      <!-- Parámetros Dinámicos -->
+      <section class="card ctrl-section">
+        <h2>Parámetros de Colisión 3D</h2>
+
+        <div id="grp-m1" class="control-group">
+          <div class="control-label-row"><label for="sl-m1">Masa proyectil (m₁)</label><span id="val-m1" class="val-pill">2.00 kg</span></div>
+          <input id="sl-m1" type="range" min="0.5" max="10.0" step="0.5" value="2.0" />
+        </div>
+
+        <div id="grp-m2" class="control-group">
+          <div class="control-label-row"><label for="sl-m2">Masa blanco (m₂)</label><span id="val-m2" class="val-pill">2.00 kg</span></div>
+          <input id="sl-m2" type="range" min="0.5" max="10.0" step="0.5" value="2.0" />
+        </div>
+
+        <div id="grp-v1" class="control-group">
+          <div class="control-label-row"><label for="sl-v1">Rapidez proyectil (v₁)</label><span id="val-v1" class="val-pill">3.50 m/s</span></div>
+          <input id="sl-v1" type="range" min="1.0" max="6.0" step="0.1" value="3.5" />
+        </div>
+
+        <div id="grp-v2" class="control-group">
+          <div class="control-label-row"><label for="sl-v2">Rapidez blanco (v₂)</label><span id="val-v2" class="val-pill">0.00 m/s</span></div>
+          <input id="sl-v2" type="range" min="-4.0" max="4.0" step="0.1" value="0.0" />
+        </div>
+
+        <div id="grp-bz" class="control-group">
+          <div class="control-label-row"><label for="sl-bz">Parámetro impacto horiz. (b_z)</label><span id="val-bz" class="val-pill">+0.38 m</span></div>
+          <input id="sl-bz" type="range" min="-1.10" max="1.10" step="0.02" value="0.38" />
+        </div>
+
+        <div id="grp-by" class="control-group">
+          <div class="control-label-row"><label for="sl-by">Parámetro impacto vert. (b_y)</label><span id="val-by" class="val-pill">+0.22 m</span></div>
+          <input id="sl-by" type="range" min="-0.90" max="0.90" step="0.02" value="0.22" />
+        </div>
+
+        <div id="grp-rest" class="control-group">
+          <div class="control-label-row"><label for="sl-e">Coef. de restitución (e)</label><span id="val-e" class="val-pill">1.00 (Elástico)</span></div>
+          <input id="sl-e" type="range" min="0.00" max="1.00" step="0.05" value="1.00" />
+        </div>
+
+        <div id="grp-kcol" class="control-group" style="display:none;">
+          <div class="control-label-row"><label for="sl-kcol">Repulsión Coulomb (k·q₁q₂)</label><span id="val-kcol" class="val-pill">4.5 N·m²</span></div>
+          <input id="sl-kcol" type="range" min="1.0" max="10.0" step="0.5" value="4.5" />
+        </div>
+
+        <label class="chk-row" style="margin-top:2px;">
+          <input id="chk-walls" type="checkbox" checked />
+          <span>Paredes de contención de la cámara</span>
+        </label>
+      </section>
+
+      <!-- Capas Visuales 3D -->
+      <section class="card ctrl-section">
+        <h2>Capas Visuales 3D</h2>
+        <label class="chk-row"><input id="chk-vec-p" type="checkbox" checked /><span>Vectores Momento (p₁, p₂, p_total)</span></label>
+        <label class="chk-row"><input id="chk-vec-v" type="checkbox" /><span>Vectores Velocidad (v₁, v₂)</span></label>
+        <label class="chk-row"><input id="chk-cm" type="checkbox" checked /><span>Centro de Masa (CM) y su trayectoria</span></label>
+        <label class="chk-row"><input id="chk-plane" type="checkbox" checked /><span>Plano y ángulos de dispersión 3D</span></label>
+        <label class="chk-row"><input id="chk-trails" type="checkbox" checked /><span>Estelas espaciales 3D</span></label>
+        <label class="chk-row"><input id="chk-labels" type="checkbox" checked /><span>Etiquetas 3D flotantes</span></label>
+      </section>
+    </aside>
+
+    <!-- COLUMNA CENTRAL: VIEWPORT 3D + CONTROLES + PESTAÑAS -->
+    <section class="center-stage">
+      <div class="card viewport-card">
+        <div id="viewport-3d">
+          <!-- Etiquetas HTML proyectadas sobre elementos 3D -->
+          <div id="lbl-p1"   class="vec-label-3d" style="background:#ef4444;">p₁</div>
+          <div id="lbl-p2"   class="vec-label-3d" style="background:#2563eb;">p₂</div>
+          <div id="lbl-ptot" class="vec-label-3d" style="background:#7c3aed;">p_total</div>
+          <div id="lbl-cm"   class="vec-label-3d" style="background:#059669;">CM</div>
+
+          <div class="hud-top-badge">
+            <span id="hud-regime" class="regime-pill">Choque Oblicuo 3D · Elástico (e = 1.00)</span>
+            <span class="orbit-hint">Arrastra: Rotar · Shift/Der: Pan · Rueda: Zoom</span>
+          </div>
+
+          <!-- Barra flotante de 5 cámaras rápidas -->
+          <div class="cam-floating-bar" role="toolbar" aria-label="Cámaras rápidas">
+            <button class="cam-btn active" data-cam="orbital">Orbital 3/4</button>
+            <button class="cam-btn" data-cam="top">Superior XZ</button>
+            <button class="cam-btn" data-cam="lateral">Lateral XY</button>
+            <button class="cam-btn" data-cam="frontal">Frontal YZ</button>
+            <button class="cam-btn" data-cam="cm">Seguir Centro de Masa</button>
+          </div>
+        </div>
+
+        <!-- Barra de acciones -->
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="btn-play" class="btn btn-primary">Pausar</button>
+            <button id="btn-step" class="btn btn-outline">Paso a paso</button>
+            <button id="btn-reset" class="btn btn-secondary">Relanzar Ensayo</button>
+            <button id="btn-clear-trails" class="btn btn-outline">Limpiar Estelas</button>
+          </div>
+          <div class="action-group">
+            <span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Velocidad:</span>
+            <button class="seg-btn" data-spd="0.25">0.25x</button>
+            <button class="seg-btn" data-spd="0.5">0.5x</button>
+            <button class="seg-btn active" data-spd="1">1x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel inferior con 4 pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graphs">1. Gráficas en Vivo</button>
+          <button class="bottom-tab" data-btab="equations">2. Ecuaciones 3D</button>
+          <button class="bottom-tab" data-btab="history">3. Padres de la Dinámica</button>
+          <button class="bottom-tab" data-btab="log">4. Registro de Ensayos (CSV)</button>
+        </div>
+
+        <!-- Pestaña 1: Gráficas en Vivo -->
+        <div id="pane-graphs" class="tab-pane visible">
+          <div class="charts-split">
+            <div class="chart-box">
+              <div class="chart-box-title">Cantidad de Movimiento Total: px (rojo), py (verde), pz (azul), |p_total| (violeta)</div>
+              <div id="wrap-mom" class="chart-wrap"><canvas id="chart-mom"></canvas></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-box-title">Balance de Energía Cinética: Ec₁ (rojo), Ec₂ (azul), Ec_total (verde) vs. t</div>
+              <div id="wrap-kin" class="chart-wrap"><canvas id="chart-kin"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Ecuaciones 3D -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="eq-grid">
+            <div class="eq-box">
+              <h4>Conservación Vectorial de Cantidad de Movimiento</h4>
+              <p class="eq-formula">P<sub>total</sub> = ∑ mᵢ · vᵢ = m₁·v₁ᵢ + m₂·v₂ᵢ = m₁·v₁f + m₂·v₂f</p>
+              <p class="eq-formula">v<sub>CM</sub> = (m₁·v₁ + m₂·v₂) / (m₁ + m₂) = cte</p>
+              <p class="eq-note">En ausencia de fuerzas externas, el Centro de Masa (CM) se mueve con velocidad uniforme.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Impulso Vectorial 3D y Coeficiente de Restitución</h4>
+              <p class="eq-formula">J = −(1 + e) · [(v₁ − v₂) · n̂] / (1/m₁ + 1/m₂) · n̂</p>
+              <p class="eq-formula">v₁f = v₁ᵢ + J / m₁ &nbsp;|&nbsp; v₂f = v₂ᵢ − J / m₂</p>
+              <p class="eq-note">Donde n̂ es el vector unitario normal que une los centros en el instante del contacto.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Ángulo Recto en Choque Elástico (m₁ = m₂)</h4>
+              <p class="eq-formula">Si m₁ = m₂, v₂ᵢ = 0 y e = 1 &nbsp;⇒&nbsp; θ₁ + θ₂ = 90°</p>
+              <p class="eq-formula">E<sub>c</sub> = ½m₁v₁² + ½m₂v₂² &nbsp;|&nbsp; ΔE<sub>c</sub> = 0 (si e = 1)</p>
+              <p class="eq-note">Para choques perfectamente inelásticos (e = 0), ambas esferas quedan unidas tras el impacto.</p>
+            </div>
+            <div class="eq-box">
+              <h4>Dispersión de Rutherford en 3D</h4>
+              <p class="eq-formula">F<sub>C</sub> = (k · q₁ · q₂ / r³) · r</p>
+              <p class="eq-formula">tan(θ / 2) = (k · q₁ · q₂) / (2 · E<sub>c0</sub> · b)</p>
+              <p class="eq-note">A menor parámetro de impacto b, mayor es el ángulo de desviación hiperbólica θ.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Padres de la Dinámica -->
+        <div id="pane-history" class="tab-pane">
+          <div class="hist-grid">
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1644 · Principia Philosophiae</div>
+                <h4 class="hist-name">René Descartes</h4>
+                <p class="hist-desc">Introdujo el concepto fundamental de «cantidad de movimiento» (m·v) y postuló que la cantidad total de movimiento en el universo permanece constante.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="descartes">Cargar Choque Frontal de Descartes</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1656 · De Motu Corporum ex Percussione</div>
+                <h4 class="hist-name">Christiaan Huygens</h4>
+                <p class="hist-desc">Demostró mediante el principio de relatividad galileana que en colisiones perfectamente elásticas se conservan tanto el momento vectorial como la suma ∑mv².</p>
+              </div>
+              <button class="btn btn-outline" data-hist="huygens">Cargar Choque Oblicuo a 90° (Huygens)</button>
+            </article>
+
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1687 · Principia Mathematica</div>
+                <h4 class="hist-name">Isaac Newton</h4>
+                <p class="hist-desc">Formuló la tercera ley de acción-reacción (F₁₂ = −F₂₁), origen de la conservación del impulso, y definió experimentalmente el coeficiente de restitución e.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="newton">Cargar Choque Inelástico (e = 0.50)</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Registro de Ensayos (CSV) -->
+        <div id="pane-log" class="tab-pane">
+          <div class="chart-toolbar">
+            <span style="font-size:0.82rem;font-weight:700;color:var(--navy);">Historial de colisiones de la sesión</span>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button id="btn-log-add" class="btn btn-primary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">+ Registrar Ensayo</button>
+              <button id="btn-log-csv" class="btn btn-outline" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Modo</th>
+                  <th>m₁ / m₂ (kg)</th>
+                  <th>e</th>
+                  <th>|p_inicial| (N·s)</th>
+                  <th>|p_final| (N·s)</th>
+                  <th>Ec_inicial (J)</th>
+                  <th>Ec_final (J)</th>
+                  <th>% Disipada</th>
+                  <th>Ángulos (θ₁, θ₂)</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="10">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: TELEMETRÍA EN VIVO -->
+    <aside class="sidebar-right">
+      <section class="card ctrl-section">
+        <h2>Telemetría en Vivo</h2>
+        <div id="state-banner" class="state-banner">Aproximación Pre-Colisión</div>
+
+        <div class="tel-list">
+          <div class="tel-box"><span class="tel-lbl">|p₁| Esfera 1</span><span id="tel-p1" class="tel-val" style="color:var(--b1-col);">7.00 N·s</span></div>
+          <div class="tel-box"><span class="tel-lbl">|p₂| Esfera 2</span><span id="tel-p2" class="tel-val" style="color:var(--b2-col);">0.00 N·s</span></div>
+          <div class="tel-box"><span class="tel-lbl">|p_total| Inicial</span><span id="tel-pi" class="tel-val">7.00 N·s</span></div>
+          <div class="tel-box"><span class="tel-lbl">|p_total| Actual</span><span id="tel-pf" class="tel-val" style="color:var(--ptot-col);">7.00 N·s</span></div>
+          <div class="tel-box"><span class="tel-lbl">Rapidez |v_CM|</span><span id="tel-vcm" class="tel-val" style="color:var(--cm-col);">1.75 m/s</span></div>
+          <div class="tel-box"><span class="tel-lbl">Impulso |J|</span><span id="tel-J" class="tel-val">0.00 N·s</span></div>
+          <div class="tel-box"><span class="tel-lbl">E. Cinética Ec₀</span><span id="tel-ec0" class="tel-val">12.25 J</span></div>
+          <div class="tel-box"><span class="tel-lbl">E. Cinética Ec</span><span id="tel-ec" class="tel-val">12.25 J</span></div>
+          <div class="tel-box"><span class="tel-lbl">Energía Disipada</span><span id="tel-loss" class="tel-val" style="color:var(--warn-col);">0.0 %</span></div>
+          <div class="tel-box"><span class="tel-lbl">Dispersión (θ₁, θ₂)</span><span id="tel-ang" class="tel-val">-- , --</span></div>
+          <div class="tel-box full"><span class="tel-lbl">Suma Angular θ₁ + θ₂ (Choque Elástico)</span><span id="tel-angsum" class="tel-val">Pendiente de impacto</span></div>
+        </div>
+
+        <button id="btn-right-log" class="btn btn-primary" style="width:100%;">+ Registrar Ensayo en Tabla</button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Carga principal de Three.js r128 con fallback automático a unpkg -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      function bootWhenReady() {
+        if (typeof window.THREE !== "undefined") {
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp, { once: true });
+          } else {
+            initApp();
+          }
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/three@0.128.0/build/three.min.js";
+        s.onload = function () {
+          if (typeof window.THREE !== "undefined") initApp();
+          else showFatalError("No se pudo cargar Three.js r128 desde CDN.");
+        };
+        s.onerror = function () {
+          showFatalError("No se pudo cargar Three.js r128. Verifica tu conexión a internet.");
+        };
+        document.head.appendChild(s);
+      }
+
+      function showFatalError(msg) {
+        const vp = document.getElementById("viewport-3d");
+        if (vp) {
+          vp.innerHTML =
+            '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:2rem;color:#0f172a;background:#f8fafc;text-align:center;font-weight:700;">' +
+            msg + "</div>";
+        }
+      }
+
+      function initApp() {
+        const viewportEl = document.getElementById("viewport-3d");
+        const BOX_HALF_X = 3.6;
+        const BOX_MIN_Y = 0.05;
+        const BOX_MAX_Y = 3.25;
+        const BOX_HALF_Z = 2.6;
+        const BASE_Y = 1.65;
+        const MAX_TRAIL_PTS = 300;
+        const MAX_BODIES = 4;
+
+        /* =========================================================
+           ESTADO GLOBAL DE LA SIMULACIÓN
+           ========================================================= */
+        const state = {
+          mode: "oblique3d", // "oblique3d" | "frontal" | "rutherford" | "cluster"
+          m1: 2.0,
+          m2: 2.0,
+          v1: 3.5,
+          v2: 0.0,
+          bz: 0.38,
+          by: 0.22,
+          e: 1.00,
+          kCol: 4.5,
+          wallsOn: true,
+
+          showVecP: true,
+          showVecV: false,
+          showCM: true,
+          showPlane: true,
+          showTrails: true,
+          showLabels: true,
+
+          camMode: "orbital",
+          timeScale: 1.0,
+          paused: false,
+          audioOn: false,
+
+          t: 0,
+          bodies: [], // { m, r, pos, vel, vInit, color, stuckTo }
+          pInitVec: new THREE.Vector3(),
+          ecInit: 0,
+          collided: false,
+          lastImpulse: 0,
+          theta1Deg: null,
+          theta2Deg: null,
+
+          sampleAcc: 0,
+          trailCounts: [0, 0, 0, 0],
+          cmTrailCount: 0,
+          graphSamples: [],
+          logs: [],
+
+          challengeMode: false,
+          chType: 1,
+          challenge: null,
+          hits: 0,
+          attempts: 0
+        };
+
+        /* =========================================================
+           REFERENCIAS AL DOM
+           ========================================================= */
+        const modeBtns = document.querySelectorAll(".mode-btn");
+        const presetsContainer = document.getElementById("presets-container");
+        const btnAudio = document.getElementById("btn-audio");
+        const btnModeChallenge = document.getElementById("btn-mode-challenge");
+
+        const grpM1 = document.getElementById("grp-m1");
+        const grpM2 = document.getElementById("grp-m2");
+        const grpV1 = document.getElementById("grp-v1");
+        const grpV2 = document.getElementById("grp-v2");
+        const grpBz = document.getElementById("grp-bz");
+        const grpBy = document.getElementById("grp-by");
+        const grpRest = document.getElementById("grp-rest");
+        const grpKcol = document.getElementById("grp-kcol");
+
+        const slM1 = document.getElementById("sl-m1"), valM1 = document.getElementById("val-m1");
+        const slM2 = document.getElementById("sl-m2"), valM2 = document.getElementById("val-m2");
+        const slV1 = document.getElementById("sl-v1"), valV1 = document.getElementById("val-v1");
+        const slV2 = document.getElementById("sl-v2"), valV2 = document.getElementById("val-v2");
+        const slBz = document.getElementById("sl-bz"), valBz = document.getElementById("val-bz");
+        const slBy = document.getElementById("sl-by"), valBy = document.getElementById("val-by");
+        const slE  = document.getElementById("sl-e"),  valE  = document.getElementById("val-e");
+        const slKcol = document.getElementById("sl-kcol"), valKcol = document.getElementById("val-kcol");
+        const chkWalls = document.getElementById("chk-walls");
+
+        const chkVecP = document.getElementById("chk-vec-p");
+        const chkVecV = document.getElementById("chk-vec-v");
+        const chkCM = document.getElementById("chk-cm");
+        const chkPlane = document.getElementById("chk-plane");
+        const chkTrails = document.getElementById("chk-trails");
+        const chkLabels = document.getElementById("chk-labels");
+
+        const lblP1 = document.getElementById("lbl-p1");
+        const lblP2 = document.getElementById("lbl-p2");
+        const lblPtot = document.getElementById("lbl-ptot");
+        const lblCM = document.getElementById("lbl-cm");
+        const hudRegime = document.getElementById("hud-regime");
+
+        const stateBanner = document.getElementById("state-banner");
+        const telP1 = document.getElementById("tel-p1");
+        const telP2 = document.getElementById("tel-p2");
+        const telPi = document.getElementById("tel-pi");
+        const telPf = document.getElementById("tel-pf");
+        const telVcm = document.getElementById("tel-vcm");
+        const telJ = document.getElementById("tel-J");
+        const telEc0 = document.getElementById("tel-ec0");
+        const telEc = document.getElementById("tel-ec");
+        const telLoss = document.getElementById("tel-loss");
+        const telAng = document.getElementById("tel-ang");
+        const telAngSum = document.getElementById("tel-angsum");
+
+        const camBtns = document.querySelectorAll(".cam-btn");
+        const spdBtns = document.querySelectorAll("[data-spd]");
+        const btnPlay = document.getElementById("btn-play");
+        const btnStep = document.getElementById("btn-step");
+        const btnReset = document.getElementById("btn-reset");
+        const btnClearTrails = document.getElementById("btn-clear-trails");
+
+        const challengeBox = document.getElementById("challenge-box");
+        const chHits = document.getElementById("ch-hits");
+        const chAtt = document.getElementById("ch-att");
+        const chTypeBtns = document.querySelectorAll("[data-chtype]");
+        const chPrompt = document.getElementById("ch-prompt");
+        const chHint = document.getElementById("ch-hint");
+        const chFeedback = document.getElementById("ch-feedback");
+        const btnChVerify = document.getElementById("btn-ch-verify");
+        const btnChHint = document.getElementById("btn-ch-hint");
+        const btnChNew = document.getElementById("btn-ch-new");
+
+        const bottomTabs = document.querySelectorAll(".bottom-tab");
+        const logTbody = document.getElementById("log-tbody");
+        const btnLogAdd = document.getElementById("btn-log-add");
+        const btnRightLog = document.getElementById("btn-right-log");
+        const btnCsv = document.getElementById("btn-log-csv");
+        const btnLogClear = document.getElementById("btn-log-clear");
+
+        const cMom = document.getElementById("chart-mom"), ctxMom = cMom.getContext("2d");
+        const wrapMom = document.getElementById("wrap-mom");
+        const cKin = document.getElementById("chart-kin"), ctxKin = cKin.getContext("2d");
+        const wrapKin = document.getElementById("wrap-kin");
+
+        /* =========================================================
+           WEB AUDIO API (IMPACTO PROPORCIONAL AL IMPULSO |J|)
+           ========================================================= */
+        let audioCtx = null;
+        let lastClackTime = 0;
+
+        function playCollisionClack(impulseMag, eCoeff = 1.0) {
+          if (!state.audioOn || impulseMag < 0.05) return;
+          try {
+            if (!audioCtx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AC();
+            }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const now = audioCtx.currentTime;
+            if (now - lastClackTime < 0.045) return;
+            lastClackTime = now;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = eCoeff > 0.7 ? "triangle" : "sine";
+            const baseFreq = eCoeff > 0.7 ? 520 + Math.min(360, impulseMag * 28) : 180 + Math.min(140, impulseMag * 15);
+            osc.frequency.setValueAtTime(baseFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.35, now + 0.09);
+
+            const vol = Math.min(0.22, 0.02 + impulseMag * 0.016);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.10);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.11);
+          } catch (e) {}
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN THREE.JS r128 (ILUMINACIÓN ESTÁNDAR ESTABLE)
+           ========================================================= */
+        let scene, camera, renderer, hemiLight, dirLight, rimLight;
+        try {
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0xdbeafe);
+          scene.fog = new THREE.FogExp2(0xdbeafe, 0.012);
+
+          const initW = Math.max(320, viewportEl.clientWidth || 800);
+          const initH = Math.max(460, viewportEl.clientHeight || 540);
+
+          camera = new THREE.PerspectiveCamera(44, initW / initH, 0.08, 180);
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(initW, initH);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          viewportEl.appendChild(renderer.domElement);
+
+          hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x475569, 1.05);
+          scene.add(hemiLight);
+
+          dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+          dirLight.position.set(5.5, 10.0, 6.0);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.width = 1024;
+          dirLight.shadow.mapSize.height = 1024;
+          dirLight.shadow.camera.near = 1;
+          dirLight.shadow.camera.far = 28;
+          const dS = 5.5;
+          dirLight.shadow.camera.left = -dS;
+          dirLight.shadow.camera.right = dS;
+          dirLight.shadow.camera.top = dS;
+          dirLight.shadow.camera.bottom = -dS;
+          scene.add(dirLight);
+
+          rimLight = new THREE.DirectionalLight(0x93c5fd, 0.52);
+          rimLight.position.set(-6, 5, -5);
+          scene.add(rimLight);
+        } catch (err) {
+          showFatalError("No se pudo inicializar WebGL 3D: " + err.message);
+          return;
+        }
+
+        /* =========================================================
+           CONTROLADOR ORBITAL NATIVO (AMORTIGUAMIENTO SUAVE)
+           ========================================================= */
+        const orbit = {
+          target: new THREE.Vector3(0, BASE_Y, 0),
+          targetGoal: new THREE.Vector3(0, BASE_Y, 0),
+          spherical: { radius: 7.4, theta: 0.42, phi: 1.08 },
+          goal: { radius: 7.4, theta: 0.42, phi: 1.08 },
+          dragging: false,
+          panning: false,
+          lastX: 0,
+          lastY: 0,
+          pinchDist: 0,
+
+          setFromVectors(camPos, lookVec) {
+            this.targetGoal.copy(lookVec);
+            const off = camPos.clone().sub(lookVec);
+            const r = Math.max(1.4, Math.min(22, off.length()));
+            const phi = Math.max(0.06, Math.min(Math.PI / 2 - 0.03, Math.acos(Math.max(-1, Math.min(1, off.y / r)))));
+            const theta = Math.atan2(off.x, off.z);
+            this.goal.radius = r;
+            this.goal.phi = phi;
+            this.goal.theta = theta;
+          },
+
+          snapNow() {
+            this.target.copy(this.targetGoal);
+            this.spherical.radius = this.goal.radius;
+            this.spherical.theta = this.goal.theta;
+            this.spherical.phi = this.goal.phi;
+            this.apply();
+          },
+
+          update() {
+            const d = 0.16;
+            this.target.lerp(this.targetGoal, d);
+            this.spherical.radius += (this.goal.radius - this.spherical.radius) * d;
+            this.spherical.theta += (this.goal.theta - this.spherical.theta) * d;
+            this.spherical.phi += (this.goal.phi - this.spherical.phi) * d;
+            this.apply();
+          },
+
+          apply() {
+            const { radius, theta, phi } = this.spherical;
+            const sinP = Math.sin(phi);
+            camera.position.set(
+              this.target.x + radius * sinP * Math.sin(theta),
+              Math.max(0.2, this.target.y + radius * Math.cos(phi)),
+              this.target.z + radius * sinP * Math.cos(theta)
+            );
+            camera.lookAt(this.target);
+          }
+        };
+
+        const domEl = renderer.domElement;
+        domEl.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        domEl.addEventListener("pointerdown", (e) => {
+          domEl.setPointerCapture(e.pointerId);
+          orbit.dragging = true;
+          orbit.panning = (e.button === 2 || e.shiftKey);
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+        });
+
+        domEl.addEventListener("pointermove", (e) => {
+          if (!orbit.dragging) return;
+          const dx = e.clientX - orbit.lastX;
+          const dy = e.clientY - orbit.lastY;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+
+          if (orbit.panning) {
+            const sc = orbit.goal.radius * 0.0014;
+            const right = new THREE.Vector3();
+            camera.getWorldDirection(right);
+            right.cross(new THREE.Vector3(0, 1, 0)).normalize();
+            orbit.targetGoal.addScaledVector(right, -dx * sc);
+            orbit.targetGoal.y = Math.max(0.2, Math.min(3.8, orbit.targetGoal.y + dy * sc));
+          } else {
+            orbit.goal.theta -= dx * 0.007;
+            orbit.goal.phi = Math.max(0.06, Math.min(Math.PI / 2 - 0.03, orbit.goal.phi - dy * 0.007));
+          }
+        });
+
+        domEl.addEventListener("pointerup", () => {
+          orbit.dragging = false;
+          orbit.panning = false;
+        });
+
+        domEl.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          orbit.goal.radius = Math.max(1.5, Math.min(20, orbit.goal.radius * (e.deltaY > 0 ? 1.09 : 0.91)));
+        }, { passive: false });
+
+        domEl.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 2) {
+            orbit.dragging = false;
+            orbit.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+
+        domEl.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 2 && orbit.pinchDist > 0) {
+            const d = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            orbit.goal.radius = Math.max(1.5, Math.min(20, orbit.goal.radius * (orbit.pinchDist / Math.max(10, d))));
+            orbit.pinchDist = d;
+          }
+        }, { passive: true });
+
+        /* =========================================================
+           TEXTURAS PROCEDURALES Y CÁMARA DE COLISIONES 3D
+           ========================================================= */
+        function createSkyTexture() {
+          const c = document.createElement("canvas");
+          c.width = 64; c.height = 256;
+          const ctx = c.getContext("2d");
+          const g = ctx.createLinearGradient(0, 0, 0, 256);
+          g.addColorStop(0.0, "#93c5fd");
+          g.addColorStop(0.5, "#dbeafe");
+          g.addColorStop(1.0, "#f8fafc");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 64, 256);
+          return new THREE.CanvasTexture(c);
+        }
+
+        function createChamberFloorTexture() {
+          const w = 1024, h = 768;
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = "rgba(37, 99, 235, 0.16)";
+          ctx.lineWidth = 1.5;
+          const step = 64;
+          for (let x = 0; x <= w; x += step) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+          for (let y = 0; y <= h; y += step) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+
+          ctx.strokeStyle = "rgba(30, 58, 138, 0.45)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+          ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, 160, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.anisotropy = 4;
+          return tex;
+        }
+
+        const skyDome = new THREE.Mesh(
+          new THREE.SphereGeometry(95, 36, 24),
+          new THREE.MeshBasicMaterial({ map: createSkyTexture(), side: THREE.BackSide, fog: false })
+        );
+        scene.add(skyDome);
+
+        // Plataforma base de la cámara de vacío sin fricción
+        const floorPlate = new THREE.Mesh(
+          new THREE.BoxGeometry(BOX_HALF_X * 2 + 0.2, 0.14, BOX_HALF_Z * 2 + 0.2),
+          new THREE.MeshStandardMaterial({ map: createChamberFloorTexture(), roughness: 0.35, metalness: 0.12 })
+        );
+        floorPlate.position.y = -0.07;
+        floorPlate.receiveShadow = true;
+        scene.add(floorPlate);
+
+        const baseTrim = new THREE.Mesh(
+          new THREE.BoxGeometry(BOX_HALF_X * 2 + 0.32, 0.08, BOX_HALF_Z * 2 + 0.32),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.3 })
+        );
+        baseTrim.position.y = -0.18;
+        scene.add(baseTrim);
+
+        // Paredes de contención translúcidas y aristas de aluminio
+        const wallsGroup = new THREE.Group();
+        scene.add(wallsGroup);
+
+        const wallEdges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(BOX_HALF_X * 2, BOX_MAX_Y - BOX_MIN_Y, BOX_HALF_Z * 2)),
+          new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.55 })
+        );
+        wallEdges.position.y = (BOX_MAX_Y + BOX_MIN_Y) / 2;
+        wallsGroup.add(wallEdges);
+
+        const glassWallMat = new THREE.MeshStandardMaterial({
+          color: 0xbae6fd,
+          transparent: true,
+          opacity: 0.08,
+          roughness: 0.1,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const glassBox = new THREE.Mesh(
+          new THREE.BoxGeometry(BOX_HALF_X * 2, BOX_MAX_Y - BOX_MIN_Y, BOX_HALF_Z * 2),
+          glassWallMat
+        );
+        glassBox.position.y = (BOX_MAX_Y + BOX_MIN_Y) / 2;
+        wallsGroup.add(glassBox);
+
+        // Ejes cartesianos X, Y, Z centrados en el origen del volumen (0, BASE_Y, 0)
+        const axesHelper = new THREE.AxesHelper(1.2);
+        axesHelper.position.set(0, BASE_Y, 0);
+        scene.add(axesHelper);
+
+        /* =========================================================
+           ESFERAS 3D, ESTELAS PREASIGNADAS, CENTRO DE MASA Y PLANO
+           ========================================================= */
+        const sphereColors = [0xef4444, 0x2563eb, 0xf59e0b, 0x8b5cf6];
+        const sphereGeo = new THREE.SphereGeometry(1, 40, 32);
+        const bodyMeshes = [];
+        const shadowDots = [];
+        const trailGeos = [];
+        const trailPosArrays = [];
+        const trailLines = [];
+
+        for (let i = 0; i < MAX_BODIES; i++) {
+          const mat = new THREE.MeshStandardMaterial({
+            color: sphereColors[i],
+            metalness: 0.42,
+            roughness: 0.24
+          });
+          const mesh = new THREE.Mesh(sphereGeo, mat);
+          mesh.castShadow = true;
+          scene.add(mesh);
+          bodyMeshes.push(mesh);
+
+          // Proyección en el piso de la cámara (Y = 0.008)
+          const dot = new THREE.Mesh(
+            new THREE.CircleGeometry(1, 24),
+            new THREE.MeshBasicMaterial({ color: sphereColors[i], transparent: true, opacity: 0.28 })
+          );
+          dot.rotation.x = -Math.PI / 2;
+          dot.position.y = 0.008;
+          scene.add(dot);
+          shadowDots.push(dot);
+
+          // Buffer de estela 3D
+          const arr = new Float32Array(MAX_TRAIL_PTS * 3);
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+          geo.setDrawRange(0, 0);
+          const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: sphereColors[i] }));
+          scene.add(line);
+          trailPosArrays.push(arr);
+          trailGeos.push(geo);
+          trailLines.push(line);
+        }
+
+        // Marcador 3D del Centro de Masa (CM) y su estela verde
+        const cmMarkerGroup = new THREE.Group();
+        scene.add(cmMarkerGroup);
+        const cmCore = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.11, 1),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.45 })
+        );
+        const cmRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.16, 0.016, 12, 32),
+          new THREE.MeshBasicMaterial({ color: 0x10b981 })
+        );
+        cmRing.rotation.x = Math.PI / 2;
+        cmMarkerGroup.add(cmCore, cmRing);
+
+        const cmTrailArr = new Float32Array(MAX_TRAIL_PTS * 3);
+        const cmTrailGeo = new THREE.BufferGeometry();
+        cmTrailGeo.setAttribute("position", new THREE.BufferAttribute(cmTrailArr, 3));
+        cmTrailGeo.setDrawRange(0, 0);
+        const cmTrailLine = new THREE.Line(
+          cmTrailGeo,
+          new THREE.LineDashedMaterial({ color: 0x10b981, dashSize: 0.12, gapSize: 0.06 })
+        );
+        scene.add(cmTrailLine);
+
+        // Plano y líneas de ángulo de dispersión 3D post-choque
+        const scatterGroup = new THREE.Group();
+        scatterGroup.visible = false;
+        scene.add(scatterGroup);
+
+        const scatterPlaneMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(4.2, 2.8),
+          new THREE.MeshBasicMaterial({
+            color: 0x38bdf8,
+            transparent: true,
+            opacity: 0.11,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        scatterGroup.add(scatterPlaneMesh);
+
+        const refLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+        const refAxisLine = new THREE.Line(
+          refLineGeo,
+          new THREE.LineDashedMaterial({ color: 0x64748b, dashSize: 0.10, gapSize: 0.06 })
+        );
+        scatterGroup.add(refAxisLine);
+
+        // Destello de contacto en el punto de impacto
+        const impactFlash = new THREE.Mesh(
+          new THREE.SphereGeometry(0.24, 20, 20),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.85 })
+        );
+        impactFlash.visible = false;
+        scene.add(impactFlash);
+        let flashTimer = 0;
+
+        // Vectores 3D (ArrowHelper) protegidos
+        const arrowP1   = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.8, 0xef4444, 0.16, 0.09);
+        const arrowP2   = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.8, 0x2563eb, 0.16, 0.09);
+        const arrowPtot = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.8, 0x8b5cf6, 0.16, 0.09);
+        const arrowV1   = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.8, 0xf59e0b, 0.15, 0.08);
+        const arrowV2   = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.8, 0x06b6d4, 0.15, 0.08);
+        scene.add(arrowP1, arrowP2, arrowPtot, arrowV1, arrowV2);
+
+        function updateArrowSafe(arrow, origin, vec, scale, maxLen, allowed) {
+          const mag = vec.length();
+          if (!allowed || !Number.isFinite(mag) || mag < 1e-3) {
+            arrow.visible = false;
+            return null;
+          }
+          const len = Math.min(maxLen, Math.max(0.22, mag * scale));
+          if (!Number.isFinite(len) || len < 1e-3) {
+            arrow.visible = false;
+            return null;
+          }
+          const dir = vec.clone().divideScalar(mag);
+          arrow.visible = true;
+          arrow.position.copy(origin);
+          arrow.setDirection(dir);
+          arrow.setLength(len, Math.min(0.16, len * 0.35), Math.min(0.09, len * 0.22));
+          return origin.clone().addScaledVector(dir, len + 0.16);
+        }
+
+        function projectLabel(worldVec, el, text, visible) {
+          if (!visible || !worldVec) { el.style.display = "none"; return; }
+          const v = worldVec.clone().project(camera);
+          if (!Number.isFinite(v.x) || !Number.isFinite(v.y) || v.z > 1) { el.style.display = "none"; return; }
+          const px = (v.x * 0.5 + 0.5) * viewportEl.clientWidth;
+          const py = (-v.y * 0.5 + 0.5) * viewportEl.clientHeight;
+          if (px < 12 || px > viewportEl.clientWidth - 12 || py < 12 || py > viewportEl.clientHeight - 12) {
+            el.style.display = "none";
+            return;
+          }
+          el.textContent = text;
+          el.style.display = "block";
+          el.style.left = `${px}px`;
+          el.style.top = `${py}px`;
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN DE ESCENARIOS Y MOTOR DE COLISIONES 3D
+           ========================================================= */
+        function massToRadius(m) {
+          return 0.16 + Math.cbrt(m) * 0.085;
+        }
+
+        function clearAllTrails() {
+          state.trailCounts = [0, 0, 0, 0];
+          state.cmTrailCount = 0;
+          state.graphSamples = [];
+          for (let i = 0; i < MAX_BODIES; i++) {
+            trailGeos[i].setDrawRange(0, 0);
+          }
+          cmTrailGeo.setDrawRange(0, 0);
+        }
+
+        function pushAllTrails() {
+          for (let i = 0; i < state.bodies.length; i++) {
+            const b = state.bodies[i];
+            const arr = trailPosArrays[i];
+            if (state.trailCounts[i] < MAX_TRAIL_PTS) {
+              const idx = state.trailCounts[i] * 3;
+              arr[idx] = b.pos.x; arr[idx + 1] = b.pos.y; arr[idx + 2] = b.pos.z;
+              state.trailCounts[i]++;
+            } else {
+              arr.copyWithin(0, 3);
+              const idx = (MAX_TRAIL_PTS - 1) * 3;
+              arr[idx] = b.pos.x; arr[idx + 1] = b.pos.y; arr[idx + 2] = b.pos.z;
+            }
+            trailGeos[i].attributes.position.needsUpdate = true;
+            trailGeos[i].setDrawRange(0, state.trailCounts[i]);
+          }
+
+          const cm = computeCenterOfMass().pos;
+          if (state.cmTrailCount < MAX_TRAIL_PTS) {
+            const idx = state.cmTrailCount * 3;
+            cmTrailArr[idx] = cm.x; cmTrailArr[idx + 1] = cm.y; cmTrailArr[idx + 2] = cm.z;
+            state.cmTrailCount++;
+          } else {
+            cmTrailArr.copyWithin(0, 3);
+            const idx = (MAX_TRAIL_PTS - 1) * 3;
+            cmTrailArr[idx] = cm.x; cmTrailArr[idx + 1] = cm.y; cmTrailArr[idx + 2] = cm.z;
+          }
+          cmTrailGeo.attributes.position.needsUpdate = true;
+          cmTrailGeo.setDrawRange(0, state.cmTrailCount);
+          cmTrailLine.computeLineDistances();
+        }
+
+        function resetSimulation() {
+          state.t = 0;
+          state.collided = false;
+          state.lastImpulse = 0;
+          state.theta1Deg = null;
+          state.theta2Deg = null;
+          state.sampleAcc = 0;
+          flashTimer = 0;
+          impactFlash.visible = false;
+          scatterGroup.visible = false;
+
+          const r1 = massToRadius(state.m1);
+          const r2 = massToRadius(state.m2);
+
+          if (state.mode === "oblique3d" || state.mode === "frontal") {
+            const bzUse = state.mode === "frontal" ? 0 : state.bz;
+            const byUse = state.mode === "frontal" ? 0 : state.by;
+            state.bodies = [
+              {
+                m: state.m1, r: r1,
+                pos: new THREE.Vector3(-2.1, BASE_Y + byUse, bzUse),
+                vel: new THREE.Vector3(state.v1, 0, 0),
+                vInit: new THREE.Vector3(state.v1, 0, 0),
+                stuckTo: -1
+              },
+              {
+                m: state.m2, r: r2,
+                pos: new THREE.Vector3(0.45, BASE_Y, 0),
+                vel: new THREE.Vector3(state.v2, 0, 0),
+                vInit: new THREE.Vector3(state.v2, 0, 0),
+                stuckTo: -1
+              }
+            ];
+          } else if (state.mode === "rutherford") {
+            // Partícula Alfa (m1 = 1 kg escala) vs Núcleo pesado (m2 = 8 kg)
+            state.bodies = [
+              {
+                m: 1.0, r: 0.18,
+                pos: new THREE.Vector3(-2.7, BASE_Y + state.by, state.bz),
+                vel: new THREE.Vector3(state.v1, 0, 0),
+                vInit: new THREE.Vector3(state.v1, 0, 0),
+                stuckTo: -1
+              },
+              {
+                m: state.m2, r: massToRadius(state.m2) * 1.15,
+                pos: new THREE.Vector3(0.4, BASE_Y, 0),
+                vel: new THREE.Vector3(0, 0, 0),
+                vInit: new THREE.Vector3(0, 0, 0),
+                stuckTo: -1
+              }
+            ];
+          } else {
+            // Cúmulo / Explosión en 3D con P_total = 0 exacto (CM fijo en el origen)
+            const mA = 2.0, mB = 2.0, mC = 2.0, mD = 2.0;
+            const vMag = state.v1 * 0.65;
+            const d0 = 0.34;
+            const dirs = [
+              new THREE.Vector3( 1,  1,  1).normalize(),
+              new THREE.Vector3(-1, -1,  1).normalize(),
+              new THREE.Vector3(-1,  1, -1).normalize(),
+              new THREE.Vector3( 1, -1, -1).normalize()
+            ];
+            state.bodies = dirs.map((u, idx) => ({
+              m: [mA, mB, mC, mD][idx],
+              r: massToRadius([mA, mB, mC, mD][idx]),
+              pos: new THREE.Vector3(u.x * d0, BASE_Y + u.y * d0, u.z * d0),
+              vel: u.clone().multiplyScalar(vMag),
+              vInit: u.clone().multiplyScalar(vMag),
+              stuckTo: -1
+            }));
+          }
+
+          // Guardar momento inicial y energía cinética inicial
+          state.pInitVec.set(0, 0, 0);
+          state.ecInit = 0;
+          state.bodies.forEach((b) => {
+            state.pInitVec.addScaledVector(b.vel, b.m);
+            state.ecInit += 0.5 * b.m * b.vel.lengthSq();
+          });
+
+          clearAllTrails();
+          pushAllTrails();
+          updateVisuals();
+        }
+
+        function computeCenterOfMass() {
+          let mSum = 0;
+          const pos = new THREE.Vector3(0, 0, 0);
+          const pTot = new THREE.Vector3(0, 0, 0);
+          state.bodies.forEach((b) => {
+            mSum += b.m;
+            pos.addScaledVector(b.pos, b.m);
+            pTot.addScaledVector(b.vel, b.m);
+          });
+          if (mSum > 0) pos.divideScalar(mSum);
+          const vCM = mSum > 0 ? pTot.clone().divideScalar(mSum) : new THREE.Vector3();
+          return { pos, vCM, pTot, mSum };
+        }
+
+        function stepPhysicsSub(dt) {
+          const bodies = state.bodies;
+          const n = bodies.length;
+
+          // 1. Si es dispersión de Rutherford, aplicar repulsión Coulombiana F = k / r^2
+          if (state.mode === "rutherford" && n >= 2) {
+            const b1 = bodies[0], b2 = bodies[1];
+            const diff = b1.pos.clone().sub(b2.pos);
+            const dist = Math.max(0.25, diff.length());
+            const fMag = state.kCol / (dist * dist);
+            const fVec = diff.divideScalar(dist).multiplyScalar(fMag);
+            b1.vel.addScaledVector(fVec, dt / b1.m);
+            b2.vel.addScaledVector(fVec, -dt / b2.m);
+
+            // Actualizar ángulo de dispersión continuo
+            if (b1.vInit.lengthSq() > 1e-5 && b1.vel.lengthSq() > 1e-5) {
+              const cosA = Math.max(-1, Math.min(1, b1.vInit.clone().normalize().dot(b1.vel.clone().normalize())));
+              state.theta1Deg = (Math.acos(cosA) * 180) / Math.PI;
+            }
+          }
+
+          // 2. Avanzar posiciones
+          for (let i = 0; i < n; i++) {
+            bodies[i].pos.addScaledVector(bodies[i].vel, dt);
+          }
+
+          // 3. Detección y resolución exacta de colisión esfera-esfera en 3D
+          for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+              const A = bodies[i], B = bodies[j];
+              const diff = B.pos.clone().sub(A.pos);
+              const dist = diff.length();
+              const minDist = A.r + B.r;
+
+              if (dist < minDist && dist > 1e-6) {
+                const normal = diff.divideScalar(dist);
+                // Separar interpenetración proporcionalmente a masas inversas
+                const invM1 = 1 / A.m, invM2 = 1 / B.m;
+                const overlap = minDist - dist;
+                A.pos.addScaledVector(normal, -overlap * (invM1 / (invM1 + invM2)));
+                B.pos.addScaledVector(normal,  overlap * (invM2 / (invM1 + invM2)));
+
+                const vRel = B.vel.clone().sub(A.vel);
+                const velAlongNormal = vRel.dot(normal);
+
+                if (velAlongNormal < 0) {
+                  const eUse = state.mode === "rutherford" ? 1.0 : state.e;
+                  const jImpulse = -(1 + eUse) * velAlongNormal / (invM1 + invM2);
+                  const impulseVec = normal.clone().multiplyScalar(jImpulse);
+
+                  A.vel.addScaledVector(impulseVec, -invM1);
+                  B.vel.addScaledVector(impulseVec,  invM2);
+
+                  // Si e == 0, igualar exactamente velocidades para choque perfectamente inelástico unido
+                  if (eUse <= 0.001) {
+                    const vMerged = A.vel.clone().multiplyScalar(A.m).addScaledVector(B.vel, B.m).divideScalar(A.m + B.m);
+                    A.vel.copy(vMerged);
+                    B.vel.copy(vMerged);
+                  }
+
+                  state.lastImpulse = Math.abs(jImpulse);
+                  playCollisionClack(state.lastImpulse, eUse);
+
+                  // Registrar ángulos de dispersión post-impacto respecto a v1 inicial
+                  if (!state.collided && i === 0 && j === 1) {
+                    state.collided = true;
+                    const contactPt = A.pos.clone().addScaledVector(normal, A.r);
+                    impactFlash.position.copy(contactPt);
+                    impactFlash.visible = true;
+                    flashTimer = 0.25;
+
+                    const u0 = A.vInit.lengthSq() > 1e-5 ? A.vInit.clone().normalize() : new THREE.Vector3(1, 0, 0);
+                    if (A.vel.length() > 0.04) {
+                      state.theta1Deg = (Math.acos(Math.max(-1, Math.min(1, u0.dot(A.vel.clone().normalize())))) * 180) / Math.PI;
+                    } else {
+                      state.theta1Deg = 0;
+                    }
+                    if (B.vel.length() > 0.04) {
+                      state.theta2Deg = (Math.acos(Math.max(-1, Math.min(1, u0.dot(B.vel.clone().normalize())))) * 180) / Math.PI;
+                    } else {
+                      state.theta2Deg = 0;
+                    }
+
+                    // Orientar plano de dispersión 3D
+                    if (state.mode !== "cluster" && A.vel.length() > 0.05 && B.vel.length() > 0.05) {
+                      const planeNormal = new THREE.Vector3().crossVectors(A.vel, B.vel);
+                      if (planeNormal.length() > 1e-4) {
+                        planeNormal.normalize();
+                        scatterPlaneMesh.position.copy(contactPt);
+                        scatterPlaneMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), planeNormal);
+                        refLineGeo.setFromPoints([
+                          contactPt.clone().addScaledVector(u0, -1.2),
+                          contactPt.clone().addScaledVector(u0, 2.2)
+                        ]);
+                        refAxisLine.computeLineDistances();
+                        scatterGroup.visible = state.showPlane;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          // 4. Rebote con paredes de la cámara si wallsOn está activo
+          if (state.wallsOn) {
+            for (let i = 0; i < n; i++) {
+              const b = bodies[i];
+              if (b.pos.x - b.r < -BOX_HALF_X) { b.pos.x = -BOX_HALF_X + b.r; b.vel.x = Math.abs(b.vel.x); }
+              if (b.pos.x + b.r >  BOX_HALF_X) { b.pos.x =  BOX_HALF_X - b.r; b.vel.x = -Math.abs(b.vel.x); }
+              if (b.pos.y - b.r <  BOX_MIN_Y)  { b.pos.y =  BOX_MIN_Y + b.r;  b.vel.y = Math.abs(b.vel.y); }
+              if (b.pos.y + b.r >  BOX_MAX_Y)  { b.pos.y =  BOX_MAX_Y - b.r;  b.vel.y = -Math.abs(b.vel.y); }
+              if (b.pos.z - b.r < -BOX_HALF_Z) { b.pos.z = -BOX_HALF_Z + b.r; b.vel.z = Math.abs(b.vel.z); }
+              if (b.pos.z + b.r >  BOX_HALF_Z) { b.pos.z =  BOX_HALF_Z - b.r; b.vel.z = -Math.abs(b.vel.z); }
+            }
+          }
+
+          state.t += dt;
+        }
+
+        /* =========================================================
+           ACTUALIZACIÓN VISUAL 3D, VECTORES Y TELEMETRÍA
+           ========================================================= */
+        function updateVisuals() {
+          wallsGroup.visible = state.wallsOn;
+
+          for (let i = 0; i < MAX_BODIES; i++) {
+            const active = i < state.bodies.length;
+            bodyMeshes[i].visible = active;
+            shadowDots[i].visible = active;
+            trailLines[i].visible = active && state.showTrails;
+
+            if (active) {
+              const b = state.bodies[i];
+              bodyMeshes[i].scale.setScalar(b.r);
+              bodyMeshes[i].position.copy(b.pos);
+              shadowDots[i].scale.setScalar(b.r);
+              shadowDots[i].position.set(b.pos.x, 0.008, b.pos.z);
+            }
+          }
+
+          const cmData = computeCenterOfMass();
+          cmMarkerGroup.visible = state.showCM;
+          cmTrailLine.visible = state.showCM && state.showTrails;
+          cmMarkerGroup.position.copy(cmData.pos);
+          cmRing.rotation.z += 0.03;
+
+          if (state.bodies.length < 2) return;
+          const b1 = state.bodies[0], b2 = state.bodies[1];
+          const p1Vec = b1.vel.clone().multiplyScalar(b1.m);
+          const p2Vec = b2.vel.clone().multiplyScalar(b2.m);
+
+          const pScale = 0.16;
+          const vScale = 0.34;
+          const tipP1   = updateArrowSafe(arrowP1,   b1.pos, p1Vec,       pScale, 1.45, state.showVecP);
+          const tipP2   = updateArrowSafe(arrowP2,   b2.pos, p2Vec,       pScale, 1.45, state.showVecP);
+          const tipPtot = updateArrowSafe(arrowPtot, cmData.pos, cmData.pTot, pScale * 0.85, 1.55, state.showVecP && state.showCM);
+          updateArrowSafe(arrowV1, b1.pos.clone().add(new THREE.Vector3(0, b1.r + 0.06, 0)), b1.vel, vScale, 1.35, state.showVecV);
+          updateArrowSafe(arrowV2, b2.pos.clone().add(new THREE.Vector3(0, b2.r + 0.06, 0)), b2.vel, vScale, 1.35, state.showVecV);
+
+          const showL = state.showLabels;
+          projectLabel(tipP1,   lblP1,   `p₁ = ${p1Vec.length().toFixed(2)} N·s`, showL && state.showVecP);
+          projectLabel(tipP2,   lblP2,   `p₂ = ${p2Vec.length().toFixed(2)} N·s`, showL && state.showVecP);
+          projectLabel(tipPtot, lblPtot, `p_tot = ${cmData.pTot.length().toFixed(2)} N·s`, showL && state.showVecP && state.showCM);
+          projectLabel(cmData.pos.clone().add(new THREE.Vector3(0, 0.25, 0)), lblCM, `CM (v=${cmData.vCM.length().toFixed(2)} m/s)`, showL && state.showCM);
+
+          // Calcular energía cinética total actual
+          let ecNow = 0;
+          state.bodies.forEach((b) => { ecNow += 0.5 * b.m * b.vel.lengthSq(); });
+          const lossPct = state.ecInit > 1e-5 ? Math.max(0, ((state.ecInit - ecNow) / state.ecInit) * 100) : 0;
+
+          const modeLabels = {
+            oblique3d: `Choque Oblicuo 3D · e = ${state.e.toFixed(2)}`,
+            frontal: `Choque Frontal 1D/2D · e = ${state.e.toFixed(2)}`,
+            rutherford: `Dispersión de Rutherford 3D (b_z=${state.bz.toFixed(2)}m, b_y=${state.by.toFixed(2)}m)`,
+            cluster: `Cúmulo / Explosión 3D · P_total = 0.00 N·s`
+          };
+          hudRegime.textContent = modeLabels[state.mode];
+
+          if (state.mode === "rutherford") {
+            stateBanner.textContent = `Dispersión Hiperbólica (θ₁ = ${(state.theta1Deg || 0).toFixed(1)}°)`;
+            stateBanner.className = "state-banner collided";
+          } else if (state.collided) {
+            stateBanner.textContent = state.e >= 0.98 ? "Colisión Elástica Completada" : `Colisión Inelástica (e = ${state.e.toFixed(2)})`;
+            stateBanner.className = "state-banner " + (state.e >= 0.98 ? "collided" : "inelastic");
+          } else {
+            stateBanner.textContent = "Aproximación Pre-Colisión";
+            stateBanner.className = "state-banner";
+          }
+
+          telP1.textContent = `${p1Vec.length().toFixed(2)} N·s`;
+          telP2.textContent = `${p2Vec.length().toFixed(2)} N·s`;
+          telPi.textContent = `${state.pInitVec.length().toFixed(2)} N·s`;
+          telPf.textContent = `${cmData.pTot.length().toFixed(2)} N·s`;
+          telVcm.textContent = `${cmData.vCM.length().toFixed(2)} m/s`;
+          telJ.textContent = `${state.lastImpulse.toFixed(2)} N·s`;
+          telEc0.textContent = `${state.ecInit.toFixed(2)} J`;
+          telEc.textContent = `${ecNow.toFixed(2)} J`;
+          telLoss.textContent = `${lossPct.toFixed(1)} %`;
+
+          if (state.theta1Deg !== null) {
+            const t2Txt = state.theta2Deg !== null ? `${state.theta2Deg.toFixed(1)}°` : "--";
+            telAng.textContent = `${state.theta1Deg.toFixed(1)}°, ${t2Txt}`;
+            if (state.theta2Deg !== null && state.mode !== "rutherford") {
+              telAngSum.textContent = `θ₁ + θ₂ = ${(state.theta1Deg + state.theta2Deg).toFixed(1)}°`;
+            } else {
+              telAngSum.textContent = `Desviación α: ${state.theta1Deg.toFixed(1)}°`;
+            }
+          } else {
+            telAng.textContent = "-- , --";
+            telAngSum.textContent = "Pendiente de impacto";
+          }
+        }
+
+        /* =========================================================
+           GRÁFICAS 2D HiDPI (CANTIDAD DE MOVIMIENTO Y ENERGÍA CINÉTICA)
+           ========================================================= */
+        function draw2DCharts() {
+          const dpr = window.devicePixelRatio || 1;
+          const prep = (canvas, ctx, wrap) => {
+            const w = wrap.clientWidth, h = wrap.clientHeight;
+            if (w <= 0 || h <= 0) return null;
+            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+              canvas.width = Math.floor(w * dpr);
+              canvas.height = Math.floor(h * dpr);
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            return { w, h };
+          };
+
+          const pts = state.graphSamples;
+
+          // Gráfica 1: px, py, pz y |p_total| vs t
+          const g1 = prep(cMom, ctxMom, wrapMom);
+          if (g1 && pts.length > 1) {
+            const pad = { l: 42, r: 14, t: 14, b: 20 };
+            const pw = g1.w - pad.l - pad.r, ph = g1.h - pad.t - pad.b;
+            const midY = pad.t + ph / 2;
+
+            ctxMom.strokeStyle = "#cbd5e1";
+            ctxMom.beginPath();
+            ctxMom.moveTo(pad.l, pad.t); ctxMom.lineTo(pad.l, g1.h - pad.b);
+            ctxMom.moveTo(pad.l, midY); ctxMom.lineTo(g1.w - pad.r, midY);
+            ctxMom.stroke();
+
+            const maxP = Math.max(2, ...pts.map((p) => p.pTot)) * 1.2;
+            const plotP = (getter, col, lw = 2.0) => {
+              ctxMom.strokeStyle = col;
+              ctxMom.lineWidth = lw;
+              ctxMom.beginPath();
+              pts.forEach((p, i) => {
+                const px = pad.l + (i / Math.max(1, pts.length - 1)) * pw;
+                const py = midY - (getter(p) / maxP) * (ph * 0.45);
+                if (i === 0) ctxMom.moveTo(px, py); else ctxMom.lineTo(px, py);
+              });
+              ctxMom.stroke();
+            };
+            plotP((p) => p.px, "#ef4444", 1.9);
+            plotP((p) => p.py, "#10b981", 1.9);
+            plotP((p) => p.pz, "#2563eb", 1.9);
+            plotP((p) => p.pTot, "#8b5cf6", 2.4);
+          }
+
+          // Gráfica 2: Ec1, Ec2 y Ec_total vs t
+          const g2 = prep(cKin, ctxKin, wrapKin);
+          if (g2 && pts.length > 1) {
+            const pad = { l: 42, r: 14, t: 14, b: 20 };
+            const pw = g2.w - pad.l - pad.r, ph = g2.h - pad.t - pad.b;
+
+            ctxKin.strokeStyle = "#64748b";
+            ctxKin.beginPath();
+            ctxKin.moveTo(pad.l, pad.t); ctxKin.lineTo(pad.l, g2.h - pad.b); ctxKin.lineTo(g2.w - pad.r, g2.h - pad.b);
+            ctxKin.stroke();
+
+            const maxE = Math.max(4, ...pts.map((p) => p.ecTot)) * 1.15;
+            const plotE = (getter, col, lw = 2.0) => {
+              ctxKin.strokeStyle = col;
+              ctxKin.lineWidth = lw;
+              ctxKin.beginPath();
+              pts.forEach((p, i) => {
+                const px = pad.l + (i / Math.max(1, pts.length - 1)) * pw;
+                const py = pad.t + ph - (Math.max(0, getter(p)) / maxE) * ph;
+                if (i === 0) ctxKin.moveTo(px, py); else ctxKin.lineTo(px, py);
+              });
+              ctxKin.stroke();
+            };
+            plotE((p) => p.ec1, "#ef4444", 1.9);
+            plotE((p) => p.ec2, "#2563eb", 1.9);
+            plotE((p) => p.ecTot, "#10b981", 2.4);
+          }
+        }
+
+        /* =========================================================
+           MODOS, PRESETS, MODO RETO Y REGISTRO CSV
+           ========================================================= */
+        const PRESET_DEFS = {
+          oblique3d: [
+            { id: "o_90",    label: "Ángulo 90° (m₁=m₂)", fn: () => { state.m1 = 2.0; state.m2 = 2.0; state.v1 = 3.5; state.v2 = 0; state.bz = 0.34; state.by = 0.0; state.e = 1.0; } },
+            { id: "o_3d",    label: "Impacto 3D (b_y, b_z)",fn: () => { state.m1 = 2.5; state.m2 = 2.0; state.v1 = 3.8; state.v2 = 0; state.bz = 0.36; state.by = 0.24; state.e = 1.0; } },
+            { id: "o_inel",  label: "Inelástico (e=0.50)", fn: () => { state.m1 = 3.0; state.m2 = 2.0; state.v1 = 3.6; state.v2 = 0; state.bz = 0.30; state.by = 0.15; state.e = 0.50; } },
+            { id: "o_stick", label: "Plástico Unido (e=0)", fn: () => { state.m1 = 2.5; state.m2 = 2.5; state.v1 = 3.5; state.v2 = 0; state.bz = 0.28; state.by = 0.18; state.e = 0.0; } }
+          ],
+          frontal: [
+            { id: "f_swap",  label: "Intercambio (m₁=m₂)",  fn: () => { state.m1 = 2.5; state.m2 = 2.5; state.v1 = 3.8; state.v2 = 0.0; state.e = 1.0; } },
+            { id: "f_heavy", label: "Pesada → Ligera",    fn: () => { state.m1 = 6.0; state.m2 = 1.5; state.v1 = 3.2; state.v2 = 0.0; state.e = 1.0; } },
+            { id: "f_light", label: "Ligera → Pesada",    fn: () => { state.m1 = 1.0; state.m2 = 6.0; state.v1 = 4.2; state.v2 = 0.0; state.e = 1.0; } },
+            { id: "f_head",  label: "Choque Opuesto",     fn: () => { state.m1 = 3.0; state.m2 = 3.0; state.v1 = 3.0; state.v2 = -3.0; state.e = 0.85; } }
+          ],
+          rutherford: [
+            { id: "r_graz",  label: "Dispersión Suave",   fn: () => { state.m2 = 8.0; state.v1 = 3.6; state.bz = 0.65; state.by = 0.35; state.kCol = 4.0; } },
+            { id: "r_wide",  label: "Gran Ángulo (>90°)", fn: () => { state.m2 = 9.0; state.v1 = 3.2; state.bz = 0.22; state.by = 0.10; state.kCol = 6.5; } },
+            { id: "r_back",  label: "Retrodispersión",    fn: () => { state.m2 = 10.0; state.v1 = 3.0; state.bz = 0.04; state.by = 0.02; state.kCol = 7.5; } },
+            { id: "r_recoil",label: "Núcleo Ligero (m₂=2)",fn: () => { state.m2 = 2.0; state.v1 = 3.6; state.bz = 0.35; state.by = 0.20; state.kCol = 5.0; } }
+          ],
+          cluster: [
+            { id: "c_sym",   label: "Explosión Simétrica",fn: () => { state.v1 = 3.2; state.e = 1.0; } },
+            { id: "c_fast",  label: "Alta Energía",       fn: () => { state.v1 = 5.2; state.e = 1.0; } },
+            { id: "c_inel",  label: "Rebotes Inelásticos",fn: () => { state.v1 = 4.0; state.e = 0.65; } },
+            { id: "c_slow",  label: "Cámara Lenta",       fn: () => { state.v1 = 2.0; state.e = 1.0; } }
+          ]
+        };
+
+        function setMode(modeKey) {
+          state.mode = modeKey;
+          modeBtns.forEach((b) => b.classList.toggle("active", b.dataset.mode === modeKey));
+
+          const isOblique = modeKey === "oblique3d";
+          const isFrontal = modeKey === "frontal";
+          const isRuth = modeKey === "rutherford";
+          const isClust = modeKey === "cluster";
+
+          grpM1.style.display = (isOblique || isFrontal) ? "flex" : "none";
+          grpM2.style.display = (isOblique || isFrontal || isRuth) ? "flex" : "none";
+          grpV1.style.display = "flex";
+          grpV2.style.display = (isOblique || isFrontal) ? "flex" : "none";
+          grpBz.style.display = (isOblique || isRuth) ? "flex" : "none";
+          grpBy.style.display = (isOblique || isRuth) ? "flex" : "none";
+          grpRest.style.display = (isOblique || isFrontal || isClust) ? "flex" : "none";
+          grpKcol.style.display = isRuth ? "flex" : "none";
+
+          presetsContainer.innerHTML = PRESET_DEFS[modeKey]
+            .map((p) => `<button class="seg-btn" data-pid="${p.id}">${p.label}</button>`)
+            .join("");
+          presetsContainer.querySelectorAll("[data-pid]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const found = PRESET_DEFS[modeKey].find((x) => x.id === btn.dataset.pid);
+              if (found) {
+                found.fn();
+                syncUI();
+                resetSimulation();
+              }
+            });
+          });
+
+          const first = PRESET_DEFS[modeKey][0];
+          if (first) first.fn();
+          syncUI();
+          resetSimulation();
+        }
+
+        function setCameraView(mode) {
+          state.camMode = mode;
+          camBtns.forEach((b) => b.classList.toggle("active", b.dataset.cam === mode));
+          if (mode === "orbital") {
+            orbit.setFromVectors(new THREE.Vector3(2.8, 4.6, 5.8), new THREE.Vector3(0, BASE_Y, 0));
+          } else if (mode === "top") {
+            orbit.setFromVectors(new THREE.Vector3(0.05, 8.6, 0.05), new THREE.Vector3(0, BASE_Y, 0));
+          } else if (mode === "lateral") {
+            orbit.setFromVectors(new THREE.Vector3(0, BASE_Y, 7.6), new THREE.Vector3(0, BASE_Y, 0));
+          } else if (mode === "frontal") {
+            orbit.setFromVectors(new THREE.Vector3(-7.6, BASE_Y + 0.4, 0), new THREE.Vector3(0, BASE_Y, 0));
+          }
+        }
+
+        function generateChallenge(type = state.chType) {
+          state.chType = type;
+          chTypeBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.chtype, 10) === type));
+          chFeedback.className = "ch-feedback";
+          chHint.classList.remove("visible");
+
+          if (type === 1) {
+            setMode("oblique3d");
+            state.m1 = 3.0; state.m2 = 2.0; state.v1 = 3.5; state.v2 = 0; state.bz = 0.34; state.by = 0.0; state.e = 0.70;
+            syncUI();
+            resetSimulation();
+            state.challenge = { type: 1, resolved: false };
+            chPrompt.textContent = "1) Ángulo Recto de Dispersión: Con choque oblicuo (b_z ≠ 0, v₂ = 0), iguala las masas (m₁ = m₂) y fija e = 1.00 para que tras el impacto se cumpla θ₁ + θ₂ = 90.0° ± 1.5°.";
+            chHint.textContent = "Pista: Iguala m₁ = m₂ (por ejemplo 2.5 kg), ajusta e = 1.00 y espera a que ocurra el impacto.";
+          } else if (type === 2) {
+            setMode("frontal");
+            state.m1 = 4.0; state.m2 = 2.0; state.v1 = 3.5; state.v2 = 0; state.e = 0.80;
+            syncUI();
+            resetSimulation();
+            state.challenge = { type: 2, resolved: false };
+            chPrompt.textContent = "2) Transferencia Total de Momento: En choque frontal con v₂ = 0, configura m₁, m₂ y e para que la esfera proyectil m₁ quede completamente en reposo (|v₁f| ≤ 0.10 m/s) tras golpear a m₂.";
+            chHint.textContent = "Pista: En choque frontal elástico (e = 1.00) con m₁ = m₂ y v₂ = 0, m₁ transfiere el 100% de su momento a m₂.";
+          } else {
+            setMode("rutherford");
+            state.m2 = 9.0; state.v1 = 3.5; state.bz = 0.80; state.by = 0.0; state.kCol = 5.0;
+            syncUI();
+            resetSimulation();
+            state.challenge = { type: 3, resolved: false };
+            chPrompt.textContent = "3) Dispersión de Rutherford a 60°: Ajusta los parámetros de impacto (b_z, b_y) y k·q₁q₂ para desviar la partícula alfa un ángulo θ₁ = 60° ± 4°.";
+            chHint.textContent = "Pista: Reduce b_z alrededor de 0.35–0.45 m con b_y = 0 y k·q₁q₂ ≈ 5.5 N·m².";
+          }
+        }
+
+        function verifyChallenge() {
+          if (!state.challenge || state.challenge.resolved) return;
+          state.attempts++;
+          let ok = false;
+
+          if (state.challenge.type === 1) {
+            const sum = (state.theta1Deg || 0) + (state.theta2Deg || 0);
+            ok = state.collided && Math.abs(state.m1 - state.m2) <= 0.1 && state.e >= 0.98 && Math.abs(sum - 90.0) <= 1.5;
+          } else if (type === 2 && state.challenge.type === 2) {
+            const v1Mag = state.bodies[0] ? state.bodies[0].vel.length() : 99;
+            ok = state.collided && state.mode === "frontal" && v1Mag <= 0.10;
+          } else if (state.challenge.type === 2) {
+            const v1Mag = state.bodies[0] ? state.bodies[0].vel.length() : 99;
+            ok = state.collided && state.mode === "frontal" && v1Mag <= 0.10;
+          } else {
+            ok = state.mode === "rutherford" && state.theta1Deg !== null && Math.abs(state.theta1Deg - 60.0) <= 4.0;
+          }
+
+          if (ok) {
+            state.hits++;
+            state.challenge.resolved = true;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = "¡Reto de cantidad de movimiento superado!";
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = "Aún no cumple la condición (asegúrate de esperar al impacto o ajustar los parámetros).";
+          }
+          chHits.textContent = state.hits;
+          chAtt.textContent = state.attempts;
+        }
+
+        function addLogEntry() {
+          const cmData = computeCenterOfMass();
+          let ecNow = 0;
+          state.bodies.forEach((b) => { ecNow += 0.5 * b.m * b.vel.lengthSq(); });
+          const lossPct = state.ecInit > 1e-5 ? Math.max(0, ((state.ecInit - ecNow) / state.ecInit) * 100) : 0;
+          const modeNames = { oblique3d: "Oblicuo 3D", frontal: "Frontal", rutherford: "Rutherford 3D", cluster: "Cúmulo 3D" };
+
+          state.logs.push({
+            mode: modeNames[state.mode],
+            masses: state.mode === "cluster" ? "4×2.0 kg" : `${state.m1.toFixed(1)} / ${state.m2.toFixed(1)}`,
+            e: state.mode === "rutherford" ? "1.00 (Coul)" : state.e.toFixed(2),
+            pi: state.pInitVec.length().toFixed(2),
+            pf: cmData.pTot.length().toFixed(2),
+            ec0: state.ecInit.toFixed(2),
+            ec: ecNow.toFixed(2),
+            loss: `${lossPct.toFixed(1)}%`,
+            angs: state.theta1Deg !== null ? `${state.theta1Deg.toFixed(1)}°, ${(state.theta2Deg || 0).toFixed(1)}°` : "--"
+          });
+          renderLogs();
+        }
+
+        function renderLogs() {
+          if (state.logs.length === 0) {
+            logTbody.innerHTML = '<tr class="empty-row"><td colspan="10">Aún no hay ensayos registrados. Pulsa "+ Registrar Ensayo" para capturar mediciones.</td></tr>';
+            return;
+          }
+          logTbody.innerHTML = state.logs
+            .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.mode}</strong></td><td>${r.masses}</td><td>${r.e}</td><td>${r.pi}</td><td><strong>${r.pf}</strong></td><td>${r.ec0}</td><td>${r.ec}</td><td>${r.loss}</td><td>${r.angs}</td></tr>`)
+            .join("");
+        }
+
+        function exportCSV() {
+          if (state.logs.length === 0) return;
+          const header = "#,Modo,Masas m1/m2 (kg),Restitucion e,|p_inicial| (N*s),|p_final| (N*s),Ec_inicial (J),Ec_final (J),% Disipada,Angulos (deg)\n";
+          const body = state.logs.map((r, i) => `${i + 1},"${r.mode}","${r.masses}","${r.e}",${r.pi},${r.pf},${r.ec0},${r.ec},"${r.loss}","${r.angs}"`).join("\n");
+          const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "registro_colisiones_3d.csv";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        /* =========================================================
+           BUCLE PRINCIPAL DE ANIMACIÓN (SUBPASOS dt = 1/480 s)
+           ========================================================= */
+        let lastTs = null, physAcc = 0;
+        const FIXED_DT = 1 / 480;
+
+        function advancePhysics(dtSpan) {
+          physAcc += dtSpan;
+          while (physAcc >= FIXED_DT) {
+            stepPhysicsSub(FIXED_DT);
+            physAcc -= FIXED_DT;
+            state.sampleAcc += FIXED_DT;
+
+            if (state.sampleAcc >= 0.025) {
+              state.sampleAcc = 0;
+              pushAllTrails();
+              const cmData = computeCenterOfMass();
+              let ec1 = 0, ec2 = 0, ecTot = 0;
+              state.bodies.forEach((b, idx) => {
+                const e = 0.5 * b.m * b.vel.lengthSq();
+                ecTot += e;
+                if (idx === 0) ec1 = e;
+                else if (idx === 1) ec2 = e;
+              });
+              state.graphSamples.push({
+                px: cmData.pTot.x,
+                py: cmData.pTot.y,
+                pz: cmData.pTot.z,
+                pTot: cmData.pTot.length(),
+                ec1,
+                ec2,
+                ecTot
+              });
+              if (state.graphSamples.length > 180) state.graphSamples.shift();
+            }
+          }
+        }
+
+        function animate(ts) {
+          try {
+            if (lastTs === null) lastTs = ts;
+            const dtReal = Math.min(0.05, (ts - lastTs) / 1000);
+            lastTs = ts;
+
+            if (flashTimer > 0) {
+              flashTimer = Math.max(0, flashTimer - dtReal);
+              impactFlash.visible = flashTimer > 0;
+            }
+
+            if (!state.paused) {
+              advancePhysics(dtReal * state.timeScale);
+            }
+
+            if (state.camMode === "cm") {
+              orbit.targetGoal.copy(computeCenterOfMass().pos);
+            }
+
+            orbit.update();
+            updateVisuals();
+            renderer.render(scene, camera);
+            draw2DCharts();
+            requestAnimationFrame(animate);
+          } catch (err) {
+            showFatalError("Error en el renderizado 3D: " + err.message);
+          }
+        }
+
+        /* =========================================================
+           SINCRONIZACIÓN DE UI Y EVENTOS
+           ========================================================= */
+        function syncUI() {
+          slM1.value = state.m1; valM1.textContent = `${state.m1.toFixed(2)} kg`;
+          slM2.value = state.m2; valM2.textContent = `${state.m2.toFixed(2)} kg`;
+          slV1.value = state.v1; valV1.textContent = `${state.v1.toFixed(2)} m/s`;
+          slV2.value = state.v2; valV2.textContent = `${state.v2 >= 0 ? "+" : ""}${state.v2.toFixed(2)} m/s`;
+          slBz.value = state.bz; valBz.textContent = `${state.bz >= 0 ? "+" : ""}${state.bz.toFixed(2)} m`;
+          slBy.value = state.by; valBy.textContent = `${state.by >= 0 ? "+" : ""}${state.by.toFixed(2)} m`;
+          const eLabel = state.e >= 0.98 ? "Elástico" : state.e <= 0.02 ? "Plástico" : "Inelástico";
+          slE.value = state.e; valE.textContent = `${state.e.toFixed(2)} (${eLabel})`;
+          slKcol.value = state.kCol; valKcol.textContent = `${state.kCol.toFixed(1)} N·m²`;
+          chkWalls.checked = state.wallsOn;
+        }
+
+        modeBtns.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+        slM1.addEventListener("input", () => { state.m1 = parseFloat(slM1.value); syncUI(); resetSimulation(); });
+        slM2.addEventListener("input", () => { state.m2 = parseFloat(slM2.value); syncUI(); resetSimulation(); });
+        slV1.addEventListener("input", () => { state.v1 = parseFloat(slV1.value); syncUI(); resetSimulation(); });
+        slV2.addEventListener("input", () => { state.v2 = parseFloat(slV2.value); syncUI(); resetSimulation(); });
+        slBz.addEventListener("input", () => { state.bz = parseFloat(slBz.value); syncUI(); resetSimulation(); });
+        slBy.addEventListener("input", () => { state.by = parseFloat(slBy.value); syncUI(); resetSimulation(); });
+        slE.addEventListener("input",  () => { state.e  = parseFloat(slE.value);  syncUI(); resetSimulation(); });
+        slKcol.addEventListener("input", () => { state.kCol = parseFloat(slKcol.value); syncUI(); resetSimulation(); });
+        chkWalls.addEventListener("change", () => { state.wallsOn = chkWalls.checked; });
+
+        chkVecP.addEventListener("change", () => { state.showVecP = chkVecP.checked; });
+        chkVecV.addEventListener("change", () => { state.showVecV = chkVecV.checked; });
+        chkCM.addEventListener("change", () => { state.showCM = chkCM.checked; });
+        chkPlane.addEventListener("change", () => {
+          state.showPlane = chkPlane.checked;
+          if (!state.showPlane) scatterGroup.visible = false;
+        });
+        chkTrails.addEventListener("change", () => { state.showTrails = chkTrails.checked; });
+        chkLabels.addEventListener("change", () => { state.showLabels = chkLabels.checked; });
+
+        camBtns.forEach((b) => b.addEventListener("click", () => setCameraView(b.dataset.cam)));
+        spdBtns.forEach((b) => b.addEventListener("click", () => {
+          state.timeScale = parseFloat(b.dataset.spd);
+          spdBtns.forEach((x) => x.classList.toggle("active", x === b));
+        }));
+
+        btnPlay.addEventListener("click", () => {
+          state.paused = !state.paused;
+          btnPlay.textContent = state.paused ? "Reanudar" : "Pausar";
+        });
+        btnStep.addEventListener("click", () => {
+          state.paused = true;
+          btnPlay.textContent = "Reanudar";
+          advancePhysics(0.025);
+          updateVisuals();
+        });
+        btnReset.addEventListener("click", resetSimulation);
+        btnClearTrails.addEventListener("click", clearAllTrails);
+
+        btnLogAdd.addEventListener("click", addLogEntry);
+        btnRightLog.addEventListener("click", addLogEntry);
+        btnCsv.addEventListener("click", exportCSV);
+        btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+        btnAudio.addEventListener("click", () => {
+          state.audioOn = !state.audioOn;
+          btnAudio.classList.toggle("audio-on", state.audioOn);
+          btnAudio.setAttribute("aria-pressed", String(state.audioOn));
+          btnAudio.textContent = state.audioOn ? "🔊 Audio ON" : "🔇 Audio";
+        });
+
+        btnModeChallenge.addEventListener("click", () => {
+          state.challengeMode = !state.challengeMode;
+          btnModeChallenge.classList.toggle("active", state.challengeMode);
+          challengeBox.classList.toggle("visible", state.challengeMode);
+          if (state.challengeMode) generateChallenge(state.chType);
+        });
+        chTypeBtns.forEach((b) => b.addEventListener("click", () => generateChallenge(parseInt(b.dataset.chtype, 10))));
+        btnChVerify.addEventListener("click", verifyChallenge);
+        btnChHint.addEventListener("click", () => chHint.classList.toggle("visible"));
+        btnChNew.addEventListener("click", () => generateChallenge(state.chType));
+
+        bottomTabs.forEach((t) => t.addEventListener("click", () => {
+          const key = t.dataset.btab;
+          bottomTabs.forEach((x) => x.classList.toggle("active", x === t));
+          ["graphs", "equations", "history", "log"].forEach((p) => {
+            document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+          });
+        }));
+
+        document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+          const h = btn.dataset.hist;
+          if (h === "descartes") {
+            setMode("frontal"); state.m1 = 3.0; state.m2 = 3.0; state.v1 = 3.5; state.v2 = 0; state.e = 1.0;
+          } else if (h === "huygens") {
+            setMode("oblique3d"); state.m1 = 2.0; state.m2 = 2.0; state.v1 = 3.5; state.v2 = 0; state.bz = 0.34; state.by = 0; state.e = 1.0;
+          } else {
+            setMode("oblique3d"); state.m1 = 3.0; state.m2 = 2.0; state.v1 = 3.6; state.v2 = 0; state.bz = 0.30; state.by = 0.15; state.e = 0.50;
+          }
+          syncUI();
+          resetSimulation();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }));
+
+        function onResize() {
+          const w = Math.max(320, viewportEl.clientWidth);
+          const h = Math.max(460, viewportEl.clientHeight);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+        if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(viewportEl);
+        window.addEventListener("resize", onResize);
+
+        // Arranque inmediato y verificado
+        setMode("oblique3d");
+        setCameraView("orbital");
+        orbit.snapNow();
+        onResize();
+        requestAnimationFrame(animate);
+      }
+
+      bootWhenReady();
+    })();
+  </script>
+</body>
+</html>

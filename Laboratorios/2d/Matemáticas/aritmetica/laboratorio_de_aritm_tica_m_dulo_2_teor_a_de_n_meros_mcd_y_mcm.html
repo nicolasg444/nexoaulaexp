@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Aritmética — Módulo 2: Teoría de Números (Divisibilidad, Primos, MCD y MCM)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX para fórmulas matemáticas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Teoría de Números / Engranajes y Cuadrícula -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <circle cx="17.5" cy="17.5" r="3.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Laboratorio de Matemáticas · Grados 6° y 7° — Módulo 2
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Aritmética y Pensamiento Numérico</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Teoría de Números: Divisibilidad, Primos, MCD y MCM
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Criba de Eratóstenes, Recubrimiento Geométrico de Áreas ($\text{MCD}$) y Sincronización de Ciclos ($\text{MCM}$)
+            </p>
+          </div>
+        </div>
+
+        <!-- Marcador de Retos Saber + Exportación -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3.5 py-2 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber</span>
+              <span id="headerScoreDisplay" class="text-sm font-extrabold text-emerald-400">0 / 0 aciertos</span>
+            </div>
+            <button id="btnNewSaberChallenge" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Nuevo Reto Tipo Saber
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.CSV)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas / Laboratorios -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="sieve" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          A. Criba de Eratóstenes y Divisibilidad
+        </button>
+        <button type="button" data-tab="gcd" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          B. MCD Geométrico (Embaldosado)
+        </button>
+        <button type="button" data-tab="lcm" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          C. MCM Sincronizado (Engranajes y Rutas)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA DE RETO TIPO SABER (100% ARTICULADA CON LAS 3 PESTAÑAS) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-800 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Reto Tipo Saber — <span id="saberTopicTag">MCD</span>
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado oculto hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnCloseSaberCard" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            Volver a Exploración Libre
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente Reto →
+          </button>
+        </div>
+      </div>
+
+      <p id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
+        <!-- Enunciado contextualizado -->
+      </p>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <!-- Botones A, B, C, D -->
+      </div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border">
+        <!-- Retroalimentación pedagógica y distractores -->
+      </div>
+    </section>
+
+    <!-- TARJETAS DE INDICADORES SUPERIORES SINCRONIZADOS -->
+    <section id="topKpiGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <!-- Generadas dinámicamente según la pestaña activa -->
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA A: CRIBA DE ERATÓSTENES Y DIVISIBILIDAD (1 A N)               -->
+    <!-- ===================================================================== -->
+    <div id="panelSieve" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos Pestaña A (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Controles de la Criba
+          </h2>
+          <span id="sieveLimitBadge" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+            1 a 100
+          </span>
+        </div>
+
+        <!-- Selector de Límite Superior N -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
+            Límite superior del tablero ($N$)
+          </label>
+          <div class="grid grid-cols-5 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+            <button type="button" data-n="30" class="sieve-n-btn py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">30</button>
+            <button type="button" data-n="50" class="sieve-n-btn py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">50</button>
+            <button type="button" data-n="100" class="sieve-n-btn py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer">100</button>
+            <button type="button" data-n="120" class="sieve-n-btn py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">120</button>
+            <button type="button" data-n="150" class="sieve-n-btn py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">150</button>
+          </div>
+        </div>
+
+        <!-- Pasos de la Criba de Eratóstenes -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-blue-950 uppercase tracking-wide">Algoritmo de Eratóstenes</span>
+            <span id="sieveStepStatus" class="text-[11px] font-bold text-blue-800">Listo</span>
+          </div>
+
+          <button id="btnSieveNextStep" type="button" class="w-full py-2.5 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition cursor-pointer">
+            Tachar múltiplos del siguiente primo
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnSieveComplete" type="button" class="py-2 px-2.5 bg-white hover:bg-blue-100 text-blue-900 border border-blue-300 rounded-xl text-xs font-bold transition cursor-pointer">
+              Completar Criba
+            </button>
+            <button id="btnSieveReset" type="button" class="py-2 px-2.5 bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 rounded-xl text-xs font-semibold transition cursor-pointer">
+              Reiniciar
+            </button>
+          </div>
+
+          <!-- Leyenda de primos tachados -->
+          <div id="sievePrimesLegend" class="flex flex-wrap gap-1.5 pt-1 text-[11px]">
+            <!-- Fichas de colores por primo -->
+          </div>
+        </div>
+
+        <!-- Selector de Criterio de Divisibilidad -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="divCriterionSelect" class="text-xs font-bold text-slate-800 uppercase tracking-wide">
+              Criterio de Divisibilidad
+            </label>
+          </div>
+
+          <select id="divCriterionSelect" class="w-full text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <option value="none">-- Ninguno (Vista normal de Criba) --</option>
+            <option value="2">Divisible por 2 (Números pares)</option>
+            <option value="3">Divisible por 3 (Suma de cifras múltiplo de 3)</option>
+            <option value="4">Divisible por 4 (Últimas dos cifras ÷ 4)</option>
+            <option value="5">Divisible por 5 (Termina en 0 o 5)</option>
+            <option value="6">Divisible por 6 (Divisible por 2 y por 3)</option>
+            <option value="9">Divisible por 9 (Suma de cifras múltiplo de 9)</option>
+            <option value="10">Divisible por 10 (Termina en 0)</option>
+          </select>
+
+          <div id="divCriterionRuleBox" class="hidden bg-white rounded-xl border border-blue-200 p-3 text-xs text-slate-700 leading-relaxed">
+            <!-- Regla matemática en KaTeX -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Tablero Cuadrícula 1 a N (5 Col) + Inspector de Número (3 Col) -->
+      <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800">Tablero Numérico (1 a <span id="gridMaxNText">100</span>)</h3>
+            <p class="text-[11px] text-slate-500">Haz clic en cualquier número para inspeccionar sus factores</p>
+          </div>
+          <span id="gridPrimesFoundPill" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+            25 Primos
+          </span>
+        </div>
+
+        <div id="sieveNumbersGrid" class="grid grid-cols-10 gap-1.5 select-none">
+          <!-- Celdas 1..N generadas dinámicamente -->
+        </div>
+      </section>
+
+      <!-- Inspector Lateral del Número Seleccionado (3 Col) -->
+      <aside class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Inspector Numérico</span>
+          <div class="flex items-center justify-between mt-1">
+            <h3 id="inspectedNumTitle" class="text-2xl font-extrabold text-slate-900">N.° 24</h3>
+            <span id="inspectedClassBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+              Compuesto
+            </span>
+          </div>
+        </div>
+
+        <!-- Descomposición Canónica en Factores Primos -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3 text-center space-y-1">
+          <span class="block text-[10px] font-bold uppercase text-blue-800">Descomposición Canónica</span>
+          <div id="inspectedCanonicalTex" class="text-sm font-bold text-blue-950">
+            $$24 = 2^3 \times 3$$
+          </div>
+        </div>
+
+        <!-- Árbol / Tabla de Divisiones Sucesivas -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold text-slate-700">Divisiones sucesivas por primos:</span>
+          <div id="inspectedFactorLadder" class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 font-mono text-xs space-y-1">
+            <!-- Escalera de factores -->
+          </div>
+        </div>
+
+        <!-- Divisores Propios y Totales -->
+        <div class="space-y-1.5">
+          <span id="inspectedDivisorsCount" class="block text-xs font-bold text-slate-700">Divisores positivos (8):</span>
+          <div id="inspectedDivisorsList" class="flex flex-wrap gap-1.5">
+            <!-- Chips de divisores -->
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA B: MCD GEOMÉTRICO (RECUBRIMIENTO DE ÁREA CON BALDOSAS)         -->
+    <!-- ===================================================================== -->
+    <div id="panelGcd" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos MCD (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Dimensiones del Piso
+          </h2>
+          <span class="text-[11px] font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+            a × b
+          </span>
+        </div>
+
+        <!-- Deslizador Ancho a -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center">
+            <label for="sliderGcdA" class="text-xs font-bold text-slate-700">Largo del piso ($a$):</label>
+            <input id="inputGcdA" type="number" min="6" max="60" value="24" class="w-16 text-center text-sm font-extrabold bg-white border border-slate-300 rounded-lg py-1 text-blue-900" />
+          </div>
+          <input id="sliderGcdA" type="range" min="6" max="60" step="1" value="24" class="w-full accent-blue-700 cursor-pointer" />
+        </div>
+
+        <!-- Deslizador Alto b -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center">
+            <label for="sliderGcdB" class="text-xs font-bold text-slate-700">Ancho del piso ($b$):</label>
+            <input id="inputGcdB" type="number" min="6" max="60" value="18" class="w-16 text-center text-sm font-extrabold bg-white border border-slate-300 rounded-lg py-1 text-blue-900" />
+          </div>
+          <input id="sliderGcdB" type="range" min="6" max="60" step="1" value="18" class="w-full accent-blue-700 cursor-pointer" />
+        </div>
+
+        <!-- Prueba de Baldosa Cuadrada L -->
+        <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3.5 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <label for="sliderTileL" class="text-xs font-bold text-blue-950">Lado de baldosa ($L$):</label>
+            <span id="labelTileL" class="text-sm font-extrabold bg-white text-blue-900 px-2.5 py-0.5 rounded-lg border border-blue-300">6 u</span>
+          </div>
+          <input id="sliderTileL" type="range" min="1" max="30" step="1" value="6" class="w-full accent-blue-700 cursor-pointer" />
+
+          <button id="btnApplyOptimalGcd" type="button" class="w-full py-2.5 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition cursor-pointer">
+            Aplicar $\text{MCD}(a, b)$ Óptimo
+          </button>
+
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 pt-1 cursor-pointer select-none">
+            <input id="chkShowEuclidSteps" type="checkbox" class="accent-indigo-600 rounded w-4 h-4" />
+            <span>Superponer Algoritmo de Euclides (Cuadrados)</span>
+          </label>
+        </div>
+
+        <!-- Conjuntos de Divisores y Fórmulas KaTeX -->
+        <div id="gcdSetsBox" class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2 text-xs text-slate-700 leading-relaxed">
+          <!-- Conjuntos D_a, D_b, intersección y fórmula -->
+        </div>
+      </aside>
+
+      <!-- Lienzo SVG de Embaldosado Geométrico (8 Col) -->
+      <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800">
+              Recubrimiento Geométrico: Embaldosado sin Cortes de Área $a \times b$
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              Una baldosa de lado $L$ cubre exactamente el piso si y solo si $L$ es divisor común de $a$ y de $b$
+            </p>
+          </div>
+          <span id="gcdFitStatusBadge" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">
+            ✓ Ajuste Exacto (0 sobrante)
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5">
+          <div class="w-full bg-slate-50/70 rounded-xl border border-slate-200/80 p-2">
+            <svg id="gcdSvg" viewBox="0 0 760 410" class="w-full h-auto max-h-[420px] select-none overflow-visible" role="img" aria-label="Recubrimiento geométrico del MCD"></svg>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> Baldosas enteras colocadas
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span class="w-3 h-3 rounded-xs bg-rose-400 inline-block"></span> Franja sobrante sin cubrir (requiere corte)
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span class="w-3 h-3 rounded-xs border-2 border-dashed border-indigo-600 inline-block"></span> Subdivisión de Euclides
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA C: MCM SINCRONIZADO (ENGRANAJES / RUTAS Y SEMÁFOROS)          -->
+    <!-- ===================================================================== -->
+    <div id="panelLcm" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controles Izquierdos MCM (4 Col) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+            Parámetros de Ciclos
+          </h2>
+          <span id="lcmStepCounterBadge" class="text-xs font-bold bg-blue-50 text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-200">
+            Paso t = 0
+          </span>
+        </div>
+
+        <!-- Selector de Contexto MCM: Engranajes vs Rutas / Semáforos -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <button id="btnLcmSceneGears" type="button" class="py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer">
+            Engranajes (Dientes)
+          </button>
+          <button id="btnLcmSceneRoutes" type="button" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer">
+            Rutas / Semáforos (min)
+          </button>
+        </div>
+
+        <!-- Ciclo a -->
+        <div class="bg-blue-50/50 rounded-xl border border-blue-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center">
+            <label id="labelLcmA" for="sliderLcmA" class="text-xs font-bold text-blue-950">Dientes Engranaje A ($a$):</label>
+            <input id="inputLcmA" type="number" min="4" max="24" value="6" class="w-16 text-center text-sm font-extrabold bg-white border border-blue-300 rounded-lg py-1 text-blue-900" />
+          </div>
+          <input id="sliderLcmA" type="range" min="4" max="24" step="1" value="6" class="w-full accent-blue-700 cursor-pointer" />
+        </div>
+
+        <!-- Ciclo b -->
+        <div class="bg-teal-50/50 rounded-xl border border-teal-200 p-3.5 space-y-2">
+          <div class="flex justify-between items-center">
+            <label id="labelLcmB" for="sliderLcmB" class="text-xs font-bold text-teal-950">Dientes Engranaje B ($b$):</label>
+            <input id="inputLcmB" type="number" min="4" max="24" value="8" class="w-16 text-center text-sm font-extrabold bg-white border border-teal-300 rounded-lg py-1 text-teal-900" />
+          </div>
+          <input id="sliderLcmB" type="range" min="4" max="24" step="1" value="8" class="w-full accent-teal-700 cursor-pointer" />
+        </div>
+
+        <!-- Controles de Animación Sincronizada -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+          <span class="block text-xs font-bold text-slate-800 uppercase tracking-wide">Simulación de Coincidencia</span>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnLcmStep1" type="button" class="py-2 px-2.5 bg-white hover:bg-blue-50 text-blue-900 font-bold text-xs rounded-xl border border-slate-300 transition cursor-pointer">
+              +1 Paso
+            </button>
+            <button id="btnLcmPlayPause" type="button" class="py-2 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer">
+              ▶ Play / Pausa
+            </button>
+          </div>
+
+          <button id="btnLcmJumpMeet" type="button" class="w-full py-2.5 px-3 bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition cursor-pointer">
+            Saltar al Primer Encuentro ($\text{MCM}$)
+          </button>
+
+          <button id="btnLcmReset" type="button" class="w-full py-1.5 px-2.5 bg-white hover:bg-rose-50 text-rose-700 border border-slate-300 rounded-xl text-xs font-semibold transition cursor-pointer">
+            Reiniciar a $t = 0$
+          </button>
+        </div>
+
+        <!-- Relación Fundamental MCD × MCM = a × b en KaTeX -->
+        <div id="lcmFormulaBox" class="bg-indigo-50/80 rounded-xl border border-indigo-200 p-3.5 text-xs text-indigo-950 space-y-1.5">
+          <!-- Fórmula dinámica -->
+        </div>
+      </aside>
+
+      <!-- Visualización SVG de Engranajes / Rutas + Línea de Tiempo de Múltiplos (8 Col) -->
+      <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 id="lcmVisualHeading" class="text-sm sm:text-base font-bold text-slate-800">
+              Sincronización de Engranajes y Múltiplos Comunes
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              Observa cuándo ambas marcas de origen vuelven a coincidir simultáneamente
+            </p>
+          </div>
+          <span id="lcmCoincidenceBadge" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-blue-100 text-blue-900 border border-blue-300 shrink-0">
+            Posición inicial (t = 0)
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="w-full bg-slate-50/70 rounded-xl border border-slate-200/80 p-2">
+            <svg id="lcmSvg" viewBox="0 0 760 410" class="w-full h-auto max-h-[420px] select-none overflow-visible" role="img" aria-label="Simulación de Mínimo Común Múltiplo"></svg>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BITÁCORA DE EXPERIMENTACIÓN Y RETOS (INFERIOR TRANSVERSAL) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Laboratorio y Retos Tipo Saber Resueltos
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático de tus hallazgos y retos para exportar en formato .CSV</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnRecordFinding" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+            + Guardar Hallazgo Actual
+          </button>
+          <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[260px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">#</th>
+              <th class="py-2.5 px-4 font-semibold">Módulo / Tema</th>
+              <th class="py-2.5 px-4 font-semibold">Parámetros</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado / Conclusión</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="4" class="py-6 text-center text-slate-400">
+                Explora la Criba, el MCD o el MCM, o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas y Estadística · Grados 6° y 7° — Módulo 2: Teoría de Números
+  </footer>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES ARITMÉTICAS EXACTAS (PRIMOS, DIVISORES, MCD, MCM)
+    // =========================================================================
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a;
+    }
+
+    function lcm(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return Math.abs(Math.round(a) * Math.round(b)) / gcd(a, b);
+    }
+
+    function getDivisors(n) {
+      const divs = [];
+      for (let i = 1; i <= n; i++) {
+        if (n % i === 0) divs.push(i);
+      }
+      return divs;
+    }
+
+    function primeFactorize(n) {
+      if (n < 2) return { factors: [], ladder: [], canonicalTex: `${n} = ${n}` };
+      let temp = n;
+      let d = 2;
+      const counts = new Map();
+      const ladder = [];
+
+      while (temp > 1) {
+        while (temp % d === 0) {
+          ladder.push({ left: temp, prime: d });
+          counts.set(d, (counts.get(d) || 0) + 1);
+          temp = temp / d;
+        }
+        d += d === 2 ? 1 : 2;
+      }
+      ladder.push({ left: 1, prime: null });
+
+      const factors = Array.from(counts.entries());
+      const rhs = factors
+        .map(([p, exp]) => (exp === 1 ? `${p}` : `${p}^{${exp}}`))
+        .join(" \\times ");
+
+      return {
+        factors,
+        ladder,
+        canonicalTex: `${n} = ${rhs}`
+      };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function triggerMathRender(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // BANCO DE PREGUNTAS TIPO SABER (100% ARTICULADO CON PESTAÑAS A, B Y C)
+    // =========================================================================
+    const SABER_CHALLENGES = [
+      {
+        tab: "gcd",
+        topicTag: "MCD Geométrico",
+        statement: "En la sala de informática del colegio se quiere cubrir un piso rectangular de 24 dm de largo por 18 dm de ancho usando baldosas cuadradas completas del mayor tamaño posible sin cortar ninguna. ¿Cuánto debe medir el lado de cada baldosa y cuántas baldosas se necesitan en total?",
+        setup: () => {
+          state.gcdA = 24;
+          state.gcdB = 18;
+          state.tileL = 2; // Comienza en un divisor subóptimo hasta responder
+        },
+        reveal: () => {
+          state.tileL = gcd(24, 18); // 6
+        },
+        options: [
+          "Lado de 6 dm y 12 baldosas",
+          "Lado de 3 dm y 48 baldosas",
+          "Lado de 6 dm y 72 baldosas",
+          "Lado de 12 dm y 6 baldosas"
+        ],
+        correctIndex: 0,
+        distractorNotes: [
+          "¡Correcto! El mayor divisor común de 24 y 18 es MCD(24, 18) = 6 dm. A lo largo caben 24 ÷ 6 = 4 baldosas y a lo ancho 18 ÷ 6 = 3 baldosas, para un total de 4 × 3 = 12 baldosas.",
+          "Error: 3 dm es un divisor común válido que cubre sin cortes, pero NO es el mayor tamaño posible (MCD = 6 dm).",
+          "Error de cálculo: hallaste bien el lado MCD = 6 dm, pero confundiste el total de baldosas con el MCM(24, 18) = 72.",
+          "Error conceptual: 12 dm divide a 24, pero no divide exactamente a 18 (sobraría una franja de 6 dm)."
+        ]
+      },
+      {
+        tab: "lcm",
+        topicTag: "MCM y Ciclos",
+        statement: "En una estación de TransMilenio en Bogotá, la ruta B12 pasa cada 6 minutos y la ruta G45 pasa cada 8 minutos. Si ambas rutas acaban de salir juntas a las 7:00 a. m., ¿dentro de cuántos minutos volverán a coincidir en la estación por primera vez y cuántas salidas habrá completado la ruta B12?",
+        setup: () => {
+          state.lcmScene = "routes";
+          state.lcmA = 6;
+          state.lcmB = 8;
+          state.lcmTime = 0;
+        },
+        reveal: () => {
+          state.lcmTime = lcm(6, 8); // 24
+        },
+        options: [
+          "En 48 minutos (8 salidas de B12)",
+          "En 24 minutos (4 salidas de B12)",
+          "En 14 minutos (2 salidas de B12)",
+          "En 2 minutos (3 salidas de B12)"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error común: multiplicaste 6 × 8 = 48 sin dividir entre el factor común MCD(6, 8) = 2; a los 24 minutos ya habían coincidido.",
+          "¡Correcto! El primer encuentro ocurre en el MCM(6, 8) = 24 minutos (a las 7:24 a. m.). En ese lapso la ruta B12 realiza 24 ÷ 6 = 4 salidas.",
+          "Error de operación: sumaste los intervalos 6 + 8 = 14 minutos en lugar de buscar su mínimo común múltiplo.",
+          "Error conceptual: calculaste el MCD(6, 8) = 2 en lugar del MCM."
+        ]
+      },
+      {
+        tab: "sieve",
+        topicTag: "Primos y Divisibilidad",
+        statement: "Durante una olimpiada de matemáticas, Camila afirma: «Todos los números impares mayores que 1 son números primos, y el número 51 es primo porque termina en 1». Usando la Criba de Eratóstenes y los criterios de divisibilidad, ¿cuál afirmación es verdadera?",
+        setup: () => {
+          state.sieveN = 100;
+          state.sieveCrossedMap = new Map();
+          state.sievePrimeIndex = 0;
+          state.divCriterion = "3";
+          state.inspectedNum = 51;
+        },
+        reveal: () => {
+          completeSieve();
+          state.inspectedNum = 51;
+        },
+        options: [
+          "Camila tiene razón, porque 51 no es divisible por 2 ni por 5.",
+          "Camila se equivoca: 51 es compuesto porque 5 + 1 = 6 es múltiplo de 3 (51 = 3 × 17).",
+          "Camila tiene razón, porque en la criba solo se tachan múltiplos de 2 y de 5.",
+          "Camila se equivoca: 51 es primo, pero el 2 es un número compuesto."
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error común: no basta con que no sea divisible por 2 o 5; hay que verificar los primos hasta √51 ≈ 7.1 (es decir, 2, 3, 5 y 7).",
+          "¡Correcto! Por el criterio del 3, la suma de las cifras de 51 es 5 + 1 = 6 (múltiplo de 3), por lo tanto 51 = 3 × 17 es un número compuesto.",
+          "Error conceptual: la Criba de Eratóstenes tacha los múltiplos de todos los primos p ≤ √N (2, 3, 5, 7...).",
+          "Error doble: el 2 es el único número primo par, mientras que 51 es compuesto."
+        ]
+      },
+      {
+        tab: "gcd",
+        topicTag: "MCD y Reparto Equitativo",
+        statement: "Un grupo ambientalista recolectó 36 cuadernos y 48 lápices para armar la mayor cantidad posible de kits escolares idénticos sin que sobre ningún útil. ¿Cuántos kits iguales pueden armar y cuántos cuadernos tendrá cada kit?",
+        setup: () => {
+          state.gcdA = 48;
+          state.gcdB = 36;
+          state.tileL = 4;
+        },
+        reveal: () => {
+          state.tileL = gcd(48, 36); // 12
+        },
+        options: [
+          "6 kits, con 6 cuadernos cada uno",
+          "12 kits, con 3 cuadernos cada uno",
+          "12 kits, con 4 cuadernos cada uno",
+          "144 kits, con 1 cuaderno cada uno"
+        ],
+        correctIndex: 1,
+        distractorNotes: [
+          "Error: 6 es un divisor común, pero no es el máximo posible (MCD(36, 48) = 12).",
+          "¡Correcto! El máximo número de kits idénticos es MCD(36, 48) = 12 kits. Cada kit recibirá 36 ÷ 12 = 3 cuadernos y 48 ÷ 12 = 4 lápices.",
+          "Error de asignación: 4 es la cantidad de lápices por kit (48 ÷ 12 = 4), no la de cuadernos.",
+          "Error conceptual: 144 es el MCM(36, 48), no el MCD."
+        ]
+      },
+      {
+        tab: "lcm",
+        topicTag: "MCM en Engranajes",
+        statement: "En el mecanismo de un reloj antiguo, una rueda dentada A tiene 12 dientes y engrana con una rueda B de 18 dientes. Si ambas ruedas tienen una marca alineada en el punto de contacto inicial, ¿cuántos dientes deben avanzar hasta volver a alinearse por primera vez y cuántas vueltas completas habrá dado la rueda A?",
+        setup: () => {
+          state.lcmScene = "gears";
+          state.lcmA = 12;
+          state.lcmB = 18;
+          state.lcmTime = 0;
+        },
+        reveal: () => {
+          state.lcmTime = lcm(12, 18); // 36
+        },
+        options: [
+          "36 dientes (3 vueltas de la rueda A)",
+          "36 dientes (2 vueltas de la rueda A)",
+          "216 dientes (18 vueltas de la rueda A)",
+          "6 dientes (1 vuelta de la rueda A)"
+        ],
+        correctIndex: 0,
+        distractorNotes: [
+          "¡Correcto! Ambas marcas vuelven a coincidir tras avanzar MCM(12, 18) = 36 dientes. En ese instante, la rueda A (de 12 dientes) ha dado 36 ÷ 12 = 3 vueltas completas.",
+          "Error de división: 2 vueltas corresponden a la rueda B (36 ÷ 18 = 2), no a la rueda A.",
+          "Error: multiplicaste 12 × 18 = 216 sin dividir por MCD(12, 18) = 6.",
+          "Error: 6 es el MCD(12, 18), que no completa ni siquiera una vuelta de la rueda A."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const state = {
+      activeTab: "sieve", // 'sieve' | 'gcd' | 'lcm'
+
+      // Estado Pestaña A: Criba y Divisibilidad
+      sieveN: 100,
+      sieveCrossedMap: new Map(), // num -> primeFactorQueLoTacho
+      sievePrimeIndex: 0,
+      divCriterion: "none",
+      inspectedNum: 24,
+
+      // Estado Pestaña B: MCD Geométrico
+      gcdA: 24,
+      gcdB: 18,
+      tileL: 6,
+      showEuclidSteps: false,
+
+      // Estado Pestaña C: MCM Sincronizado
+      lcmScene: "gears", // 'gears' | 'routes'
+      lcmA: 6,
+      lcmB: 8,
+      lcmTime: 0,
+      lcmPlaying: false,
+      lcmTimerId: null,
+
+      // Modo Reto Saber con bloqueo de resultado
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+
+      // Bitácora
+      logEntries: []
+    };
+
+    const SIEVE_COLORS = [
+      { p: 2, bg: "bg-rose-100 text-rose-900 border-rose-300", badge: "bg-rose-600 text-white" },
+      { p: 3, bg: "bg-amber-100 text-amber-900 border-amber-300", badge: "bg-amber-600 text-white" },
+      { p: 5, bg: "bg-teal-100 text-teal-900 border-teal-300", badge: "bg-teal-600 text-white" },
+      { p: 7, bg: "bg-indigo-100 text-indigo-900 border-indigo-300", badge: "bg-indigo-600 text-white" },
+      { p: 11, bg: "bg-purple-100 text-purple-900 border-purple-300", badge: "bg-purple-600 text-white" },
+      { p: 13, bg: "bg-pink-100 text-pink-900 border-pink-300", badge: "bg-pink-600 text-white" }
+    ];
+
+    const DIV_CRITERIA_INFO = {
+      2: {
+        title: "Criterio de divisibilidad por 2",
+        formula: "$$n \\text{ es divisible por } 2 \\iff \\text{su última cifra es par } (0, 2, 4, 6 \\text{ u } 8).$$"
+      },
+      3: {
+        title: "Criterio de divisibilidad por 3",
+        formula: "$$n \\text{ es divisible por } 3 \\iff \\text{la suma de sus dígitos es múltiplo de } 3.$$"
+      },
+      4: {
+        title: "Criterio de divisibilidad por 4",
+        formula: "$$n \\text{ es divisible por } 4 \\iff \\text{el número formado por sus dos últimas cifras es múltiplo de } 4.$$"
+      },
+      5: {
+        title: "Criterio de divisibilidad por 5",
+        formula: "$$n \\text{ es divisible por } 5 \\iff \\text{termina en } 0 \\text{ o en } 5.$$"
+      },
+      6: {
+        title: "Criterio de divisibilidad por 6",
+        formula: "$$n \\text{ es divisible por } 6 \\iff \\text{es divisible simultáneamente por } 2 \\text{ y por } 3.$$"
+      },
+      9: {
+        title: "Criterio de divisibilidad por 9",
+        formula: "$$n \\text{ es divisible por } 9 \\iff \\text{la suma de sus dígitos es múltiplo de } 9.$$"
+      },
+      10: {
+        title: "Criterio de divisibilidad por 10",
+        formula: "$$n \\text{ es divisible por } 10 \\iff \\text{su última cifra es } 0.$$"
+      }
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS Y TARJETAS KPI SUPERIORES
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      stopLcmAutoPlay();
+
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelSieve").classList.toggle("hidden", tabName !== "sieve");
+      document.getElementById("panelGcd").classList.toggle("hidden", tabName !== "gcd");
+      document.getElementById("panelLcm").classList.toggle("hidden", tabName !== "lcm");
+
+      updateAll();
+    }
+
+    function renderTopKpis() {
+      const grid = document.getElementById("topKpiGrid");
+      const locked = state.resultLocked;
+
+      if (state.activeTab === "sieve") {
+        const N = state.sieveN;
+        let primesCount = 0;
+        for (let i = 2; i <= N; i++) {
+          if (primeFactorize(i).factors.length === 1 && primeFactorize(i).factors[0][1] === 1) {
+            primesCount++;
+          }
+        }
+        const compositesCount = N - primesCount - 1;
+        const crit = state.divCriterion !== "none" ? Number(state.divCriterion) : null;
+        const multiplesCrit = crit ? Math.floor(N / crit) : "-";
+
+        grid.innerHTML = `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Rango Explorado</span>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">1 a ${N}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">El 1 no es primo ni compuesto</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Números Primos</span>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${locked ? "?" : primesCount}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "Responde el reto" : `${((primesCount / N) * 100).toFixed(1)}% del total`}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-amber-500 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Números Compuestos</span>
+            <p class="text-2xl font-extrabold text-amber-600 mt-1">${locked ? "?" : compositesCount}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Tienen más de 2 divisores</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">${crit ? `Múltiplos de ${crit}` : "Límite de Criba √N"}</span>
+            <p class="text-2xl font-extrabold text-blue-800 mt-1">${crit ? multiplesCrit : Math.floor(Math.sqrt(N))}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${crit ? `En el rango [1, ${N}]` : `Basta tachar primos ≤ ${Math.floor(Math.sqrt(N))}`}</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.activeTab === "gcd") {
+        const a = state.gcdA, b = state.gcdB, L = state.tileL;
+        const d = gcd(a, b);
+        const isExact = a % L === 0 && b % L === 0;
+        const tilesCount = isExact ? (a / L) * (b / L) : Math.floor(a / L) * Math.floor(b / L);
+
+        grid.innerHTML = `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Área del Piso ($a \\times b$)</span>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">${a * b} u²</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Dimensiones: ${a} × ${b}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Máximo Común Divisor</span>
+            <p class="text-2xl font-extrabold text-blue-800 mt-1">${locked ? "?" : `${d} u`}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "Oculto por reto Saber" : `Baldosa cuadrada máxima`}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Baldosas con L = ${L}</span>
+            <p class="text-2xl font-extrabold text-emerald-700 mt-1">${locked ? "?" : tilesCount}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "Responde para ver" : (isExact ? "Cubre 100% sin cortes" : "Queda área sobrante")}</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-indigo-600 border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500">Relación Coprimos</span>
+            <p class="text-2xl font-extrabold text-indigo-800 mt-1">${locked ? "?" : (d === 1 ? "Sí (MCD=1)" : "No")}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${locked ? "-" : `Reducidos: ${a / d} y ${b / d}`}</p>
+          </div>
+        `;
+        triggerMathRender(grid);
+        return;
+      }
+
+      // Pestaña C: MCM
+      const a = state.lcmA, b = state.lcmB;
+      const m = lcm(a, b);
+      const d = gcd(a, b);
+      const unit = state.lcmScene === "gears" ? "dientes" : "min";
+
+      grid.innerHTML = `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Ciclos (a y b)</span>
+          <p class="text-2xl font-extrabold text-slate-900 mt-1">${a} y ${b}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Unidad: ${unit}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-blue-700 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Mínimo Común Múltiplo</span>
+          <p class="text-2xl font-extrabold text-blue-800 mt-1">${locked ? "?" : `${m} ${unit}`}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "Oculto por reto Saber" : "Primer encuentro simultáneo"}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-emerald-600 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">Vueltas / Salidas en MCM</span>
+          <p class="text-2xl font-extrabold text-emerald-700 mt-1">${locked ? "?" : `${m / a} y ${m / b}`}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${locked ? "-" : `Ciclo A: ${m / a} · Ciclo B: ${m / b}`}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border-l-4 border-l-indigo-600 border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">MCD(a, b) Asociado</span>
+          <p class="text-2xl font-extrabold text-indigo-800 mt-1">${locked ? "?" : d}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">${locked ? "-" : `Producto a·b = ${a * b}`}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PESTAÑA A: CRIBA DE ERATÓSTENES, DIVISIBILIDAD E INSPECTOR CANÓNICO
+    // =========================================================================
+    function getPrimesUpToSqrt(N) {
+      const limit = Math.floor(Math.sqrt(N));
+      const primes = [];
+      for (let p = 2; p <= limit; p++) {
+        let isP = true;
+        for (let k = 2; k * k <= p; k++) {
+          if (p % k === 0) { isP = false; break; }
+        }
+        if (isP) primes.push(p);
+      }
+      return primes;
+    }
+
+    function stepSieveNextPrime() {
+      const candidatePrimes = getPrimesUpToSqrt(state.sieveN);
+      if (state.sievePrimeIndex >= candidatePrimes.length) {
+        document.getElementById("sieveStepStatus").textContent = "¡Criba completada!";
+        showToast("Ya se tacharon todos los múltiplos compuestos hasta √N.");
+        renderSieveView();
+        return;
+      }
+
+      const p = candidatePrimes[state.sievePrimeIndex];
+      for (let m = p * p; m <= state.sieveN; m += p) {
+        if (!state.sieveCrossedMap.has(m)) {
+          state.sieveCrossedMap.set(m, p);
+        }
+      }
+      state.sievePrimeIndex += 1;
+      document.getElementById("sieveStepStatus").textContent = `Múltiplos de ${p} tachados`;
+      updateAll();
+    }
+
+    function completeSieve() {
+      const candidatePrimes = getPrimesUpToSqrt(state.sieveN);
+      while (state.sievePrimeIndex < candidatePrimes.length) {
+        const p = candidatePrimes[state.sievePrimeIndex];
+        for (let m = p * p; m <= state.sieveN; m += p) {
+          if (!state.sieveCrossedMap.has(m)) {
+            state.sieveCrossedMap.set(m, p);
+          }
+        }
+        state.sievePrimeIndex += 1;
+      }
+      document.getElementById("sieveStepStatus").textContent = "¡Criba completada!";
+      updateAll();
+    }
+
+    function resetSieve() {
+      state.sieveCrossedMap = new Map();
+      state.sievePrimeIndex = 0;
+      document.getElementById("sieveStepStatus").textContent = "Listo";
+      updateAll();
+    }
+
+    function renderSieveView() {
+      const N = state.sieveN;
+      document.getElementById("sieveLimitBadge").textContent = `1 a ${N}`;
+      document.getElementById("gridMaxNText").textContent = N;
+
+      // Actualizar botones N
+      document.querySelectorAll(".sieve-n-btn").forEach(btn => {
+        const bn = Number(btn.getAttribute("data-n"));
+        btn.className = bn === N
+          ? "sieve-n-btn py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-2xs transition cursor-pointer"
+          : "sieve-n-btn py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      });
+
+      // Leyenda de primos tachados
+      const candidatePrimes = getPrimesUpToSqrt(N);
+      const legendEl = document.getElementById("sievePrimesLegend");
+      legendEl.innerHTML = candidatePrimes.slice(0, 6).map((p, idx) => {
+        const active = idx < state.sievePrimeIndex;
+        const col = SIEVE_COLORS[idx % SIEVE_COLORS.length];
+        return `
+          <span class="px-2 py-0.5 rounded-md font-bold border ${active ? col.badge + ' border-transparent' : 'bg-white text-slate-400 border-slate-200'}">
+            ×${p}
+          </span>
+        `;
+      }).join("");
+
+      // Criterio de divisibilidad
+      const critBox = document.getElementById("divCriterionRuleBox");
+      const critVal = state.divCriterion !== "none" ? Number(state.divCriterion) : null;
+      if (critVal && DIV_CRITERIA_INFO[critVal]) {
+        critBox.classList.remove("hidden");
+        critBox.innerHTML = `
+          <strong class="text-blue-900 block mb-1">${DIV_CRITERIA_INFO[critVal].title}:</strong>
+          ${DIV_CRITERIA_INFO[critVal].formula}
+        `;
+        triggerMathRender(critBox);
+      } else {
+        critBox.classList.add("hidden");
+      }
+
+      // Renderizar cuadrícula 1..N
+      const grid = document.getElementById("sieveNumbersGrid");
+      const isComplete = state.sievePrimeIndex >= candidatePrimes.length;
+      let primesVisibleCount = 0;
+      let cellsHtml = "";
+
+      for (let num = 1; num <= N; num++) {
+        const isSelected = num === state.inspectedNum;
+        const ringClass = isSelected ? "ring-2 ring-blue-700 ring-offset-1 scale-105 z-10" : "";
+
+        if (critVal) {
+          // Modo resaltado de criterio de divisibilidad
+          const isDiv = num % critVal === 0;
+          const styleClass = isDiv
+            ? "bg-blue-700 text-white border-blue-900 font-extrabold shadow-2xs"
+            : "bg-slate-50 text-slate-400 border-slate-200";
+          cellsHtml += `
+            <button type="button" data-num="${num}" class="sieve-cell aspect-square rounded-lg border text-xs flex items-center justify-center transition cursor-pointer ${styleClass} ${ringClass}">
+              ${num}
+            </button>
+          `;
+        } else if (num === 1) {
+          cellsHtml += `
+            <button type="button" data-num="1" class="sieve-cell aspect-square rounded-lg border border-slate-300 bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center transition cursor-pointer ${ringClass}" title="Unidad (ni primo ni compuesto)">
+              1
+            </button>
+          `;
+        } else if (state.sieveCrossedMap.has(num)) {
+          const factorP = state.sieveCrossedMap.get(num);
+          const colorIdx = candidatePrimes.indexOf(factorP);
+          const colObj = SIEVE_COLORS[(colorIdx >= 0 ? colorIdx : 0) % SIEVE_COLORS.length];
+          cellsHtml += `
+            <button type="button" data-num="${num}" class="sieve-cell aspect-square rounded-lg border text-xs font-semibold line-through opacity-80 flex items-center justify-center transition cursor-pointer ${colObj.bg} ${ringClass}" title="Compuesto: tachado como múltiplo de ${factorP}">
+              ${num}
+            </button>
+          `;
+        } else {
+          // No tachado aún (o primo confirmado si la criba terminó o num <= siguiente primo)
+          const isConfirmedPrime = isComplete || (state.sievePrimeIndex > 0 && num <= candidatePrimes[state.sievePrimeIndex - 1]);
+          if (isConfirmedPrime) primesVisibleCount++;
+          const styleClass = isConfirmedPrime
+            ? "bg-emerald-600 text-white border-emerald-800 font-extrabold shadow-2xs"
+            : "bg-white hover:bg-blue-50 text-slate-800 border-slate-200 font-semibold";
+          cellsHtml += `
+            <button type="button" data-num="${num}" class="sieve-cell aspect-square rounded-lg border text-xs flex items-center justify-center transition cursor-pointer ${styleClass} ${ringClass}">
+              ${num}
+            </button>
+          `;
+        }
+      }
+
+      grid.innerHTML = cellsHtml;
+      document.getElementById("gridPrimesFoundPill").textContent = critVal
+        ? `${Math.floor(N / critVal)} Múltiplos de ${critVal}`
+        : (isComplete ? `${primesVisibleCount} Primos hallados` : "Criba en proceso");
+
+      grid.querySelectorAll(".sieve-cell").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.inspectedNum = Number(btn.getAttribute("data-num"));
+          renderSieveView();
+        });
+      });
+
+      renderNumberInspector();
+    }
+
+    function renderNumberInspector() {
+      const num = state.inspectedNum;
+      document.getElementById("inspectedNumTitle").textContent = `N.° ${num}`;
+
+      const badge = document.getElementById("inspectedClassBadge");
+      const divs = getDivisors(num);
+      const fact = primeFactorize(num);
+
+      if (num === 1) {
+        badge.textContent = "Unidad (1)";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 border border-slate-300";
+        document.getElementById("inspectedCanonicalTex").innerHTML = "$$1 \\text{ (No tiene factores primos)}$$";
+        document.getElementById("inspectedFactorLadder").innerHTML = `<div class="text-slate-500">El número 1 solo tiene un divisor positivo.</div>`;
+      } else if (divs.length === 2) {
+        badge.textContent = "Número Primo";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+        document.getElementById("inspectedCanonicalTex").innerHTML = `$$${num} = ${num}^1 \\text{ (Primo)}$$`;
+        document.getElementById("inspectedFactorLadder").innerHTML = `
+          <div class="flex justify-between px-2"><span>${num}</span><span class="font-bold text-emerald-700">${num}</span></div>
+          <div class="flex justify-between px-2 border-t border-slate-200"><span>1</span><span></span></div>
+        `;
+      } else {
+        badge.textContent = "Compuesto";
+        badge.className = "text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+        document.getElementById("inspectedCanonicalTex").innerHTML = `$$${fact.canonicalTex}$$`;
+        document.getElementById("inspectedFactorLadder").innerHTML = fact.ladder.map(row => `
+          <div class="flex justify-between px-2 ${row.left === 1 ? 'border-t border-slate-300 text-slate-400' : ''}">
+            <span class="font-semibold">${row.left}</span>
+            <span class="font-bold text-blue-800">${row.prime !== null ? row.prime : ""}</span>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("inspectedDivisorsCount").textContent = `Divisores positivos (${divs.length}):`;
+      document.getElementById("inspectedDivisorsList").innerHTML = divs.map(d => `
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-300 font-mono text-xs font-bold text-slate-800">
+          ${d}
+        </span>
+      `).join("");
+
+      triggerMathRender(document.getElementById("inspectedCanonicalTex"));
+    }
+
+    // =========================================================================
+    // PESTAÑA B: MCD GEOMÉTRICO (RECUBRIMIENTO DE ÁREA CON BALDOSAS)
+    // =========================================================================
+    function renderGcdView() {
+      const a = state.gcdA;
+      const b = state.gcdB;
+      const d = gcd(a, b);
+      const maxTile = Math.max(a, b);
+
+      const sliderL = document.getElementById("sliderTileL");
+      sliderL.max = maxTile;
+      if (state.tileL > maxTile) state.tileL = d;
+      sliderL.value = state.tileL;
+
+      const L = state.tileL;
+      document.getElementById("labelTileL").textContent = `${L} u`;
+
+      const fitW = a % L === 0;
+      const fitH = b % L === 0;
+      const isExact = fitW && fitH;
+      const isOptimal = isExact && L === d;
+
+      const statusBadge = document.getElementById("gcdFitStatusBadge");
+      if (state.resultLocked) {
+        statusBadge.textContent = `Probando baldosa L = ${L} u`;
+        statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0";
+      } else if (isOptimal) {
+        statusBadge.textContent = `★ Óptimo: MCD(${a}, ${b}) = ${d} u (${(a / d) * (b / d)} baldosas)`;
+        statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0";
+      } else if (isExact) {
+        statusBadge.textContent = `✓ Cubre sin cortes (${(a / L) * (b / L)} baldosas), pero no es el mayor L`;
+        statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-blue-100 text-blue-900 border border-blue-300 shrink-0";
+      } else {
+        const remX = a % L;
+        const remY = b % L;
+        statusBadge.textContent = `✕ No exacto: sobra ${remX} u en largo y ${remY} u en ancho`;
+        statusBadge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-rose-100 text-rose-900 border border-rose-300 shrink-0";
+      }
+
+      // Conjuntos de divisores en panel izquierdo
+      const divsA = getDivisors(a);
+      const divsB = getDivisors(b);
+      const commonDivs = divsA.filter(x => divsB.includes(x));
+
+      document.getElementById("gcdSetsBox").innerHTML = `
+        <p><strong>$D_{${a}}$:</strong> $\\{${divsA.join(", ")}\\}$</p>
+        <p><strong>$D_{${b}}$:</strong> $\\{${divsB.join(", ")}\\}$</p>
+        <p><strong>Comunes ($D_{${a}} \\cap D_{${b}}$):</strong> $\\{${commonDivs.join(", ")}\\}$</p>
+        <div class="pt-1 border-t border-slate-200 font-bold text-blue-950">
+          ${state.resultLocked
+            ? "$$\\text{MCD}(a, b) = ? \\quad (\\text{Responde el reto})$$"
+            : `$$\\text{MCD}(${a}, ${b}) = ${d} \\implies \\frac{${a}}{${d}} \\times \\frac{${b}}{${d}} = ${a / d} \\times ${b / d} = ${ (a / d) * (b / d) }\\text{ baldosas}$$`}
+        </div>
+      `;
+      triggerMathRender(document.getElementById("gcdSetsBox"));
+
+      // Dibujo SVG del Piso Rectangular a x b y Baldosas Cuadradas L x L
+      const svg = document.getElementById("gcdSvg");
+      const W = 760, H = 410;
+      const pad = { top: 44, right: 44, bottom: 44, left: 64 };
+      const availW = W - pad.left - pad.right;
+      const availH = H - pad.top - pad.bottom;
+
+      const scale = Math.min(availW / a, availH / b);
+      const rectW = a * scale;
+      const rectH = b * scale;
+      const x0 = pad.left + (availW - rectW) / 2;
+      const y0 = pad.top + (availH - rectH) / 2;
+
+      let out = `
+        <!-- Fondo total del piso (zona sobrante en rojo tenue si L no divide exactamente) -->
+        <rect x="${x0}" y="${y0}" width="${rectW}" height="${rectH}" fill="#fecdd3" stroke="#1e293b" stroke-width="2.2" rx="3" />
+
+        <!-- Cotas exteriores a y b -->
+        <line x1="${x0}" y1="${y0 - 14}" x2="${x0 + rectW}" y2="${y0 - 14}" stroke="#1e3a8a" stroke-width="1.6" />
+        <text x="${x0 + rectW / 2}" y="${y0 - 20}" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">Largo a = ${a} u</text>
+
+        <line x1="${x0 - 14}" y1="${y0}" x2="${x0 - 14}" y2="${y0 + rectH}" stroke="#1e3a8a" stroke-width="1.6" />
+        <text x="${x0 - 22}" y="${y0 + rectH / 2}" transform="rotate(-90, ${x0 - 22}, ${y0 + rectH / 2})" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">Ancho b = ${b} u</text>
+      `;
+
+      // Dibujar baldosas cuadradas enteras de lado L
+      const cols = Math.floor(a / L);
+      const rows = Math.floor(b / L);
+      const tilePx = L * scale;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const tx = x0 + c * tilePx;
+          const ty = y0 + r * tilePx;
+          const fill = isOptimal ? "#10b981" : (isExact ? "#2563eb" : "#34d399");
+          out += `
+            <rect x="${tx + 0.8}" y="${ty + 0.8}" width="${Math.max(1, tilePx - 1.6)}" height="${Math.max(1, tilePx - 1.6)}" fill="${fill}" fill-opacity="0.78" stroke="#064e3b" stroke-width="1" rx="2" />
+          `;
+          if (tilePx >= 28) {
+            out += `
+              <text x="${tx + tilePx / 2}" y="${ty + tilePx / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">
+                ${L}×${L}
+              </text>
+            `;
+          }
+        }
+      }
+
+      // Superposición opcional: Algoritmo de Euclides Geométrico (subdivisión por cuadrados máximos)
+      if (state.showEuclidSteps && !state.resultLocked) {
+        let curX = x0;
+        let curY = y0;
+        let remW = a;
+        let remH = b;
+        let step = 0;
+        while (remW > 0 && remH > 0 && step < 25) {
+          if (remW >= remH) {
+            const sqPx = remH * scale;
+            out += `<rect x="${curX + 2}" y="${curY + 2}" width="${sqPx - 4}" height="${sqPx - 4}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="6 3" />`;
+            curX += sqPx;
+            remW -= remH;
+          } else {
+            const sqPx = remW * scale;
+            out += `<rect x="${curX + 2}" y="${curY + 2}" width="${sqPx - 4}" height="${sqPx - 4}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="6 3" />`;
+            curY += sqPx;
+            remH -= remW;
+          }
+          step++;
+        }
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // PESTAÑA C: MCM SINCRONIZADO (ENGRANAJES / RUTAS Y SEMÁFOROS)
+    // =========================================================================
+    function startLcmAutoPlay() {
+      if (state.lcmPlaying) return;
+      state.lcmPlaying = true;
+      const btn = document.getElementById("btnLcmPlayPause");
+      btn.textContent = "❚❚ Pausar";
+      btn.className = "py-2 px-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer";
+
+      state.lcmTimerId = setInterval(() => {
+        state.lcmTime += 1;
+        renderLcmView();
+        renderTopKpis();
+      }, 320);
+    }
+
+    function stopLcmAutoPlay() {
+      if (!state.lcmPlaying) return;
+      state.lcmPlaying = false;
+      clearInterval(state.lcmTimerId);
+      state.lcmTimerId = null;
+      const btn = document.getElementById("btnLcmPlayPause");
+      btn.textContent = "▶ Play / Pausa";
+      btn.className = "py-2 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer";
+    }
+
+    function buildGearPath(cx, cy, outerR, innerR, teeth) {
+      let d = "";
+      const stepAngle = (Math.PI * 2) / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * stepAngle;
+        const a1 = a0 + stepAngle * 0.22;
+        const a2 = a0 + stepAngle * 0.48;
+        const a3 = a0 + stepAngle * 0.72;
+
+        const p0 = [cx + innerR * Math.cos(a0), cy + innerR * Math.sin(a0)];
+        const p1 = [cx + outerR * Math.cos(a1), cy + outerR * Math.sin(a1)];
+        const p2 = [cx + outerR * Math.cos(a2), cy + outerR * Math.sin(a2)];
+        const p3 = [cx + innerR * Math.cos(a3), cy + innerR * Math.sin(a3)];
+
+        d += i === 0 ? `M ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} ` : `L ${p0[0].toFixed(1)} ${p0[1].toFixed(1)} `;
+        d += `L ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L ${p2[0].toFixed(1)} ${p2[1].toFixed(1)} L ${p3[0].toFixed(1)} ${p3[1].toFixed(1)} `;
+      }
+      return d + "Z";
+    }
+
+    function renderLcmView() {
+      const a = state.lcmA;
+      const b = state.lcmB;
+      const m = lcm(a, b);
+      const d = gcd(a, b);
+      const t = state.lcmTime;
+      const unit = state.lcmScene === "gears" ? "dientes" : "min";
+
+      document.getElementById("lcmStepCounterBadge").textContent = `Paso t = ${t} ${unit}`;
+
+      if (state.lcmScene === "gears") {
+        document.getElementById("labelLcmA").innerHTML = "Dientes Engranaje A ($a$):";
+        document.getElementById("labelLcmB").innerHTML = "Dientes Engranaje B ($b$):";
+        document.getElementById("lcmVisualHeading").textContent = "Sincronización de Engranajes y Múltiplos Comunes";
+      } else {
+        document.getElementById("labelLcmA").innerHTML = "Intervalo Ruta / Semáforo A ($a$ min):";
+        document.getElementById("labelLcmB").innerHTML = "Intervalo Ruta / Semáforo B ($b$ min):";
+        document.getElementById("lcmVisualHeading").textContent = "Sincronización de Rutas de Transporte / Semáforos";
+      }
+      triggerMathRender(document.getElementById("panelLcm"));
+
+      const isMeet = t > 0 && t % m === 0;
+      const badge = document.getElementById("lcmCoincidenceBadge");
+      if (state.resultLocked) {
+        badge.textContent = "🔒 Responde el reto para simular el encuentro";
+        badge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 shrink-0";
+      } else if (t === 0) {
+        badge.textContent = "Inicio sincronizado (t = 0)";
+        badge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-blue-100 text-blue-900 border border-blue-300 shrink-0";
+      } else if (isMeet) {
+        badge.textContent = `★ ¡COINCIDENCIA EN t = ${t} ${unit}! (${t / m}° encuentro)`;
+        badge.className = "text-xs font-extrabold px-3 py-1 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0";
+      } else {
+        badge.textContent = `A: ${(t % a)}/${a} · B: ${(t % b)}/${b}`;
+        badge.className = "text-xs font-bold px-3 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 shrink-0";
+      }
+
+      // Fórmula fundamental en KaTeX
+      document.getElementById("lcmFormulaBox").innerHTML = state.resultLocked
+        ? `
+          <p class="font-bold text-indigo-900">Relación Fundamental:</p>
+          <div>$$\\text{MCM}(a, b) = \\frac{a \\times b}{\\text{MCD}(a, b)} = ?$$</div>
+        `
+        : `
+          <p class="font-bold text-indigo-900">Relación Fundamental:</p>
+          <div>$$\\text{MCM}(${a}, ${b}) = \\frac{${a} \\times ${b}}{\\text{MCD}(${a}, ${b})} = \\frac{${a * b}}{${d}} = \\mathbf{${m}}$$</div>
+        `;
+      triggerMathRender(document.getElementById("lcmFormulaBox"));
+
+      // Renderizado SVG
+      const svg = document.getElementById("lcmSvg");
+      const W = 760, H = 410;
+      let out = "";
+
+      if (state.lcmScene === "gears") {
+        // Dos engranajes engranados en el centro superior
+        const rA = 26 + a * 3.1;
+        const rB = 26 + b * 3.1;
+        const cxA = W / 2 - rA + 3;
+        const cxB = W / 2 + rB - 3;
+        const cy = 128;
+
+        // Engranaje A gira en sentido horario, Engranaje B en antihorario sincronizado por diente
+        const degA = (t / a) * 360;
+        const degB = -(t / b) * 360;
+
+        const pathA = buildGearPath(0, 0, rA + 6, rA - 5, a);
+        const pathB = buildGearPath(0, 0, rB + 6, rB - 5, b);
+
+        out += `
+          <!-- Engranaje A (Azul) -->
+          <g transform="translate(${cxA}, ${cy}) rotate(${degA})">
+            <path d="${pathA}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" />
+            <circle cx="0" cy="0" r="${rA * 0.45}" fill="#ffffff" stroke="#1d4ed8" stroke-width="2" />
+            <!-- Marca de diente origen apuntando a la derecha (punto de contacto) -->
+            <line x1="0" y1="0" x2="${rA + 5}" y2="0" stroke="#e11d48" stroke-width="3" />
+            <circle cx="${rA - 2}" cy="0" r="4.5" fill="#e11d48" />
+          </g>
+          <text x="${cxA}" y="${cy + rA + 22}" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="800">
+            Rueda A (${a} dientes) · Vueltas: ${(t / a).toFixed(2)}
+          </text>
+
+          <!-- Engranaje B (Teal) -->
+          <g transform="translate(${cxB}, ${cy}) rotate(${degB})">
+            <path d="${pathB}" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" />
+            <circle cx="0" cy="0" r="${rB * 0.45}" fill="#ffffff" stroke="#0f766e" stroke-width="2" />
+            <!-- Marca de diente origen apuntando a la izquierda (punto de contacto) -->
+            <line x1="0" y1="0" x2="${-(rB + 5)}" y2="0" stroke="#e11d48" stroke-width="3" />
+            <circle cx="${-(rB - 2)}" cy="0" r="4.5" fill="#e11d48" />
+          </g>
+          <text x="${cxB}" y="${cy + rB + 22}" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="800">
+            Rueda B (${b} dientes) · Vueltas: ${(t / b).toFixed(2)}
+          </text>
+
+          <!-- Punto de contacto central -->
+          <circle cx="${W / 2}" cy="${cy}" r="5" fill="${isMeet || t === 0 ? '#10b981' : '#94a3b8'}" stroke="#ffffff" stroke-width="1.5" />
+        `;
+      } else {
+        // Escena Rutas de Transporte / Semáforos en dos carriles superiores
+        const trackX0 = 90, trackX1 = 680, trackW = trackX1 - trackX0;
+        const progA = (t % a) / a;
+        const progB = (t % b) / b;
+        const busAX = trackX0 + progA * trackW;
+        const busBX = trackX0 + progB * trackW;
+
+        out += `
+          <rect x="44" y="24" width="672" height="196" rx="14" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="64" y="48" fill="#0f172a" font-size="12" font-weight="800">Ciclo de Salidas en Estación (t = ${t} min)</text>
+
+          <!-- Carril Ruta A -->
+          <text x="64" y="88" fill="#1d4ed8" font-size="11" font-weight="800">Ruta A (cada ${a} min)</text>
+          <line x1="${trackX0}" y1="104" x2="${trackX1}" y2="104" stroke="#93c5fd" stroke-width="4" stroke-linecap="round" />
+          <circle cx="${trackX0}" cy="104" r="6" fill="#1e3a8a" />
+          <circle cx="${trackX1}" cy="104" r="6" fill="#1e3a8a" />
+          <rect x="${busAX - 18}" y="92" width="36" height="22" rx="6" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${busAX}" y="106" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">BUS A</text>
+
+          <!-- Carril Ruta B -->
+          <text x="64" y="148" fill="#0f766e" font-size="11" font-weight="800">Ruta B (cada ${b} min)</text>
+          <line x1="${trackX0}" y1="164" x2="${trackX1}" y2="164" stroke="#5eead4" stroke-width="4" stroke-linecap="round" />
+          <circle cx="${trackX0}" cy="164" r="6" fill="#0f766e" />
+          <circle cx="${trackX1}" cy="164" r="6" fill="#0f766e" />
+          <rect x="${busBX - 18}" y="152" width="36" height="22" rx="6" fill="#0d9488" stroke="#ffffff" stroke-width="1.5" />
+          <text x="${busBX}" y="166" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">BUS B</text>
+
+          <text x="${trackX0}" y="196" fill="#475569" font-size="10" font-weight="700">Estación (Salida 0)</text>
+          <text x="${trackX1}" y="196" text-anchor="end" fill="#475569" font-size="10" font-weight="700">Regreso a Estación</text>
+        `;
+      }
+
+      // LÍNEA DE TIEMPO INFERIOR DE MÚLTIPLOS DE a Y DE b
+      const maxTimeline = state.resultLocked ? Math.max(a, b) * 2 : Math.max(m * 2, t + 4);
+      const tlX0 = 68, tlX1 = 716, tlW = tlX1 - tlX0;
+      const yRowA = 292, yRowB = 336, yAxis = 372;
+      const mapT = (val) => tlX0 + (val / maxTimeline) * tlW;
+
+      out += `
+        <line x1="${tlX0}" y1="${yAxis}" x2="${tlX1}" y2="${yAxis}" stroke="#334155" stroke-width="1.6" />
+        <text x="${tlX0}" y="266" fill="#1e293b" font-size="11" font-weight="800">
+          Línea de Tiempo de Múltiplos ($M_{${a}}$ y $M_{${b}}$)
+        </text>
+        <text x="58" y="${yRowA + 4}" text-anchor="end" fill="#1d4ed8" font-size="10.5" font-weight="800">M(${a})</text>
+        <text x="58" y="${yRowB + 4}" text-anchor="end" fill="#0f766e" font-size="10.5" font-weight="800">M(${b})</text>
+      `;
+
+      // Marcas de múltiplos de a
+      for (let multA = a; multA <= maxTimeline; multA += a) {
+        const px = mapT(multA);
+        const isCommon = !state.resultLocked && multA % m === 0;
+        out += `
+          <circle cx="${px}" cy="${yRowA}" r="${isCommon ? 6.5 : 4.5}" fill="${isCommon ? '#10b981' : '#2563eb'}" />
+          <text x="${px}" y="${yRowA - 9}" text-anchor="middle" fill="${isCommon ? '#047857' : '#1e3a8a'}" font-size="9.5" font-weight="700">${multA}</text>
+        `;
+      }
+
+      // Marcas de múltiplos de b
+      for (let multB = b; multB <= maxTimeline; multB += b) {
+        const px = mapT(multB);
+        const isCommon = !state.resultLocked && multB % m === 0;
+        out += `
+          <circle cx="${px}" cy="${yRowB}" r="${isCommon ? 6.5 : 4.5}" fill="${isCommon ? '#10b981' : '#0d9488'}" />
+          <text x="${px}" y="${yRowB + 16}" text-anchor="middle" fill="${isCommon ? '#047857' : '#0f766e'}" font-size="9.5" font-weight="700">${multB}</text>
+        `;
+      }
+
+      // Resaltar coincidencias en MCM, 2*MCM... (solo si no está bloqueado)
+      if (!state.resultLocked) {
+        for (let cm = m; cm <= maxTimeline; cm += m) {
+          const px = mapT(cm);
+          out += `
+            <line x1="${px}" y1="274" x2="${px}" y2="${yAxis}" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="${px}" y="${yAxis + 16}" text-anchor="middle" fill="#047857" font-size="10" font-weight="800">
+              ${cm === m ? `MCM=${cm}` : cm}
+            </text>
+          `;
+        }
+      }
+
+      // Cursor del tiempo actual t
+      if (t <= maxTimeline) {
+        const curPx = mapT(t);
+        out += `
+          <line x1="${curPx}" y1="270" x2="${curPx}" y2="${yAxis}" stroke="#e11d48" stroke-width="1.8" />
+          <circle cx="${curPx}" cy="${yAxis}" r="4.5" fill="#e11d48" />
+        `;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER (SINCRONIZACIÓN CON PESTAÑAS Y BLOQUEO DE RESULTADO)
+    // =========================================================================
+    function loadSaberChallenge(idx) {
+      const q = SABER_CHALLENGES[idx % SABER_CHALLENGES.length];
+      state.saberIdx = idx % SABER_CHALLENGES.length;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      // Configurar la pestaña y parámetros exactos del enunciado
+      q.setup();
+      syncAllInputsFromState();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultado oculto hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").textContent = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) state.saberScore += 1;
+          document.getElementById("headerScoreDisplay").textContent = `${state.saberScore} / ${state.saberTotal} aciertos`;
+
+          // Desbloquear y ejecutar la demostración visual exacta del problema
+          state.resultLocked = false;
+          q.reveal();
+          syncAllInputsFromState();
+
+          document.getElementById("saberLockBadge").textContent = "🔓 Resultado desbloqueado en el lienzo";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed border bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `<strong>${isCorrect ? "¡Excelente!" : "Analicemos el error:"}</strong> ${q.distractorNotes[chosen]}`;
+
+          addLogEntry(`Reto Saber (${q.topicTag})`, q.options[q.correctIndex], isCorrect ? "Resuelto correctamente" : "Revisado con simulador");
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV
+    // =========================================================================
+    function addLogEntry(topic, params, conclusion) {
+      state.logEntries.push({
+        num: state.logEntries.length + 1,
+        topic,
+        params,
+        conclusion
+      });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-6 text-center text-slate-400">
+              Explora la Criba, el MCD o el MCM, o resuelve un <strong>Reto Tipo Saber</strong> para registrar evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2.5 px-4 font-bold text-slate-400">${r.num}</td>
+          <td class="py-2.5 px-4 font-bold text-blue-900">${r.topic}</td>
+          <td class="py-2.5 px-4 font-mono text-slate-700">${r.params}</td>
+          <td class="py-2.5 px-4 font-semibold text-emerald-800">${r.conclusion}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const lines = [
+        "# Laboratorio de Aritmetica - Modulo 2: Teoria de Numeros (MCD y MCM)",
+        `Retos_Saber_Aciertos,${state.saberScore}/${state.saberTotal}`,
+        "Numero,Modulo_Tema,Parametros,Resultado_Conclusion"
+      ];
+      state.logEntries.forEach(r => {
+        lines.push(`${r.num},"${r.topic}","${r.params}","${r.conclusion}"`);
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_teoria_numeros_modulo2.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada en formato CSV.");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE INPUTS Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllInputsFromState() {
+      document.getElementById("divCriterionSelect").value = state.divCriterion;
+      document.getElementById("sliderGcdA").value = state.gcdA;
+      document.getElementById("inputGcdA").value = state.gcdA;
+      document.getElementById("sliderGcdB").value = state.gcdB;
+      document.getElementById("inputGcdB").value = state.gcdB;
+      document.getElementById("sliderTileL").value = state.tileL;
+
+      document.getElementById("sliderLcmA").value = state.lcmA;
+      document.getElementById("inputLcmA").value = state.lcmA;
+      document.getElementById("sliderLcmB").value = state.lcmB;
+      document.getElementById("inputLcmB").value = state.lcmB;
+    }
+
+    function updateAll() {
+      renderTopKpis();
+      if (state.activeTab === "sieve") renderSieveView();
+      if (state.activeTab === "gcd") renderGcdView();
+      if (state.activeTab === "lcm") renderLcmView();
+    }
+
+    // Pestañas principales
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Listeners Pestaña A (Criba)
+    document.querySelectorAll(".sieve-n-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.sieveN = Number(btn.getAttribute("data-n"));
+        if (state.inspectedNum > state.sieveN) state.inspectedNum = state.sieveN;
+        resetSieve();
+      });
+    });
+
+    document.getElementById("btnSieveNextStep").addEventListener("click", stepSieveNextPrime);
+    document.getElementById("btnSieveComplete").addEventListener("click", completeSieve);
+    document.getElementById("btnSieveReset").addEventListener("click", resetSieve);
+    document.getElementById("divCriterionSelect").addEventListener("change", (e) => {
+      state.divCriterion = e.target.value;
+      updateAll();
+    });
+
+    // Listeners Pestaña B (MCD)
+    function updateGcdParams(newA, newB) {
+      state.gcdA = Math.max(6, Math.min(60, Math.round(newA)));
+      state.gcdB = Math.max(6, Math.min(60, Math.round(newB)));
+      syncAllInputsFromState();
+      updateAll();
+    }
+
+    document.getElementById("sliderGcdA").addEventListener("input", (e) => updateGcdParams(e.target.value, state.gcdB));
+    document.getElementById("inputGcdA").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v)) updateGcdParams(v, state.gcdB);
+    });
+    document.getElementById("sliderGcdB").addEventListener("input", (e) => updateGcdParams(state.gcdA, e.target.value));
+    document.getElementById("inputGcdB").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v)) updateGcdParams(state.gcdA, v);
+    });
+
+    document.getElementById("sliderTileL").addEventListener("input", (e) => {
+      state.tileL = Number(e.target.value);
+      updateAll();
+    });
+
+    document.getElementById("btnApplyOptimalGcd").addEventListener("click", () => {
+      if (state.resultLocked) {
+        showToast("Responde primero el Reto Tipo Saber para desbloquear el MCD óptimo.");
+        return;
+      }
+      state.tileL = gcd(state.gcdA, state.gcdB);
+      updateAll();
+      showToast(`Baldosa óptima aplicada: L = MCD(${state.gcdA}, ${state.gcdB}) = ${state.tileL} u.`);
+    });
+
+    document.getElementById("chkShowEuclidSteps").addEventListener("change", (e) => {
+      state.showEuclidSteps = e.target.checked;
+      renderGcdView();
+    });
+
+    // Listeners Pestaña C (MCM)
+    document.getElementById("btnLcmSceneGears").addEventListener("click", () => {
+      state.lcmScene = "gears";
+      document.getElementById("btnLcmSceneGears").className = "py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+      document.getElementById("btnLcmSceneRoutes").className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      updateAll();
+    });
+
+    document.getElementById("btnLcmSceneRoutes").addEventListener("click", () => {
+      state.lcmScene = "routes";
+      document.getElementById("btnLcmSceneRoutes").className = "py-2 px-2 rounded-lg text-xs font-bold bg-blue-700 text-white shadow-xs transition cursor-pointer";
+      document.getElementById("btnLcmSceneGears").className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition cursor-pointer";
+      updateAll();
+    });
+
+    function updateLcmParams(newA, newB) {
+      stopLcmAutoPlay();
+      state.lcmA = Math.max(4, Math.min(24, Math.round(newA)));
+      state.lcmB = Math.max(4, Math.min(24, Math.round(newB)));
+      state.lcmTime = 0;
+      syncAllInputsFromState();
+      updateAll();
+    }
+
+    document.getElementById("sliderLcmA").addEventListener("input", (e) => updateLcmParams(e.target.value, state.lcmB));
+    document.getElementById("inputLcmA").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v)) updateLcmParams(v, state.lcmB);
+    });
+    document.getElementById("sliderLcmB").addEventListener("input", (e) => updateLcmParams(state.lcmA, e.target.value));
+    document.getElementById("inputLcmB").addEventListener("input", (e) => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v)) updateLcmParams(state.lcmA, v);
+    });
+
+    document.getElementById("btnLcmStep1").addEventListener("click", () => {
+      if (state.resultLocked) {
+        showToast("Responde primero el Reto Tipo Saber.");
+        return;
+      }
+      state.lcmTime += 1;
+      updateAll();
+    });
+
+    document.getElementById("btnLcmPlayPause").addEventListener("click", () => {
+      if (state.resultLocked) {
+        showToast("Responde primero el Reto Tipo Saber.");
+        return;
+      }
+      if (state.lcmPlaying) stopLcmAutoPlay();
+      else startLcmAutoPlay();
+    });
+
+    document.getElementById("btnLcmJumpMeet").addEventListener("click", () => {
+      if (state.resultLocked) {
+        showToast("Responde primero el Reto Tipo Saber.");
+        return;
+      }
+      stopLcmAutoPlay();
+      state.lcmTime = lcm(state.lcmA, state.lcmB);
+      updateAll();
+      showToast(`Primer encuentro en MCM(${state.lcmA}, ${state.lcmB}) = ${state.lcmTime}.`);
+    });
+
+    document.getElementById("btnLcmReset").addEventListener("click", () => {
+      stopLcmAutoPlay();
+      state.lcmTime = 0;
+      updateAll();
+    });
+
+    // Listeners Retos Saber y Bitácora
+    document.getElementById("btnNewSaberChallenge").addEventListener("click", () => {
+      loadSaberChallenge(state.saberIdx + 1);
+    });
+
+    document.getElementById("btnNextSaber").addEventListener("click", () => {
+      loadSaberChallenge(state.saberIdx + 1);
+    });
+
+    document.getElementById("btnCloseSaberCard").addEventListener("click", () => {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      updateAll();
+      showToast("Modo de exploración libre activado.");
+    });
+
+    document.getElementById("btnRecordFinding").addEventListener("click", () => {
+      if (state.resultLocked) {
+        showToast("Responde primero el reto activo antes de guardar.");
+        return;
+      }
+      if (state.activeTab === "sieve") {
+        const fact = primeFactorize(state.inspectedNum);
+        addLogEntry("Criba / Factorización", `N.° ${state.inspectedNum}`, fact.canonicalTex.replace(/\\/g, ""));
+      } else if (state.activeTab === "gcd") {
+        const d = gcd(state.gcdA, state.gcdB);
+        addLogEntry("MCD Geométrico", `Piso ${state.gcdA} × ${state.gcdB}`, `MCD = ${d} u (${(state.gcdA / d) * (state.gcdB / d)} baldosas)`);
+      } else {
+        const m = lcm(state.lcmA, state.lcmB);
+        addLogEntry("MCM Sincronizado", `Ciclos ${state.lcmA} y ${state.lcmB}`, `MCM = ${m} (${m / state.lcmA} y ${m / state.lcmB} ciclos)`);
+      }
+      showToast("Hallazgo guardado en la bitácora.");
+    });
+
+    document.getElementById("btnClearLog").addEventListener("click", () => {
+      state.logEntries = [];
+      renderLogTable();
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      switchTab("sieve");
+    });
+  </script>
+</body>
+</html>

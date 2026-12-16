@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-subject="all">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoExp — Laboratorios Virtuales Interactivos 2D y 3D</title>
+  <meta name="description" content="Plataforma educativa NexoExp: laboratorios virtuales interactivos en 2D y 3D sincronizados por asignaturas — Física, Matemáticas, Inglés y Lengua Castellana." />
+  <meta name="theme-color" content="#0284c7" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient synchronized top glow -->
+  <div class="ambient-mesh" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="#asignatura=all" class="brand" id="brandHome" aria-label="NexoExp Inicio">
+        <div class="brand-logo-wrap">
+          <img src="./assets/logo-nexoexp.jpeg" alt="NexoExp" class="brand-logo" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Nexo<span>Exp</span></span>
+          <span class="brand-sub">Laboratorios Virtuales</span>
+        </div>
+      </a>
+
+      <nav class="nav-subjects" id="navSubjects" aria-label="Navegación de asignaturas">
+        <!-- Populated dynamically from catalog.json -->
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn search-trigger" id="searchFocusBtn" title="Buscar laboratorios (Ctrl+K o /)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-trigger-label">Buscar</span>
+          <kbd>/</kbd>
+        </button>
+
+        <button type="button" class="icon-btn" id="favoritesToggleBtn" title="Ver mis favoritos" aria-pressed="false">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span class="badge-dot" id="favCountBadge" hidden>0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Stage with Interactive Scientific Canvas -->
+    <section class="hero" id="heroSection">
+      <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="hero-eyebrow" id="heroEyebrow">
+            <span class="pulse-dot"></span>
+            <span id="heroEyebrowText">Ecosistema Interactivo 2D &amp; 3D · Sincronizado por Asignaturas</span>
+          </div>
+
+          <h1 class="hero-title" id="heroTitle">
+            Experimenta la ciencia y el conocimiento en <span class="gradient-text">tiempo real</span>
+          </h1>
+
+          <p class="hero-subtitle" id="heroSubtitle">
+            Explora simuladores interactivos de Física 2D y 3D, laboratorios dinámicos de Matemáticas y constructores inteligentes de Inglés y Lengua Castellana en un solo lugar.
+          </p>
+
+          <!-- Search Box -->
+          <div class="hero-search-row">
+            <div class="search-box" id="searchBox">
+              <svg class="search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Buscar laboratorio, tema o módulo (ej. óptica, derivadas, 3D, Bayes, inglés)..."
+                autocomplete="off"
+                aria-label="Buscar laboratorios"
+              />
+              <button type="button" class="search-clear" id="searchClearBtn" hidden aria-label="Limpiar búsqueda">✕</button>
+            </div>
+
+            <button type="button" class="btn-3d-shortcut" id="shortcut3dBtn">
+              <span class="cube-badge">3D</span>
+              <span>Explorar WebGL</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Synchronized Live Stats Panel -->
+        <aside class="hero-stats-card" aria-label="Estadísticas de laboratorios">
+          <div class="hero-stats-header">
+            <div class="hero-logo-chip">
+              <img src="./assets/logo-nexoexp.jpeg" alt="Logo NexoExp" />
+            </div>
+            <div>
+              <div class="stats-title" id="statsPanelTitle">Catálogo Sincronizado</div>
+              <div class="stats-subtitle" id="statsPanelSubtitle">Todas las asignaturas activas</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="heroKpis">
+            <div class="kpi-item">
+              <span class="kpi-value" id="kpiTotal">—</span>
+              <span class="kpi-label">Laboratorios</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-value" id="kpi2d">—</span>
+              <span class="kpi-label">Simuladores 2D</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-value" id="kpi3d">—</span>
+              <span class="kpi-label">Entornos 3D</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-value" id="kpiCompleted">0%</span>
+              <span class="kpi-label">Tu Progreso</span>
+            </div>
+          </div>
+
+          <div class="progress-track-wrap">
+            <div class="progress-meta">
+              <span id="progressLabel">0 laboratorios explorados</span>
+              <span id="progressRatio" class="mono">0 / 0</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Subject Synchronizer Dock -->
+    <section class="subjects-section" aria-label="Asignaturas">
+      <div class="container">
+        <div class="section-label-row">
+          <h2 class="section-heading">Asignaturas</h2>
+          <span class="section-hint">Selecciona una materia para sincronizar tema, ramas y laboratorios</span>
+        </div>
+        <div class="subjects-grid" id="subjectsGrid">
+          <!-- Subject cards rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Context Toolbar (Subareas + Dimension + View Controls) -->
+    <section class="toolbar-section" aria-label="Filtros de laboratorio">
+      <div class="container">
+        <div class="context-bar" id="contextBar">
+          <div class="subarea-pills" id="subareaPills" role="tablist" aria-label="Ramas y subáreas">
+            <!-- Dynamically synced pills -->
+          </div>
+
+          <div class="toolbar-right">
+            <div class="dimension-switch" id="dimensionSwitch" role="group" aria-label="Filtrar por dimensión">
+              <button type="button" class="dim-btn active" data-dim="all">Todos</button>
+              <button type="button" class="dim-btn" data-dim="2d">2D</button>
+              <button type="button" class="dim-btn" data-dim="3d">
+                <span class="dot-3d"></span>3D
+              </button>
+            </div>
+
+            <div class="result-counter" id="resultCounter">Cargando...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optional Featured Suite Spotlight (for Inglés / Lengua Castellana) -->
+    <section class="suite-spotlight-section" id="suiteSpotlightSection" hidden>
+      <div class="container" id="suiteSpotlightContainer"></div>
+    </section>
+
+    <!-- Main Laboratories Catalog -->
+    <section class="catalog-section" id="catalogSection" aria-label="Catálogo de laboratorios">
+      <div class="container" id="catalogContainer">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Sincronizando laboratorios de NexoExp...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/logo-nexoexp.jpeg" alt="NexoExp" class="footer-logo" />
+        <div>
+          <strong>NexoExp</strong> · Soluciones Educativas y Analítica de Datos
+          <div class="footer-meta" id="footerMeta">Laboratorios virtuales interactivos 2D &amp; 3D</div>
+        </div>
+      </div>
+      <div class="footer-shortcuts">
+        <span><kbd>/</kbd> Buscar</span>
+        <span><kbd>Esc</kbd> Cerrar visor</span>
+        <span class="cf-pill">Optimizado para Cloudflare Pages</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen NexoExp Lab Studio Viewer -->
+  <div class="studio-overlay" id="studioOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+    <div class="studio-topbar">
+      <div class="studio-left">
+        <button type="button" class="studio-btn studio-back" id="studioCloseBtn" title="Volver al catálogo (Esc)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Catálogo</span>
+        </button>
+
+        <button type="button" class="studio-btn" id="studioDrawerBtn" title="Ver lista de laboratorios de esta asignatura">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          <span class="hide-sm">Módulos</span>
+        </button>
+
+        <div class="studio-title-wrap">
+          <span class="studio-subject-pill" id="studioSubjectPill">Física</span>
+          <span class="studio-code mono" id="studioCode">M-01</span>
+          <h2 class="studio-title" id="studioTitle">Laboratorio</h2>
+        </div>
+      </div>
+
+      <div class="studio-actions">
+        <div class="studio-nav-group">
+          <button type="button" class="studio-icon-btn" id="studioPrevBtn" title="Laboratorio anterior">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="studio-icon-btn" id="studioNextBtn" title="Siguiente laboratorio">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="studio-btn studio-complete-btn" id="studioCompleteBtn" title="Marcar como completado">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="hide-md">Completado</span>
+        </button>
+
+        <button type="button" class="studio-icon-btn" id="studioFavBtn" title="Guardar en favoritos">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+
+        <button type="button" class="studio-icon-btn" id="studioShareBtn" title="Copiar enlace directo al laboratorio">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </button>
+
+        <button type="button" class="studio-icon-btn" id="studioReloadBtn" title="Reiniciar simulador">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+
+        <button type="button" class="studio-icon-btn" id="studioFullscreenBtn" title="Pantalla completa">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+
+        <a href="#" target="_blank" rel="noopener noreferrer" class="studio-icon-btn" id="studioExternalLink" title="Abrir en pestaña independiente">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="studio-body">
+      <!-- Slide-over subject drawer -->
+      <aside class="studio-drawer" id="studioDrawer" hidden>
+        <div class="drawer-header">
+          <div>
+            <div class="drawer-title" id="drawerSubjectTitle">Módulos</div>
+            <div class="drawer-sub" id="drawerSubjectCount">0 laboratorios</div>
+          </div>
+          <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Cerrar panel">✕</button>
+        </div>
+        <div class="drawer-list" id="drawerList"></div>
+      </aside>
+
+      <!-- Embedded interactive laboratory -->
+      <div class="studio-stage">
+        <div class="studio-loader" id="studioLoader">
+          <div class="spinner"></div>
+          <p id="studioLoaderText">Inicializando simulador...</p>
+        </div>
+        <iframe
+          id="studioIframe"
+          title="Visor de Laboratorio NexoExp"
+          allow="fullscreen; autoplay; clipboard-read; clipboard-write"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-modals allow-popups"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./data/catalog.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

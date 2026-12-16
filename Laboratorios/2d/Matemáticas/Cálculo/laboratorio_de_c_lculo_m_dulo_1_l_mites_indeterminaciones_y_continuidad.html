@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Cálculo — Módulo 1: Límites, Indeterminaciones y Continuidad</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS (100% katex.renderToString, cero signos $ crudos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            institucional: {
+              950: '#0f172a',
+              900: '#1e3a8a',
+              800: '#1e40af',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              500: '#3b82f6',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes softPulseGreen {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+    }
+    @keyframes softPulseBlue {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0); }
+    }
+    .pulse-inv { animation: softPulseGreen 0.75s ease-out 1; }
+    .pulse-var { animation: softPulseBlue 0.75s ease-out 1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- Notificación Toast (sin alert) -->
+  <div id="toastMessage" class="fixed bottom-4 right-4 z-50 hidden bg-blue-950 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg border border-blue-700 flex items-center gap-2 transition-all">
+    <span id="toastText">Acción completada</span>
+  </div>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 text-white shadow-md border-b border-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="bg-white/10 p-2.5 rounded-xl border border-white/20 shrink-0">
+            <!-- Icono Límite y Hueco en Curva -->
+            <svg class="w-7 h-7 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 18c3-4 6-8 9-10m3-1.5c2-1 4-1.5 6-1.5" />
+              <circle cx="13.5" cy="7.2" r="2.2" fill="#1e3a8a" stroke="#fcd34d" stroke-width="2" />
+              <line x1="13.5" y1="10" x2="13.5" y2="21" stroke-dasharray="2.5 2" stroke="#93c5fd" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-blue-500/30 text-blue-100 px-2.5 py-0.5 rounded-full border border-blue-300/30">
+                Cálculo Introductorio • Grado 11°
+              </span>
+              <span class="text-xs text-blue-200 font-medium">Alineado con ICFES Prueba Saber 11°</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              Laboratorio de Cálculo — Módulo 1: Límites, Indeterminaciones y Continuidad
+            </h1>
+            <p class="text-xs sm:text-sm text-blue-100/90">
+              Límites Laterales, Eliminación de Indeterminaciones (0/0 e ∞/∞) e Ingeniería de Conexión Continua
+            </p>
+          </div>
+        </div>
+
+        <!-- Campos Estudiante/Curso + Marcador Saber + Conmutador + Exportar CSV -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-1.5 bg-slate-950/40 p-1.5 rounded-xl border border-white/15">
+            <input id="inputStudentName" type="text" placeholder="Nombre del Estudiante" class="w-36 sm:w-40 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <input id="inputStudentCourse" type="text" placeholder="Curso (ej. 1101)" class="w-24 bg-white/95 text-slate-900 placeholder:text-slate-400 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          </div>
+
+          <div class="bg-slate-950/60 border border-blue-400/25 px-3 py-1.5 rounded-xl flex items-center gap-3">
+            <div class="text-right">
+              <span class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Retos Saber 11</span>
+              <span id="headerScoreDisplay" class="text-xs sm:text-sm font-extrabold text-emerald-400">Aciertos: 0/9</span>
+              <span id="headerCompMini" class="block text-[10px] text-blue-200/90">IR: 0 · FE: 0 · AR: 0</span>
+            </div>
+            <button id="btnToggleSaber" type="button" class="px-3 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs transition cursor-pointer">
+              Modo Reto Tipo Saber 11 (9 Preguntas)
+            </button>
+          </div>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-sm border border-emerald-400/30 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Exportar Bitácora (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación Principal de las 3 Pestañas -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <button type="button" data-tab="limits" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer">
+          1. Límites Laterales y Noción Intuitiva
+        </button>
+        <button type="button" data-tab="indet" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          2. Indeterminaciones (0/0 e ∞/∞)
+        </button>
+        <button type="button" data-tab="continuity" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer">
+          3. Continuidad y Reparación de Funciones
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TARJETA ARTICULADA DE RETO TIPO SABER 11 (SELECTOR 1-9 + BLOQUEO PEDAGÓGICO) -->
+    <section id="saberChallengeCard" class="hidden bg-blue-50/95 rounded-2xl border-2 border-blue-300 p-4 sm:p-5 shadow-sm space-y-3.5 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-blue-200/80 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-blue-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide">
+            Pregunta <span id="saberNumLabel">1</span>/9 — <span id="saberTopicTag">Límites</span>
+          </span>
+          <span id="saberCompetencyBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg border">
+            Interpretación y Representación
+          </span>
+          <span id="saberLockBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+            🔒 Resultado bloqueado con ? hasta responder
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnPrevSaber" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition cursor-pointer">
+            ← Anterior
+          </button>
+          <button id="btnNextSaber" type="button" class="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+            Siguiente →
+          </button>
+          <button id="btnExitSaber" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition cursor-pointer">
+            Modo Exploración
+          </button>
+        </div>
+      </div>
+
+      <!-- Selector numérico directo 1 al 9 -->
+      <div id="saberSelectorRow" class="flex flex-wrap items-center gap-1.5"></div>
+
+      <div id="saberStatement" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></div>
+
+      <div id="saberOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+      <div id="saberFeedbackBox" class="hidden rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: LÍMITES LATERALES Y NOCIÓN INTUITIVA                       -->
+    <!-- ===================================================================== -->
+    <div id="panelLimits" class="space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelLimits" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              Caso y Acercamiento (Δx)
+            </h2>
+            <button id="btnAnimDelta" type="button" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              ▶ Animar Δx → 0
+            </button>
+          </div>
+
+          <!-- Selector de 4 Casos Clásicos -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-lcase="hole" class="lim-case-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              1. Hueco (Evitable) en a = 2
+            </button>
+            <button type="button" data-lcase="jump" class="lim-case-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              2. Salto (A trozos) en a = 2
+            </button>
+            <button type="button" data-lcase="asymptote" class="lim-case-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              3. Asíntota Vertical en a = 1
+            </button>
+            <button type="button" data-lcase="continuous" class="lim-case-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              4. Continua en a = 2
+            </button>
+          </div>
+
+          <!-- Toggle Redefinir f(2) = 1 (solo en caso Hueco) -->
+          <div id="redefineHoleWrap" class="bg-amber-50/80 rounded-xl border border-amber-300 p-3 text-xs">
+            <label class="flex items-center gap-2.5 cursor-pointer font-extrabold text-amber-950">
+              <input id="chkRedefineF2" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+              <span>Redefinir f(2) = 1 (punto sólido en (2, 1))</span>
+            </label>
+            <p class="text-[11px] text-amber-900 mt-1">Observa si el límite cambia cuando se modifica el valor exacto en x = 2.</p>
+          </div>
+
+          <!-- Control de Precisión / Distancia Δx -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-2.5 text-xs">
+            <div class="flex justify-between font-bold text-blue-950">
+              <label for="sliderDeltaIdx">Distancia de acercamiento (Δx):</label>
+              <span id="valDeltaX" class="bg-white px-2.5 py-0.5 rounded border border-blue-300 font-extrabold text-blue-900">0.5</span>
+            </div>
+            <input id="sliderDeltaIdx" type="range" min="0" max="6" step="1" value="2" class="w-full accent-blue-700 cursor-pointer" />
+            <div class="flex justify-between text-[10px] font-bold text-slate-500 font-mono">
+              <span>1.5</span><span>1.0</span><span>0.5</span><span>0.2</span><span>0.1</span><span>0.01</span><span>0.001</span>
+            </div>
+          </div>
+
+          <!-- Panel Invariantes vs. Variables -->
+          <div class="grid grid-cols-1 gap-2 text-xs">
+            <div id="limVarBox" class="rounded-xl border border-blue-200 bg-blue-50/70 p-3">
+              <span class="block text-[10px] font-extrabold uppercase text-blue-800">🔄 VARÍA (Sondas laterales)</span>
+              <div id="limProbesText" class="font-mono font-bold text-blue-950 mt-1"></div>
+            </div>
+            <div id="limInvBox" class="rounded-xl border-2 border-emerald-300 bg-emerald-50/90 p-3">
+              <span class="block text-[10px] font-extrabold uppercase text-emerald-800">🔒 CONVERGENCIA / INVARIANTE</span>
+              <div id="limInvText" class="font-bold text-emerald-950 mt-0.5"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Plano Cartesiano SVG + Veredictos KaTeX + Tabla de Convergencia (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="limVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Acercamiento Lateral a x = 2 (Haz clic en el gráfico para ajustar Δx)
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  <span class="font-bold text-blue-600">● Sonda Izquierda (x⁻)</span> · <span class="font-bold text-violet-600">● Sonda Derecha (x⁺)</span>
+                </p>
+              </div>
+              <div id="limFuncEqBadge" class="bg-blue-50 px-3 py-1 rounded-xl border border-blue-200 text-blue-950 shrink-0"></div>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="limitsSvg" viewBox="0 0 640 360" class="w-full h-auto max-h-[370px] select-none cursor-crosshair rounded-xl border border-slate-200 bg-white" role="img" aria-label="Plano cartesiano interactivo de límites laterales"></svg>
+            </div>
+          </div>
+
+          <!-- 4 Tarjetas de Veredicto en KaTeX -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="bg-blue-50/70 rounded-xl border border-blue-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-blue-800">Límite Izquierdo</span>
+              <div id="limLeftKatex" class="text-blue-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-violet-50/70 rounded-xl border border-violet-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-violet-800">Límite Derecho</span>
+              <div id="limRightKatex" class="text-violet-950 overflow-x-auto"></div>
+            </div>
+            <div id="limTotalCard" class="bg-emerald-50/80 rounded-xl border-2 border-emerald-300 p-3 text-center space-y-1">
+              <span class="block font-extrabold uppercase text-emerald-900">Límite Bilateral</span>
+              <div id="limTotalKatex" class="text-emerald-950 overflow-x-auto"></div>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center space-y-1">
+              <span class="block font-bold uppercase text-slate-600">Valor Exacto f(a)</span>
+              <div id="limFaKatex" class="text-slate-900 overflow-x-auto"></div>
+            </div>
+          </div>
+
+          <!-- Tabla Viva de Convergencia (4 Izquierda + 4 Derecha) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase">
+              Tabla de Convergencia Numérica (Izquierda x⁻ vs. Derecha x⁺)
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 text-xs font-mono">
+              <table class="w-full text-left border-collapse">
+                <thead><tr class="bg-blue-50/70 text-blue-900"><th class="py-2 px-4">x⁻ (Izquierda)</th><th class="py-2 px-4">f(x⁻)</th></tr></thead>
+                <tbody id="limTableLeft" class="divide-y divide-slate-100"></tbody>
+              </table>
+              <table class="w-full text-left border-collapse">
+                <thead><tr class="bg-violet-50/70 text-violet-900"><th class="py-2 px-4">x⁺ (Derecha)</th><th class="py-2 px-4">f(x⁺)</th></tr></thead>
+                <tbody id="limTableRight" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: INDETERMINACIONES (0/0 e ∞/∞)                              -->
+    <!-- ===================================================================== -->
+    <div id="panelIndet" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelIndet" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              Casos de Indeterminación
+            </h2>
+            <span id="indetTypePill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">0 / 0</span>
+          </div>
+
+          <!-- Selector de 4 Casos -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-icase="diffsq" class="indet-case-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              1. Factorización (Dif. de cuadrados)
+            </button>
+            <button type="button" data-icase="trinomial" class="indet-case-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              2. Factorización (Trinomio)
+            </button>
+            <button type="button" data-icase="rationalize" class="indet-case-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              3. Racionalización (Conjugado)
+            </button>
+            <button type="button" data-icase="infinity" class="indet-case-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              4. Límite al Infinito (∞ / ∞)
+            </button>
+          </div>
+
+          <!-- Control de Sonda x (cerca de a o hacia infinito) -->
+          <div class="bg-blue-50/60 rounded-xl border border-blue-200 p-3.5 space-y-2.5 text-xs">
+            <div class="flex justify-between font-bold text-blue-950">
+              <label id="lblIndetProbe" for="sliderIndetProbe">Sonda de evaluación x:</label>
+              <span id="valIndetProbe" class="bg-white px-2.5 py-0.5 rounded border border-blue-300 font-extrabold text-blue-900">x = 2.8</span>
+            </div>
+            <input id="sliderIndetProbe" type="range" min="1" max="5" step="0.1" value="2.8" class="w-full accent-blue-700 cursor-pointer" />
+            <div id="indetProbeOutput" class="rounded-xl p-2.5 bg-white border border-blue-200 font-semibold text-slate-800"></div>
+          </div>
+
+          <!-- Alerta Pedagógica Clásica Saber 11 -->
+          <div class="bg-rose-50/90 border-2 border-rose-300 rounded-xl p-3.5 text-xs text-rose-950 space-y-1.5 leading-relaxed">
+            <strong class="block text-rose-900">⚠ Alerta Clásica Saber 11</strong>
+            <p>La forma indeterminada <strong>0/0 NO es 0 ni es 1</strong>. Indica que existe un factor común oculto que se anula en x = a; debemos transformar la expresión algebraicamente para descubrir el límite real.</p>
+          </div>
+        </aside>
+
+        <!-- Resolvedor Algebraico Paso a Paso (KaTeX) + Gráfica SVG (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <!-- Stepper Algebraico de 4 Pasos -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-800">
+                  Resolvedor Algebraico Paso a Paso
+                </h2>
+                <p class="text-[11px] text-slate-500">Avanza paso a paso para levantar la indeterminación</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-istep="1" class="indet-step-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white cursor-pointer">Paso 1</button>
+                <button type="button" data-istep="2" class="indet-step-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">Paso 2</button>
+                <button type="button" data-istep="3" class="indet-step-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">Paso 3</button>
+                <button type="button" data-istep="4" class="indet-step-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer">Paso 4</button>
+              </div>
+            </div>
+
+            <div id="indetStepsContainer" class="space-y-2.5"></div>
+
+            <div class="flex justify-end">
+              <button id="btnIndetNextStep" type="button" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
+                Siguiente Paso Algebraico →
+              </button>
+            </div>
+          </div>
+
+          <!-- Gráfica SVG Sincronizada -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+              <h3 id="indetGraphTitle" class="text-sm font-bold text-slate-800">Gráfica de la Función y Discontinuidad Evitable</h3>
+              <span id="indetGraphBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300"></span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="indetSvg" viewBox="0 0 640 300" class="w-full h-auto max-h-[310px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Gráfica sincronizada del límite e indeterminación"></svg>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: CONTINUIDAD Y REPARACIÓN DE FUNCIONES                      -->
+    <!-- ===================================================================== -->
+    <div id="panelContinuity" class="hidden space-y-5">
+      <!-- Misión Guiada Paso a Paso -->
+      <section id="missionPanelCont" class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3"></section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Controles Izquierdos (4 Col) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Ingeniería de Conexión Continua
+            </h2>
+          </div>
+
+          <!-- Selector de 3 Escenarios -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" data-csc="tramos" class="cont-sc-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              1. Conectar Tramos (Parámetro k en x = 2)
+            </button>
+            <button type="button" data-csc="hole" class="cont-sc-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              2. Tapar el Hueco (Evitable en x = 1)
+            </button>
+            <button type="button" data-csc="quad" class="cont-sc-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              3. Empalme Cuadrático (en x = 3)
+            </button>
+          </div>
+
+          <!-- Slider de Parámetro k -->
+          <div class="bg-blue-50/70 rounded-xl border-2 border-blue-300 p-3.5 space-y-2.5 text-xs">
+            <div class="flex justify-between font-extrabold text-blue-950">
+              <label for="sliderContK">Ajustar parámetro k (−2.0 a 6.0):</label>
+              <span id="valContK" class="bg-white px-2.5 py-0.5 rounded border border-blue-300 text-blue-900">k = 0.5</span>
+            </div>
+            <input id="sliderContK" type="range" min="-2" max="6" step="0.25" value="0.5" class="w-full accent-blue-700 cursor-pointer" />
+            <p class="text-[11px] text-slate-600">Desliza k hasta que los dos tramos (o el punto flotante) encajen exactamente sin salto ni hueco.</p>
+          </div>
+
+          <!-- Semáforo de las 3 Condiciones de Continuidad -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5 text-xs">
+            <span class="block font-extrabold uppercase text-slate-700">Lista de Chequeo de Continuidad</span>
+            <div id="contCond1" class="p-2.5 rounded-xl border flex items-center justify-between font-bold"></div>
+            <div id="contCond2" class="p-2.5 rounded-xl border flex items-center justify-between font-bold"></div>
+            <div id="contCond3" class="p-2.5 rounded-xl border flex items-center justify-between font-bold"></div>
+          </div>
+        </aside>
+
+        <!-- Gráfica SVG de Empalme + Ecuación KaTeX (8 Col) -->
+        <section class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="contVizTitle" class="text-sm sm:text-base font-bold text-slate-800">
+                  Puente / Carretera por Tramos: Empalme en x = 2
+                </h2>
+                <p class="text-[11px] text-slate-500">
+                  La función es continua en x = a únicamente cuando se cumplen las 3 condiciones simultáneamente
+                </p>
+              </div>
+              <span id="contStatusPill" class="text-xs font-extrabold px-3 py-1 rounded-xl border shrink-0">Discontinua</span>
+            </div>
+            <div class="p-3 sm:p-4 bg-slate-50/60 flex justify-center">
+              <svg id="contSvg" viewBox="0 0 640 360" class="w-full h-auto max-h-[370px] select-none rounded-xl border border-slate-200 bg-white" role="img" aria-label="Gráfica interactiva de continuidad y reparación de funciones"></svg>
+            </div>
+          </div>
+
+          <!-- Fórmula KaTeX de la Función a Trozos y Ecuación de Empalme -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div id="contFuncKatex" class="bg-blue-50/80 rounded-xl border border-blue-200 p-3.5 text-center overflow-x-auto text-blue-950"></div>
+            <div id="contEqKatex" class="bg-emerald-50/70 rounded-xl border border-emerald-200 p-3 text-center overflow-x-auto text-emerald-950 text-xs"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- BITÁCORA TRANSVERSAL DE RETOS SABER 11 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            Bitácora de Desempeño por Competencias ICFES
+          </h2>
+          <p class="text-xs text-slate-500">Registro automático listo para exportar en bitacora_calculo_modulo1.csv</p>
+        </div>
+        <button id="btnClearLog" type="button" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Limpiar</button>
+      </div>
+
+      <div class="overflow-x-auto max-h-[230px] overflow-y-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0">
+            <tr class="bg-slate-900 text-white uppercase tracking-wider">
+              <th class="py-2.5 px-4 font-semibold">Fecha/Hora</th>
+              <th class="py-2.5 px-4 font-semibold">Pregunta</th>
+              <th class="py-2.5 px-4 font-semibold">Competencia ICFES</th>
+              <th class="py-2.5 px-4 font-semibold">Elegida / Clave</th>
+              <th class="py-2.5 px-4 font-semibold">Resultado</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody" class="divide-y divide-slate-200 text-slate-700">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-slate-400">
+                Activa el <strong>Modo Reto Tipo Saber 11 (9 Preguntas)</strong> para registrar tu evidencia aquí.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-400">
+    Laboratorio Digital de Matemáticas · Grado 11° — Módulo 1 de Cálculo: Límites, Indeterminaciones y Continuidad
+  </footer>
+
+  <script>
+    // =========================================================================
+    // HELPER KATEX PURO (100% katex.renderToString, CERO SIGNOS $ CRUDOS)
+    // =========================================================================
+    function renderLatex(tex, displayMode = false) {
+      if (window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(tex, { throwOnError: false, displayMode });
+        } catch (err) {
+          return escapeHtml(tex);
+        }
+      }
+      return escapeHtml(tex);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(v, dec = 3) {
+      if (!Number.isFinite(v)) return "-";
+      if (Math.abs(v) < 1e-9) return "0";
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      return Number(v.toFixed(dec)).toString();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMessage");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function triggerPulse(elId, clsName) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.remove(clsName);
+      void el.offsetWidth;
+      el.classList.add(clsName);
+    }
+
+    // =========================================================================
+    // MISIONES GUIADAS PASO A PASO (3 PASOS AUTOVERIFICABLES POR PESTAÑA)
+    // =========================================================================
+    const MISSIONS = {
+      limits: {
+        conclusion: "¡Misión 1 completada! Comprobaste que el límite depende solo del acercamiento lateral (no de f(a)) y que para existir debe cumplirse lim⁻ = lim⁺.",
+        steps: [
+          { text: "Paso 1: En 'Hueco (Evitable)', reduce Δx hasta ≤ 0.01 (o pulsa Animar Δx → 0) para ver ambos lados acercarse a 4.", done: false },
+          { text: "Paso 2: Activa 'Redefinir f(2) = 1' y verifica que el límite sigue siendo 4 (invariante) aunque f(2) haya cambiado.", done: false },
+          { text: "Paso 3: Cambia al caso 'Salto (A trozos)' y observa por qué lim⁻ ≠ lim⁺ hace que el límite bilateral no exista.", done: false }
+        ]
+      },
+      indet: {
+        conclusion: "¡Misión 2 completada! Dominas cómo levantar indeterminaciones 0/0 (factorización y racionalización) e ∞/∞ (asíntota horizontal).",
+        steps: [
+          { text: "Paso 1: Avanza por los 4 pasos algebraicos de un límite 0/0 para descubrir el límite real.", done: false },
+          { text: "Paso 2: Selecciona 'Racionalización (Conjugado)' y completa sus 4 pasos para ver cómo desaparece el 0/0.", done: false },
+          { text: "Paso 3: Cambia a 'Límite al Infinito (∞/∞)' y desliza la sonda hasta x ≥ 100 para confirmar que f(x) se estabiliza cerca de y = 3.", done: false }
+        ]
+      },
+      continuity: {
+        conclusion: "¡Misión 3 completada! Reparaste los tres empalmes logrando que se cumplan simultáneamente las 3 condiciones de continuidad.",
+        steps: [
+          { text: "Paso 1: En 'Conectar Tramos', desliza k hasta que las 3 condiciones de continuidad se pongan en verde (k = 2).", done: false },
+          { text: "Paso 2: Cambia a 'Tapar el Hueco' (Condiciones 1 y 2 en verde, Condición 3 en rojo) y ajusta k = 2 para hacerla continua.", done: false },
+          { text: "Paso 3: Resuelve 'Empalme Cuadrático' encontrando el k exacto que une la parábola y la recta en x = 3.", done: false }
+        ]
+      }
+    };
+
+    function completeMission(tabKey, idx) {
+      const step = MISSIONS[tabKey].steps[idx];
+      if (!step || step.done) return;
+      step.done = true;
+      renderMissionPanel(tabKey);
+    }
+
+    function renderMissionPanel(tabKey) {
+      const mapId = { limits: "missionPanelLimits", indet: "missionPanelIndet", continuity: "missionPanelCont" };
+      const container = document.getElementById(mapId[tabKey]);
+      const data = MISSIONS[tabKey];
+      const doneCount = data.steps.filter(x => x.done).length;
+      const pct = Math.round((doneCount / data.steps.length) * 100);
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Misión de Exploración Guiada</span>
+            <span class="text-xs font-bold text-slate-600">Progreso: <strong class="text-blue-900">${doneCount}/${data.steps.length}</strong></span>
+          </div>
+          <div class="w-full sm:w-44 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${data.steps.map(s => `
+            <div class="p-2.5 rounded-xl border text-xs transition-all ${s.done ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+              <div class="flex items-start gap-2">
+                <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ${s.done ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-800'}">
+                  ${s.done ? "✓" : "•"}
+                </span>
+                <p class="font-semibold leading-snug">${escapeHtml(s.text)}</p>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        ${doneCount === data.steps.length ? `
+          <div class="bg-emerald-100 border border-emerald-300 rounded-xl px-3.5 py-2 text-xs font-extrabold text-emerald-950">
+            🎓 ${escapeHtml(data.conclusion)}
+          </div>
+        ` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // BANCO DE 9 RETOS TIPO SABER 11 (2A, 3B, 2C, 2D · 3 IR, 3 FE, 3 AR)
+    // =========================================================================
+    const COMP_STYLES = {
+      "Interpretación y Representación": { code: "IR", cls: "bg-blue-100 text-blue-900 border-blue-300" },
+      "Formulación y Ejecución": { code: "FE", cls: "bg-indigo-100 text-indigo-900 border-indigo-300" },
+      "Argumentación": { code: "AR", cls: "bg-purple-100 text-purple-900 border-purple-300" }
+    };
+
+    const SABER_CHALLENGES = [
+      // --- PESTAÑA 1: LÍMITES LATERALES (3 preguntas) ---
+      {
+        id: "P1",
+        tab: "limits",
+        topicTag: "Límite vs. Valor Puntual f(a)",
+        competency: "Interpretación y Representación",
+        statement: `Considera la función ${renderLatex("f(x) = \\frac{x^2 - 4}{x - 2}")} para ${renderLatex("x \\neq 2")}, pero redefinida puntualmente como ${renderLatex("f(2) = 1")} (punto sólido en ${renderLatex("(2, 1)")}). ¿Cuál es el valor de ${renderLatex("\\lim_{x \\to 2} f(x)")}?`,
+        setup: () => { state.limCase = "hole"; state.redefineF2 = true; state.deltaIdx = 5; },
+        options: [
+          renderLatex("\\lim_{x \\to 2} f(x) = 4"),
+          renderLatex("\\lim_{x \\to 2} f(x) = 1"),
+          "El límite no existe porque hay un hueco en (2, 4).",
+          renderLatex("\\lim_{x \\to 2} f(x) = 0")
+        ],
+        correctIndex: 0, // A
+        strategy: "El límite solo observa hacia dónde se acercan las ramas por izquierda y derecha (x → 2), sin importar cuánto valga f(2) exactamente.",
+        distractorNotes: [
+          "¡Correcto! Tanto por la izquierda como por la derecha f(x) se acerca a 4; redefinir f(2) = 1 no altera el límite.",
+          "Confusión clásica: 1 es el valor puntual f(2), no el límite al acercarse a 2.",
+          "Falso: una discontinuidad evitable (hueco) sí tiene límite finito.",
+          "Error: 0/0 no significa que el límite sea 0."
+        ]
+      },
+      {
+        id: "P2",
+        tab: "limits",
+        topicTag: "Existencia del Límite en Salto",
+        competency: "Argumentación",
+        statement: `Para la función a trozos ${renderLatex("f(x) = x + 1")} si ${renderLatex("x < 2")}, y ${renderLatex("f(x) = 5 - 0.5x")} si ${renderLatex("x \\ge 2")}, un estudiante afirma que ${renderLatex("\\lim_{x \\to 2} f(x) = 4")} porque ${renderLatex("f(2) = 4")}. ¿Por qué es incorrecta su afirmación?`,
+        setup: () => { state.limCase = "jump"; state.deltaIdx = 5; },
+        options: [
+          "Porque f(2) no está definida en esta función.",
+          `Porque los límites laterales son distintos: ${renderLatex("\\lim_{x\\to 2^-} f(x) = 3 \\neq 4 = \\lim_{x\\to 2^+} f(x)")}, luego el límite no existe.`,
+          "Porque el límite correcto es el promedio (3 + 4)/2 = 3.5.",
+          "Su afirmación es correcta: el límite siempre coincide con el tramo que incluye el igual."
+        ],
+        correctIndex: 1, // B
+        strategy: "Para que exista el límite bilateral, ambos límites laterales deben existir y ser EXACTAMENTE iguales.",
+        distractorNotes: [
+          "Falso: f(2) sí está definida y vale 5 − 0.5(2) = 4.",
+          "¡Correcto! Como 3 ≠ 4, hay un salto en x = 2 y el límite bilateral no existe.",
+          "Error: nunca se promedian los límites laterales cuando son distintos.",
+          "Falso: que exista el límite por la derecha no basta para que exista el límite bilateral."
+        ]
+      },
+      {
+        id: "P3",
+        tab: "limits",
+        topicTag: "Comportamiento Asintótico Vertical",
+        competency: "Formulación y Ejecución",
+        statement: `Al evaluar ${renderLatex("f(x) = \\frac{1}{x - 1}")} en valores muy cercanos a ${renderLatex("a = 1")} por la izquierda (${renderLatex("x = 0.999")}) y por la derecha (${renderLatex("x = 1.001")}), ¿qué valores aproximados se obtienen y qué concluyen sobre el límite?`,
+        setup: () => { state.limCase = "asymptote"; state.deltaIdx = 6; },
+        options: [
+          "Ambos tienden a 0; el límite es 0.",
+          "Ambos tienden a +∞; el límite es +∞.",
+          "Por izquierda f(0.999) = −1000 (−∞) y por derecha f(1.001) = +1000 (+∞); asíntota vertical y límite no existe.",
+          "Por izquierda da −1 y por derecha da +1."
+        ],
+        correctIndex: 2, // C
+        strategy: "Al dividir 1 entre un número diminuto negativo (−0.001) resulta un negativo enorme (−1000); entre +0.001 resulta +1000.",
+        distractorNotes: [
+          "Error: dividir entre un número muy pequeño produce un número enorme, no 0.",
+          "Error de signo por la izquierda: 0.999 − 1 = −0.001 < 0.",
+          "¡Correcto! Hay divergencia con signos opuestos (−∞ y +∞), característico de la asíntota vertical x = 1.",
+          "Error de magnitud: 1 / 0.001 = 1000, no 1."
+        ]
+      },
+
+      // --- PESTAÑA 2: INDETERMINACIONES (3 preguntas) ---
+      {
+        id: "P4",
+        tab: "indet",
+        topicTag: "Indeterminación 0/0 por Factorización",
+        competency: "Formulación y Ejecución",
+        statement: `Al sustituir directamente ${renderLatex("x = 2")} en ${renderLatex("\\lim_{x \\to 2} \\frac{x^2 - 5x + 6}{x - 2}")} se obtiene ${renderLatex("0/0")}. Factorizando el numerador y simplificando el factor común, ¿cuál es el valor exacto del límite?`,
+        setup: () => { state.indetCase = "trinomial"; state.indetStep = 1; state.indetProbe = 1.9; },
+        options: [
+          "0 (porque el numerador da 0)",
+          "1 (porque 0/0 = 1)",
+          "−2",
+          "−1 (al simplificar a x − 3 y evaluar en x = 2)"
+        ],
+        correctIndex: 3, // D
+        strategy: "Factoriza x² − 5x + 6 = (x − 2)(x − 3), cancela (x − 2) (válido pues x ≠ 2) y evalúa 2 − 3 = −1.",
+        distractorNotes: [
+          "Trampa Saber 11: 0/0 nunca se concluye como 0 sin simplificar.",
+          "Trampa Saber 11: 0/0 nunca es 1.",
+          "Error de signos al factorizar el trinomio.",
+          "¡Correcto! (x − 2)(x − 3)/(x − 2) = x − 3 → 2 − 3 = −1."
+        ]
+      },
+      {
+        id: "P5",
+        tab: "indet",
+        topicTag: "Racionalización con Conjugado",
+        competency: "Formulación y Ejecución",
+        statement: `Para resolver la indeterminación ${renderLatex("0/0")} en ${renderLatex("\\lim_{x \\to 4} \\frac{\\sqrt{x} - 2}{x - 4}")} se multiplica numerador y denominador por el conjugado ${renderLatex("\\sqrt{x} + 2")}. ¿Qué valor exacto resulta al final?`,
+        setup: () => { state.indetCase = "rationalize"; state.indetStep = 1; state.indetProbe = 3.9; },
+        options: [
+          renderLatex("\\frac{1}{4} = 0.25"),
+          renderLatex("4"),
+          renderLatex("\\frac{1}{2} = 0.5"),
+          "No existe porque el denominador se anula en x = 4."
+        ],
+        correctIndex: 0, // A
+        strategy: "Al multiplicar por (√x + 2) el numerador queda (x − 4), que cancela al denominador dejando 1/(√x + 2) → 1/(2 + 2) = 1/4.",
+        distractorNotes: [
+          "¡Correcto! 1/(√4 + 2) = 1/4 = 0.25.",
+          "Invertiste la fracción: el factor (√x + 2) queda en el denominador, no en el numerador.",
+          "Error aritmético: √4 + 2 = 2 + 2 = 4, no 2.",
+          "Falso: el factor (x − 4) se cancela, dejando una discontinuidad evitable con límite finito."
+        ]
+      },
+      {
+        id: "P6",
+        tab: "indet",
+        topicTag: "Límite al Infinito (Asíntota Horizontal)",
+        competency: "Interpretación y Representación",
+        statement: `Considera el modelo de concentración a largo plazo ${renderLatex("f(x) = \\frac{3x^2 + 2x}{x^2 + 5}")}. ¿Hacia qué valor horizontal se estabiliza ${renderLatex("f(x)")} cuando ${renderLatex("x \\to \\infty")}?`,
+        setup: () => { state.indetCase = "infinity"; state.indetStep = 1; state.indetProbe = 150; },
+        options: [
+          "Se estabiliza en y = 0.",
+          "Se estabiliza en y = 3 (cociente de coeficientes principales 3/1).",
+          "Crece sin límite hacia +∞.",
+          "Se estabiliza en y = 2/5 = 0.4."
+        ],
+        correctIndex: 1, // B
+        strategy: "Cuando numerador y denominador tienen el MISMO grado (grado 2), el límite al infinito es el cociente de sus coeficientes principales: 3/1 = 3.",
+        distractorNotes: [
+          "y = 0 solo ocurre cuando el grado del denominador es mayor que el del numerador.",
+          "¡Correcto! Dividiendo entre x² queda (3 + 2/x)/(1 + 5/x²) → 3/1 = 3.",
+          "+∞ solo ocurre cuando el grado del numerador es mayor.",
+          "Usaste los coeficientes de términos de menor grado en lugar de los de x²."
+        ]
+      },
+
+      // --- PESTAÑA 3: CONTINUIDAD Y REPARACIÓN (3 preguntas) ---
+      {
+        id: "P7",
+        tab: "continuity",
+        topicTag: "Reparación de Tramos (Parámetro k)",
+        competency: "Formulación y Ejecución",
+        statement: `Dos tramos de una vía se modelan con ${renderLatex("f(x) = kx + 1")} para ${renderLatex("x < 2")} y ${renderLatex("f(x) = x^2 + 1")} para ${renderLatex("x \\ge 2")}. ¿Qué valor exacto debe tomar ${renderLatex("k")} para que la vía sea continua en ${renderLatex("x = 2")}?`,
+        setup: () => { state.contSc = "tramos"; state.contK = 0.5; },
+        options: [
+          renderLatex("k = 5"),
+          renderLatex("k = 1"),
+          renderLatex("k = 2 \\text{ (pues } 2k + 1 = 5\\text{)}"),
+          renderLatex("k = 4")
+        ],
+        correctIndex: 2, // C
+        strategy: "Iguala los límites laterales en x = 2: lim⁻ = 2k + 1 y lim⁺ = 2² + 1 = 5. Resuelve 2k + 1 = 5 → k = 2.",
+        distractorNotes: [
+          "5 es el valor de f(2), no el parámetro k.",
+          "Con k = 1, lim⁻ = 3 ≠ 5 (quedaría un salto de 2 unidades).",
+          "¡Correcto! 2k + 1 = 5 → 2k = 4 → k = 2 conecta ambos tramos exactamente en (2, 5).",
+          "Error: olvidaste dividir 4 entre 2."
+        ]
+      },
+      {
+        id: "P8",
+        tab: "continuity",
+        topicTag: "Condiciones de Continuidad en Hueco",
+        competency: "Argumentación",
+        statement: `Dada la función ${renderLatex("f(x) = \\frac{x^2 - 1}{x - 1}")} para ${renderLatex("x \\neq 1")} y ${renderLatex("f(1) = 4")}, ¿cuál de las 3 condiciones de continuidad FALLA exactamente en ${renderLatex("x = 1")}?`,
+        setup: () => { state.contSc = "hole"; state.contK = 4.0; },
+        options: [
+          "Falla la Condición 1: f(1) no existe.",
+          "Falla la Condición 2: el límite cuando x → 1 no existe.",
+          "No falla ninguna condición: la función ya es continua.",
+          `Falla únicamente la Condición 3: existen ${renderLatex("f(1) = 4")} y ${renderLatex("\\lim_{x\\to 1} f(x) = 2")}, pero ${renderLatex("2 \\neq 4")}.`
+        ],
+        correctIndex: 3, // D
+        strategy: "Verifica siempre en orden: 1) ¿Existe f(1)? Sí, vale 4. 2) ¿Existe el límite? Sí, vale 2. 3) ¿Son iguales? No (2 ≠ 4).",
+        distractorNotes: [
+          "Falso: f(1) está explícitamente definida como 4.",
+          "Falso: el límite existe y vale 1 + 1 = 2.",
+          "Falso: el punto (1, 4) está flotando fuera del hueco (1, 2).",
+          "¡Correcto! Falla solo la Condición 3; para repararla basta fijar k = 2."
+        ]
+      },
+      {
+        id: "P9",
+        tab: "continuity",
+        topicTag: "Empalme Cuadrático-Lineal",
+        competency: "Interpretación y Representación",
+        statement: `Para empalmar de forma continua la parábola ${renderLatex("f(x) = x^2 - 1")} (${renderLatex("x < 3")}) con la recta ${renderLatex("f(x) = 2x + k")} (${renderLatex("x \\ge 3")}) en ${renderLatex("x = 3")}, ¿qué valor de ${renderLatex("k")} logra que ambas curvas se encuentren en el punto ${renderLatex("(3, 8)")}?`,
+        setup: () => { state.contSc = "quad"; state.contK = 0.0; },
+        options: [
+          renderLatex("k = 8"),
+          renderLatex("k = 2 \\text{ (pues } 2(3) + k = 8\\text{)}"),
+          renderLatex("k = 6"),
+          renderLatex("k = -2")
+        ],
+        correctIndex: 1, // B
+        strategy: "Evalúa la parábola en x = 3: 3² − 1 = 8. Luego exige que la recta también pase por (3, 8): 2(3) + k = 8 → k = 2.",
+        distractorNotes: [
+          "Con k = 8, la recta en x = 3 valdría 14 (salto de 6 unidades).",
+          "¡Correcto! 6 + k = 8 → k = 2 garantiza continuidad en (3, 8).",
+          "Con k = 6, la recta valdría 12 en x = 3.",
+          "Con k = −2, la recta valdría 4 en x = 3."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    const DELTA_STEPS = [1.5, 1.0, 0.5, 0.2, 0.1, 0.01, 0.001];
+
+    const state = {
+      activeTab: "limits", // 'limits' | 'indet' | 'continuity'
+
+      // Tab 1: Límites Laterales
+      limCase: "hole", // 'hole' | 'jump' | 'asymptote' | 'continuous'
+      redefineF2: false,
+      deltaIdx: 2, // 0.5
+      animTimer: null,
+
+      // Tab 2: Indeterminaciones
+      indetCase: "diffsq", // 'diffsq' | 'trinomial' | 'rationalize' | 'infinity'
+      indetStep: 1,        // 1..4
+      indetProbe: 2.8,
+
+      // Tab 3: Continuidad
+      contSc: "tramos", // 'tramos' | 'hole' | 'quad'
+      contK: 0.5,
+
+      // Reto Saber 11
+      saberActive: false,
+      resultLocked: false,
+      saberIdx: 0,
+      saberAnswered: false,
+      saberScore: 0,
+      saberTotal: 0,
+      compScores: { IR: 0, FE: 0, AR: 0 },
+      completedRetos: {},
+
+      // Bitácora
+      logEntries: []
+    };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      stopDeltaAnim();
+
+      document.querySelectorAll(".main-tab-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurr
+          ? "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-blue-950 shadow-sm transition cursor-pointer"
+          : "main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-blue-100 transition cursor-pointer";
+      });
+
+      document.getElementById("panelLimits").classList.toggle("hidden", tabName !== "limits");
+      document.getElementById("panelIndet").classList.toggle("hidden", tabName !== "indet");
+      document.getElementById("panelContinuity").classList.toggle("hidden", tabName !== "continuity");
+
+      updateAll();
+    }
+
+    // =========================================================================
+    // TAB 1: LÍMITES LATERALES Y NOCIÓN INTUITIVA
+    // =========================================================================
+    const LIMIT_CASES = {
+      hole: {
+        a: 2,
+        eqTex: "f(x) = \\frac{x^2 - 4}{x - 2}",
+        fn: (x) => (Math.abs(x - 2) < 1e-9 ? NaN : (x * x - 4) / (x - 2)),
+        limL: "4", limR: "4", limT: "4", exists: true,
+        yMin: -1, yMax: 7, xMin: -1, xMax: 5
+      },
+      jump: {
+        a: 2,
+        eqTex: "f(x) = \\begin{cases} x+1 & x<2 \\\\ 5-0.5x & x\\ge 2 \\end{cases}",
+        fn: (x) => (x < 2 ? x + 1 : 5 - 0.5 * x),
+        limL: "3", limR: "4", limT: "\\nexists", exists: false,
+        yMin: -1, yMax: 7, xMin: -1, xMax: 5
+      },
+      asymptote: {
+        a: 1,
+        eqTex: "f(x) = \\frac{1}{x - 1}",
+        fn: (x) => (Math.abs(x - 1) < 1e-9 ? NaN : 1 / (x - 1)),
+        limL: "-\\infty", limR: "+\\infty", limT: "\\nexists", exists: false,
+        yMin: -8, yMax: 8, xMin: -2, xMax: 4
+      },
+      continuous: {
+        a: 2,
+        eqTex: "f(x) = 0.5x^2 - x + 2",
+        fn: (x) => 0.5 * x * x - x + 2,
+        limL: "2", limR: "2", limT: "2", exists: true,
+        yMin: -1, yMax: 7, xMin: -1, xMax: 5
+      }
+    };
+
+    function stopDeltaAnim() {
+      if (state.animTimer) { clearInterval(state.animTimer); state.animTimer = null; }
+      const btn = document.getElementById("btnAnimDelta");
+      if (btn) btn.textContent = "▶ Animar Δx → 0";
+    }
+
+    function renderLimitsTab() {
+      const c = LIMIT_CASES[state.limCase];
+      const dx = DELTA_STEPS[state.deltaIdx];
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".lim-case-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-lcase") === state.limCase;
+        btn.className = isCurr
+          ? "lim-case-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "lim-case-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("redefineHoleWrap").classList.toggle("hidden", state.limCase !== "hole");
+      document.getElementById("valDeltaX").textContent = dx;
+      document.getElementById("limVizTitle").textContent = `Acercamiento Lateral a x = ${c.a} (Clic en el plano para ajustar Δx)`;
+      document.getElementById("limFuncEqBadge").innerHTML = renderLatex(c.eqTex, false);
+
+      const xL = c.a - dx, xR = c.a + dx;
+      const yL = c.fn(xL), yR = c.fn(xR);
+
+      document.getElementById("limProbesText").textContent = `x⁻ = ${fmtNum(xL, 3)} → ${fmtNum(yL, 3)}  |  x⁺ = ${fmtNum(xR, 3)} → ${fmtNum(yR, 3)}`;
+      document.getElementById("limInvText").textContent = locked
+        ? "🔒 Responde el Reto Saber para ver la convergencia."
+        : (c.exists
+          ? `Ambas sondas convergen al mismo valor L = ${c.limT} (independiente de f(${c.a})).`
+          : `Los laterales NO coinciden (${c.limL.replace("\\", "")} vs ${c.limR.replace("\\", "")}): el límite bilateral no existe.`);
+
+      // Tarjetas KaTeX
+      const faTex = state.limCase === "hole"
+        ? (state.redefineF2 ? "f(2) = 1" : "\\text{Indefinido}")
+        : (state.limCase === "asymptote" ? "\\text{Indefinido}" : `f(${c.a}) = ${fmtNum(c.fn(c.a), 2)}`);
+
+      document.getElementById("limLeftKatex").innerHTML = renderLatex(`\\lim_{x\\to ${c.a}^-} f(x) = ${locked ? "?" : c.limL}`, false);
+      document.getElementById("limRightKatex").innerHTML = renderLatex(`\\lim_{x\\to ${c.a}^+} f(x) = ${locked ? "?" : c.limR}`, false);
+      document.getElementById("limTotalKatex").innerHTML = renderLatex(`\\lim_{x\\to ${c.a}} f(x) = ${locked ? "?" : c.limT}`, false);
+      document.getElementById("limFaKatex").innerHTML = renderLatex(locked ? `f(${c.a}) = ?` : faTex, false);
+
+      const totalCard = document.getElementById("limTotalCard");
+      if (locked) {
+        totalCard.className = "bg-amber-50/80 rounded-xl border-2 border-amber-300 p-3 text-center space-y-1";
+      } else if (c.exists) {
+        totalCard.className = "bg-emerald-50/80 rounded-xl border-2 border-emerald-300 p-3 text-center space-y-1";
+      } else {
+        totalCard.className = "bg-rose-50/80 rounded-xl border-2 border-rose-300 p-3 text-center space-y-1";
+      }
+
+      // Tabla Viva de Convergencia (4 filas izq, 4 filas der)
+      const tableDeltas = [0.5, 0.1, 0.01, 0.001];
+      document.getElementById("limTableLeft").innerHTML = tableDeltas.map(d => {
+        const xv = c.a - d;
+        return `<tr class="${d === dx ? 'bg-blue-100/70 font-bold' : ''}"><td class="py-1.5 px-4">${xv.toFixed(3)}</td><td class="py-1.5 px-4 text-blue-900">${fmtNum(c.fn(xv), 3)}</td></tr>`;
+      }).join("");
+      document.getElementById("limTableRight").innerHTML = tableDeltas.map(d => {
+        const xv = c.a + d;
+        return `<tr class="${d === dx ? 'bg-violet-100/70 font-bold' : ''}"><td class="py-1.5 px-4">${xv.toFixed(3)}</td><td class="py-1.5 px-4 text-violet-900">${fmtNum(c.fn(xv), 3)}</td></tr>`;
+      }).join("");
+
+      drawLimitsSvg(c, dx, xL, yL, xR, yR, locked);
+    }
+
+    function drawLimitsSvg(c, dx, xL, yL, xR, yR, locked) {
+      const svg = document.getElementById("limitsSvg");
+      const W = 640, H = 360, pad = 42;
+      const mapX = (x) => pad + ((x - c.xMin) / (c.xMax - c.xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - c.yMin) / (c.yMax - c.yMin)) * (H - 2 * pad);
+      const ox = mapX(0), oy = mapY(0);
+
+      let out = `<defs><clipPath id="limClip"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" /></clipPath></defs>`;
+      for (let gx = Math.ceil(c.xMin); gx <= c.xMax; gx++) {
+        out += `<line x1="${mapX(gx)}" y1="${pad}" x2="${mapX(gx)}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<text x="${mapX(gx)}" y="${oy + 14}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${gx}</text>`;
+      }
+      for (let gy = Math.ceil(c.yMin); gy <= c.yMax; gy += (c.yMax > 7 ? 2 : 1)) {
+        out += `<line x1="${pad}" y1="${mapY(gy)}" x2="${W - pad}" y2="${mapY(gy)}" stroke="#e2e8f0" stroke-width="1" />`;
+        if (gy !== 0) out += `<text x="${ox - 8}" y="${mapY(gy) + 3}" text-anchor="end" fill="#64748b" font-size="9.5" font-weight="600">${gy}</text>`;
+      }
+      out += `
+        <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+      `;
+
+      out += `<g clip-path="url(#limClip)">`;
+
+      // Línea vertical punteada x = a
+      out += `<line x1="${mapX(c.a)}" y1="${pad}" x2="${mapX(c.a)}" y2="${H - pad}" stroke="${state.limCase === 'asymptote' ? '#e11d48' : '#94a3b8'}" stroke-width="2" stroke-dasharray="6 4" />`;
+
+      // Curva(s)
+      const traceSegment = (xStart, xEnd) => {
+        let d = "", drawing = false;
+        for (let i = 0; i <= 140; i++) {
+          const x = xStart + (i / 140) * (xEnd - xStart);
+          const y = c.fn(x);
+          if (Number.isFinite(y) && y >= c.yMin - 2 && y <= c.yMax + 2) {
+            d += drawing ? ` L ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}` : `M ${mapX(x).toFixed(1)} ${mapY(y).toFixed(1)}`;
+            drawing = true;
+          } else { drawing = false; }
+        }
+        return `<path d="${d}" fill="none" stroke="#1e3a8a" stroke-width="2.8" />`;
+      };
+
+      out += traceSegment(c.xMin, c.a - 0.02);
+      out += traceSegment(c.a + 0.02, c.xMax);
+
+      // Puntos especiales (hueco, salto, punto redefinido)
+      if (state.limCase === "hole") {
+        out += `<circle cx="${mapX(2)}" cy="${mapY(4)}" r="6" fill="#ffffff" stroke="#d97706" stroke-width="2.8" />`;
+        if (state.redefineF2) {
+          out += `<circle cx="${mapX(2)}" cy="${mapY(1)}" r="6" fill="#d97706" stroke="#ffffff" stroke-width="1.8" />`;
+        }
+      } else if (state.limCase === "jump") {
+        out += `<circle cx="${mapX(2)}" cy="${mapY(3)}" r="6" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" />`;
+        out += `<circle cx="${mapX(2)}" cy="${mapY(4)}" r="6" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.8" />`;
+      } else if (state.limCase === "continuous") {
+        out += `<circle cx="${mapX(2)}" cy="${mapY(2)}" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />`;
+      }
+
+      // Sondas móviles izquierda (azul) y derecha (violeta) con proyecciones
+      if (Number.isFinite(yL) && yL >= c.yMin && yL <= c.yMax) {
+        const lx = mapX(xL), ly = mapY(yL);
+        out += `
+          <line x1="${lx}" y1="${oy}" x2="${lx}" y2="${ly}" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="3 2" />
+          <line x1="${ox}" y1="${ly}" x2="${lx}" y2="${ly}" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="3 2" />
+          <circle cx="${lx}" cy="${ly}" r="6.5" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+        `;
+      }
+      if (Number.isFinite(yR) && yR >= c.yMin && yR <= c.yMax) {
+        const rx = mapX(xR), ry = mapY(yR);
+        out += `
+          <line x1="${rx}" y1="${oy}" x2="${rx}" y2="${ry}" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="3 2" />
+          <line x1="${ox}" y1="${ry}" x2="${rx}" y2="${ry}" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="3 2" />
+          <circle cx="${rx}" cy="${ry}" r="6.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2" />
+        `;
+      }
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 2: INDETERMINACIONES (0/0 e ∞/∞)
+    // =========================================================================
+    const INDET_CASES = {
+      diffsq: {
+        type: "0 / 0", a: 3, L: 6, isInf: false,
+        pMin: 1, pMax: 5, pStep: 0.1,
+        fn: (x) => (Math.abs(x - 3) < 1e-6 ? NaN : (x * x - 9) / (x - 3)),
+        simp: (x) => x + 3,
+        steps: [
+          { lbl: "Paso 1 — Sustitución directa", tex: "\\lim_{x\\to 3} \\frac{x^2 - 9}{x - 3} = \\frac{3^2 - 9}{3 - 3} = \\frac{0}{0} \\; (\\text{Indeterminación})" },
+          { lbl: "Paso 2 — Factorización (Diferencia de cuadrados)", tex: "= \\lim_{x\\to 3} \\frac{(x - 3)(x + 3)}{x - 3}" },
+          { lbl: "Paso 3 — Simplificación válida (pues x ≠ 3)", tex: "= \\lim_{x\\to 3} (x + 3)" },
+          { lbl: "Paso 4 — Evaluación final", tex: "= 3 + 3 = 6" }
+        ]
+      },
+      trinomial: {
+        type: "0 / 0", a: 2, L: -1, isInf: false,
+        pMin: 0, pMax: 4, pStep: 0.1,
+        fn: (x) => (Math.abs(x - 2) < 1e-6 ? NaN : (x * x - 5 * x + 6) / (x - 2)),
+        simp: (x) => x - 3,
+        steps: [
+          { lbl: "Paso 1 — Sustitución directa", tex: "\\lim_{x\\to 2} \\frac{x^2 - 5x + 6}{x - 2} = \\frac{4 - 10 + 6}{2 - 2} = \\frac{0}{0} \\; (\\text{Indeterminación})" },
+          { lbl: "Paso 2 — Factorización del trinomio", tex: "= \\lim_{x\\to 2} \\frac{(x - 2)(x - 3)}{x - 2}" },
+          { lbl: "Paso 3 — Simplificación válida (pues x ≠ 2)", tex: "= \\lim_{x\\to 2} (x - 3)" },
+          { lbl: "Paso 4 — Evaluación final", tex: "= 2 - 3 = -1" }
+        ]
+      },
+      rationalize: {
+        type: "0 / 0", a: 4, L: 0.25, isInf: false,
+        pMin: 1, pMax: 7, pStep: 0.1,
+        fn: (x) => (Math.abs(x - 4) < 1e-6 ? NaN : (Math.sqrt(x) - 2) / (x - 4)),
+        simp: (x) => 1 / (Math.sqrt(x) + 2),
+        steps: [
+          { lbl: "Paso 1 — Sustitución directa", tex: "\\lim_{x\\to 4} \\frac{\\sqrt{x} - 2}{x - 4} = \\frac{2 - 2}{4 - 4} = \\frac{0}{0} \\; (\\text{Indeterminación})" },
+          { lbl: "Paso 2 — Multiplicar por conjugado", tex: "= \\lim_{x\\to 4} \\frac{(\\sqrt{x} - 2)(\\sqrt{x} + 2)}{(x - 4)(\\sqrt{x} + 2)} = \\lim_{x\\to 4} \\frac{x - 4}{(x - 4)(\\sqrt{x} + 2)}" },
+          { lbl: "Paso 3 — Simplificación válida (pues x ≠ 4)", tex: "= \\lim_{x\\to 4} \\frac{1}{\\sqrt{x} + 2}" },
+          { lbl: "Paso 4 — Evaluación final", tex: "= \\frac{1}{\\sqrt{4} + 2} = \\frac{1}{4} = 0.25" }
+        ]
+      },
+      infinity: {
+        type: "∞ / ∞", a: Infinity, L: 3, isInf: true,
+        pMin: 1, pMax: 200, pStep: 1,
+        fn: (x) => (3 * x * x + 2 * x) / (x * x + 5),
+        simp: (x) => (3 * x * x + 2 * x) / (x * x + 5),
+        steps: [
+          { lbl: "Paso 1 — Evaluación directa al infinito", tex: "\\lim_{x\\to \\infty} \\frac{3x^2 + 2x}{x^2 + 5} = \\frac{\\infty}{\\infty} \\; (\\text{Indeterminación})" },
+          { lbl: "Paso 2 — Dividir todo entre la mayor potencia (x²)", tex: "= \\lim_{x\\to \\infty} \\frac{3 + \\frac{2}{x}}{1 + \\frac{5}{x^2}}" },
+          { lbl: "Paso 3 — Aplicar que c/x → 0 cuando x → ∞", tex: "= \\frac{3 + 0}{1 + 0}" },
+          { lbl: "Paso 4 — Límite y Asíntota Horizontal", tex: "= 3 \\quad (\\text{Asíntota Horizontal } y = 3)" }
+        ]
+      }
+    };
+
+    function renderIndetTab() {
+      const c = INDET_CASES[state.indetCase];
+      const step = state.indetStep;
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".indet-case-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-icase") === state.indetCase;
+        btn.className = isCurr
+          ? "indet-case-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "indet-case-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("indetTypePill").textContent = c.type;
+
+      // Configurar slider sonda
+      const sProbe = document.getElementById("sliderIndetProbe");
+      sProbe.min = c.pMin; sProbe.max = c.pMax; sProbe.step = c.pStep;
+      if (state.indetProbe < c.pMin || state.indetProbe > c.pMax) state.indetProbe = c.isInf ? 50 : c.a - 0.2;
+      sProbe.value = state.indetProbe;
+
+      const x = state.indetProbe;
+      document.getElementById("valIndetProbe").textContent = `x = ${fmtNum(x, 1)}`;
+      document.getElementById("lblIndetProbe").textContent = c.isInf ? "Deslizar x hacia ∞ (1 a 200):" : `Sonda cerca de a = ${c.a}:`;
+
+      const probeOut = document.getElementById("indetProbeOutput");
+      if (!c.isInf && Math.abs(x - c.a) < 1e-6) {
+        probeOut.innerHTML = `<span class="text-rose-700 font-extrabold">f(${c.a}) = 0 / 0 (Indeterminado — Hueco)</span>`;
+      } else if (c.isInf) {
+        const yv = c.fn(x);
+        const gap = Math.abs(yv - 3);
+        probeOut.innerHTML = `f(${fmtNum(x, 0)}) = <strong>${yv.toFixed(4)}</strong> · Brecha |f(x) − 3| = <strong class="text-emerald-700">${gap.toFixed(4)}</strong>`;
+      } else {
+        probeOut.innerHTML = `f(${fmtNum(x, 1)}) = <strong class="text-blue-900">${fmtNum(c.fn(x), 4)}</strong> (se acerca al límite)`;
+      }
+
+      // Botones de paso 1..4
+      document.querySelectorAll(".indet-step-btn").forEach(btn => {
+        const s = Number(btn.getAttribute("data-istep"));
+        btn.className = s === step
+          ? "indet-step-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white cursor-pointer"
+          : (s < step ? "indet-step-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 cursor-pointer" : "indet-step-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer");
+      });
+
+      // Renderizar pasos algebraicos en KaTeX
+      const maxVisible = locked ? 1 : step;
+      const stepsEl = document.getElementById("indetStepsContainer");
+      stepsEl.innerHTML = c.steps.slice(0, maxVisible).map((st, idx) => `
+        <div class="p-3 rounded-xl border ${idx === maxVisible - 1 ? 'bg-blue-50/80 border-blue-300' : 'bg-slate-50 border-slate-200'}">
+          <span class="block text-[10.5px] font-extrabold uppercase text-slate-500 mb-1">${escapeHtml(st.lbl)}</span>
+          <div class="text-center overflow-x-auto text-blue-950">${renderLatex(st.tex, false)}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("indetGraphTitle").textContent = c.isInf
+        ? "Tendencia al Infinito y Asíntota Horizontal y = 3"
+        : `Gráfica con Hueco Removible en (${c.a}, ${locked ? "?" : c.L})`;
+      document.getElementById("indetGraphBadge").textContent = locked ? "Límite = ?" : `L = ${c.L}`;
+
+      drawIndetSvg(c, x, locked);
+    }
+
+    function drawIndetSvg(c, xProbe, locked) {
+      const svg = document.getElementById("indetSvg");
+      const W = 640, H = 300, pad = 40;
+      const xMin = c.isInf ? 0 : c.pMin - 0.5;
+      const xMax = c.isInf ? 205 : c.pMax + 0.5;
+      const yMin = c.isInf ? 0 : (c.L - 4);
+      const yMax = c.isInf ? 4 : (c.L + 4);
+
+      const mapX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+
+      let out = `
+        <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+      `;
+
+      // Asíntota horizontal y = 3 para caso infinito
+      if (c.isInf && !locked) {
+        const y3 = mapY(3);
+        out += `<line x1="${pad}" y1="${y3}" x2="${W - pad}" y2="${y3}" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4" />`;
+        out += `<text x="${W - pad - 8}" y="${y3 - 8}" text-anchor="end" fill="#065f46" font-size="11.5" font-weight="800">Asíntota Horizontal y = 3</text>`;
+      }
+
+      // Curva
+      let d = "", drawing = false;
+      for (let i = 0; i <= 180; i++) {
+        const xv = xMin + (i / 180) * (xMax - xMin);
+        if (xv <= 0 && c.isInf) continue;
+        const yv = c.simp(xv);
+        if (Number.isFinite(yv) && yv >= yMin && yv <= yMax) {
+          d += drawing ? ` L ${mapX(xv).toFixed(1)} ${mapY(yv).toFixed(1)}` : `M ${mapX(xv).toFixed(1)} ${mapY(yv).toFixed(1)}`;
+          drawing = true;
+        } else { drawing = false; }
+      }
+      out += `<path d="${d}" fill="none" stroke="#2563eb" stroke-width="2.8" />`;
+
+      // Hueco en (a, L) para 0/0
+      if (!c.isInf && !locked) {
+        out += `<circle cx="${mapX(c.a)}" cy="${mapY(c.L)}" r="6.5" fill="#ffffff" stroke="#d97706" stroke-width="2.8" />`;
+        out += `<text x="${mapX(c.a) + 10}" y="${mapY(c.L) - 8}" fill="#b45309" font-size="11" font-weight="800">Hueco (${c.a}, ${c.L})</text>`;
+      }
+
+      // Punto sonda móvil
+      const yP = c.fn(xProbe);
+      if (Number.isFinite(yP) && yP >= yMin && yP <= yMax) {
+        out += `<circle cx="${mapX(xProbe)}" cy="${mapY(yP)}" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2" />`;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // TAB 3: CONTINUIDAD Y REPARACIÓN DE FUNCIONES
+    // =========================================================================
+    const CONT_SCENARIOS = {
+      tramos: {
+        a: 2, targetK: 2,
+        title: "Conectar Tramos: f(x) = kx + 1 (x < 2) y x² + 1 (x ≥ 2)",
+        fnL: (x, k) => k * x + 1,
+        fnR: (x) => x * x + 1,
+        fa: () => 5,
+        limL: (k) => 2 * k + 1,
+        limR: () => 5,
+        funcTex: (k) => `f(x) = \\begin{cases} ${fmtNum(k, 2)}x + 1 & \\text{si } x < 2 \\\\ x^2 + 1 & \\text{si } x \\ge 2 \\end{cases}`,
+        eqTex: (k) => `\\lim_{x\\to 2^-} f(x) = 2k + 1 = ${fmtNum(2 * k + 1, 2)} \\quad \\text{vs.} \\quad \\lim_{x\\to 2^+} f(x) = 5`,
+        xMin: -1, xMax: 4, yMin: -2, yMax: 12
+      },
+      hole: {
+        a: 1, targetK: 2,
+        title: "Tapar el Hueco: f(x) = (x² − 1)/(x − 1) (x ≠ 1) y f(1) = k",
+        fnL: (x) => x + 1,
+        fnR: (x) => x + 1,
+        fa: (k) => k,
+        limL: () => 2,
+        limR: () => 2,
+        funcTex: (k) => `f(x) = \\begin{cases} \\frac{x^2 - 1}{x - 1} & \\text{si } x \\neq 1 \\\\ ${fmtNum(k, 2)} & \\text{si } x = 1 \\end{cases}`,
+        eqTex: (k) => `\\lim_{x\\to 1} f(x) = 2 \\quad \\text{vs.} \\quad f(1) = k = ${fmtNum(k, 2)}`,
+        xMin: -1, xMax: 4, yMin: -1, yMax: 7
+      },
+      quad: {
+        a: 3, targetK: 2,
+        title: "Empalme Cuadrático: f(x) = x² − 1 (x < 3) y 2x + k (x ≥ 3)",
+        fnL: (x) => x * x - 1,
+        fnR: (x, k) => 2 * x + k,
+        fa: (k) => 6 + k,
+        limL: () => 8,
+        limR: (k) => 6 + k,
+        funcTex: (k) => `f(x) = \\begin{cases} x^2 - 1 & \\text{si } x < 3 \\\\ 2x + ${fmtNum(k, 2)} & \\text{si } x \\ge 3 \\end{cases}`,
+        eqTex: (k) => `\\lim_{x\\to 3^-} f(x) = 8 \\quad \\text{vs.} \\quad \\lim_{x\\to 3^+} f(x) = 6 + k = ${fmtNum(6 + k, 2)}`,
+        xMin: 0, xMax: 6, yMin: -2, yMax: 15
+      }
+    };
+
+    function renderContinuityTab() {
+      const sc = CONT_SCENARIOS[state.contSc];
+      const k = state.contK;
+      const locked = state.resultLocked;
+
+      document.querySelectorAll(".cont-sc-btn").forEach(btn => {
+        const isCurr = btn.getAttribute("data-csc") === state.contSc;
+        btn.className = isCurr
+          ? "cont-sc-btn text-left px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          : "cont-sc-btn text-left px-3 py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer";
+      });
+
+      document.getElementById("valContK").textContent = `k = ${k.toFixed(2)}`;
+      document.getElementById("contVizTitle").textContent = sc.title;
+
+      const lL = sc.limL(k), lR = sc.limR(k), faVal = sc.fa(k);
+      const c1 = true;
+      const c2 = Math.abs(lL - lR) < 1e-6;
+      const c3 = c2 && Math.abs(lL - faVal) < 1e-6;
+
+      if (c3 && !locked) {
+        if (state.contSc === "tramos") completeMission("continuity", 0);
+        if (state.contSc === "hole") completeMission("continuity", 1);
+        if (state.contSc === "quad") completeMission("continuity", 2);
+      }
+
+      const paintCond = (elId, label, ok) => {
+        const el = document.getElementById(elId);
+        if (locked) {
+          el.className = "p-2.5 rounded-xl border flex items-center justify-between font-bold bg-amber-50 border-amber-300 text-amber-900";
+          el.innerHTML = `<span>${label}</span><span>?</span>`;
+          return;
+        }
+        el.className = ok
+          ? "p-2.5 rounded-xl border flex items-center justify-between font-bold bg-emerald-50 border-emerald-300 text-emerald-900"
+          : "p-2.5 rounded-xl border flex items-center justify-between font-bold bg-rose-50 border-rose-300 text-rose-900";
+        el.innerHTML = `<span>${label}</span><span>${ok ? "✓ Cumple" : "✗ Falla"}</span>`;
+      };
+
+      paintCond("contCond1", `1. Existe f(${sc.a})`, c1);
+      paintCond("contCond2", `2. Existe límite en x = ${sc.a}`, c2);
+      paintCond("contCond3", `3. Límite = f(${sc.a})`, c3);
+
+      const pill = document.getElementById("contStatusPill");
+      if (locked) {
+        pill.textContent = "🔒 Continuidad: ?";
+        pill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-amber-100 text-amber-900 border-amber-300 shrink-0";
+      } else if (c3) {
+        pill.textContent = "✓ ¡CONEXIÓN CONTINUA!";
+        pill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-emerald-100 text-emerald-900 border-emerald-300 shrink-0";
+      } else {
+        pill.textContent = "✕ Discontinua en x = " + sc.a;
+        pill.className = "text-xs font-extrabold px-3 py-1 rounded-xl border bg-rose-100 text-rose-900 border-rose-300 shrink-0";
+      }
+
+      document.getElementById("contFuncKatex").innerHTML = renderLatex(sc.funcTex(k), true);
+      document.getElementById("contEqKatex").innerHTML = renderLatex(locked ? "\\text{Iguala límites laterales para hallar } k" : sc.eqTex(k), false);
+
+      drawContinuitySvg(sc, k, c3);
+    }
+
+    function drawContinuitySvg(sc, k, isCont) {
+      const svg = document.getElementById("contSvg");
+      const W = 640, H = 360, pad = 42;
+      const mapX = (x) => pad + ((x - sc.xMin) / (sc.xMax - sc.xMin)) * (W - 2 * pad);
+      const mapY = (y) => H - pad - ((y - sc.yMin) / (sc.yMax - sc.yMin)) * (H - 2 * pad);
+      const ox = mapX(0), oy = mapY(0);
+
+      let out = `<defs><clipPath id="contClip"><rect x="${pad}" y="${pad}" width="${W - 2 * pad}" height="${H - 2 * pad}" /></clipPath></defs>`;
+      for (let gx = Math.ceil(sc.xMin); gx <= sc.xMax; gx++) {
+        out += `<line x1="${mapX(gx)}" y1="${pad}" x2="${mapX(gx)}" y2="${H - pad}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<text x="${mapX(gx)}" y="${oy + 14}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${gx}</text>`;
+      }
+      for (let gy = Math.ceil(sc.yMin); gy <= sc.yMax; gy += 2) {
+        out += `<line x1="${pad}" y1="${mapY(gy)}" x2="${W - pad}" y2="${mapY(gy)}" stroke="#e2e8f0" stroke-width="1" />`;
+      }
+      out += `
+        <line x1="${pad}" y1="${oy}" x2="${W - pad}" y2="${oy}" stroke="#475569" stroke-width="1.8" />
+        <line x1="${ox}" y1="${pad}" x2="${ox}" y2="${H - pad}" stroke="#475569" stroke-width="1.8" />
+      `;
+
+      out += `<g clip-path="url(#contClip)">`;
+      out += `<line x1="${mapX(sc.a)}" y1="${pad}" x2="${mapX(sc.a)}" y2="${H - pad}" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4" />`;
+
+      const traceSide = (x0, x1, fn, col) => {
+        let d = "";
+        for (let i = 0; i <= 80; i++) {
+          const xv = x0 + (i / 80) * (x1 - x0);
+          const yv = fn(xv, k);
+          d += (i === 0 ? "M" : "L") + ` ${mapX(xv).toFixed(1)} ${mapY(yv).toFixed(1)} `;
+        }
+        return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.2" />`;
+      };
+
+      out += traceSide(sc.xMin, sc.a, sc.fnL, isCont ? "#059669" : "#2563eb");
+      out += traceSide(sc.a, sc.xMax, sc.fnR, isCont ? "#059669" : "#4f46e5");
+
+      // Extremos en x = a
+      const yL = sc.limL(k), yR = sc.limR(k), yA = sc.fa(k);
+      if (isCont) {
+        out += `<circle cx="${mapX(sc.a)}" cy="${mapY(yA)}" r="7.5" fill="#059669" stroke="#ffffff" stroke-width="2.4" />`;
+      } else if (state.contSc === "hole") {
+        out += `<circle cx="${mapX(sc.a)}" cy="${mapY(2)}" r="6.5" fill="#ffffff" stroke="#d97706" stroke-width="2.8" />`;
+        out += `<circle cx="${mapX(sc.a)}" cy="${mapY(yA)}" r="6.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />`;
+      } else {
+        out += `<circle cx="${mapX(sc.a)}" cy="${mapY(yL)}" r="6" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />`;
+        out += `<circle cx="${mapX(sc.a)}" cy="${mapY(yR)}" r="6" fill="#4f46e5" stroke="#ffffff" stroke-width="2" />`;
+      }
+
+      out += `</g>`;
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // MODO RETO TIPO SABER 11 (9 PREGUNTAS + BLOQUEO PEDAGÓGICO)
+    // =========================================================================
+    function renderSaberSelector() {
+      const row = document.getElementById("saberSelectorRow");
+      row.innerHTML = SABER_CHALLENGES.map((item, idx) => {
+        const isCurr = idx === state.saberIdx;
+        const st = state.completedRetos[item.id];
+        let cls = "bg-white text-slate-700 border-blue-200 hover:bg-blue-100";
+        if (isCurr) cls = "bg-blue-800 text-white border-blue-900 shadow-xs";
+        else if (st === "Correcto") cls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+        else if (st === "Incorrecto") cls = "bg-rose-100 text-rose-900 border-rose-300";
+        return `<button type="button" data-sidx="${idx}" class="saber-sel-btn ${cls} px-2.5 py-1 rounded-lg border text-xs font-bold transition cursor-pointer">${idx + 1}</button>`;
+      }).join("");
+
+      row.querySelectorAll(".saber-sel-btn").forEach(btn => {
+        btn.addEventListener("click", () => loadSaberChallenge(Number(btn.getAttribute("data-sidx"))));
+      });
+    }
+
+    function loadSaberChallenge(idx) {
+      const n = SABER_CHALLENGES.length;
+      const safeIdx = ((idx % n) + n) % n;
+      const q = SABER_CHALLENGES[safeIdx];
+
+      state.saberIdx = safeIdx;
+      state.saberActive = true;
+      state.resultLocked = true;
+      state.saberAnswered = false;
+
+      q.setup();
+      syncAllSliders();
+
+      document.getElementById("saberChallengeCard").classList.remove("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Exploración";
+      document.getElementById("saberNumLabel").textContent = String(safeIdx + 1);
+      document.getElementById("saberTopicTag").textContent = q.topicTag;
+
+      const compStyle = COMP_STYLES[q.competency];
+      const compBadge = document.getElementById("saberCompetencyBadge");
+      compBadge.textContent = `Competencia ICFES: ${q.competency}`;
+      compBadge.className = `text-xs font-extrabold px-2.5 py-1 rounded-lg border ${compStyle.cls}`;
+
+      document.getElementById("saberLockBadge").textContent = "🔒 Resultado bloqueado con ? hasta responder";
+      document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300";
+
+      document.getElementById("saberStatement").innerHTML = q.statement;
+      document.getElementById("saberFeedbackBox").classList.add("hidden");
+
+      renderSaberSelector();
+
+      const letters = ["A", "B", "C", "D"];
+      const grid = document.getElementById("saberOptionsGrid");
+      grid.innerHTML = q.options.map((opt, i) => `
+        <button type="button" data-idx="${i}" class="saber-opt text-left p-3 rounded-xl bg-white hover:bg-blue-100/70 border border-blue-200 text-xs sm:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".saber-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.saberAnswered) return;
+          state.saberAnswered = true;
+          const chosen = Number(btn.getAttribute("data-idx"));
+          const isCorrect = chosen === q.correctIndex;
+
+          state.saberTotal += 1;
+          if (isCorrect) {
+            state.saberScore += 1;
+            state.compScores[compStyle.code] += 1;
+          }
+          state.completedRetos[q.id] = isCorrect ? "Correcto" : "Incorrecto";
+
+          document.getElementById("headerScoreDisplay").textContent = `Aciertos: ${state.saberScore}/9`;
+          document.getElementById("headerCompMini").textContent = `IR: ${state.compScores.IR} · FE: ${state.compScores.FE} · AR: ${state.compScores.AR}`;
+
+          state.resultLocked = false;
+          if (q.tab === "indet") state.indetStep = 4;
+
+          document.getElementById("saberLockBadge").textContent = "🔓 Resultado desbloqueado en el simulador";
+          document.getElementById("saberLockBadge").className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+          grid.querySelectorAll(".saber-opt").forEach((b, i) => {
+            if (i === q.correctIndex) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 flex items-center gap-2.5";
+            } else if (i === chosen && !isCorrect) {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-rose-100 border-2 border-rose-600 text-xs sm:text-sm font-bold text-rose-950 flex items-center gap-2.5";
+            } else {
+              b.className = "saber-opt text-left p-3 rounded-xl bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-500 flex items-center gap-2.5";
+            }
+          });
+
+          const fb = document.getElementById("saberFeedbackBox");
+          fb.className = isCorrect
+            ? "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-emerald-50 border-emerald-300 text-emerald-950"
+            : "rounded-xl p-4 text-xs sm:text-sm leading-relaxed border space-y-2.5 bg-rose-50 border-rose-300 text-rose-950";
+          fb.innerHTML = `
+            <div><strong>${isCorrect ? "¡Excelente!" : "Analicemos tu respuesta:"}</strong> ${escapeHtml(q.distractorNotes[chosen])}</div>
+            <div class="bg-white/85 rounded-lg p-2.5 border border-slate-200 text-slate-800">
+              <strong class="text-blue-900">🎯 Estrategia Saber 11:</strong> ${escapeHtml(q.strategy)}
+            </div>
+            <div class="text-[11.5px] text-slate-700 bg-white/60 rounded-lg p-2.5 border border-slate-200 space-y-1">
+              <strong class="block text-slate-900">Análisis de distractores:</strong>
+              ${q.distractorNotes.map((note, i) => `<div><strong>${letters[i]}:</strong> ${escapeHtml(note)}</div>`).join("")}
+            </div>
+          `;
+
+          addLogEntry(q.id, q.competency, letters[chosen], letters[q.correctIndex], isCorrect ? "Correcto" : "Incorrecto");
+          renderSaberSelector();
+          updateAll();
+        });
+      });
+
+      switchTab(q.tab);
+    }
+
+    function exitSaberMode() {
+      state.saberActive = false;
+      state.resultLocked = false;
+      document.getElementById("saberChallengeCard").classList.add("hidden");
+      document.getElementById("btnToggleSaber").textContent = "Modo Reto Tipo Saber 11 (9 Preguntas)";
+      updateAll();
+      showToast("Modo de exploración activado.");
+    }
+
+    // =========================================================================
+    // BITÁCORA Y EXPORTACIÓN CSV (UTF-8 BOM)
+    // =========================================================================
+    function addLogEntry(retoId, competency, userAns, correctAns, result) {
+      const dateStr = new Date().toLocaleString("es-CO", { hour12: false });
+      state.logEntries.push({ dateStr, retoId, competency, userAns, correctAns, result });
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      if (state.logEntries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-6 text-center text-slate-400">
+              Activa el <strong>Modo Reto Tipo Saber 11 (9 Preguntas)</strong> para registrar tu evidencia aquí.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      tbody.innerHTML = state.logEntries.map(r => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="py-2 px-4 font-mono text-slate-400">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-4 font-bold text-blue-900">${escapeHtml(r.retoId)}</td>
+          <td class="py-2 px-4 font-semibold text-slate-700">${escapeHtml(r.competency)}</td>
+          <td class="py-2 px-4 font-mono text-slate-700">${escapeHtml(r.userAns)} (Clave: ${escapeHtml(r.correctAns)})</td>
+          <td class="py-2 px-4 font-bold ${r.result === 'Correcto' ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(r.result)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const student = document.getElementById("inputStudentName").value.trim() || "Sin especificar";
+      const course = document.getElementById("inputStudentCourse").value.trim() || "Sin especificar";
+      const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+
+      const lines = ["Timestamp,Estudiante,Curso,Pregunta,Competencia_ICFES,Opcion_Elegida,Opcion_Correcta,Resultado"];
+      state.logEntries.forEach(r => {
+        lines.push([esc(r.dateStr), esc(student), esc(course), esc(r.retoId), esc(r.competency), esc(r.userAns), esc(r.correctAns), esc(r.result)].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bitacora_calculo_modulo1.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Bitácora exportada como bitacora_calculo_modulo1.csv");
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN DE CONTROLES Y EVENT LISTENERS
+    // =========================================================================
+    function syncAllSliders() {
+      document.getElementById("sliderDeltaIdx").value = state.deltaIdx;
+      document.getElementById("chkRedefineF2").checked = state.redefineF2;
+      document.getElementById("sliderContK").value = state.contK;
+    }
+
+    function updateAll() {
+      if (state.activeTab === "limits") renderLimitsTab();
+      if (state.activeTab === "indet") renderIndetTab();
+      if (state.activeTab === "continuity") renderContinuityTab();
+    }
+
+    // Pestañas
+    document.querySelectorAll(".main-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    // Tab 1 Listeners
+    document.querySelectorAll(".lim-case-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopDeltaAnim();
+        state.limCase = btn.getAttribute("data-lcase");
+        if (state.limCase === "jump") completeMission("limits", 2);
+        renderLimitsTab();
+      });
+    });
+
+    document.getElementById("sliderDeltaIdx").addEventListener("input", (e) => {
+      stopDeltaAnim();
+      state.deltaIdx = Number(e.target.value);
+      triggerPulse("limVarBox", "pulse-var");
+      if (state.limCase === "hole" && DELTA_STEPS[state.deltaIdx] <= 0.01) completeMission("limits", 0);
+      renderLimitsTab();
+    });
+
+    document.getElementById("btnAnimDelta").addEventListener("click", () => {
+      if (state.animTimer) { stopDeltaAnim(); return; }
+      state.deltaIdx = 0;
+      document.getElementById("sliderDeltaIdx").value = 0;
+      document.getElementById("btnAnimDelta").textContent = "⏸ Pausar";
+      renderLimitsTab();
+      state.animTimer = setInterval(() => {
+        if (state.deltaIdx < DELTA_STEPS.length - 1) {
+          state.deltaIdx += 1;
+          document.getElementById("sliderDeltaIdx").value = state.deltaIdx;
+          if (state.limCase === "hole" && DELTA_STEPS[state.deltaIdx] <= 0.01) completeMission("limits", 0);
+          renderLimitsTab();
+        } else {
+          stopDeltaAnim();
+        }
+      }, 480);
+    });
+
+    document.getElementById("chkRedefineF2").addEventListener("change", (e) => {
+      state.redefineF2 = e.target.checked;
+      if (state.redefineF2) {
+        completeMission("limits", 1);
+        triggerPulse("limInvBox", "pulse-inv");
+      }
+      renderLimitsTab();
+    });
+
+    // Clic en el SVG de Límites para ajustar Δx directamente
+    document.getElementById("limitsSvg").addEventListener("click", (e) => {
+      const c = LIMIT_CASES[state.limCase];
+      const rect = e.currentTarget.getBoundingClientRect();
+      const svgX = ((e.clientX - rect.left) / rect.width) * 640;
+      const xClick = c.xMin + ((svgX - 42) / (640 - 84)) * (c.xMax - c.xMin);
+      const dist = Math.abs(xClick - c.a);
+      let bestIdx = 0, bestDiff = Infinity;
+      DELTA_STEPS.forEach((d, idx) => {
+        if (Math.abs(d - dist) < bestDiff) { bestDiff = Math.abs(d - dist); bestIdx = idx; }
+      });
+      state.deltaIdx = bestIdx;
+      document.getElementById("sliderDeltaIdx").value = bestIdx;
+      if (state.limCase === "hole" && DELTA_STEPS[bestIdx] <= 0.01) completeMission("limits", 0);
+      renderLimitsTab();
+    });
+
+    // Tab 2 Listeners
+    document.querySelectorAll(".indet-case-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.indetCase = btn.getAttribute("data-icase");
+        state.indetStep = 1;
+        const c = INDET_CASES[state.indetCase];
+        state.indetProbe = c.isInf ? 20 : c.a - 0.2;
+        renderIndetTab();
+      });
+    });
+
+    document.querySelectorAll(".indet-step-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.indetStep = Number(btn.getAttribute("data-istep"));
+        if (state.indetStep === 4 && !INDET_CASES[state.indetCase].isInf) completeMission("indet", 0);
+        if (state.indetStep === 4 && state.indetCase === "rationalize") completeMission("indet", 1);
+        renderIndetTab();
+      });
+    });
+
+    document.getElementById("btnIndetNextStep").addEventListener("click", () => {
+      state.indetStep = state.indetStep < 4 ? state.indetStep + 1 : 1;
+      if (state.indetStep === 4 && !INDET_CASES[state.indetCase].isInf) completeMission("indet", 0);
+      if (state.indetStep === 4 && state.indetCase === "rationalize") completeMission("indet", 1);
+      renderIndetTab();
+    });
+
+    document.getElementById("sliderIndetProbe").addEventListener("input", (e) => {
+      state.indetProbe = Number(e.target.value);
+      if (state.indetCase === "infinity" && state.indetProbe >= 100) completeMission("indet", 2);
+      renderIndetTab();
+    });
+
+    // Tab 3 Listeners
+    document.querySelectorAll(".cont-sc-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.contSc = btn.getAttribute("data-csc");
+        state.contK = 0.5;
+        document.getElementById("sliderContK").value = 0.5;
+        renderContinuityTab();
+      });
+    });
+
+    document.getElementById("sliderContK").addEventListener("input", (e) => {
+      state.contK = Number(e.target.value);
+      renderContinuityTab();
+    });
+
+    // Retos Saber y Bitácora
+    document.getElementById("btnToggleSaber").addEventListener("click", () => {
+      if (state.saberActive) exitSaberMode();
+      else loadSaberChallenge(state.saberIdx);
+    });
+    document.getElementById("btnPrevSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx - 1));
+    document.getElementById("btnNextSaber").addEventListener("click", () => loadSaberChallenge(state.saberIdx + 1));
+    document.getElementById("btnExitSaber").addEventListener("click", exitSaberMode);
+    document.getElementById("btnClearLog").addEventListener("click", () => { state.logEntries = []; renderLogTable(); });
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener("load", () => {
+      renderMissionPanel("limits");
+      renderMissionPanel("indet");
+      renderMissionPanel("continuity");
+      syncAllSliders();
+      switchTab("limits");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 3D-01 · Tiro Parabólico en 3D — Entornos Planetarios</title>
+  <!-- Única dependencia externa: Three.js r128 core (sin OrbitControls externo) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* =========================================================
+       VARIABLES Y ESTILOS INSTITUCIONALES (Azul / Blanco / Gris)
+       ========================================================= */
+    :root {
+      --navy-dark: #0f172a;
+      --navy: #1e3a8a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-sec: #475569;
+      --muted: #64748b;
+
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warn: #f59e0b;
+      --warn-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       ENCABEZADO SUPERIOR CON SELECTOR PLANETARIO
+       ========================================================= */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy), var(--primary));
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-mod {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      color: #dbeafe;
+      padding: 0.08rem 0.48rem;
+      border-radius: 999px;
+      margin-bottom: 0.12rem;
+    }
+
+    .brand h1 {
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .planet-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.38rem;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .planet-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #dbeafe;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.38rem 0.75rem;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.18s ease;
+    }
+
+    .planet-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .planet-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .planet-btn small { font-size: 0.68rem; opacity: 0.85; font-weight: 700; }
+
+    .hdr-right { display: flex; align-items: center; gap: 0.45rem; }
+
+    .hdr-btn {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 0.42rem 0.82rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .hdr-btn.active { background: #ffffff; color: var(--navy); border-color: #ffffff; }
+
+    /* =========================================================
+       LAYOUT PRINCIPAL 2 COLUMNAS (Sidebar 345px + Stage Fluido)
+       ========================================================= */
+    .workspace {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: 345px minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      max-height: calc(100vh - 88px);
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    .ctrl-section {
+      padding: 0.88rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+    }
+
+    .ctrl-section h2 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .planet-info-card {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+
+    .planet-info-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .planet-info-meta { font-size: 0.74rem; color: var(--text-sec); font-weight: 600; }
+    .planet-info-note { font-size: 0.72rem; color: var(--muted); }
+
+    .vacuum-badge {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.38rem 0.58rem;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .vacuum-badge.visible { display: block; }
+
+    .control-group { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .val-pill {
+      background: var(--primary-soft);
+      color: var(--navy);
+      padding: 0.08rem 0.44rem;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #dbeafe;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.32rem; }
+
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.38rem 0.32rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .seg-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .sub-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 0.66rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    /* Panel Modo Reto */
+    .challenge-box {
+      display: none;
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      padding: 0.85rem;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .challenge-box.visible { display: flex; }
+
+    .ch-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .ch-coords {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 6px;
+      padding: 0.42rem 0.58rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ch-feedback {
+      font-size: 0.77rem;
+      padding: 0.46rem 0.6rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+    .ch-feedback.hit { background: var(--success-bg); color: #065f46; border-color: #a7f3d0; }
+    .ch-feedback.miss { background: var(--warn-bg); color: #92400e; border-color: #fde68a; }
+
+    /* =========================================================
+       COLUMNA DERECHA: VIEWPORT 3D + PESTAÑAS ANALÍTICAS
+       ========================================================= */
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    .viewport-card { overflow: hidden; }
+
+    /* Altura explícita garantizada antes de inicializar WebGLRenderer */
+    #viewport3d {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      min-height: 460px;
+      background: #0f172a;
+      touch-action: none;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    #viewport3d:active { cursor: grabbing; }
+
+    #viewport3d canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD superior de telemetría rápida */
+    .hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      border-radius: 10px;
+      padding: 5px 9px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      min-width: 56px;
+      padding: 0 5px;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .hud-item:last-child { border-right: none; }
+
+    .hud-lbl {
+      font-size: 0.59rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hud-val {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .orbit-hint {
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Barra flotante de 5 cámaras rápidas */
+    .cam-floating-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(6px);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 12;
+      max-width: 95%;
+    }
+
+    .cam-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .cam-btn:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+    .cam-btn.active { background: var(--primary); color: #ffffff; }
+
+    /* Barra de acciones bajo el viewport */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.62rem 0.95rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.26); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #ffffff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    /* =========================================================
+       PANEL INFERIOR CON 4 PESTAÑAS ANALÍTICAS Y PEDAGÓGICAS
+       ========================================================= */
+    .bottom-card { overflow: hidden; }
+
+    .bottom-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0 0.5rem;
+      gap: 0.2rem;
+    }
+
+    .bottom-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 0.72rem 0.95rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .bottom-tab:hover { color: var(--navy); }
+    .bottom-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .tab-pane { display: none; padding: 0.95rem; }
+    .tab-pane.visible { display: block; }
+
+    /* Tarjetas de telemetría ampliada y energías */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.48rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.08rem;
+    }
+
+    .kpi-lbl { font-size: 0.65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 0.92rem; font-weight: 700; color: var(--navy-dark); font-variant-numeric: tabular-nums; }
+
+    .charts-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .chart-box-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding: 0.35rem 0.65rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-wrap { width: 100%; height: 215px; }
+    .chart-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    /* Tablas */
+    .chart-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    th {
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.52rem 0.68rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.5rem 0.68rem;
+      border-bottom: 1px solid #f1f5f9;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .empty-row td { text-align: center; color: var(--muted); padding: 1.15rem; }
+
+    /* Ecuaciones e Historia */
+    .eq-grid, .hist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .eq-box, .hist-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+
+    .eq-box h4 {
+      font-size: 0.75rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.35rem;
+    }
+
+    .eq-formula {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 0.98rem;
+      color: var(--navy);
+      margin: 0.16rem 0;
+    }
+
+    .eq-note { font-size: 0.74rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .hist-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .hist-era { font-size: 0.69rem; font-weight: 700; color: var(--primary); text-transform: uppercase; }
+    .hist-name { font-size: 0.94rem; font-weight: 700; color: var(--text); margin-top: 0.12rem; }
+    .hist-desc { font-size: 0.79rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+    /* =========================================================
+       RESPONSIVIDAD
+       ========================================================= */
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { max-height: none; overflow-y: visible; }
+      #viewport3d { height: 470px; }
+    }
+
+    @media (max-width: 720px) {
+      .charts-split { grid-template-columns: 1fr; }
+      #viewport3d { height: 460px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ENCABEZADO SUPERIOR -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" stroke="#93c5fd" />
+            <path d="M3 16c4-9 12-9 18 0" stroke="#f59e0b" />
+          </svg>
+        </div>
+        <div>
+          <span class="badge-mod">MÓDULO 3D-01</span>
+          <h1>Tiro Parabólico en 3D · Entornos Planetarios</h1>
+        </div>
+      </div>
+
+      <!-- Selector de 4 Entornos Planetarios -->
+      <nav class="planet-bar" aria-label="Selector de entorno planetario">
+        <button class="planet-btn active" data-planet="earth">🌍 Tierra <small>9.81 m/s²</small></button>
+        <button class="planet-btn" data-planet="moon">🌕 Luna <small>1.62 m/s²</small></button>
+        <button class="planet-btn" data-planet="mars">🔴 Marte <small>3.72 m/s²</small></button>
+        <button class="planet-btn" data-planet="jupiter">🟠 Júpiter <small>24.79 m/s²</small></button>
+      </nav>
+
+      <div class="hdr-right">
+        <button id="btn-mode-challenge" class="hdr-btn">🎯 Modo Reto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL LATERAL IZQUIERDO -->
+    <aside class="sidebar">
+      <!-- Modo Reto (Diana 3D) -->
+      <section id="challenge-box" class="card challenge-box" aria-live="polite">
+        <div class="ch-stats">
+          <span>🎯 DIANA 3D (<span id="ch-planet-name">Tierra</span>)</span>
+          <span>Aciertos: <strong id="ch-hits">0</strong> / <strong id="ch-att">0</strong></span>
+        </div>
+        <div class="btn-grid-3">
+          <button class="seg-btn active" data-lvl="1">Principiante</button>
+          <button class="seg-btn" data-lvl="2">Intermedio</button>
+          <button class="seg-btn" data-lvl="3">Experto</button>
+        </div>
+        <div id="ch-coords" class="ch-coords">Diana: X=-- m, Y=-- m, Z=-- m</div>
+        <div id="ch-feedback" class="ch-feedback">Ajusta v₀, θ y φ y dispara para impactar la diana 3D.</div>
+        <button id="btn-new-target" class="btn btn-outline">Nueva Diana 3D</button>
+      </section>
+
+      <!-- Ficha del Entorno Planetario -->
+      <section class="card ctrl-section">
+        <h2>Entorno Planetario Activo</h2>
+        <div class="planet-info-card">
+          <div class="planet-info-top">
+            <span id="p-name">🌍 Tierra</span>
+            <span id="p-g" class="val-pill">g = 9.81 m/s²</span>
+          </div>
+          <div id="p-rho" class="planet-info-meta">Densidad atmosférica: ρ = 1.225 kg/m³</div>
+          <div id="p-note" class="planet-info-note">Campo de pruebas terrestre con cordilleras verdes, nubes y atmósfera estándar.</div>
+        </div>
+      </section>
+
+      <!-- Parámetros de Lanzamiento -->
+      <section class="card ctrl-section">
+        <h2>Parámetros de Lanzamiento</h2>
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-v0">Velocidad inicial (v₀)</label><span id="val-v0" class="val-pill">32.0 m/s</span></div>
+          <input id="sl-v0" type="range" min="5" max="80" step="0.5" value="32" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-theta">Elevación vertical (θ)</label><span id="val-theta" class="val-pill">45.0°</span></div>
+          <input id="sl-theta" type="range" min="0" max="90" step="0.5" value="45" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-phi">Azimut horizontal (φ)</label><span id="val-phi" class="val-pill">0°</span></div>
+          <input id="sl-phi" type="range" min="0" max="360" step="1" value="0" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-h0">Altura pedestal (h₀)</label><span id="val-h0" class="val-pill">2.0 m</span></div>
+          <input id="sl-h0" type="range" min="0" max="30" step="0.5" value="2" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-mass">Masa proyectil (m)</label><span id="val-mass" class="val-pill">2.0 kg</span></div>
+          <input id="sl-mass" type="range" min="0.5" max="20" step="0.5" value="2" />
+        </div>
+        <div class="control-group">
+          <div class="control-label-row"><label for="sl-diam">Diámetro proyectil (D)</label><span id="val-diam" class="val-pill">0.28 m</span></div>
+          <input id="sl-diam" type="range" min="0.08" max="0.80" step="0.02" value="0.28" />
+        </div>
+      </section>
+
+      <!-- Atmósfera y Viento 3D -->
+      <section class="card ctrl-section">
+        <h2>Atmósfera y Viento 3D</h2>
+        <div id="vacuum-badge" class="vacuum-badge">🌑 Vacío — Sin atmósfera (arrastre y viento desactivados)</div>
+        <label class="chk-row"><input id="chk-air" type="checkbox" /><span>Resistencia del aire (usa ρ del planeta)</span></label>
+        <div id="wind-controls" class="sub-box">
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-wspd">Velocidad viento (v_w)</label><span id="val-wspd" class="val-pill">0.0 m/s</span></div>
+            <input id="sl-wspd" type="range" min="0" max="25" step="0.5" value="0" />
+          </div>
+          <div class="control-group">
+            <div class="control-label-row"><label for="sl-wdir">Dirección viento (α_w)</label><span id="val-wdir" class="val-pill">90°</span></div>
+            <input id="sl-wdir" type="range" min="0" max="360" step="5" value="90" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Vectores y Guías 3D -->
+      <section class="card ctrl-section">
+        <h2>Vectores y Guías 3D</h2>
+        <label class="chk-row"><input id="chk-vec-v" type="checkbox" checked /><span>Vector Velocidad (v)</span></label>
+        <label class="chk-row"><input id="chk-vec-g" type="checkbox" /><span>Vector Gravedad (g)</span></label>
+        <label class="chk-row"><input id="chk-vec-d" type="checkbox" /><span>Vector Arrastre (F_d)</span></label>
+        <label class="chk-row"><input id="chk-shadow" type="checkbox" checked /><span>Proyección en el suelo (plano XZ)</span></label>
+        <label class="chk-row"><input id="chk-keep" type="checkbox" checked /><span>Mantener estelas comparativas (máx. 6)</span></label>
+      </section>
+    </aside>
+
+    <!-- COLUMNA DERECHA: VIEWPORT 3D + PESTAÑAS ANALÍTICAS -->
+    <section class="main-stage">
+      <div class="card viewport-card">
+        <div id="viewport3d">
+          <!-- HUD superior de telemetría rápida -->
+          <div class="hud-overlay">
+            <div class="hud-pills">
+              <div class="hud-item"><span class="hud-lbl">Planeta</span><span id="hud-planet" class="hud-val" style="color:var(--primary);">Tierra</span></div>
+              <div class="hud-item"><span class="hud-lbl">t (s)</span><span id="hud-t" class="hud-val">0.00</span></div>
+              <div class="hud-item"><span class="hud-lbl">x (m)</span><span id="hud-x" class="hud-val">0.0</span></div>
+              <div class="hud-item"><span class="hud-lbl">y (m)</span><span id="hud-y" class="hud-val">2.0</span></div>
+              <div class="hud-item"><span class="hud-lbl">z (m)</span><span id="hud-z" class="hud-val">0.0</span></div>
+              <div class="hud-item"><span class="hud-lbl">|v| (m/s)</span><span id="hud-v" class="hud-val">0.0</span></div>
+              <div class="hud-item"><span class="hud-lbl">H_máx</span><span id="hud-hmax" class="hud-val">2.0 m</span></div>
+              <div class="hud-item"><span class="hud-lbl">Alcance</span><span id="hud-r" class="hud-val">0.0 m</span></div>
+            </div>
+            <div class="orbit-hint">Arrastra: Rotar · Shift/Der: Mover · Rueda: Zoom</div>
+          </div>
+
+          <!-- Barra flotante de 5 vistas de cámara -->
+          <div class="cam-floating-bar" role="toolbar" aria-label="Cámaras rápidas">
+            <button class="cam-btn active" data-cam="orbital">Orbital 3/4</button>
+            <button class="cam-btn" data-cam="lateral">Lateral (⊥ φ)</button>
+            <button class="cam-btn" data-cam="top">Superior (XZ)</button>
+            <button class="cam-btn" data-cam="cannon">Primera Persona (Cañón)</button>
+            <button class="cam-btn" data-cam="follow">Seguir Proyectil</button>
+          </div>
+        </div>
+
+        <!-- Barra de acciones -->
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="btn-fire" class="btn btn-primary">▶ Disparar</button>
+            <button id="btn-pause" class="btn btn-secondary">Pausar</button>
+            <button id="btn-reset" class="btn btn-secondary">Reiniciar</button>
+            <button id="btn-clear-trails" class="btn btn-outline">Limpiar Estelas</button>
+          </div>
+          <div class="action-group">
+            <span style="font-size:0.75rem;font-weight:700;color:var(--muted);">Velocidad:</span>
+            <button class="seg-btn" data-spd="0.25">0.25x</button>
+            <button class="seg-btn" data-spd="0.5">0.5x</button>
+            <button class="seg-btn active" data-spd="1">1x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel inferior con 4 pestañas -->
+      <div class="card bottom-card">
+        <div class="bottom-tabs" role="tablist">
+          <button class="bottom-tab active" data-btab="graphs">1. Telemetría y Gráficas en Vivo</button>
+          <button class="bottom-tab" data-btab="planets">2. Comparativa Planetaria</button>
+          <button class="bottom-tab" data-btab="log">3. Registro de Ensayos (CSV)</button>
+          <button class="bottom-tab" data-btab="equations">4. Ecuaciones 3D y Padres de la Balística</button>
+        </div>
+
+        <!-- Pestaña 1: Telemetría y Gráficas en Vivo -->
+        <div id="pane-graphs" class="tab-pane visible">
+          <div class="kpi-strip">
+            <div class="kpi-card"><span class="kpi-lbl">Alcance Horiz. r_xz</span><span id="kpi-rxz" class="kpi-val">0.00 m</span></div>
+            <div class="kpi-card"><span class="kpi-lbl">Desviación Lateral z</span><span id="kpi-z" class="kpi-val">0.00 m</span></div>
+            <div class="kpi-card"><span class="kpi-lbl">Energía Cinética E_c</span><span id="kpi-ec" class="kpi-val" style="color:var(--success);">0.0 J</span></div>
+            <div class="kpi-card"><span class="kpi-lbl">Energía Potencial E_p</span><span id="kpi-ep" class="kpi-val" style="color:var(--primary);">0.0 J</span></div>
+            <div class="kpi-card"><span class="kpi-lbl">Energía Mecánica E_m</span><span id="kpi-em" class="kpi-val">0.0 J</span></div>
+          </div>
+
+          <div class="charts-split">
+            <div class="chart-box">
+              <div class="chart-box-title">Altura y (m) vs. Distancia Horizontal r_xz (m)</div>
+              <div id="wrap-c1" class="chart-wrap"><canvas id="chart-yr"></canvas></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-box-title">Velocidades: v_x (rojo), v_y (verde), v_z (azul) vs. t (s)</div>
+              <div id="wrap-c2" class="chart-wrap"><canvas id="chart-vel"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestaña 2: Comparativa Planetaria -->
+        <div id="pane-planets" class="tab-pane">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cuerpo Celeste</th>
+                  <th>Gravedad g (m/s²)</th>
+                  <th>Densidad ρ (kg/m³)</th>
+                  <th>Entorno Físico</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>🌍 Tierra</strong></td>
+                  <td>9.81</td>
+                  <td>1.225</td>
+                  <td>Atmósfera estándar N₂/O₂; cordilleras verdes y nubes cúmulo.</td>
+                  <td><button class="btn btn-outline" style="padding:0.28rem 0.6rem;font-size:0.75rem;" data-jump-planet="earth">Cargar Tierra</button></td>
+                </tr>
+                <tr>
+                  <td><strong>🌕 Luna</strong></td>
+                  <td>1.62</td>
+                  <td>0.000</td>
+                  <td>Vacío total; parábola exacta, alcance ~6× mayor que en la Tierra.</td>
+                  <td><button class="btn btn-outline" style="padding:0.28rem 0.6rem;font-size:0.75rem;" data-jump-planet="moon">Cargar Luna</button></td>
+                </tr>
+                <tr>
+                  <td><strong>🔴 Marte</strong></td>
+                  <td>3.72</td>
+                  <td>0.020</td>
+                  <td>Atmósfera tenue de CO₂ (~1.6% terrestre), dunas y mesetas ocres.</td>
+                  <td><button class="btn btn-outline" style="padding:0.28rem 0.6rem;font-size:0.75rem;" data-jump-planet="mars">Cargar Marte</button></td>
+                </tr>
+                <tr>
+                  <td><strong>🟠 Júpiter</strong></td>
+                  <td>24.79</td>
+                  <td>0.160</td>
+                  <td>Plataforma flotante sobre bandas jovianas; gravedad 2.53× terrestre.</td>
+                  <td><button class="btn btn-outline" style="padding:0.28rem 0.6rem;font-size:0.75rem;" data-jump-planet="jupiter">Cargar Júpiter</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pestaña 3: Registro de Ensayos (CSV) -->
+        <div id="pane-log" class="tab-pane">
+          <div class="chart-toolbar">
+            <span style="font-size:0.82rem;font-weight:700;color:var(--navy);">Historial automático de lanzamientos</span>
+            <div style="display:flex;gap:0.4rem;">
+              <button id="btn-csv" class="btn btn-primary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Exportar CSV</button>
+              <button id="btn-log-clear" class="btn btn-secondary" style="padding:0.36rem 0.72rem;font-size:0.77rem;">Limpiar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Planeta</th>
+                  <th>v₀ (m/s)</th>
+                  <th>θ (°)</th>
+                  <th>φ (°)</th>
+                  <th>h₀ (m)</th>
+                  <th>H_máx (m)</th>
+                  <th>Alcance r_xz (m)</th>
+                  <th>t_vuelo (s)</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody">
+                <tr class="empty-row"><td colspan="9">Dispara el cañón en cualquier planeta para registrar ensayos automáticamente.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pestaña 4: Ecuaciones 3D y Padres de la Balística -->
+        <div id="pane-equations" class="tab-pane">
+          <div class="eq-grid" style="margin-bottom:0.9rem;">
+            <div class="eq-box">
+              <h4>Componentes Vectoriales 3D</h4>
+              <p class="eq-formula">v₀ₓ = v₀ · cos(θ) · cos(φ)</p>
+              <p class="eq-formula">v₀ᵧ = v₀ · sen(θ)</p>
+              <p class="eq-formula">v₀_z = v₀ · cos(θ) · sen(φ)</p>
+            </div>
+            <div class="eq-box">
+              <h4>Dinámica con Arrastre y Viento</h4>
+              <p class="eq-formula">v_rel = v − v_viento</p>
+              <p class="eq-formula">F_d = −½ · ρ_planeta · C_d · A · |v_rel| · v_rel</p>
+              <p class="eq-formula">a = (0, −g, 0) + F_d / m</p>
+            </div>
+            <div class="eq-box">
+              <h4>Alcance, Altura y Energías</h4>
+              <p class="eq-formula">r_xz = √(x² + z²) &nbsp;|&nbsp; H_máx = h₀ + v₀ᵧ² / (2g)</p>
+              <p class="eq-formula">E_c = ½mv² &nbsp;|&nbsp; E_p = mgy &nbsp;|&nbsp; E_m = E_c + E_p</p>
+              <p class="eq-note">Integración RK4 con paso fijo dt = 1/120 s.</p>
+            </div>
+          </div>
+
+          <div class="hist-grid">
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1537 · Nova Scientia</div>
+                <h4 class="hist-name">Niccolò Tartaglia</h4>
+                <p class="hist-desc">Descubrió que en terreno plano y sin resistencia del aire el ángulo de elevación de 45° maximiza el alcance horizontal.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="tartaglia">Cargar 45° en la Tierra</button>
+            </article>
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1638 · Discursos y Demostraciones</div>
+                <h4 class="hist-name">Galileo Galilei</h4>
+                <p class="hist-desc">Demostró la independencia de los movimientos horizontal y vertical, probando que en el vacío la trayectoria es una parábola exacta.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="galileo">Cargar 30° y 60° en la Luna</button>
+            </article>
+            <article class="hist-card">
+              <div>
+                <div class="hist-era">1687 · Principia Mathematica</div>
+                <h4 class="hist-name">Isaac Newton</h4>
+                <p class="hist-desc">Modeló la resistencia cuadrática del medio fluido sobre proyectiles, explicando el acortamiento y asimetría de la trayectoria real.</p>
+              </div>
+              <button class="btn btn-outline" data-hist="newton">Cargar Arrastre en Júpiter</button>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         VERIFICACIÓN SEGURA DE THREE.JS
+         ========================================================= */
+      const viewportEl = document.getElementById("viewport3d");
+      if (typeof THREE === "undefined") {
+        viewportEl.innerHTML =
+          '<div style="color:#fff;padding:2rem;text-align:center;">No se pudo cargar Three.js. Verifica tu conexión a internet.</div>';
+        return;
+      }
+
+      /* =========================================================
+         DATOS FÍSICOS DE LOS 4 ENTORNOS PLANETARIOS
+         ========================================================= */
+      const PLANETS = {
+        earth: {
+          key: "earth", name: "Tierra", icon: "🌍",
+          g: 9.81, rho: 1.225,
+          note: "Campo de pruebas terrestre con cordilleras verdes, nubes cúmulo y atmósfera estándar.",
+          skyTop: "#1d4ed8", skyMid: "#60a5fa", skyBot: "#dbeafe",
+          fogColor: 0xdbeafe, fogDensity: 0.0026,
+          sunColor: 0xfff8e7, sunInt: 1.08, hemiSky: 0xdbeafe, hemiGround: 0x4d7c0f, hemiInt: 0.72
+        },
+        moon: {
+          key: "moon", name: "Luna", icon: "🌕",
+          g: 1.62, rho: 0.0,
+          note: "Vacío lunar sin atmósfera, cielo estrellado con la Tierra visible y cráteres parabólicos.",
+          skyTop: "#020617", skyMid: "#020617", skyBot: "#020617",
+          fogColor: null, fogDensity: 0,
+          sunColor: 0xffffff, sunInt: 1.38, hemiSky: 0x334155, hemiGround: 0x1e293b, hemiInt: 0.18
+        },
+        mars: {
+          key: "mars", name: "Marte", icon: "🔴",
+          g: 3.72, rho: 0.020,
+          note: "Superficie marciana de óxido de hierro, dunas suaves, mesetas estratificadas y polvo en suspensión.",
+          skyTop: "#9a3412", skyMid: "#ea580c", skyBot: "#fdba74",
+          fogColor: 0xe6a17c, fogDensity: 0.0034,
+          sunColor: 0xffd6ba, sunInt: 0.88, hemiSky: 0xfdba74, hemiGround: 0x7c2d12, hemiInt: 0.56
+        },
+        jupiter: {
+          key: "jupiter", name: "Júpiter", icon: "🟠",
+          g: 24.79, rho: 0.160,
+          note: "Plataforma científica flotante sobre bandas de nubes jovianas y gravedad extrema.",
+          skyTop: "#78350f", skyMid: "#b45309", skyBot: "#fde68a",
+          fogColor: 0xd99b52, fogDensity: 0.0036,
+          sunColor: 0xffe4b5, sunInt: 0.94, hemiSky: 0xfde68a, hemiGround: 0x92400e, hemiInt: 0.64
+        }
+      };
+
+      const TRAIL_COLORS = [0x2563eb, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xef4444, 0x06b6d4];
+
+      /* =========================================================
+         ESTADO GLOBAL DE LA SIMULACIÓN
+         ========================================================= */
+      const state = {
+        planet: "earth",
+        v0: 32.0,
+        theta: 45.0,
+        phi: 0.0,
+        h0: 2.0,
+        mass: 2.0,
+        cd: 0.47,
+        radius: 0.14,
+        airOn: false,
+        windSpd: 0.0,
+        windDir: 90,
+
+        showVecV: true,
+        showVecG: false,
+        showVecD: false,
+        showShadow: true,
+        keepTrails: true,
+
+        camMode: "orbital",
+        timeScale: 1.0,
+        running: false,
+        paused: false,
+
+        t: 0,
+        pos: new THREE.Vector3(3.2, 2.9, 0),
+        vel: new THREE.Vector3(0, 0, 0),
+        dragAcc: new THREE.Vector3(0, 0, 0),
+        hMax: 2.9,
+        hMaxPos: new THREE.Vector3(3.2, 2.9, 0),
+        sampleAcc: 0,
+        recoil: 0,
+        flashTimer: 0,
+
+        currentPoints: [],
+        graphSamples: [],
+        trails: [],
+        colorIdx: 0,
+        logs: [],
+
+        challengeMode: false,
+        chLevel: 1,
+        target: { x: 45, y: 2, z: 0, r: 2.8 },
+        minDistToTarget: Infinity,
+        hits: 0,
+        attempts: 0
+      };
+
+      /* =========================================================
+         REFERENCIAS AL DOM
+         ========================================================= */
+      const planetBtns = document.querySelectorAll(".planet-btn");
+      const pName = document.getElementById("p-name");
+      const pG = document.getElementById("p-g");
+      const pRho = document.getElementById("p-rho");
+      const pNote = document.getElementById("p-note");
+      const vacuumBadge = document.getElementById("vacuum-badge");
+
+      const slV0 = document.getElementById("sl-v0"), valV0 = document.getElementById("val-v0");
+      const slTheta = document.getElementById("sl-theta"), valTheta = document.getElementById("val-theta");
+      const slPhi = document.getElementById("sl-phi"), valPhi = document.getElementById("val-phi");
+      const slH0 = document.getElementById("sl-h0"), valH0 = document.getElementById("val-h0");
+      const slMass = document.getElementById("sl-mass"), valMass = document.getElementById("val-mass");
+      const slDiam = document.getElementById("sl-diam"), valDiam = document.getElementById("val-diam");
+
+      const chkAir = document.getElementById("chk-air");
+      const slWspd = document.getElementById("sl-wspd"), valWspd = document.getElementById("val-wspd");
+      const slWdir = document.getElementById("sl-wdir"), valWdir = document.getElementById("val-wdir");
+
+      const chkVecV = document.getElementById("chk-vec-v");
+      const chkVecG = document.getElementById("chk-vec-g");
+      const chkVecD = document.getElementById("chk-vec-d");
+      const chkShadow = document.getElementById("chk-shadow");
+      const chkKeep = document.getElementById("chk-keep");
+
+      const hudPlanet = document.getElementById("hud-planet");
+      const hudT = document.getElementById("hud-t");
+      const hudX = document.getElementById("hud-x");
+      const hudY = document.getElementById("hud-y");
+      const hudZ = document.getElementById("hud-z");
+      const hudV = document.getElementById("hud-v");
+      const hudHmax = document.getElementById("hud-hmax");
+      const hudR = document.getElementById("hud-r");
+
+      const kpiRxz = document.getElementById("kpi-rxz");
+      const kpiZ = document.getElementById("kpi-z");
+      const kpiEc = document.getElementById("kpi-ec");
+      const kpiEp = document.getElementById("kpi-ep");
+      const kpiEm = document.getElementById("kpi-em");
+
+      const camBtns = document.querySelectorAll(".cam-btn");
+      const spdBtns = document.querySelectorAll("[data-spd]");
+      const btnFire = document.getElementById("btn-fire");
+      const btnPause = document.getElementById("btn-pause");
+      const btnReset = document.getElementById("btn-reset");
+      const btnClearTrails = document.getElementById("btn-clear-trails");
+
+      const btnModeChallenge = document.getElementById("btn-mode-challenge");
+      const challengeBox = document.getElementById("challenge-box");
+      const chPlanetName = document.getElementById("ch-planet-name");
+      const chHits = document.getElementById("ch-hits");
+      const chAtt = document.getElementById("ch-att");
+      const lvlBtns = document.querySelectorAll("[data-lvl]");
+      const chCoords = document.getElementById("ch-coords");
+      const chFeedback = document.getElementById("ch-feedback");
+      const btnNewTarget = document.getElementById("btn-new-target");
+
+      const bottomTabs = document.querySelectorAll(".bottom-tab");
+      const logTbody = document.getElementById("log-tbody");
+      const btnCsv = document.getElementById("btn-csv");
+      const btnLogClear = document.getElementById("btn-log-clear");
+
+      const cYr = document.getElementById("chart-yr"), ctxYr = cYr.getContext("2d");
+      const wrapC1 = document.getElementById("wrap-c1");
+      const cVel = document.getElementById("chart-vel"), ctxVel = cVel.getContext("2d");
+      const wrapC2 = document.getElementById("wrap-c2");
+
+      /* =========================================================
+         INICIALIZACIÓN DE ESCENA THREE.JS Y CONTROL ORBITAL NATIVO
+         ========================================================= */
+      let scene, camera, renderer, lightsGroup, dirLight, hemiLight, lightningLight;
+
+      try {
+        scene = new THREE.Scene();
+        const initW = Math.max(300, viewportEl.clientWidth || 800);
+        const initH = Math.max(460, viewportEl.clientHeight || 560);
+
+        camera = new THREE.PerspectiveCamera(46, initW / initH, 0.2, 1200);
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(initW, initH);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        viewportEl.appendChild(renderer.domElement);
+
+        // Grupo de luces permanente (NUNCA se borra al cambiar de planeta)
+        lightsGroup = new THREE.Group();
+        scene.add(lightsGroup);
+
+        hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x4d7c0f, 0.72);
+        lightsGroup.add(hemiLight);
+
+        dirLight = new THREE.DirectionalLight(0xfff8e7, 1.08);
+        dirLight.position.set(70, 120, 60);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 10;
+        dirLight.shadow.camera.far = 350;
+        const dShadow = 125;
+        dirLight.shadow.camera.left = -dShadow;
+        dirLight.shadow.camera.right = dShadow;
+        dirLight.shadow.camera.top = dShadow;
+        dirLight.shadow.camera.bottom = -dShadow;
+        lightsGroup.add(dirLight);
+
+        lightningLight = new THREE.PointLight(0xfde047, 0, 320);
+        lightningLight.position.set(40, -18, -30);
+        lightsGroup.add(lightningLight);
+      } catch (err) {
+        viewportEl.innerHTML =
+          '<div style="color:#fff;padding:2rem;text-align:center;">Error al inicializar WebGL 3D: ' + err.message + "</div>";
+        return;
+      }
+
+      /* =========================================================
+         CONTROLADOR DE CÁMARA ORBITAL NATIVO (SIN DEPENDENCIAS)
+         ========================================================= */
+      const orbit = {
+        target: new THREE.Vector3(24, 6, 0),
+        targetGoal: new THREE.Vector3(24, 6, 0),
+        spherical: { radius: 74, theta: -0.45, phi: 1.24 }, // theta: azimut, phi: polar (0..pi)
+        goal: { radius: 74, theta: -0.45, phi: 1.24 },
+        dragging: false,
+        panning: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0,
+
+        setFromVectors(camPos, lookAtVec) {
+          this.targetGoal.copy(lookAtVec);
+          const off = camPos.clone().sub(lookAtVec);
+          const r = Math.max(6, Math.min(280, off.length()));
+          const phi = Math.max(0.08, Math.min(Math.PI * 0.495, Math.acos(Math.max(-1, Math.min(1, off.y / r)))));
+          const theta = Math.atan2(off.x, off.z);
+          this.goal.radius = r;
+          this.goal.phi = phi;
+          this.goal.theta = theta;
+        },
+
+        snapNow() {
+          this.target.copy(this.targetGoal);
+          this.spherical.radius = this.goal.radius;
+          this.spherical.theta = this.goal.theta;
+          this.spherical.phi = this.goal.phi;
+          this.applyToCamera();
+        },
+
+        update() {
+          const damp = 0.16;
+          this.target.lerp(this.targetGoal, damp);
+          this.spherical.radius += (this.goal.radius - this.spherical.radius) * damp;
+          this.spherical.theta += (this.goal.theta - this.spherical.theta) * damp;
+          this.spherical.phi += (this.goal.phi - this.spherical.phi) * damp;
+          this.applyToCamera();
+        },
+
+        applyToCamera() {
+          const { radius, theta, phi } = this.spherical;
+          const sinP = Math.sin(phi);
+          camera.position.set(
+            this.target.x + radius * sinP * Math.sin(theta),
+            Math.max(0.6, this.target.y + radius * Math.cos(phi)),
+            this.target.z + radius * sinP * Math.cos(theta)
+          );
+          camera.lookAt(this.target);
+        }
+      };
+
+      const domEl = renderer.domElement;
+      domEl.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      domEl.addEventListener("pointerdown", (e) => {
+        if (e.target !== domEl) return;
+        domEl.setPointerCapture(e.pointerId);
+        orbit.dragging = true;
+        orbit.panning = (e.button === 2 || e.shiftKey);
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+      });
+
+      domEl.addEventListener("pointermove", (e) => {
+        if (!orbit.dragging) return;
+        const dx = e.clientX - orbit.lastX;
+        const dy = e.clientY - orbit.lastY;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+
+        if (orbit.panning) {
+          const panScale = orbit.goal.radius * 0.0014;
+          const right = new THREE.Vector3();
+          const up = new THREE.Vector3(0, 1, 0);
+          camera.getWorldDirection(right);
+          right.cross(up).normalize();
+          orbit.targetGoal.addScaledVector(right, -dx * panScale);
+          orbit.targetGoal.y = Math.max(0, Math.min(80, orbit.targetGoal.y + dy * panScale));
+        } else {
+          orbit.goal.theta -= dx * 0.0065;
+          orbit.goal.phi = Math.max(0.08, Math.min(Math.PI * 0.49, orbit.goal.phi - dy * 0.0065));
+        }
+      });
+
+      domEl.addEventListener("pointerup", () => {
+        orbit.dragging = false;
+        orbit.panning = false;
+      });
+
+      domEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.1 : 0.9;
+        orbit.goal.radius = Math.max(7, Math.min(260, orbit.goal.radius * factor));
+      }, { passive: false });
+
+      domEl.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          orbit.dragging = false;
+          orbit.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      domEl.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && orbit.pinchDist > 0) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const ratio = orbit.pinchDist / Math.max(10, d);
+          orbit.goal.radius = Math.max(7, Math.min(260, orbit.goal.radius * ratio));
+          orbit.pinchDist = d;
+        }
+      }, { passive: true });
+
+      /* =========================================================
+         RUIDO FRACTAL fBm Y GENERADORES DE TEXTURAS PROCEDIMENTALES
+         ========================================================= */
+      function hash2D(x, y) {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      }
+
+      function valueNoise2D(x, y) {
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx);
+        const uy = fy * fy * (3 - 2 * fy);
+        const a = hash2D(ix, iy);
+        const b = hash2D(ix + 1, iy);
+        const c = hash2D(ix, iy + 1);
+        const d = hash2D(ix + 1, iy + 1);
+        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+      }
+
+      function fbm2D(x, y, octaves = 5) {
+        let val = 0, amp = 0.5, freq = 1.0, norm = 0;
+        for (let i = 0; i < octaves; i++) {
+          val += amp * valueNoise2D(x * freq, y * freq);
+          norm += amp;
+          freq *= 2.04;
+          amp *= 0.5;
+        }
+        return val / norm;
+      }
+
+      function smoothstep(e0, e1, x) {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function createSkyDomeTexture(topHex, midHex, botHex) {
+        const c = document.createElement("canvas");
+        c.width = 128; c.height = 512;
+        const ctx = c.getContext("2d");
+        const g = ctx.createLinearGradient(0, 0, 0, 512);
+        g.addColorStop(0.0, topHex);
+        g.addColorStop(0.42, midHex);
+        g.addColorStop(0.60, botHex);
+        g.addColorStop(1.0, botHex);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 128, 512);
+        return new THREE.CanvasTexture(c);
+      }
+
+      function createSurfaceMaps(planetKey) {
+        const size = 512;
+        const cBump = document.createElement("canvas");
+        cBump.width = size; cBump.height = size;
+        const ctxB = cBump.getContext("2d");
+        const imgB = ctxB.createImageData(size, size);
+
+        const cRough = document.createElement("canvas");
+        cRough.width = size; cRough.height = size;
+        const ctxR = cRough.getContext("2d");
+        const imgR = ctxR.createImageData(size, size);
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const idx = (y * size + x) * 4;
+            const n = fbm2D((x / size) * 20, (y / size) * 20, 4);
+            const hVal = Math.floor(n * 255);
+            imgB.data[idx] = imgB.data[idx + 1] = imgB.data[idx + 2] = hVal;
+            imgB.data[idx + 3] = 255;
+
+            const rBase = planetKey === "jupiter" ? 95 : 195;
+            const rVal = Math.min(255, Math.max(40, Math.floor(rBase + (n - 0.5) * 75)));
+            imgR.data[idx] = imgR.data[idx + 1] = imgR.data[idx + 2] = rVal;
+            imgR.data[idx + 3] = 255;
+          }
+        }
+        ctxB.putImageData(imgB, 0, 0);
+        ctxR.putImageData(imgR, 0, 0);
+
+        const bumpTex = new THREE.CanvasTexture(cBump);
+        bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
+        bumpTex.repeat.set(8, 8);
+
+        const roughTex = new THREE.CanvasTexture(cRough);
+        roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping;
+        roughTex.repeat.set(8, 8);
+
+        return { bumpTex, roughTex };
+      }
+
+      function createGroundOverlayTexture(planetKey) {
+        const size = 2048;
+        const c = document.createElement("canvas");
+        c.width = size; c.height = size;
+        const ctx = c.getContext("2d");
+        const worldSpan = 320;
+        const pxPerM = size / worldSpan;
+        const cx = size / 2, cy = size / 2;
+
+        ctx.clearRect(0, 0, size, size);
+
+        const padR = 115 * pxPerM;
+        const padGrad = ctx.createRadialGradient(cx, cy, padR * 0.85, cx, cy, padR * 1.02);
+        padGrad.addColorStop(0, "rgba(255,255,255,0.05)");
+        padGrad.addColorStop(0.85, "rgba(255,255,255,0.12)");
+        padGrad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = padGrad;
+        ctx.beginPath(); ctx.arc(cx, cy, padR * 1.02, 0, Math.PI * 2); ctx.fill();
+
+        const gridCol = planetKey === "jupiter" ? "rgba(56, 189, 248, 0.34)" : "rgba(255, 255, 255, 0.30)";
+        const ringCol = planetKey === "jupiter" ? "rgba(245, 158, 11, 0.58)" : "rgba(255, 255, 255, 0.56)";
+
+        for (let m = -120; m <= 120; m += 10) {
+          const p = cx + m * pxPerM;
+          ctx.strokeStyle = gridCol;
+          ctx.lineWidth = m === 0 ? 3 : 1.5;
+          ctx.beginPath(); ctx.moveTo(p, cy - padR); ctx.lineTo(p, cy + padR); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - padR, p); ctx.lineTo(cx + padR, p); ctx.stroke();
+        }
+
+        ctx.font = "bold 22px sans-serif";
+        ctx.textAlign = "center";
+        for (let r = 20; r <= 120; r += 20) {
+          ctx.strokeStyle = ringCol;
+          ctx.lineWidth = r === 120 ? 3.5 : 2.2;
+          ctx.beginPath(); ctx.arc(cx, cy, r * pxPerM, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = planetKey === "jupiter" ? "#fde047" : "#ffffff";
+          ctx.fillText(`${r}m`, cx + r * pxPerM, cy - 8);
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 8;
+        return tex;
+      }
+
+      /* =========================================================
+         TERRENOS ESCULPIDOS CON RUIDO fBm Y VERTEX COLORS (160x160)
+         ========================================================= */
+      function buildSculptedTerrain(planetKey) {
+        const size = 320;
+        const segs = 160;
+        const geo = new THREE.PlaneGeometry(size, size, segs, segs);
+        geo.rotateX(-Math.PI / 2);
+
+        const posAttr = geo.attributes.position;
+        const colors = new Float32Array(posAttr.count * 3);
+        const col = new THREE.Color();
+
+        const craters = [];
+        if (planetKey === "moon") {
+          for (let i = 0; i < 28; i++) {
+            const ang = (i / 28) * Math.PI * 2 + hash2D(i, 3) * 0.4;
+            const dist = 122 + hash2D(i, 7) * 34;
+            craters.push({
+              x: Math.cos(ang) * dist,
+              z: Math.sin(ang) * dist,
+              r: 6 + hash2D(i, 11) * 11,
+              depth: 1.4 + hash2D(i, 19) * 2.2
+            });
+          }
+        }
+
+        for (let i = 0; i < posAttr.count; i++) {
+          const x = posAttr.getX(i);
+          const z = posAttr.getZ(i);
+          const r = Math.hypot(x, z);
+
+          // Zona balística central plana (y = 0 hasta r = 115 m)
+          const blend = smoothstep(115, 152, r);
+          let y = 0;
+
+          if (planetKey === "earth") {
+            const ridge = Math.pow(fbm2D(x * 0.022 + 3.1, z * 0.022 + 1.7, 5), 1.45);
+            const detail = fbm2D(x * 0.08, z * 0.08, 3) * 2.2;
+            y = blend * (ridge * 38 + detail - 1.5);
+            posAttr.setY(i, y);
+
+            if (blend < 0.05) {
+              col.setHex(0x5b8c4a).lerp(new THREE.Color(0x4d7c0f), fbm2D(x * 0.06, z * 0.06, 3) * 0.45);
+            } else if (y < 14) {
+              col.setHex(0x4d7c0f).lerp(new THREE.Color(0x64748b), smoothstep(6, 14, y));
+            } else if (y < 23) {
+              col.setHex(0x64748b).lerp(new THREE.Color(0x94a3b8), smoothstep(14, 23, y));
+            } else {
+              col.setHex(0x94a3b8).lerp(new THREE.Color(0xf8fafc), smoothstep(23, 28, y));
+            }
+          } else if (planetKey === "moon") {
+            const baseNoise = (fbm2D(x * 0.035 + 9.2, z * 0.035 + 4.4, 4) - 0.5) * 6.5;
+            y = blend * baseNoise;
+            for (const cr of craters) {
+              const d = Math.hypot(x - cr.x, z - cr.z) / cr.r;
+              if (d < 1.45) {
+                const bowl = d < 1.0 ? -(1 - d * d) * cr.depth : Math.exp(-Math.pow((d - 1.08) / 0.18, 2)) * cr.depth * 0.35;
+                y += bowl * smoothstep(114, 122, r);
+              }
+            }
+            posAttr.setY(i, y);
+            const shade = 0.44 + fbm2D(x * 0.07, z * 0.07, 3) * 0.22 + Math.max(-0.08, Math.min(0.12, y * 0.02));
+            col.setRGB(shade, shade * 1.01, shade * 1.04);
+          } else if (planetKey === "mars") {
+            const dunes = Math.sin(x * 0.14 + fbm2D(x * 0.04, z * 0.04, 3) * 3.0) * 1.4;
+            const rawMesa = fbm2D(x * 0.024 + 5.5, z * 0.024 + 8.1, 5);
+            const mesa = smoothstep(0.45, 0.72, rawMesa) * 28;
+            y = blend * (dunes + mesa);
+            posAttr.setY(i, y);
+
+            const strata = 0.5 + 0.5 * Math.sin(y * 1.35 + fbm2D(x * 0.05, z * 0.05, 2) * 2.0);
+            col.setHex(0xb4532a).lerp(new THREE.Color(0x7c2d12), strata * 0.55);
+            if (y > 16) col.lerp(new THREE.Color(0xd97706), smoothstep(16, 26, y) * 0.45);
+          }
+
+          colors[i * 3] = col.r;
+          colors[i * 3 + 1] = col.g;
+          colors[i * 3 + 2] = col.b;
+        }
+
+        geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      /* =========================================================
+         NUBES CÚMULO VOLUMÉTRICAS Y TEXTURAS PLANETARIAS
+         ========================================================= */
+      function createOrganicCloudCluster() {
+        const group = new THREE.Group();
+        const lobes = [
+          { x: 0, y: 0.8, z: 0, rx: 5.4, ry: 3.4, rz: 4.4 },
+          { x: -4.2, y: -0.2, z: 0.8, rx: 4.1, ry: 2.5, rz: 3.6 },
+          { x: 4.4, y: -0.1, z: -0.6, rx: 4.3, ry: 2.7, rz: 3.8 },
+          { x: -1.8, y: 2.1, z: -1.1, rx: 3.6, ry: 2.8, rz: 3.2 },
+          { x: 2.0, y: 1.8, z: 1.2, rx: 3.4, ry: 2.5, rz: 3.0 }
+        ];
+
+        lobes.forEach((lb, idx) => {
+          const geo = new THREE.SphereGeometry(1, 24, 18);
+          const pos = geo.attributes.position;
+          const cols = new Float32Array(pos.count * 3);
+          const cTop = new THREE.Color(0xffffff);
+          const cBot = new THREE.Color(0xcbd5e1);
+          const cTmp = new THREE.Color();
+
+          for (let i = 0; i < pos.count; i++) {
+            const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+            const n = fbm2D(vx * 1.8 + idx * 3.1, vz * 1.8 + vy * 1.5, 3);
+            const disp = 0.86 + n * 0.28;
+            const flatY = vy < 0 ? vy * 0.65 : vy;
+            pos.setXYZ(i, vx * lb.rx * disp, flatY * lb.ry * disp, vz * lb.rz * disp);
+
+            const shadeT = smoothstep(-0.6, 0.7, vy);
+            cTmp.copy(cBot).lerp(cTop, shadeT);
+            cols[i * 3] = cTmp.r;
+            cols[i * 3 + 1] = cTmp.g;
+            cols[i * 3 + 2] = cTmp.b;
+          }
+          geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+          geo.computeVertexNormals();
+
+          const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.0 });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(lb.x, lb.y, lb.z);
+          group.add(mesh);
+        });
+        return group;
+      }
+
+      function createJupiterCloudSeaTexture() {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext("2d");
+        const img = ctx.createImageData(512, 512);
+        const palette = [
+          [120, 53, 15], [180, 83, 9], [217, 119, 6], [253, 230, 138],
+          [194, 65, 12], [146, 64, 14], [252, 211, 77], [154, 52, 18]
+        ];
+        for (let y = 0; y < 512; y++) {
+          for (let x = 0; x < 512; x++) {
+            const turb = fbm2D((x / 512) * 10, (y / 512) * 18, 4) * 20;
+            const bandPos = ((y + turb + 512) % 512) / 512;
+            const fIdx = bandPos * palette.length;
+            const i0 = Math.floor(fIdx) % palette.length;
+            const i1 = (i0 + 1) % palette.length;
+            const frac = fIdx - Math.floor(fIdx);
+            const u = frac * frac * (3 - 2 * frac);
+            const idx = (y * 512 + x) * 4;
+            img.data[idx] = palette[i0][0] + (palette[i1][0] - palette[i0][0]) * u;
+            img.data[idx + 1] = palette[i0][1] + (palette[i1][1] - palette[i0][1]) * u;
+            img.data[idx + 2] = palette[i0][2] + (palette[i1][2] - palette[i0][2]) * u;
+            img.data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        return tex;
+      }
+
+      function createEarthInSkyTexture() {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(0, 0, 512, 256);
+        for (let y = 0; y < 256; y += 2) {
+          for (let x = 0; x < 512; x += 2) {
+            const n = fbm2D((x / 512) * 6, (y / 256) * 4, 4);
+            if (n > 0.54) {
+              ctx.fillStyle = n > 0.66 ? "#a16207" : "#15803d";
+              ctx.fillRect(x, y, 2, 2);
+            }
+            const cl = fbm2D((x / 512) * 9 + 4.2, (y / 256) * 7 + 1.8, 4);
+            if (cl > 0.57) {
+              ctx.fillStyle = `rgba(255,255,255,${Math.min(0.85, (cl - 0.57) * 3.5).toFixed(2)})`;
+              ctx.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
+      /* =========================================================
+         CONSTRUCCIÓN DE ENTORNOS PLANETARIOS (GRUPO INDEPENDIENTE)
+         ========================================================= */
+      const skyGeo = new THREE.SphereGeometry(380, 48, 32);
+      const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false });
+      const skyDome = new THREE.Mesh(skyGeo, skyMat);
+      scene.add(skyDome);
+
+      const surfaceMaps = {
+        earth: createSurfaceMaps("earth"),
+        moon: createSurfaceMaps("moon"),
+        mars: createSurfaceMaps("mars"),
+        jupiter: createSurfaceMaps("jupiter")
+      };
+
+      const overlayTextures = {
+        earth: createGroundOverlayTexture("earth"),
+        moon: createGroundOverlayTexture("moon"),
+        mars: createGroundOverlayTexture("mars"),
+        jupiter: createGroundOverlayTexture("jupiter")
+      };
+
+      const terrainGeometries = {
+        earth: buildSculptedTerrain("earth"),
+        moon: buildSculptedTerrain("moon"),
+        mars: buildSculptedTerrain("mars")
+      };
+
+      const terrainMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.9,
+        metalness: 0.04,
+        bumpScale: 0.35
+      });
+      const terrainMesh = new THREE.Mesh(terrainGeometries.earth, terrainMat);
+      terrainMesh.receiveShadow = true;
+      scene.add(terrainMesh);
+
+      const gridOverlayMat = new THREE.MeshBasicMaterial({
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1
+      });
+      const gridOverlayMesh = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), gridOverlayMat);
+      gridOverlayMesh.rotation.x = -Math.PI / 2;
+      gridOverlayMesh.position.y = 0.03;
+      scene.add(gridOverlayMesh);
+
+      const envGroups = {
+        earth: new THREE.Group(),
+        moon: new THREE.Group(),
+        mars: new THREE.Group(),
+        jupiter: new THREE.Group()
+      };
+      Object.values(envGroups).forEach((g) => scene.add(g));
+
+      // --- 1. TIERRA: 12 Nubes cúmulo orgánicas ---
+      const earthClouds = [];
+      for (let i = 0; i < 12; i++) {
+        const cg = createOrganicCloudCluster();
+        const sc = 0.85 + Math.random() * 0.7;
+        cg.scale.set(sc, sc * 0.85, sc);
+        cg.position.set((Math.random() - 0.5) * 260, 48 + Math.random() * 24, (Math.random() - 0.5) * 260);
+        cg.rotation.y = Math.random() * Math.PI * 2;
+        envGroups.earth.add(cg);
+        earthClouds.push(cg);
+      }
+
+      // --- 2. LUNA: 1,800 Estrellas + Tierra en el cielo con halo ---
+      const starPos = new Float32Array(1800 * 3);
+      for (let i = 0; i < 1800; i++) {
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.random() * Math.PI * 0.49;
+        const r = 340;
+        starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        starPos[i * 3 + 1] = r * Math.cos(ph) + 8;
+        starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+      envGroups.moon.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.35, fog: false })));
+
+      const earthInSky = new THREE.Mesh(
+        new THREE.SphereGeometry(20, 48, 36),
+        new THREE.MeshStandardMaterial({ map: createEarthInSkyTexture(), roughness: 0.65, fog: false })
+      );
+      earthInSky.position.set(105, 96, -155);
+      envGroups.moon.add(earthInSky);
+
+      const earthAtmoHalo = new THREE.Mesh(
+        new THREE.SphereGeometry(21.4, 48, 36),
+        new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.24, side: THREE.BackSide, fog: false })
+      );
+      earthAtmoHalo.position.copy(earthInSky.position);
+      envGroups.moon.add(earthAtmoHalo);
+
+      // --- 3. MARTE: Partículas de polvo marciano ---
+      const marsDustPos = new Float32Array(260 * 3);
+      for (let i = 0; i < 260; i++) {
+        marsDustPos[i * 3] = (Math.random() - 0.5) * 200;
+        marsDustPos[i * 3 + 1] = 1 + Math.random() * 48;
+        marsDustPos[i * 3 + 2] = (Math.random() - 0.5) * 200;
+      }
+      const marsDustGeo = new THREE.BufferGeometry();
+      marsDustGeo.setAttribute("position", new THREE.BufferAttribute(marsDustPos, 3));
+      const marsDust = new THREE.Points(marsDustGeo, new THREE.PointsMaterial({ color: 0xfdba74, size: 0.48, transparent: true, opacity: 0.45 }));
+      envGroups.mars.add(marsDust);
+
+      // --- 4. JÚPITER: Mar de nubes jovianas + Plataforma circular r=115m + balizas + torre telemétrica ---
+      const jupCloudTex = createJupiterCloudSeaTexture();
+      const jupSeaGeo = new THREE.PlaneGeometry(760, 760, 84, 84);
+      jupSeaGeo.rotateX(-Math.PI / 2);
+      const jupPos = jupSeaGeo.attributes.position;
+      for (let i = 0; i < jupPos.count; i++) {
+        const jx = jupPos.getX(i), jz = jupPos.getZ(i);
+        jupPos.setY(i, Math.sin(jz * 0.045) * 3.2 + fbm2D(jx * 0.015, jz * 0.015, 3) * 4.5);
+      }
+      jupSeaGeo.computeVertexNormals();
+      const jupCloudSea = new THREE.Mesh(
+        jupSeaGeo,
+        new THREE.MeshStandardMaterial({ map: jupCloudTex, roughness: 0.85 })
+      );
+      jupCloudSea.position.y = -28;
+      envGroups.jupiter.add(jupCloudSea);
+
+      // Plataforma circular biselada de radio 115 m
+      const deckProfile = [
+        new THREE.Vector2(0, -3.5),
+        new THREE.Vector2(106, -3.5),
+        new THREE.Vector2(115, -1.4),
+        new THREE.Vector2(115, 0.0),
+        new THREE.Vector2(0, 0.0)
+      ];
+      const platDeck = new THREE.Mesh(
+        new THREE.LatheGeometry(deckProfile, 96),
+        new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          metalness: 0.62,
+          roughness: 0.34,
+          bumpMap: surfaceMaps.jupiter.bumpTex,
+          bumpScale: 0.12
+        })
+      );
+      platDeck.receiveShadow = true;
+      envGroups.jupiter.add(platDeck);
+
+      // Barandilla y anillo perimetral luminoso
+      const rimTorus = new THREE.Mesh(
+        new THREE.TorusGeometry(115, 0.52, 16, 96),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65 })
+      );
+      rimTorus.rotation.x = Math.PI / 2;
+      rimTorus.position.y = 0.85;
+      envGroups.jupiter.add(rimTorus);
+
+      const beaconMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const thrustMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.72 });
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        const bx = Math.cos(ang) * 115, bz = Math.sin(ang) * 115;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.3, 12), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+        post.position.set(bx, 0.65, bz);
+        envGroups.jupiter.add(post);
+
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), beaconMat);
+        beacon.position.set(bx, 1.45, bz);
+        envGroups.jupiter.add(beacon);
+
+        if (i % 2 === 0) {
+          const thruster = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 3.6, 11, 20), thrustMat);
+          thruster.position.set(Math.cos(ang) * 98, -8.2, Math.sin(ang) * 98);
+          envGroups.jupiter.add(thruster);
+        }
+      }
+
+      // Torre telemétrica científica en el borde de la plataforma
+      const towerGroup = new THREE.Group();
+      towerGroup.position.set(-18, 0, -24);
+      const towerMast = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, 14, 16), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 }));
+      towerMast.position.y = 7;
+      towerGroup.add(towerMast);
+      const radarDish = new THREE.Mesh(new THREE.SphereGeometry(1.8, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.45), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide }));
+      radarDish.position.set(0, 14.5, 0);
+      radarDish.rotation.x = Math.PI * 0.75;
+      towerGroup.add(radarDish);
+      envGroups.jupiter.add(towerGroup);
+
+      // Luna Ío en el cielo de Júpiter
+      const ioMoon = new THREE.Mesh(
+        new THREE.SphereGeometry(12, 36, 28),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.7, fog: false })
+      );
+      ioMoon.position.set(115, 108, -145);
+      envGroups.jupiter.add(ioMoon);
+
+      /* =========================================================
+         PEDESTAL, CUREÑA, CAÑÓN TORNEADO (LatheGeometry) Y PROYECTIL
+         ========================================================= */
+      const axesHelper = new THREE.AxesHelper(12);
+      axesHelper.position.y = 0.06;
+      scene.add(axesHelper);
+
+      const pedestalBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.2, 2.7, 0.5, 48),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.4 })
+      );
+      pedestalBase.position.y = 0.25;
+      pedestalBase.castShadow = true;
+      scene.add(pedestalBase);
+
+      const pedestalCol = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.05, 1.25, 1.0, 48),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.32 })
+      );
+      pedestalCol.castShadow = true;
+      scene.add(pedestalCol);
+
+      const cannonYawGroup = new THREE.Group();
+      scene.add(cannonYawGroup);
+
+      // Cureña metálica
+      const turretBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.4, 1.55, 0.55, 48),
+        new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.55, roughness: 0.32 })
+      );
+      cannonYawGroup.add(turretBase);
+
+      [-0.78, 0.78].forEach((zOff) => {
+        const cheek = new THREE.Mesh(
+          new THREE.BoxGeometry(1.5, 1.05, 0.22),
+          new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.55, roughness: 0.35 })
+        );
+        cheek.position.set(0, 0.55, zOff);
+        cannonYawGroup.add(cheek);
+      });
+
+      const cannonPitchGroup = new THREE.Group();
+      cannonPitchGroup.position.set(0, 0.9, 0);
+      cannonYawGroup.add(cannonPitchGroup);
+
+      const barrelGroup = new THREE.Group();
+      cannonPitchGroup.add(barrelGroup);
+
+      // Cañón torneado de 48 segmentos radiales
+      const barrelPts = [
+        new THREE.Vector2(0.00, -0.55),
+        new THREE.Vector2(0.52, -0.55),
+        new THREE.Vector2(0.64, -0.35),
+        new THREE.Vector2(0.60, 0.30),
+        new THREE.Vector2(0.65, 0.36),
+        new THREE.Vector2(0.58, 0.42),
+        new THREE.Vector2(0.49, 1.60),
+        new THREE.Vector2(0.54, 1.66),
+        new THREE.Vector2(0.47, 1.72),
+        new THREE.Vector2(0.43, 2.95),
+        new THREE.Vector2(0.52, 3.12),
+        new THREE.Vector2(0.48, 3.22),
+        new THREE.Vector2(0.34, 3.22),
+        new THREE.Vector2(0.34, 2.40)
+      ];
+      const barrel = new THREE.Mesh(
+        new THREE.LatheGeometry(barrelPts, 48),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.82, roughness: 0.20 })
+      );
+      barrel.rotation.z = -Math.PI / 2;
+      barrel.castShadow = true;
+      barrelGroup.add(barrel);
+
+      const trunnion = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.22, 1.85, 32),
+        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.3 })
+      );
+      trunnion.rotation.x = Math.PI / 2;
+      cannonPitchGroup.add(trunnion);
+
+      const muzzleFlash = new THREE.Mesh(
+        new THREE.SphereGeometry(0.95, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.9 })
+      );
+      muzzleFlash.position.set(3.4, 0, 0);
+      muzzleFlash.visible = false;
+      barrelGroup.add(muzzleFlash);
+
+      // Proyectil metálico
+      const projMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 32, 24),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.68, roughness: 0.16 })
+      );
+      projMesh.scale.setScalar(0.55);
+      projMesh.castShadow = true;
+      scene.add(projMesh);
+
+      // Vectores 3D
+      const arrowV = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 4, 0x2563eb, 1.0, 0.55);
+      const arrowG = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(), 4, 0xef4444, 0.9, 0.5);
+      const arrowD = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(), 3, 0xf59e0b, 0.9, 0.5);
+      scene.add(arrowV, arrowG, arrowD);
+
+      // Veleta y partículas de viento
+      const vaneGroup = new THREE.Group();
+      vaneGroup.position.set(-5.5, 0, 5.5);
+      scene.add(vaneGroup);
+      const vanePole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 5.2, 12), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+      vanePole.position.y = 2.6;
+      vaneGroup.add(vanePole);
+      const vaneArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 5.2, 0), 3.0, 0x06b6d4, 0.9, 0.5);
+      vaneGroup.add(vaneArrow);
+      vaneGroup.visible = false;
+
+      const windCount = 120;
+      const windArr = new Float32Array(windCount * 3);
+      for (let i = 0; i < windCount; i++) {
+        windArr[i * 3] = (Math.random() - 0.5) * 140;
+        windArr[i * 3 + 1] = 2 + Math.random() * 45;
+        windArr[i * 3 + 2] = (Math.random() - 0.5) * 140;
+      }
+      const windGeo = new THREE.BufferGeometry();
+      windGeo.setAttribute("position", new THREE.BufferAttribute(windArr, 3));
+      const windPoints = new THREE.Points(windGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.55, transparent: true, opacity: 0.6 }));
+      windPoints.visible = false;
+      scene.add(windPoints);
+
+      // Diana 3D (Modo Reto)
+      const targetGroup = new THREE.Group();
+      targetGroup.visible = false;
+      scene.add(targetGroup);
+      const targetMast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1, 24), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+      targetGroup.add(targetMast);
+      const targetBoard = new THREE.Group();
+      targetGroup.add(targetBoard);
+      [{ r: 2.8, c: 0xef4444, z: 0 }, { r: 1.9, c: 0xffffff, z: 0.04 }, { r: 1.0, c: 0xef4444, z: 0.08 }, { r: 0.4, c: 0xf59e0b, z: 0.12 }].forEach((sp) => {
+        const d = new THREE.Mesh(new THREE.CylinderGeometry(sp.r, sp.r, 0.12, 48), new THREE.MeshStandardMaterial({ color: sp.c }));
+        d.rotation.x = Math.PI / 2;
+        d.position.z = sp.z;
+        targetBoard.add(d);
+      });
+
+      const trailsRoot = new THREE.Group();
+      scene.add(trailsRoot);
+      let activeTrailGroup = null, activeLine = null, activeShadowLine = null, activeTrailColor = 0x2563eb;
+
+      /* =========================================================
+         CAMBIO DE ENTORNO PLANETARIO EN TIEMPO REAL
+         ========================================================= */
+      function applyPlanetEnvironment(key) {
+        state.planet = key;
+        const P = PLANETS[key];
+
+        planetBtns.forEach((b) => b.classList.toggle("active", b.dataset.planet === key));
+        pName.textContent = `${P.icon} ${P.name}`;
+        pG.textContent = `g = ${P.g.toFixed(2)} m/s²`;
+        pRho.textContent = `Densidad atmosférica: ρ = ${P.rho.toFixed(3)} kg/m³`;
+        pNote.textContent = P.note;
+        hudPlanet.textContent = P.name;
+        chPlanetName.textContent = P.name;
+
+        const isMoon = key === "moon";
+        vacuumBadge.classList.toggle("visible", isMoon);
+        chkAir.disabled = isMoon;
+        slWspd.disabled = isMoon;
+        slWdir.disabled = isMoon;
+        if (isMoon) {
+          state.airOn = false;
+          state.windSpd = 0;
+          chkAir.checked = false;
+          slWspd.value = 0;
+          valWspd.textContent = "0.0 m/s";
+        }
+
+        skyMat.map = createSkyDomeTexture(P.skyTop, P.skyMid, P.skyBot);
+        skyMat.needsUpdate = true;
+        scene.fog = P.fogColor !== null ? new THREE.FogExp2(P.fogColor, P.fogDensity) : null;
+
+        dirLight.color.setHex(P.sunColor);
+        dirLight.intensity = P.sunInt;
+        hemiLight.color.setHex(P.hemiSky);
+        hemiLight.groundColor.setHex(P.hemiGround);
+        hemiLight.intensity = P.hemiInt;
+
+        terrainMesh.visible = key !== "jupiter";
+        if (key !== "jupiter") {
+          terrainMesh.geometry = terrainGeometries[key];
+          terrainMat.bumpMap = surfaceMaps[key].bumpTex;
+          terrainMat.roughnessMap = surfaceMaps[key].roughTex;
+          terrainMat.needsUpdate = true;
+        }
+
+        gridOverlayMat.map = overlayTextures[key];
+        gridOverlayMat.needsUpdate = true;
+
+        Object.keys(envGroups).forEach((k) => { envGroups[k].visible = k === key; });
+
+        if (state.challengeMode) generateTarget(state.chLevel);
+        syncUI();
+      }
+
+      /* =========================================================
+         GEOMETRÍA DEL CAÑÓN Y MOTOR FÍSICO RK4 EN 3D
+         ========================================================= */
+      function getMuzzleWorldPos() {
+        const th = (state.theta * Math.PI) / 180;
+        const ph = (state.phi * Math.PI) / 180;
+        const L = 3.2;
+        return new THREE.Vector3(
+          Math.cos(th) * Math.cos(ph) * L,
+          state.h0 + 0.9 + Math.sin(th) * L,
+          Math.cos(th) * Math.sin(ph) * L
+        );
+      }
+
+      function updateCannonGeometry() {
+        const h = Math.max(0.1, state.h0);
+        pedestalCol.scale.y = h;
+        pedestalCol.position.y = h / 2;
+        cannonYawGroup.position.set(0, state.h0, 0);
+        cannonYawGroup.rotation.y = -(state.phi * Math.PI) / 180;
+        cannonPitchGroup.rotation.z = (state.theta * Math.PI) / 180;
+        barrelGroup.position.x = -state.recoil;
+
+        if (!state.running) {
+          const muz = getMuzzleWorldPos();
+          state.pos.copy(muz);
+          projMesh.position.copy(muz);
+          updateVectors3D();
+        }
+      }
+
+      function computeAccelAndDrag(vel) {
+        const P = PLANETS[state.planet];
+        const dragA = new THREE.Vector3(0, 0, 0);
+        if (P.rho > 0 && (state.airOn || state.windSpd > 0)) {
+          const wRad = (state.windDir * Math.PI) / 180;
+          const vWind = new THREE.Vector3(Math.cos(wRad) * state.windSpd, 0, Math.sin(wRad) * state.windSpd);
+          const vRel = vel.clone().sub(vWind);
+          const spd = vRel.length();
+          if (spd > 1e-6) {
+            const area = Math.PI * state.radius * state.radius;
+            const kDrag = (0.5 * P.rho * state.cd * area) / state.mass;
+            dragA.copy(vRel).multiplyScalar(-kDrag * spd);
+          }
+        }
+        return {
+          totalA: new THREE.Vector3(dragA.x, -P.g + dragA.y, dragA.z),
+          dragA
+        };
+      }
+
+      function stepRK4(dt) {
+        const p0 = state.pos.clone(), v0 = state.vel.clone();
+        const k1v = computeAccelAndDrag(v0).totalA;
+        const k1p = v0.clone();
+
+        const v2 = v0.clone().addScaledVector(k1v, 0.5 * dt);
+        const k2v = computeAccelAndDrag(v2).totalA;
+        const k2p = v2.clone();
+
+        const v3 = v0.clone().addScaledVector(k2v, 0.5 * dt);
+        const k3v = computeAccelAndDrag(v3).totalA;
+        const k3p = v3.clone();
+
+        const v4 = v0.clone().addScaledVector(k3v, dt);
+        const k4v = computeAccelAndDrag(v4).totalA;
+        const k4p = v4.clone();
+
+        const nextPos = p0.clone()
+          .addScaledVector(k1p, dt / 6).addScaledVector(k2p, dt / 3)
+          .addScaledVector(k3p, dt / 3).addScaledVector(k4p, dt / 6);
+
+        const nextVel = v0.clone()
+          .addScaledVector(k1v, dt / 6).addScaledVector(k2v, dt / 3)
+          .addScaledVector(k3v, dt / 3).addScaledVector(k4v, dt / 6);
+
+        if (nextPos.y > state.hMax) {
+          state.hMax = nextPos.y;
+          state.hMaxPos.copy(nextPos);
+        }
+
+        if (state.challengeMode) {
+          const dT = nextPos.distanceTo(new THREE.Vector3(state.target.x, state.target.y, state.target.z));
+          if (dT < state.minDistToTarget) state.minDistToTarget = dT;
+        }
+
+        if (nextPos.y <= 0 && p0.y > 0) {
+          const frac = p0.y / (p0.y - nextPos.y);
+          state.t += dt * frac;
+          state.pos.lerpVectors(p0, nextPos, frac);
+          state.pos.y = 0;
+          state.vel.lerpVectors(v0, nextVel, frac);
+          state.dragAcc.copy(computeAccelAndDrag(state.vel).dragA);
+          finishShot();
+          return;
+        }
+
+        state.t += dt;
+        state.pos.copy(nextPos);
+        state.vel.copy(nextVel);
+        state.dragAcc.copy(computeAccelAndDrag(state.vel).dragA);
+      }
+
+      function fireShot() {
+        const muz = getMuzzleWorldPos();
+        const th = (state.theta * Math.PI) / 180;
+        const ph = (state.phi * Math.PI) / 180;
+
+        state.t = 0;
+        state.pos.copy(muz);
+        state.vel.set(
+          state.v0 * Math.cos(th) * Math.cos(ph),
+          state.v0 * Math.sin(th),
+          state.v0 * Math.cos(th) * Math.sin(ph)
+        );
+        state.dragAcc.set(0, 0, 0);
+        state.hMax = muz.y;
+        state.hMaxPos.copy(muz);
+        state.sampleAcc = 0;
+        state.minDistToTarget = Infinity;
+        state.recoil = 0.65;
+        state.flashTimer = 0.12;
+        state.running = true;
+        state.paused = false;
+        btnPause.textContent = "Pausar";
+
+        if (!state.keepTrails) {
+          while (trailsRoot.children.length > 0) trailsRoot.remove(trailsRoot.children[0]);
+          state.trails = [];
+        } else if (state.trails.length >= 6) {
+          trailsRoot.remove(trailsRoot.children[0]);
+          state.trails.shift();
+        }
+
+        const col = TRAIL_COLORS[state.colorIdx % TRAIL_COLORS.length];
+        state.colorIdx++;
+        activeTrailColor = col;
+
+        activeTrailGroup = new THREE.Group();
+        trailsRoot.add(activeTrailGroup);
+        state.trails.push(activeTrailGroup);
+
+        state.currentPoints = [muz.clone()];
+        state.graphSamples = [{ t: 0, R: Math.hypot(muz.x, muz.z), y: muz.y, vx: state.vel.x, vy: state.vel.y, vz: state.vel.z }];
+
+        activeLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(state.currentPoints),
+          new THREE.LineBasicMaterial({ color: col })
+        );
+        activeTrailGroup.add(activeLine);
+
+        activeShadowLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(muz.x, 0.06, muz.z)]),
+          new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.45 })
+        );
+        activeShadowLine.visible = state.showShadow;
+        activeTrailGroup.add(activeShadowLine);
+      }
+
+      function finishShot() {
+        state.running = false;
+        state.currentPoints.push(state.pos.clone());
+        updateActiveTrailMeshes();
+
+        // Deduplicar puntos con distancia mínima > 0.05 m para evitar tangentes NaN en TubeGeometry
+        const cleanPts = [];
+        for (const pt of state.currentPoints) {
+          if (cleanPts.length === 0 || pt.distanceTo(cleanPts[cleanPts.length - 1]) > 0.05) {
+            cleanPts.push(pt.clone());
+          }
+        }
+        if (cleanPts.length >= 4 && activeTrailGroup) {
+          try {
+            const curve = new THREE.CatmullRomCurve3(cleanPts);
+            const tubularSegs = Math.min(180, cleanPts.length * 2);
+            const tubeGeo = new THREE.TubeGeometry(curve, tubularSegs, 0.14, 12, false);
+            const tubeMat = new THREE.MeshStandardMaterial({
+              color: activeTrailColor,
+              roughness: 0.35,
+              metalness: 0.25,
+              emissive: activeTrailColor,
+              emissiveIntensity: 0.18
+            });
+            activeTrailGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+            if (activeLine) activeLine.visible = false;
+          } catch (e) {
+            // Mantiene activeLine visible como respaldo seguro
+          }
+        }
+
+        const hMark = new THREE.Mesh(
+          new THREE.SphereGeometry(0.48, 24, 24),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 })
+        );
+        hMark.position.copy(state.hMaxPos);
+        activeTrailGroup.add(hMark);
+
+        const impRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.55, 1.25, 36),
+          new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide })
+        );
+        impRing.rotation.x = -Math.PI / 2;
+        impRing.position.set(state.pos.x, 0.08, state.pos.z);
+        activeTrailGroup.add(impRing);
+
+        const R = Math.hypot(state.pos.x, state.pos.z);
+        state.logs.push({
+          planet: PLANETS[state.planet].name,
+          v0: state.v0.toFixed(1),
+          th: state.theta.toFixed(1),
+          ph: state.phi.toFixed(0),
+          h0: state.h0.toFixed(1),
+          hMax: state.hMax.toFixed(2),
+          R: R.toFixed(2),
+          t: state.t.toFixed(2)
+        });
+        renderLogs();
+
+        if (state.challengeMode) {
+          state.attempts++;
+          if (state.minDistToTarget <= state.target.r) {
+            state.hits++;
+            chFeedback.className = "ch-feedback hit";
+            chFeedback.textContent = `🏅 ¡ACIERTO EN ${PLANETS[state.planet].name.toUpperCase()}! Distancia al centro: ${state.minDistToTarget.toFixed(2)} m.`;
+          } else {
+            chFeedback.className = "ch-feedback miss";
+            chFeedback.textContent = `Pasaste a ${state.minDistToTarget.toFixed(2)} m de la diana (radio ${state.target.r} m). Ajusta θ, φ o v₀.`;
+          }
+          chHits.textContent = state.hits;
+          chAtt.textContent = state.attempts;
+        }
+      }
+
+      function updateActiveTrailMeshes() {
+        if (!activeLine) return;
+        activeLine.geometry.dispose();
+        activeLine.geometry = new THREE.BufferGeometry().setFromPoints(state.currentPoints);
+        activeShadowLine.geometry.dispose();
+        activeShadowLine.geometry = new THREE.BufferGeometry().setFromPoints(
+          state.currentPoints.map((p) => new THREE.Vector3(p.x, 0.06, p.z))
+        );
+        activeShadowLine.visible = state.showShadow;
+      }
+
+      function updateVectors3D() {
+        const p = state.pos, v = state.vel;
+        const vMag = v.length();
+        arrowV.visible = state.showVecV && vMag > 0.2;
+        if (arrowV.visible) {
+          arrowV.position.copy(p);
+          arrowV.setDirection(v.clone().normalize());
+          arrowV.setLength(Math.min(11, vMag * 0.22), 1.0, 0.55);
+        }
+
+        const gVal = PLANETS[state.planet].g;
+        arrowG.visible = state.showVecG;
+        if (arrowG.visible) {
+          arrowG.position.copy(p);
+          arrowG.setLength(Math.min(9, gVal * 0.35), 0.9, 0.5);
+        }
+
+        const dMag = state.dragAcc.length();
+        arrowD.visible = state.showVecD && dMag > 0.05;
+        if (arrowD.visible) {
+          arrowD.position.copy(p);
+          arrowD.setDirection(state.dragAcc.clone().normalize());
+          arrowD.setLength(Math.min(9, dMag * 0.8), 0.9, 0.5);
+        }
+      }
+
+      /* =========================================================
+         CÁMARAS RÁPIDAS Y MODO RETO
+         ========================================================= */
+      function setCameraView(mode) {
+        state.camMode = mode;
+        camBtns.forEach((b) => b.classList.toggle("active", b.dataset.cam === mode));
+        const ph = (state.phi * Math.PI) / 180;
+
+        if (mode === "orbital") {
+          orbit.setFromVectors(new THREE.Vector3(-24, 24, 52), new THREE.Vector3(24, 6, 0));
+        } else if (mode === "lateral") {
+          const nx = -Math.sin(ph), nz = Math.cos(ph);
+          const cx = Math.cos(ph) * 28, cz = Math.sin(ph) * 28;
+          orbit.setFromVectors(new THREE.Vector3(cx + nx * 58, 16, cz + nz * 58), new THREE.Vector3(cx, 8, cz));
+        } else if (mode === "top") {
+          orbit.setFromVectors(new THREE.Vector3(24, 108, 0.5), new THREE.Vector3(24, 0, 0));
+        } else if (mode === "cannon") {
+          const cx = -Math.cos(ph) * 12, cz = -Math.sin(ph) * 12;
+          orbit.setFromVectors(
+            new THREE.Vector3(cx, state.h0 + 5.5, cz),
+            new THREE.Vector3(Math.cos(ph) * 32, state.h0 + 6, Math.sin(ph) * 32)
+          );
+        }
+      }
+
+      function generateTarget(lvl = state.chLevel) {
+        state.chLevel = lvl;
+        lvlBtns.forEach((b) => b.classList.toggle("active", parseInt(b.dataset.lvl, 10) === lvl));
+
+        const g = PLANETS[state.planet].g;
+        const maxRange = g < 3 ? 85 : g > 15 ? 45 : 65;
+        const dist = 24 + Math.random() * (maxRange - 24);
+        const az = lvl === 1 ? (Math.random() - 0.5) * 30 : (Math.random() - 0.5) * 140;
+        const azRad = (az * Math.PI) / 180;
+        const tx = +(Math.cos(azRad) * dist).toFixed(1);
+        const tz = +(Math.sin(azRad) * dist).toFixed(1);
+        const ty = lvl === 1 ? 1.5 : +(5 + Math.random() * 14).toFixed(1);
+
+        state.target = { x: tx, y: ty, z: tz, r: 2.8 };
+        targetGroup.visible = true;
+        targetGroup.position.set(tx, 0, tz);
+        targetMast.scale.y = ty;
+        targetMast.position.y = ty / 2;
+        targetBoard.position.y = ty;
+        targetBoard.lookAt(0, ty, 0);
+
+        chCoords.textContent = `Diana: X=${tx} m, Y=${ty} m, Z=${tz} m  (r_xz=${dist.toFixed(1)} m)`;
+        chFeedback.className = "ch-feedback";
+        chFeedback.textContent = `Nivel ${lvl} en ${PLANETS[state.planet].name}. Ajusta v₀, θ y φ y dispara.`;
+      }
+
+      /* =========================================================
+         GRÁFICAS 2D EN VIVO Y REGISTRO CSV
+         ========================================================= */
+      function draw2DCharts() {
+        const dpr = window.devicePixelRatio || 1;
+        const pts = state.graphSamples;
+
+        const prep = (canvas, ctx, wrap) => {
+          const w = wrap.clientWidth, h = wrap.clientHeight;
+          if (w <= 0 || h <= 0) return null;
+          if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+          const pad = { l: 42, r: 14, t: 14, b: 22 };
+          ctx.strokeStyle = "#64748b";
+          ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+          return { w, h, pad, pw: w - pad.l - pad.r, ph: h - pad.t - pad.b };
+        };
+
+        const g1 = prep(cYr, ctxYr, wrapC1);
+        if (g1 && pts.length > 1) {
+          const rMax = Math.max(15, pts[pts.length - 1].R * 1.1);
+          const yMax = Math.max(10, state.hMax * 1.15);
+          ctxYr.strokeStyle = "#2563eb"; ctxYr.lineWidth = 2.4;
+          ctxYr.beginPath();
+          pts.forEach((p, i) => {
+            const px = g1.pad.l + (p.R / rMax) * g1.pw;
+            const py = g1.pad.t + g1.ph - (Math.max(0, p.y) / yMax) * g1.ph;
+            if (i === 0) ctxYr.moveTo(px, py); else ctxYr.lineTo(px, py);
+          });
+          ctxYr.stroke();
+        }
+
+        const g2 = prep(cVel, ctxVel, wrapC2);
+        if (g2 && pts.length > 1) {
+          const tMax = Math.max(2, pts[pts.length - 1].t * 1.05);
+          const vMax = Math.max(10, state.v0 * 1.15);
+          const midY = g2.pad.t + g2.ph / 2;
+          ctxVel.strokeStyle = "#e2e8f0";
+          ctxVel.beginPath(); ctxVel.moveTo(g2.pad.l, midY); ctxVel.lineTo(g2.w - g2.pad.r, midY); ctxVel.stroke();
+
+          const plotV = (getter, col) => {
+            ctxVel.strokeStyle = col; ctxVel.lineWidth = 2;
+            ctxVel.beginPath();
+            pts.forEach((p, i) => {
+              const px = g2.pad.l + (p.t / tMax) * g2.pw;
+              const py = midY - (getter(p) / vMax) * (g2.ph / 2 - 6);
+              if (i === 0) ctxVel.moveTo(px, py); else ctxVel.lineTo(px, py);
+            });
+            ctxVel.stroke();
+          };
+          plotV((p) => p.vx, "#ef4444");
+          plotV((p) => p.vy, "#10b981");
+          plotV((p) => p.vz, "#2563eb");
+        }
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logTbody.innerHTML = '<tr class="empty-row"><td colspan="9">Dispara el cañón en cualquier planeta para registrar ensayos automáticamente.</td></tr>';
+          return;
+        }
+        logTbody.innerHTML = state.logs
+          .map((r, i) => `<tr><td>${i + 1}</td><td><strong>${r.planet}</strong></td><td>${r.v0}</td><td>${r.th}</td><td>${r.ph}</td><td>${r.h0}</td><td>${r.hMax}</td><td><strong>${r.R}</strong></td><td>${r.t}</td></tr>`)
+          .join("");
+      }
+
+      function exportCSV() {
+        if (state.logs.length === 0) return;
+        const header = "#,Planeta,v0 (m/s),Elevacion (deg),Azimut (deg),h0 (m),H_max (m),Alcance r_xz (m),t_vuelo (s)\n";
+        const body = state.logs.map((r, i) => `${i + 1},"${r.planet}",${r.v0},${r.th},${r.ph},${r.h0},${r.hMax},${r.R},${r.t}`).join("\n");
+        const blob = new Blob(["\uFEFF" + header + body], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "registro_tiro_parabolico_3d_planetas.csv";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      /* =========================================================
+         BUCLE PRINCIPAL DE ANIMACIÓN
+         ========================================================= */
+      let lastTs = null, physAcc = 0;
+      const FIXED_DT = 1 / 120;
+
+      function animate(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dtReal = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        // Animaciones ambientales
+        if (state.planet === "earth") {
+          for (const c of earthClouds) {
+            c.position.x += dtReal * 1.4;
+            if (c.position.x > 130) c.position.x = -130;
+          }
+        } else if (state.planet === "mars") {
+          const arr = marsDustGeo.attributes.position.array;
+          for (let i = 0; i < 260; i++) {
+            arr[i * 3] += dtReal * 3.5;
+            if (arr[i * 3] > 95) arr[i * 3] = -95;
+          }
+          marsDustGeo.attributes.position.needsUpdate = true;
+        } else if (state.planet === "jupiter") {
+          jupCloudTex.offset.x += dtReal * 0.025;
+          if (Math.random() < dtReal * 0.35) lightningLight.intensity = 2.8;
+          else lightningLight.intensity = Math.max(0, lightningLight.intensity - dtReal * 9);
+        }
+
+        // Viento 3D
+        if (state.planet !== "moon" && state.windSpd > 0) {
+          const wRad = (state.windDir * Math.PI) / 180;
+          const wx = Math.cos(wRad) * state.windSpd * dtReal * 1.4;
+          const wz = Math.sin(wRad) * state.windSpd * dtReal * 1.4;
+          const arr = windGeo.attributes.position.array;
+          for (let i = 0; i < windCount; i++) {
+            arr[i * 3] += wx; arr[i * 3 + 2] += wz;
+            if (arr[i * 3] > 70) arr[i * 3] -= 140;
+            if (arr[i * 3] < -70) arr[i * 3] += 140;
+            if (arr[i * 3 + 2] > 70) arr[i * 3 + 2] -= 140;
+            if (arr[i * 3 + 2] < -70) arr[i * 3 + 2] += 140;
+          }
+          windGeo.attributes.position.needsUpdate = true;
+        }
+
+        // Retroceso y destello
+        if (state.recoil > 0) {
+          state.recoil = Math.max(0, state.recoil - dtReal * 3.2);
+          barrelGroup.position.x = -state.recoil;
+        }
+        if (state.flashTimer > 0) {
+          state.flashTimer = Math.max(0, state.flashTimer - dtReal);
+          muzzleFlash.visible = state.flashTimer > 0;
+        }
+
+        // Física RK4
+        if (state.running && !state.paused) {
+          physAcc += dtReal * state.timeScale;
+          while (physAcc >= FIXED_DT && state.running) {
+            stepRK4(FIXED_DT);
+            physAcc -= FIXED_DT;
+            state.sampleAcc += FIXED_DT;
+            if (state.sampleAcc >= 0.04) {
+              state.sampleAcc = 0;
+              state.currentPoints.push(state.pos.clone());
+              state.graphSamples.push({ t: state.t, R: Math.hypot(state.pos.x, state.pos.z), y: state.pos.y, vx: state.vel.x, vy: state.vel.y, vz: state.vel.z });
+              updateActiveTrailMeshes();
+            }
+          }
+          projMesh.position.copy(state.pos);
+          updateVectors3D();
+
+          if (state.camMode === "follow") {
+            orbit.targetGoal.copy(state.pos);
+          }
+        }
+
+        // HUD y KPIs de energía
+        const spd = state.vel.length();
+        const rxz = Math.hypot(state.pos.x, state.pos.z);
+        const gCur = PLANETS[state.planet].g;
+        const ec = 0.5 * state.mass * spd * spd;
+        const ep = state.mass * gCur * Math.max(0, state.pos.y);
+
+        hudT.textContent = state.t.toFixed(2);
+        hudX.textContent = state.pos.x.toFixed(1);
+        hudY.textContent = state.pos.y.toFixed(1);
+        hudZ.textContent = state.pos.z.toFixed(1);
+        hudV.textContent = spd.toFixed(1);
+        hudHmax.textContent = `${state.hMax.toFixed(1)} m`;
+        hudR.textContent = `${rxz.toFixed(1)} m`;
+
+        kpiRxz.textContent = `${rxz.toFixed(2)} m`;
+        kpiZ.textContent = `${state.pos.z.toFixed(2)} m`;
+        kpiEc.textContent = `${ec.toFixed(1)} J`;
+        kpiEp.textContent = `${ep.toFixed(1)} J`;
+        kpiEm.textContent = `${(ec + ep).toFixed(1)} J`;
+
+        orbit.update();
+        renderer.render(scene, camera);
+        draw2DCharts();
+        requestAnimationFrame(animate);
+      }
+
+      /* =========================================================
+         SINCRONIZACIÓN DE UI Y EVENTOS
+         ========================================================= */
+      function syncUI() {
+        slV0.value = state.v0; valV0.textContent = `${state.v0.toFixed(1)} m/s`;
+        slTheta.value = state.theta; valTheta.textContent = `${state.theta.toFixed(1)}°`;
+        slPhi.value = state.phi; valPhi.textContent = `${state.phi.toFixed(0)}°`;
+        slH0.value = state.h0; valH0.textContent = `${state.h0.toFixed(1)} m`;
+        slMass.value = state.mass; valMass.textContent = `${state.mass.toFixed(1)} kg`;
+        const diam = state.radius * 2;
+        slDiam.value = diam; valDiam.textContent = `${diam.toFixed(2)} m`;
+        projMesh.scale.setScalar(Math.max(0.25, diam * 1.9));
+
+        chkAir.checked = state.airOn;
+        slWspd.value = state.windSpd; valWspd.textContent = `${state.windSpd.toFixed(1)} m/s`;
+        slWdir.value = state.windDir; valWdir.textContent = `${state.windDir}°`;
+
+        const showWind = state.planet !== "moon" && state.windSpd > 0;
+        vaneGroup.visible = showWind;
+        windPoints.visible = showWind;
+        const wRad = (state.windDir * Math.PI) / 180;
+        vaneArrow.setDirection(new THREE.Vector3(Math.cos(wRad), 0, Math.sin(wRad)));
+
+        updateCannonGeometry();
+      }
+
+      planetBtns.forEach((b) => b.addEventListener("click", () => applyPlanetEnvironment(b.dataset.planet)));
+      document.querySelectorAll("[data-jump-planet]").forEach((b) => b.addEventListener("click", () => {
+        applyPlanetEnvironment(b.dataset.jumpPlanet);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      slV0.addEventListener("input", () => { state.v0 = parseFloat(slV0.value); syncUI(); });
+      slTheta.addEventListener("input", () => { state.theta = parseFloat(slTheta.value); syncUI(); });
+      slPhi.addEventListener("input", () => { state.phi = parseFloat(slPhi.value); syncUI(); });
+      slH0.addEventListener("input", () => { state.h0 = parseFloat(slH0.value); syncUI(); });
+      slMass.addEventListener("input", () => { state.mass = parseFloat(slMass.value); syncUI(); });
+      slDiam.addEventListener("input", () => { state.radius = parseFloat(slDiam.value) / 2; syncUI(); });
+
+      chkAir.addEventListener("change", () => { state.airOn = chkAir.checked; });
+      slWspd.addEventListener("input", () => { state.windSpd = parseFloat(slWspd.value); syncUI(); });
+      slWdir.addEventListener("input", () => { state.windDir = parseInt(slWdir.value, 10); syncUI(); });
+
+      chkVecV.addEventListener("change", () => { state.showVecV = chkVecV.checked; updateVectors3D(); });
+      chkVecG.addEventListener("change", () => { state.showVecG = chkVecG.checked; updateVectors3D(); });
+      chkVecD.addEventListener("change", () => { state.showVecD = chkVecD.checked; updateVectors3D(); });
+      chkShadow.addEventListener("change", () => { state.showShadow = chkShadow.checked; if (activeShadowLine) activeShadowLine.visible = state.showShadow; });
+      chkKeep.addEventListener("change", () => { state.keepTrails = chkKeep.checked; });
+
+      camBtns.forEach((b) => b.addEventListener("click", () => setCameraView(b.dataset.cam)));
+      spdBtns.forEach((b) => b.addEventListener("click", () => {
+        state.timeScale = parseFloat(b.dataset.spd);
+        spdBtns.forEach((x) => x.classList.toggle("active", x === b));
+      }));
+
+      btnFire.addEventListener("click", fireShot);
+      btnPause.addEventListener("click", () => { state.paused = !state.paused; btnPause.textContent = state.paused ? "Reanudar" : "Pausar"; });
+      btnReset.addEventListener("click", () => { state.running = false; state.paused = false; state.t = 0; state.vel.set(0, 0, 0); updateCannonGeometry(); });
+      btnClearTrails.addEventListener("click", () => {
+        while (trailsRoot.children.length > 0) trailsRoot.remove(trailsRoot.children[0]);
+        state.trails = []; state.graphSamples = [];
+      });
+
+      btnModeChallenge.addEventListener("click", () => {
+        state.challengeMode = !state.challengeMode;
+        btnModeChallenge.classList.toggle("active", state.challengeMode);
+        challengeBox.classList.toggle("visible", state.challengeMode);
+        targetGroup.visible = state.challengeMode;
+        if (state.challengeMode) generateTarget(state.chLevel);
+      });
+      lvlBtns.forEach((b) => b.addEventListener("click", () => generateTarget(parseInt(b.dataset.lvl, 10))));
+      btnNewTarget.addEventListener("click", () => generateTarget(state.chLevel));
+
+      bottomTabs.forEach((t) => t.addEventListener("click", () => {
+        const key = t.dataset.btab;
+        bottomTabs.forEach((x) => x.classList.toggle("active", x === t));
+        ["graphs", "planets", "log", "equations"].forEach((p) => {
+          document.getElementById(`pane-${p}`).classList.toggle("visible", p === key);
+        });
+      }));
+
+      btnCsv.addEventListener("click", exportCSV);
+      btnLogClear.addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+      document.querySelectorAll("[data-hist]").forEach((btn) => btn.addEventListener("click", () => {
+        const h = btn.dataset.hist;
+        state.h0 = 0; state.phi = 0; state.windSpd = 0;
+        if (h === "tartaglia") {
+          applyPlanetEnvironment("earth"); state.v0 = 32; state.theta = 45; state.airOn = false; syncUI(); fireShot();
+        } else if (h === "galileo") {
+          applyPlanetEnvironment("moon"); state.v0 = 15; state.theta = 30; syncUI(); fireShot();
+          setTimeout(() => { state.theta = 60; syncUI(); fireShot(); }, 1800);
+        } else {
+          applyPlanetEnvironment("jupiter"); state.v0 = 45; state.theta = 45; state.airOn = true; state.mass = 1.0; syncUI(); fireShot();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      function onResize() {
+        const w = viewportEl.clientWidth, h = viewportEl.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      }
+      if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(viewportEl);
+      window.addEventListener("resize", onResize);
+
+      window.onload = function () {
+        applyPlanetEnvironment("earth");
+        orbit.snapNow();
+        onResize();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
