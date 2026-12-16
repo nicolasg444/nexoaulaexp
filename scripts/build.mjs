@@ -440,6 +440,135 @@ function collectLabFiles(dir, context, bucket) {
   }
 }
 
+function injectNexoExpBranding(html, outPath) {
+  const logoRel = path
+    .relative(path.dirname(outPath), path.join(DIST_DIR, 'assets', 'logo-nexoexp.jpeg'))
+    .split(path.sep)
+    .join('/');
+  const faviconRel = path
+    .relative(path.dirname(outPath), path.join(DIST_DIR, 'favicon.svg'))
+    .split(path.sep)
+    .join('/');
+
+  let result = html;
+
+  // Inject NexoExp favicon if none exists
+  if (!/<link[^>]+rel=["'][^"']*icon[^"']*["']/i.test(result) && /<\/head>/i.test(result)) {
+    result = result.replace(
+      /<\/head>/i,
+      `  <link rel="icon" type="image/svg+xml" href="${faviconRel}" />\n</head>`
+    );
+  }
+
+  // Avoid double injection
+  if (result.includes('id="nexoexp-lab-badge"')) return result;
+
+  const badgeMarkup = `
+<!-- NexoExp Brand Badge (auto-injected by build pipeline) -->
+<style>
+  #nexoexp-lab-badge {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    z-index: 99999;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(2, 132, 199, 0.24);
+    box-shadow: 0 8px 24px rgba(11, 18, 33, 0.14), 0 2px 6px rgba(2, 132, 199, 0.12);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 180ms ease, box-shadow 180ms ease, padding 180ms ease, opacity 180ms ease;
+    opacity: 0.94;
+  }
+  #nexoexp-lab-badge:hover {
+    opacity: 1;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(11, 18, 33, 0.2), 0 3px 10px rgba(2, 132, 199, 0.2);
+  }
+  #nexoexp-lab-badge.is-compact {
+    padding: 4px;
+    gap: 0;
+  }
+  #nexoexp-lab-badge.is-compact .nx-badge-text {
+    display: none;
+  }
+  #nexoexp-lab-badge .nx-badge-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #nexoexp-lab-badge .nx-badge-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.18);
+    display: block;
+  }
+  #nexoexp-lab-badge .nx-badge-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #nexoexp-lab-badge .nx-badge-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0b1221;
+  }
+  #nexoexp-lab-badge .nx-badge-title span {
+    color: #0284c7;
+  }
+  #nexoexp-lab-badge .nx-badge-sub {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #64748b;
+    letter-spacing: 0.01em;
+  }
+  @media (max-width: 640px) {
+    #nexoexp-lab-badge {
+      left: 10px;
+      bottom: 10px;
+      padding: 4px 10px 4px 4px;
+    }
+    #nexoexp-lab-badge .nx-badge-logo {
+      width: 26px;
+      height: 26px;
+    }
+    #nexoexp-lab-badge .nx-badge-sub {
+      display: none;
+    }
+  }
+</style>
+<div id="nexoexp-lab-badge" title="NexoExp · Haz clic para compactar o expandir" onclick="this.classList.toggle('is-compact')">
+  <span class="nx-badge-logo"><img src="${logoRel}" alt="NexoExp" /></span>
+  <span class="nx-badge-text">
+    <span class="nx-badge-title">Nexo<span>Exp</span></span>
+    <span class="nx-badge-sub">Laboratorio Virtual</span>
+  </span>
+</div>
+`;
+
+  if (/<\/body>/i.test(result)) {
+    return result.replace(/<\/body>/i, `${badgeMarkup}</body>`);
+  }
+  return result + badgeMarkup;
+}
+
 function build() {
   const startTime = Date.now();
   console.log('🚀 NexoExp Build Pipeline — Sincronizando laboratorios y asignaturas...');
@@ -550,7 +679,8 @@ function build() {
     const relLabPath = `labs/${item.dimension}/${subjectId}/${subareaId}/${baseSlug}.html`;
     const outPath = path.join(DIST_DIR, relLabPath);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
-    fs.writeFileSync(outPath, htmlContent, 'utf8');
+    const brandedHtml = injectNexoExpBranding(htmlContent, outPath);
+    fs.writeFileSync(outPath, brandedHtml, 'utf8');
 
     const subjectInfo = SUBJECT_META[subjectId];
     const tags = extractTags({

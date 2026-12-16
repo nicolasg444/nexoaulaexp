@@ -1484,6 +1484,48 @@ html[data-theme="dark"] .card-mini-btn.fav-active {
   flex: 1;
 }
 
+.studio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.2rem 0.62rem 0.2rem 0.24rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  flex-shrink: 0;
+}
+
+.studio-brand-logo-wrap {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.studio-brand-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.18);
+}
+
+.studio-brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.studio-brand-name span {
+  color: #38bdf8;
+}
+
 .studio-btn {
   height: 34px;
   padding: 0 0.72rem;
@@ -1821,5 +1863,11 @@ html[data-theme="dark"] .card-mini-btn.fav-active {
   }
   .studio-subject-pill {
     display: none;
+  }
+  .studio-brand-name {
+    display: none;
+  }
+  .studio-brand {
+    padding: 0.18rem;
   }
 }
